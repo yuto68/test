@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>罰杯ナンバー</title>
+<meta name="theme-color" content="#C8261C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a drinking-party game passed around one phone
+   IDEA an izakaya: wooden menu tags (木札) hung on a wall, a red lantern for the penalty cup
+   PICTURE the board of twelve wooden number tags, drawn large; picked tags flip to the player's mark, the trap glows lantern red
+   COLOUR ground white / night soy-brown, ink black, lantern red, wood tan, a sharp green for safe
+   TYPE Dela Gothic One for numbers and title + Zen Kaku Gothic New
+   LAYOUT title and scoreboard strip, board fills the first screen, action under it; phone same order */
+:root{color-scheme:light;--bg:#FFFFFF;--panel:#F6F1EA;--ink:#000000;--muted:#5E554C;--line:#E2D6C6;--red:#C8261C;--wood:#E9C99A;--wood2:#D4A86C;--woodink:#2A1A0C;--safe:#1E7F45;--onred:#FFFFFF;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17110D;--panel:#231A14;--ink:#F6EEE4;--muted:#BDAE9C;--line:#3A2C21;--red:#E8473B;--wood:#C9A473;--wood2:#A9824F;--woodink:#1E120A;--safe:#4CC27F;--onred:#FFFFFF}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17110D;--panel:#231A14;--ink:#F6EEE4;--muted:#BDAE9C;--line:#3A2C21;--red:#E8473B;--wood:#C9A473;--wood2:#A9824F;--woodink:#1E120A;--safe:#4CC27F;--onred:#FFFFFF}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding-block:16px 56px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400;font-size:clamp(34px,8vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0}
+h1 span{color:var(--red)}
+h2{font-size:20px;margin:0 0 10px;font-weight:900}
+h3{font-size:15px;margin:14px 0 6px;font-weight:900}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:14px}
+.panel{background:var(--panel);border-radius:16px;padding:16px;margin-bottom:14px}
+.btn{font:inherit;font-weight:900;font-size:16px;padding:12px 18px;min-height:46px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.red{background:var(--red);border-color:var(--red);color:var(--onred)}
+#snd{padding:6px 12px;min-height:40px;display:inline-flex;align-items:center}
+.btn.small{font-size:13px;padding:6px 12px;min-height:36px;border-width:1px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,.tag:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wide{width:100%}
+/* players setup */
+.plist{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.prow b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px}
+.prow input,.num input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px}
+.num label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.check{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;margin-top:10px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--red)}
+.rules{margin:0;padding-left:1.2em;font-size:15px}
+.rules li{margin:4px 0}
+/* scoreboard */
+.board-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.turnno{font-family:"Dela Gothic One",sans-serif;font-size:22px}
+.roles{font-size:15px;font-weight:700}
+.roles em{font-style:normal;color:var(--red)}
+.scores{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:8px;margin-bottom:14px}
+.sc{border-radius:12px;padding:8px 10px;background:var(--panel);border:2px solid transparent}
+.sc.setter{border-color:var(--red)}
+.sc.chooser{border-color:var(--ink)}
+.sc.out{opacity:.4}
+.sc .nm{font-weight:900;font-size:14px;display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .nm i{width:10px;height:10px;border-radius:50%;flex:none}
+.sc .pt{font-family:"Dela Gothic One",sans-serif;font-size:28px;line-height:1.1}
+.sc .pt small{font-family:"Zen Kaku Gothic New",sans-serif;font-size:12px;font-weight:700;color:var(--muted)}
+.sc .meta{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted)}
+.strikes{font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:1px}
+.strikes span{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--red);margin-left:2px}
+.strikes span.on{background:var(--red)}
+.gauge{height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--ink)}
+/* the board of wooden tags */
+.wall{position:relative;background:linear-gradient(var(--woodink),color-mix(in srgb,var(--woodink) 80%,var(--red)));border-radius:18px;padding:22px 14px 16px}
+.wall::before{content:"";position:absolute;left:14px;right:14px;top:12px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--wood) 50%,transparent)}
+.tags{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.tag{all:unset;box-sizing:border-box;position:relative;cursor:pointer;aspect-ratio:3/5;border-radius:6px 6px 10px 10px;background:linear-gradient(90deg,var(--wood),color-mix(in srgb,var(--wood) 70%,#fff) 45%,var(--wood2));color:var(--woodink);display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One",sans-serif;font-size:clamp(26px,6.5vw,44px);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);transition:transform .15s ease}
+.tag::before{content:"";position:absolute;top:7px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--woodink)}
+.tag:hover{transform:translateY(-3px) rotate(-1.5deg)}
+.tag[aria-disabled="true"]{cursor:default}
+.tag[aria-disabled="true"]:hover{transform:none}
+.tag.gone{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--wood) 35%,transparent);color:color-mix(in srgb,var(--wood) 45%,transparent);font-size:clamp(18px,4.5vw,28px)}
+.tag.gone small{position:absolute;bottom:8px;left:0;right:0;text-align:center;font:700 11px "Zen Kaku Gothic New",sans-serif;color:var(--wood)}
+.tag.sel{outline:4px solid #fff;outline-offset:2px;transform:translateY(-4px)}
+.tag.trap{background:var(--red);color:var(--onred)}
+.tag.gone.hitgone{box-shadow:inset 0 0 0 2px var(--red);color:var(--red)}
+.tag.gone.hitgone small{color:var(--red)}
+.tag.hit{animation:shake .5s ease 2}
+@keyframes shake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.lantern{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;border-radius:18px}
+.lantern.show{display:flex}
+.lantern div{text-align:center;padding:12px 26px 14px;border-radius:20px;background:var(--c);color:#fff;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 35%,transparent)}
+.lantern b{display:block;font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;font-weight:900;font-size:clamp(34px,10vw,64px);line-height:1.1;white-space:nowrap}
+.lantern small{display:block;font-size:15px;font-weight:700}
+@keyframes pop{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(-2deg);opacity:1}}
+.act{margin-top:14px;text-align:center}
+.act p{margin:0 0 10px;font-weight:900;font-size:17px}
+.log{margin:0;padding:0;list-style:none}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.log li:first-child{border-top:0}
+.log li .r{font-weight:900;white-space:nowrap}
+.log li .r.hit{color:var(--red)}
+/* cover for secret steps */
+.cover{position:fixed;inset:0;z-index:20;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));text-align:center}
+.cover b{display:block;font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;font-weight:900;font-size:clamp(30px,8vw,46px);line-height:1.3;margin-bottom:10px;overflow-wrap:anywhere}
+.cover p{margin:0 0 20px;font-weight:700}
+.cover .btn{background:var(--red);border-color:var(--red);color:#fff}
+.cover p{line-height:1.7}
+/* end */
+.winner{text-align:center;padding:18px 8px}
+.winner b{display:block;font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;font-weight:900;font-size:clamp(34px,9vw,56px);line-height:1.1;color:var(--red);overflow-wrap:anywhere}
+table.rank{border-collapse:collapse;width:100%;font-size:15px}
+table.rank th,table.rank td{padding:8px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+table.rank th:nth-child(2),table.rank td:nth-child(2){text-align:left}
+table.rank th,table.rank td:not(:nth-child(2)){white-space:nowrap}
+table.rank{font-size:14px}
+table.rank thead th{border-top:0;font-size:12px;color:var(--muted)}
+table.rank tr.win td{font-weight:900}
+.lsw{overflow-x:auto;border-radius:10px;background:var(--woodink)}
+table.line{border-collapse:collapse;font-variant-numeric:tabular-nums;color:#F6EEE4;min-width:100%}
+table.line th,table.line td{border:1px solid color-mix(in srgb,#F6EEE4 18%,transparent);min-width:34px;height:34px;text-align:center;padding:4px;font-weight:900;font-size:15px;line-height:1.1}
+table.line thead th{font-size:12px;color:color-mix(in srgb,#F6EEE4 70%,transparent)}
+table.line th.nm{position:sticky;left:0;z-index:1;background:var(--woodink);text-align:left;padding:4px 10px;white-space:nowrap;min-width:5.5em;font-size:13px}
+table.line th.nm span{border-left:4px solid;padding-left:6px}
+table.line tr.traps td{color:#FF8F86;font-size:12px}
+table.line td.hit{background:var(--red);color:#fff}
+table.line td.set{color:color-mix(in srgb,#F6EEE4 55%,transparent);font-size:12px}
+table.line td small{display:block;font-size:10px;color:#FF8F86}
+table.line td.na{color:color-mix(in srgb,#F6EEE4 35%,transparent)}
+table.line .now{background:color-mix(in srgb,#F6EEE4 10%,transparent)}
+table.line .tot{background:color-mix(in srgb,#F6EEE4 8%,transparent);min-width:44px}
+table.line td.cups small{color:#FF8F86}
+table.rank tr.last td{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.badge2{display:inline-block;font-size:11px;font-weight:900;padding:1px 7px;border-radius:999px;color:#fff;vertical-align:1px}
+.badge2.w{background:var(--safe)}
+.badge2.l{background:var(--red)}
+.badge2.k{background:#000;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}
+.seg2 button{font:inherit;font-size:14px;font-weight:700;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg2 button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg2 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.extra{margin-top:12px}
+.extra summary{font-weight:900;cursor:pointer;padding:4px 0}
+.tag.safe{box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 0 0 3px var(--safe)}
+.sc .left{font-size:12px;font-weight:700;color:var(--muted);margin-top:3px;letter-spacing:.02em;overflow-wrap:anywhere}
+.sc .left b{color:var(--ink)}
+.tag.ghost{visibility:hidden}
+.tag .who .all{background:#000;color:#fff}
+.tag .who{position:absolute;left:3px;right:3px;bottom:6px;display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+.tag .who span{font:900 12px/1.25 "Zen Kaku Gothic New",sans-serif;color:#fff;padding:2px 6px;border-radius:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.results{list-style:none;margin:0 auto 12px;padding:0;max-width:460px;text-align:left}
+.results li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.results li:first-child{border-top:0}
+.results b.hit{color:var(--red)}
+.results b.ok{color:var(--safe)}
+.notice{display:inline-block;margin-bottom:10px;padding:6px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:900}
+.sc .tagrole{font-size:11px;font-weight:900;color:var(--red);margin-left:auto}
+[hidden]{display:none!important}
+@media (max-width:560px){.tags{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wall{padding:20px 10px 12px}}
+@media (prefers-reduced-motion:reduce){.tag,.lantern div,.tag.hit{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>罰杯<span>ナンバー</span></h1><button class="btn small" type="button" id="snd" aria-label="音の切り替え"></button></div>
+
+  <section id="setup">
+    <div class="panel">
+      <h2>遊び方</h2>
+      <ol class="rules" id="rulesList"></ol>
+    </div>
+    <div class="panel">
+      <h2>参加者</h2>
+      <div class="plist" id="plist"></div>
+      <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="addP">＋ 1人追加</button><span class="muted" id="pcount"></span></div>
+    </div>
+    <div class="panel">
+      <h2>ルール設定</h2>
+      <div class="opts">
+        <div class="num"><label for="oTags">札の枚数</label><input id="oTags" type="number" min="5" max="12" inputmode="numeric"></div>
+        <div class="num"><label for="oTraps">ハズレの数</label><input id="oTraps" type="number" min="1" max="4" inputmode="numeric"></div>
+        <div class="num"><label for="oGoal">勝ちになる点数</label><input id="oGoal" type="number" min="10" max="200" inputmode="numeric"></div>
+        <div class="num"><label for="oLaps">仕掛け役を回す回数</label><input id="oLaps" type="number" min="1" max="10" inputmode="numeric"></div>
+      </div>
+      <h3>点数に届いたら</h3>
+      <div class="seg2" id="finSeg"><button type="button" data-v="1">その人の勝ち（即決着）</button><button type="button" data-v="0">周の最後まで続ける</button></div>
+      <p class="muted" style="margin:8px 0 0" id="lapsHint"></p>
+      <div class="row" style="margin-top:8px"><span class="muted" id="recHint"></span><button class="btn small" type="button" id="recBtn">おすすめに戻す</button></div>
+      <details class="extra"><summary>追加ルール（お好みで）</summary>
+        <h3>使った数字</h3>
+        <div class="seg2" id="modeSeg"><button type="button" data-v="personal">自分が選んだ数字はもう選べない（基本）</button><button type="button" data-v="reuse">何度でも選べる</button><button type="button" data-v="shared">誰かが選んだ札は全員選べない</button></div>
+        <div class="num" style="max-width:14em;margin-top:8px"><label for="oOut">脱落するハズレ回数</label><input id="oOut" type="number" min="1" max="9" inputmode="numeric"></div>
+        <label class="check"><input type="checkbox" id="oAllSafe">全員セーフなら、仕掛け役が1杯</label>
+        <label class="check"><input type="checkbox" id="oSteal">ハズレを当てさせたら、仕掛けた人が相手の失った点の半分をもらう（端数は切り上げ）</label>
+        
+        <label class="check"><input type="checkbox" id="oBest">仕掛けで一番多く罰杯にした人は、最後に杯数−1（基本オン）</label>
+        <label class="check"><input type="checkbox" id="oLosers">終了時、勝者以外も1杯飲む</label>
+      </details>
+    </div>
+    <button class="btn red wide" type="button" id="start">ゲーム開始</button>
+  </section>
+
+  <section id="game" hidden>
+    <div class="board-top"><span class="turnno" id="turnno"></span><span class="roles" id="roles"></span></div>
+    <div class="scores" id="scores"></div>
+    <div class="wall">
+      <div class="tags" id="tags"></div>
+      <div class="lantern" id="lantern"></div>
+    </div>
+    <div class="act" id="act"></div>
+    <div class="panel" style="margin-top:16px"><h2>スコアボード</h2><div class="lsw"><table class="line" id="log"></table></div><p class="muted" style="margin:8px 0 0">数字＝その回に選んだ数字。<span style="color:var(--red);font-weight:900">赤</span>はハズレで1杯。「仕」は仕掛け役の回（飲んだら杯数も表示）。</p>
+      <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="quit">設定に戻る</button></div></div>
+  </section>
+</div>
+<div class="cover" id="cover" hidden><div><b id="coverT"></b><p id="coverP"></p><button class="btn" type="button" id="coverBtn"></button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLORS=["#C8261C","#1F5FBF","#1E7F45","#B8860B","#7A3FB8","#D0567A","#0E8C8C","#6B4F2A","#E0782A","#5C6B7A","#8E9F1E"];
+const MAXP=11;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(k,d){try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+let conf=Object.assign({names:["1人目","2人目"],goal:40,turns:9,out:3,losers:false,sound:true},load("bappai-conf",{}));
+const saveConf=()=>save("bappai-conf",conf);
+conf.turns=Math.min(11,Math.max(3,conf.turns));
+let S=load("bappai-state",null);
+const saveState=()=>save("bappai-state",S);
+
+/* sound */
+let AC=null;
+function tone(f,t0,d,type,g,f2){if(!conf.sound)return;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+  const t=AC.currentTime+t0,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+d+.03);}catch(e){}}
+const SFX={tap:()=>tone(700,0,.05,"triangle",.06),drum:()=>{for(let i=0;i<10;i++)tone(90+i*6,i*.12,.09,"triangle",.12);},
+ safe:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.2,"triangle",.12)),
+ hit:()=>{tone(220,0,.7,"sawtooth",.16,60);[880,660,440].forEach((f,i)=>tone(f,.1+i*.12,.2,"square",.06));},
+ win:()=>[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.11))};
+const sfx=n=>{try{SFX[n]();}catch(e){}};
+const buzz=p=>{try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}};
+
+function sndIcon(){const b=$("snd");b.setAttribute("aria-label",conf.sound?"音あり（押すと音なし）":"音なし（押すと音あり）");b.setAttribute("aria-pressed",String(conf.sound));
+  b.innerHTML=`<svg viewBox="0 0 32 24" width="30" height="22" aria-hidden="true"><path d="M3 8h5l7-6v20l-7-6H3z" fill="currentColor"/>${conf.sound?'<path d="M19 8.5a5 5 0 0 1 0 7M22.5 5.5a9.5 9.5 0 0 1 0 13M26 2.5a14 14 0 0 1 0 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M20 7l9 10M29 7l-9 10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`;}
+/* setup */
+const REC={2:[10,9,35,1,4],3:[10,4,45,1,3],4:[10,2,30,2,3],5:[12,2,40,2,3],6:[11,2,60,1,4],7:[11,1,35,2,3],8:[10,1,30,2,3],9:[11,1,40,2,4],10:[12,1,65,1,3],11:[12,1,70,1,4]};
+function capRounds(n,T,m){const c=Array(n).fill(0);let r=0;
+  while(r<200){const s=r%n;if(c.some((v,i)=>i!==s&&v>=T-m))break;c.forEach((v,i)=>{if(i!==s)c[i]++;});r++;}return r>=n?Math.floor(r/n)*n:r;}
+function plannedRounds(n,laps,T,m,mode){return Math.min(n*laps,mode==="personal"?capRounds(n,T,m):Infinity);}
+function applyRec(){const x=REC[conf.names.length];conf.tags=x[0];conf.laps=x[1];conf.goal=x[2];conf.traps=x[3];conf.out=x[4];}
+function fixConf(){
+  if(conf.v6!==true){conf.v6=true;conf.steal=false;conf.setDrink=false;}
+  if(conf.v8!==true){conf.v8=true;applyRec();}
+  if(conf.v9!==true){conf.v9=true;conf.out=2;conf.allSafe=false;}
+  if(conf.v10!==true){conf.v10=true;conf.instant=true;}
+  if(conf.v11!==true){conf.v11=true;conf.mode="personal";applyRec();}
+  if(conf.v12!==true){conf.v12=true;applyRec();}
+  if(conf.v13!==true){conf.v13=true;applyRec();}
+  if(conf.v14!==true){conf.v14=true;applyRec();}
+  if(conf.v16!==true){conf.v16=true;conf.best=true;}
+  if(conf.v17!==true){conf.v17=true;applyRec();}
+  if(conf.v18!==true){conf.v18=true;applyRec();}
+  if(conf.v15!==true){conf.v15=true;if(conf.names[0]==="ゆうと")conf.names[0]="1人目";if(conf.names[1]==="たけし")conf.names[1]="2人目";}
+  conf.traps=Math.min(conf.traps||1,conf.tags-1);
+}
+fixConf();saveConf();
+function renderSetup(){
+  $("plist").innerHTML=conf.names.map((n,i)=>`<div class="prow"><b style="background:${COLORS[i%COLORS.length]}">${i+1}</b><input id="pn${i}" value="${esc(n)}" maxlength="10" aria-label="${i+1}人目の名前"><button class="btn small" type="button" data-rm="${i}" ${conf.names.length<=2?"disabled":""}>削除</button></div>`).join("");
+  $("pcount").textContent=`${conf.names.length}人（2〜11人）`;$("addP").disabled=conf.names.length>=MAXP;
+  $("oTags").value=conf.tags;$("oTraps").value=conf.traps;$("oGoal").value=conf.goal;$("oLaps").value=conf.laps;$("oOut").value=conf.out;
+  {const n=conf.names.length,pr=plannedRounds(n,conf.laps,conf.tags,conf.traps,conf.mode),capped=pr<n*conf.laps;
+   $("lapsHint").textContent=capped?`全${pr}ラウンド（選べる数字が${conf.traps}枚まで減る前に終了）。`:`全${pr}ラウンド。1人あたり${(n-1)*conf.laps}回選びます。`;}
+  $("finSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="1")===!!conf.instant)));$("oBest").checked=conf.best!==false;$("oAllSafe").checked=!!conf.allSafe;$("modeSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===conf.mode)));$("oLosers").checked=conf.losers;$("oSteal").checked=conf.steal;
+  const rc=REC[conf.names.length],isRec=conf.tags===rc[0]&&conf.laps===rc[1]&&conf.goal===rc[2]&&conf.traps===rc[3]&&conf.out===rc[4];
+  $("recHint").textContent=`${conf.names.length}人のおすすめ：札${rc[0]}枚・ハズレ${rc[3]}枚・${rc[1]}周・${rc[2]}点・脱落${rc[4]}回${isRec?"（設定中）":""}`;$("recBtn").hidden=isRec;
+  renderRules();
+  sndIcon();
+}
+function renderRules(){
+  const rnd=plannedRounds(conf.names.length,conf.laps,conf.tags,conf.traps,conf.mode);
+  const items=[`仕掛け役が${conf.tags}枚の札のうち${conf.traps}枚に、こっそりハズレを仕込む（仕掛け役は毎ラウンド交代）。`,
+   "残りの全員が、こっそり1枚ずつ選ぶ。"+(conf.mode==="personal"?"自分が一度選んだ数字はもう選べない。":conf.mode==="shared"?"誰かが選んだ札は全員もう選べない。":""),
+   `一斉に答え合わせ。セーフなら数字が得点、ハズレなら1杯飲んで点数リセット。ハズレ${conf.out}回で脱落し、その時点でゲーム終了。`,
+   (conf.instant?`${conf.goal}点で勝ち`:`${conf.goal}点に届いた周の終わりに、最高得点の人が勝ち`)+`（届かなければ${rnd}ラウンドで終了）。`,
+   "最下位（脱落者を含む）は最後に罰杯。"+(conf.best!==false?"仕掛けで一番多く罰杯にした人は、杯数−1。":"")];
+  const ex=[];
+  if(conf.steal)ex.push("ハズレを引かせた仕掛け役は相手が失った点の半分（端数は切り上げ）をもらう");
+
+  if(conf.allSafe)ex.push("全員セーフなら仕掛け役が1杯");
+  if(conf.losers)ex.push("終了時、勝者以外も1杯");
+  if(ex.length)items.push("追加："+ex.join("。")+"。");
+  $("rulesList").innerHTML=items.map(t=>`<li>${esc(t)}</li>`).join("");
+}
+function countChanged(){applyRec();}
+$("plist").addEventListener("input",e=>{const m=/^pn(\d+)$/.exec(e.target.id);if(m){conf.names[+m[1]]=e.target.value;saveConf();}});
+$("plist").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const bf=conf.names.length;conf.names.splice(+b.dataset.rm,1);countChanged(bf);saveConf();renderSetup();});
+$("addP").onclick=()=>{if(conf.names.length>=MAXP)return;const bf=conf.names.length;conf.names.push(`${conf.names.length+1}人目`);countChanged(bf);saveConf();renderSetup();$("pn"+(conf.names.length-1)).select();};
+for(const[id,k,lo,hi]of[["oTags","tags",5,12],["oTraps","traps",1,4],["oGoal","goal",10,200],["oLaps","laps",1,10],["oOut","out",1,9]])
+  $(id).addEventListener("change",()=>{const v=Math.round(+$(id).value);conf[k]=Math.min(hi,Math.max(lo,isFinite(v)?v:conf[k]));saveConf();renderSetup();});
+for(const[id,k]of[["oBest","best"],["oAllSafe","allSafe"],["oLosers","losers"],["oSteal","steal"]])$(id).onchange=()=>{conf[k]=$(id).checked;saveConf();renderRules();};
+$("finSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sfx("tap");conf.instant=b.dataset.v==="1";saveConf();renderSetup();});
+$("modeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sfx("tap");conf.mode=b.dataset.v;saveConf();renderSetup();});
+$("recBtn").onclick=()=>{sfx("tap");applyRec();saveConf();renderSetup();};
+$("snd").onclick=()=>{conf.sound=!conf.sound;saveConf();sndIcon();sfx("tap");};
+
+/* game state */
+const freshTags=()=>Array.from({length:S.tagsN},(_,i)=>({v:S.tagsN-i,used:false}));
+const N=()=>S.players.length;
+const P=i=>S.players[i];
+const alive=()=>S.players.map((p,i)=>i).filter(i=>!S.players[i].out);
+function setupRound(){
+  S.setter=(S.round-1)%N();
+  S.choosers=alive().filter(i=>i!==S.setter);
+  S.picks={};S.pi=0;S.traps=[];S.sel=null;S.result=null;
+  if(S.tags.filter(t=>!t.used).length<=S.trapN){S.tags=freshTags();S.notice=`札が${S.tagsN}枚に戻りました`;}
+  S.phase="set";
+}
+function newGame(){
+  const names=conf.names.map((n,i)=>n.trim()||`${i+1}人目`);
+  S={v:8,players:names.map((n,i)=>({n,c:COLORS[i%COLORS.length],pt:0,x:0,cups:0,out:false,used:[]})),mode:conf.mode||"personal",trapN:Math.min(conf.traps||1,conf.tags-1),notice:"",goal:conf.goal,outN:conf.out,losers:conf.losers,
+    laps:conf.laps,steal:conf.steal,setDrink:false,allSafe:!!conf.allSafe,bestBonus:conf.best!==false,instant:!!conf.instant,reach:null,tagsN:conf.tags,tags:[],round:1,log:[],end:null};
+  S.maxR=plannedRounds(N(),S.laps,S.tagsN,S.trapN,S.mode);S.tags=freshTags();setupRound();saveState();show();
+}
+const chip=i=>`<span style="background:${P(i).c}">${esc(P(i).n)}</span>`;
+const nameHTML=i=>`<span style="color:${P(i).c}">${esc(P(i).n)}</span>`;
+const curChooser=()=>S.choosers[S.pi];
+
+function show(){$("setup").hidden=!!S;$("game").hidden=!S;if(S){render();resumeCover();}else renderSetup();window.scrollTo(0,0);}
+function resumeCover(){if(S.end)return;if(S.phase==="set")coverSet();else if(S.phase==="pickwait")coverPick();else if(S.phase==="allwait")coverAll();}
+function cover(t,p,btn,fn){$("coverT").textContent=t;$("coverP").textContent=p;$("coverBtn").textContent=btn;$("cover").hidden=false;
+  $("coverBtn").onclick=()=>{sfx("tap");$("cover").hidden=true;fn();saveState();render();};}
+function others(i){return S.players.filter((p,j)=>j!==i).map(p=>p.n).join("、");}
+function coverSet(){S.phase="set";cover(`${P(S.setter).n}さんが仕掛け役`,`スマホを${P(S.setter).n}さんに渡してください。${others(S.setter)}さんは見ないで。`,"ハズレを仕込む",()=>{S.phase="trap";S.sel=null;});}
+function coverPick(){S.phase="pickwait";const c=curChooser();
+  cover(`${P(c).n}さんの番`,`スマホを${P(c).n}さんに渡してください。ほかの人は見ないで（${S.pi+1}/${S.choosers.length}人目）`,"札を選ぶ",()=>{S.phase="pick";S.sel=null;});}
+function coverAll(){S.phase="allwait";cover("全員選び終わりました","みんなで画面を見てください。誰がどれを選んだか公開します。","選んだ札を公開",()=>{S.phase="open";});}
+
+function render(){
+  if(!S)return;
+  const ph=S.phase;
+  $("turnno").textContent=S.end?"決着":`${S.round} / ${S.maxR} ラウンド`;
+  $("roles").innerHTML=S.end?"":`仕掛け役 <em>${esc(P(S.setter).n)}</em>　選ぶ人 ${S.choosers.map(i=>esc(P(i).n)).join("・")}`;
+  const picked=new Set(Object.keys(S.picks).map(Number));
+  const active=S.end?null:(ph==="set"||ph==="trap")?S.setter:(ph==="pick"||ph==="pickwait")?curChooser():null;
+  $("scores").innerHTML=S.players.map((p,i)=>`<div class="sc ${p.out?"out":""} ${i===active?"setter":""}">
+    <div class="nm"><i style="background:${p.c}"></i>${esc(p.n)}${!S.end&&i===S.setter?'<span class="tagrole">仕掛け役</span>':""}</div>
+    <div class="pt">${p.pt}<small> / ${S.goal}点</small></div>
+    <div class="gauge"><i style="width:${Math.min(100,p.pt/S.goal*100)}%;background:${p.c}"></i></div>
+    <div class="meta"><span>${p.out?"脱落・":""}${p.cups}杯${!S.end&&(ph==="pick"||ph==="pickwait"||ph==="allwait")&&picked.has(i)?"・選択済":""}</span><span class="strikes" aria-label="ハズレ${p.x}回">ハズレ${Array.from({length:S.outN},(_,k)=>`<span class="${k<p.x?"on":""}"></span>`).join("")}</span></div></div>`).join("");
+  const selectable=ph==="trap"||ph==="pick";
+  const showPicks=ph==="open"||ph==="result";
+  const res=ph==="result"&&S.result;
+  $("tags").innerHTML=S.tags.map((t,k)=>{
+    const who=showPicks?Object.keys(S.picks).map(Number).filter(i=>S.picks[i]===k):[];
+    const mine=ph==="pick"&&S.mode==="personal"&&P(curChooser()).used.includes(k),dead=t.used||mine;
+    const isTrap=res&&S.traps.includes(k),hitHere=isTrap&&who.length>0,armed=ph==="trap"&&S.traps.includes(k);
+    const cls=dead?"gone":isTrap?"trap"+(hitHere?" hit":""):res&&who.length?"safe":"";
+    const canPick=ph==="trap"&&S.mode==="personal"?S.choosers.filter(c=>!P(c).used.includes(k)):null;
+    const canHTML=canPick?`<span class="who">${canPick.length===S.choosers.length?'<span class="all">全員</span>':canPick.length?canPick.map(c=>`<span style="background:${P(c).c}">${esc(P(c).n.slice(0,2))}</span>`).join(""):''}</span>`:"";
+    if(canPick&&!canPick.length)return `<button class="tag ghost" type="button" tabindex="-1" aria-hidden="true" aria-disabled="true" data-k="${k}"></button>`;
+    return `<button class="tag ${cls} ${S.sel===k||armed?"sel":""}" type="button" data-k="${k}" aria-disabled="${dead||!selectable}" aria-label="${t.v}${dead?"（使用済み）":""}">${t.v}${dead?`<small>${mine?"選択済み":"使用済み"}</small>`:""}${who.length?`<span class="who">${who.map(chip).join("")}</span>`:canHTML}</button>`;}).join("");
+  const rem=ph==="result"?N()-(S.round%N()):N()-((S.round-1)%N());
+  const act=$("act"),note=(S.notice&&!S.end?`<span class="notice">${esc(S.notice)}</span><br>`:"")+(S.reach!=null&&!S.end?`<span class="notice">${esc(P(S.reach).n)}さんが${S.goal}点到達！あと${rem}ラウンドで決着</span><br>`:"");
+  if(S.end){act.innerHTML=endHTML();$("again").onclick=()=>{sfx("tap");newGame();};$("toSetup").onclick=quit;}
+  else if(ph==="trap")act.innerHTML=`${note}<p>${esc(P(S.setter).n)}さん：ハズレを${S.trapN}枚仕込んでください（${S.traps.length}/${S.trapN}）</p>${S.mode==="personal"?'<p class="muted" style="font-size:13px;font-weight:700;margin-top:-4px">札の名前＝その数字をまだ選べる人</p>':""}<button class="btn red" type="button" id="go" ${S.traps.length<S.trapN?"disabled":""}>この${S.trapN>1?S.trapN+"枚":"札"}に仕込む</button>`;
+  else if(ph==="pick")act.innerHTML=`${note}<p>${esc(P(curChooser()).n)}さん：札を選んでください</p><button class="btn red" type="button" id="go" ${S.sel===null?"disabled":""}>${S.sel===null?"札を選ぶ":S.tags[S.sel].v+" に決める"}</button>`;
+  else if(ph==="open")act.innerHTML=note+(S.busy?`<p>運命の瞬間…</p>`:`<p>ハズレ${S.trapN>1?"("+S.trapN+"枚)":""}はどれだ？</p><button class="btn red" type="button" id="judge">答え合わせ！</button>`);
+  else if(ph==="result")act.innerHTML=note+resultHTML()+(S.busy?"":`<button class="btn red" type="button" id="next">次のラウンドへ</button>`);
+  else act.innerHTML=note;
+  const go=$("go");if(go)go.onclick=confirmSel;const jg=$("judge");if(jg)jg.onclick=judge;const nx=$("next");if(nx)nx.onclick=nextRound;
+  renderBoard();
+}
+function renderBoard(){
+  const R=S.maxR,byR={};S.log.forEach(l=>byR[l.r]=l);
+  let h=`<thead><tr><th class="nm">ラウンド</th>${Array.from({length:R},(_,k)=>`<th class="${!S.end&&k+1===S.round?"now":""}">${k+1}</th>`).join("")}<th class="tot">持ち点</th><th class="tot">杯</th></tr>
+   <tr class="traps"><th class="nm">ハズレ</th>${Array.from({length:R},(_,k)=>{const l=byR[k+1];return `<td>${l?[].concat(l.trap).join("<br>"):""}</td>`;}).join("")}<td class="tot"></td><td class="tot"></td></tr></thead><tbody>`;
+  h+=S.players.map((p,i)=>`<tr><th class="nm"><span style="border-color:${p.c}">${esc(p.n)}</span></th>${Array.from({length:R},(_,k)=>{const l=byR[k+1];
+      if(!l)return `<td class="${!S.end&&k+1===S.round?"now":""}"></td>`;
+      if(l.s===i)return `<td class="set">仕${l.sd?`<small>${l.sd}杯</small>`:""}</td>`;
+      const it=l.items.find(x=>x.c===i);
+      if(!it)return `<td class="na">−</td>`;
+      return it.hit?`<td class="hit">${it.v}</td>`:`<td>${it.v}</td>`;}).join("")}<td class="tot">${p.pt}</td><td class="tot cups">${p.cups}${p.last?'<small>罰杯込</small>':""}</td></tr>`).join("");
+  $("log").innerHTML=h+"</tbody>";
+}
+function deadWarn(){if(S.mode!=="personal")return"";const dead=S.traps.filter(k=>!S.choosers.some(c=>!P(c).used.includes(k)));
+  return dead.length?`<p class="warn">${dead.map(k=>S.tags[k].v).join("・")}は誰も選べない札です。ここに仕込んでも、誰もハズレを引きません。</p>`:"";}
+function resultHTML(){const r=S.result;if(!r)return"";
+  return `<ul class="results">${r.items.map(it=>`<li><span>${nameHTML(it.c)}：${it.v}</span><b class="${it.hit?"hit":"ok"}">${it.hit?`ハズレ！1杯・点数リセット${P(it.c).out?"・脱落":""}`:`セーフ +${it.v}点`}</b></li>`).join("")}${r.steal?`<li><span>${nameHTML(S.setter)}（仕掛け役）</span><b class="ok">+${r.steal}点</b></li>`:""}${r.sd?`<li><span>${nameHTML(S.setter)}（仕掛け役）</span><b class="hit">${r.sd}杯</b></li>`:""}</ul>`;}
+$("tags").addEventListener("click",e=>{const b=e.target.closest(".tag");if(!b||b.getAttribute("aria-disabled")==="true"||S.busy)return;sfx("tap");const k=+b.dataset.k;
+  if(S.phase==="trap"){const i=S.traps.indexOf(k);if(i>=0)S.traps.splice(i,1);else{if(S.traps.length>=S.trapN)S.traps.shift();S.traps.push(k);}}else S.sel=k;render();});
+function confirmSel(){
+  sfx("tap");
+  if(S.phase==="trap"){if(S.traps.length<S.trapN)return;
+    S.sel=null;S.pi=0;coverPick();saveState();render();return;}
+  if(S.sel===null)return;
+  S.picks[curChooser()]=S.sel;S.sel=null;S.pi++;
+  if(S.pi<S.choosers.length)coverPick();else coverAll();
+  saveState();render();
+}
+function judge(){sfx("tap");S.busy=true;render();sfx("drum");
+  setTimeout(()=>{
+    const st=P(S.setter),items=[];let steal=0,sd=0;
+    for(const c of S.choosers){const k=S.picks[c],t=S.tags[k],p=P(c),hit=S.traps.includes(k);
+      if(hit){const lost=p.pt;p.pt=0;p.x++;p.cups++;if(p.x>=S.outN){p.out=true;p.outR=S.round;}if(S.steal&&!st.out)steal+=Math.ceil(lost/2);}
+      else{p.pt+=t.v;if(S.setDrink&&t.v>=S.tagsN-2)sd++;}
+      items.push({c,v:t.v,hit});}
+    const hits=items.filter(i=>i.hit).length;
+    const as=S.allSafe&&!hits?1:0;
+    st.pt+=steal;st.cups+=sd+as;st.trapHits=(st.trapHits||0)+hits;
+    S.result={items,steal,sd:sd+as};S.log.push({r:S.round,s:S.setter,trap:S.traps.map(k=>S.tags[k].v).sort((a,b)=>b-a),items,hits,sd:sd+as});
+    S.phase="result";checkEnd();S.busy=false;saveState();render();
+    if(hits){sfx("hit");buzz([150,80,300]);}else{sfx("safe");buzz(40);}
+    const hn=items.filter(i=>i.hit).map(i=>P(i.c).n).join("・");
+    lantern(hits?{c:"var(--red)",t:"罰杯！",s:`${hn}さんが1杯＆点数リセット`}:{c:"var(--safe)",t:"全員セーフ",s:sd+as?`仕掛け役の${st.n}さんが${sd+as}杯`:"仕掛け役の負け！"});
+    if(S.end)setTimeout(()=>{sfx("win");lantern(null);render();},1800);
+  },1300);
+}
+function lantern(o){const el=$("lantern");if(!o){el.classList.remove("show");el.innerHTML="";return;}
+  el.innerHTML=`<div style="--c:${o.c}"><b></b><small></small></div>`;el.querySelector("b").textContent=o.t;el.querySelector("small").textContent=o.s;
+  el.classList.remove("show");void el.offsetWidth;el.classList.add("show");}
+function topOf(ids){const top=Math.max(...ids.map(i=>P(i).pt));return ids.filter(i=>P(i).pt===top);}
+function checkEnd(){
+  const al=alive(),outNow=S.players.filter(p=>p.out);
+  if(outNow.length){S.end={w:topOf(al),why:`${outNow.map(p=>p.n).join("・")}さんが脱落したので終了`};return;}
+  const reached=al.filter(i=>P(i).pt>=S.goal);
+  if(reached.length&&S.instant){S.end={w:topOf(reached),why:`${S.goal}点に到達`};return;}
+  if(reached.length&&S.reach==null)S.reach=topOf(reached)[0];
+  if(S.reach!=null&&S.round%N()===0){S.end={w:topOf(al),why:`${S.goal}点到達の周が終了`};return;}
+  if(S.round>=S.maxR)S.end={w:topOf(al),why:`全${S.maxR}ラウンド終了`};
+}
+function nextRound(){sfx("tap");lantern(null);S.notice="";const back=[];
+  for(const c of S.choosers){const k=S.picks[c];
+    if(S.mode==="shared")S.tags[k].used=true;
+    else if(S.mode==="personal"){const p=P(c);if(!p.used.includes(k))p.used.push(k);}}
+  if(back.length)S.notice=`${back.join("・")}さんの数字が全部戻りました`;
+  S.round++;setupRound();saveState();render();coverSet();}
+function ranking(){
+  const al=S.players.map((p,i)=>i).filter(i=>!P(i).out).sort((a,b)=>P(b).pt-P(a).pt);
+  const ot=S.players.map((p,i)=>i).filter(i=>P(i).out).sort((a,b)=>(P(b).outR||0)-(P(a).outR||0));
+  const rows=[];let prev=null,rank=0;
+  al.forEach((i,k)=>{if(P(i).pt!==prev){rank=k+1;prev=P(i).pt;}rows.push({i,rank});});
+  let prevR=null;ot.forEach((i,k)=>{const key=P(i).outR||0;if(key!==prevR){rank=al.length+k+1;prevR=key;}rows.push({i,rank});});
+  const lastRank=rows.length?rows[rows.length-1].rank:0;
+  const bottom=rows.filter(r=>r.rank===lastRank).map(r=>r.i).filter(i=>!S.end.w.includes(i));
+  return{rows,bottom};
+}
+function endHTML(){
+  const w=S.end.w,names=w.map(i=>esc(P(i).n)).join("・"),{rows,bottom}=ranking();
+  const topTH=Math.max(0,...S.players.map(p=>p.trapHits||0)),best=S.bestBonus!==false&&topTH>0?S.players.map((p,i)=>i).filter(i=>(P(i).trapHits||0)===topTH):[];
+  if(!S.endPaid){S.endPaid=true;best.forEach(i=>{P(i).cups=Math.max(0,P(i).cups-1);P(i).best=true;});bottom.forEach(i=>{P(i).cups++;P(i).last=true;});if(S.losers)S.players.forEach((p,i)=>{if(!w.includes(i)&&!bottom.includes(i))p.cups++;});saveState();}
+  const bn=bottom.map(i=>esc(P(i).n)).join("・");
+  return `${S.result?resultHTML():""}<div class="panel winner"><span class="muted">${S.end.why}</span><b>${names}${w.length>1?" 引き分け":" の勝ち"}</b>${bottom.length?`<p style="margin:8px 0 0;font-weight:900;color:var(--red)">最下位の${bn}さんは罰杯！</p>`:""}${best.length?`<p style="margin:6px 0 0;font-weight:900">仕掛けで一番多く罰杯にした${best.map(i=>esc(P(i).n)).join("・")}さん（${topTH}人）は杯数−1</p>`:""}${S.losers?`<p class="muted" style="margin:6px 0 0">勝者以外は1杯！</p>`:""}</div>
+   <div class="panel" style="text-align:left;overflow-x:auto"><h2>最終ランキング</h2><table class="rank"><thead><tr><th>順位</th><th>名前</th><th>得点</th><th>ハズレ</th><th>仕掛け的中</th><th>杯数</th></tr></thead><tbody>
+   ${rows.map(({i,rank})=>`<tr class="${w.includes(i)?"win":""}${bottom.includes(i)?" last":""}"><td>${rank}位</td><td>${nameHTML(i)}${P(i).out?"（脱落）":""}${w.includes(i)?' <span class="badge2 w">勝ち</span>':""}${bottom.includes(i)?' <span class="badge2 l">罰杯</span>':""}${best.includes(i)?' <span class="badge2 k">−1杯</span>':""}</td><td>${P(i).pt}</td><td>${P(i).x}</td><td>${P(i).trapHits||0}人</td><td>${P(i).cups}</td></tr>`).join("")}</tbody></table></div>
+   <div class="row" style="justify-content:center"><button class="btn red" type="button" id="again">同じメンバーでもう一度</button><button class="btn" type="button" id="toSetup">設定に戻る</button></div>`;
+}
+function quit(){S=null;save("bappai-state",null);$("cover").hidden=true;lantern(null);show();}
+let quitArmed=false,quitT=null;
+$("quit").onclick=()=>{sfx("tap");if(S&&!S.end&&!quitArmed){quitArmed=true;$("quit").textContent="本当に終了する？（もう一度押す）";clearTimeout(quitT);quitT=setTimeout(()=>{quitArmed=false;$("quit").textContent="設定に戻る";},3500);return;}
+  quitArmed=false;clearTimeout(quitT);$("quit").textContent="設定に戻る";quit();};
+$("start").onclick=()=>{sfx("tap");newGame();};
+if(S&&S.v!==8){S=null;save("bappai-state",null);}
+if(S&&S.busy){S.busy=false;}
+if(S&&!S.tagsN)S.tagsN=12;
+show();
+}
+
+</script>
+</body>
+</html>
