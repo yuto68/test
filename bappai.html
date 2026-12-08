@@ -23,7 +23,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:820px;margin:0 auto;padding-block:16px 56px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-h1{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400;font-size:clamp(34px,8vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400;font-size:clamp(26px,7.2vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;white-space:nowrap}
 h1 span{color:var(--red)}
 h2{font-size:20px;margin:0 0 10px;font-weight:900}
 h3{font-size:15px;margin:14px 0 6px;font-weight:900}
@@ -187,6 +187,46 @@ table.rank tr.last td{background:color-mix(in srgb,var(--red) 10%,transparent)}
 .you{font-size:11px;font-weight:900;color:var(--bg);background:var(--ink);border-radius:999px;padding:0 6px;margin-left:4px;vertical-align:1px}
 .wait{margin:0;text-align:center;font-weight:900;font-size:16px;padding:14px;border-radius:14px;background:var(--panel)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;z-index:30;max-width:calc(100vw - 32px)}
+/* FRCSS */
+.frwrap{display:flex;gap:8px;align-items:center;flex:none}
+.frbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;white-space:nowrap}
+.frn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--safe,#1E7F45);color:#fff;font-size:12px;font-weight:900}
+html.frlock,html.frlock body{overflow:hidden}
+.frsheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(24px + env(safe-area-inset-bottom,0px))}
+.frsheet[hidden]{display:none}
+.frbox{width:100%;max-width:520px;background:var(--bg,#fff);color:var(--ink,#000);border-radius:18px;padding:16px 16px 8px;font-size:15px;line-height:1.55}
+.frhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.frhead h2{margin:0;font-size:22px;font-weight:900}
+.frsec{padding:12px 0;border-top:1px solid var(--line,#ddd)}
+.frhead+.frsec{border-top:0}
+.frlab{display:block;font-size:13px;font-weight:700;color:var(--muted,#555);margin-bottom:4px}
+.frin{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--bg,#fff);color:var(--ink,#000);width:100%;max-width:16em}
+.frcodein{width:7.5em;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.frrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.frme{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.frme>div:first-child{flex:1 1 14em}
+.frcode{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:36px;line-height:1.1;letter-spacing:.1em;color:var(--red,#C8261C)}
+.frqr{background:#fff;padding:6px;border-radius:10px;width:132px;height:132px;flex:none}
+.frqr img,.frqr canvas{display:block;width:120px;height:120px}
+.frmuted{color:var(--muted,#555);font-size:13px;margin:6px 0 0}
+.frmsg{margin:6px 0 0;color:var(--red,#C8261C);font-weight:700;font-size:14px}
+.frmsg:empty{display:none}
+.fritem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line,#ddd)}
+.fritem:first-child{border-top:0}
+.frinfo{min-width:0;display:flex;flex-direction:column}
+.frinfo b{font-size:16px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frst{font-size:13px;font-weight:700;color:var(--muted,#555)}
+.frrec{font-size:12px;color:var(--muted,#555)}
+.frdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#999;margin-right:6px;vertical-align:1px}
+.frdot.on{background:var(--safe,#1E7F45)}
+.fract{display:flex;gap:6px;flex:none}
+.frgo{background:var(--safe,#1E7F45)!important;border-color:var(--safe,#1E7F45)!important;color:#fff!important}
+.frgo:disabled{opacity:.35}
+.frtoast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;z-index:60;max-width:calc(100vw - 32px)}
+.frinv{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:55;display:flex;justify-content:center}
+.frinv>div{background:#000;color:#fff;border-radius:16px;padding:14px 16px;max-width:480px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.frinv b{display:block;font-size:16px;margin-bottom:10px;line-height:1.5}
+.frinv .btn:not(.frgo){background:#fff;color:#000;border-color:#fff}
 
 @media (max-width:560px){.tags{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wall{padding:20px 10px 12px}}
 @media (prefers-reduced-motion:reduce){.tag,.lantern div,.tag.hit{animation:none;transition:none}}
@@ -298,7 +338,7 @@ function createNet(o){
         mb={id,n,on:true};N.members.push(mb);o.joined&&o.joined();
       }else if(!o.started())mb.n=n;
       const old=conns.get(id);if(old&&old!==cn){try{old.close();}catch(e){}}
-      conns.set(id,cn);cn.nid=id;mb.on=true;mb.t=Date.now();persist();o.onChange();sendTo(id);return;}
+      mb.f=String(m.f||"").slice(0,6);conns.set(id,cn);cn.nid=id;mb.on=true;mb.t=Date.now();persist();o.onChange();sendTo(id);return;}
     const id=cn.nid;if(!id)return;
     const mb=N.members.find(x=>x.id===id);
     if(!mb){try{cn.send({t:"no",why:"部屋から外されました"});}catch(e){}return;}
@@ -336,7 +376,7 @@ function createNet(o){
     if(hc){const old=hc;hc=null;try{old.close();}catch(e){}}
     last=Date.now();
     const c=p.connect(o.prefix+N.room,{reliable:true});hc=c;
-    c.on("open",()=>{if(c!==hc)return;last=Date.now();c.send({t:"hi",id:nid,n:N.name});});
+    c.on("open",()=>{if(c!==hc)return;last=Date.now();c.send({t:"hi",id:nid,n:N.name,f:(window.FR&&window.FR.id)||""});});
     c.on("data",m=>{if(c!==hc||!m)return;last=Date.now();
       if(m.t==="st"){setStatus("ok");o.onState(m);}
       else if(m.t==="fx")o.onFx(m);
@@ -411,6 +451,180 @@ function netPanel(N,el,o){
     qr();
   }
   return {render,reset:()=>{sig="";}};
+}
+/* FRIENDS: shared friend list + presence + invites for マキシ殺し・罰杯ナンバー・地雷カウント (same site, shared storage) */
+function createFriends(o){
+  const GAMES={maxi:{t:"マキシ殺し",u:""},bappai:{t:"罰杯ナンバー",u:"bappai.html"},jirai:{t:"地雷カウント",u:"jirai.html"}};
+  const ld=(k,d)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}};
+  const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const CH="ACDEFHJKMNPRTWXY34679";
+  let fid=ld("fr-id",null);if(!fid){fid=Array.from({length:6},()=>CH[Math.floor(Math.random()*CH.length)]).join("");sv("fr-id",fid);}
+  const PFX="yuto68-u-";
+  const F={id:fid};
+  let list=ld("fr-list",[]);if(!Array.isArray(list))list=[];
+  const saveList=()=>sv("fr-list",list);
+  const reload=()=>{const l=ld("fr-list",[]);if(Array.isArray(l))list=l;};
+  F.name=()=>ld("fr-name","")||"";
+  F.setName=n=>sv("fr-name",String(n||"").trim().slice(0,10));
+  const find=f=>list.find(x=>x.f===f);
+  const st=new Map();      // f -> {on,g,t}
+  const conns=new Map();   // f -> conn
+  const pending=new Map(); // f -> {add:true,cb}
+  let peer=null,started=false,pollT=null,libP=null,open=false;
+  const dir=location.pathname.replace(/[^/]*$/,"");
+  const urlOf=g=>location.origin+dir+GAMES[g].u+location.search;
+  function lib(){if(window.Peer)return Promise.resolve();if(libP)return libP;
+    libP=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";s.onload=()=>res();s.onerror=()=>{libP=null;s.remove();rej(new Error("lib"));};document.head.appendChild(s);});return libP;}
+  function popts(){let q;try{q=new URLSearchParams(location.search);}catch(e){q=new URLSearchParams();}
+    const h=q.get("peerhost");return h?{host:h,port:+q.get("peerport")||9000,path:"/",secure:false,debug:0}:{debug:0};}
+  function toast(t){const d=document.createElement("div");d.className="frtoast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3600);}
+  F.toast=toast;
+  F.waitFor=(fn,ms)=>new Promise((res,rej)=>{const t0=Date.now();const k=()=>{let v;try{v=fn();}catch(e){}if(v)return res(v);if(Date.now()-t0>ms)return rej("部屋の準備に時間がかかっています。電波を確認してください");setTimeout(k,250);};k();});
+  /* ---------- presence ---------- */
+  async function start(){
+    if(started)return;started=true;
+    if(typeof RTCPeerConnection==="undefined"){started=false;return;}
+    try{await lib();}catch(e){started=false;setTimeout(()=>{if(list.length)start();},15000);return;}
+    mkPeer(PFX+fid);
+  }
+  function mkPeer(id){
+    if(peer){try{peer.destroy();}catch(e){}}
+    const p=id?new Peer(id,popts()):new Peer(popts());peer=p;open=false;
+    p.on("open",()=>{if(peer!==p)return;open=true;poll();});
+    p.on("connection",c=>{c.on("data",m=>onData(c,m));c.on("close",()=>closed(c));c.on("error",()=>{});});
+    p.on("disconnected",()=>{if(peer===p&&!p.destroyed)setTimeout(()=>{try{p.reconnect();}catch(e){}},2000);});
+    p.on("error",e=>{if(peer!==p)return;
+      if(e.type==="peer-unavailable"){const m=/yuto68-u-([A-Z0-9]{6})/.exec(String(e.message||""));if(m){const f=m[1];setOn(f,false);const pd=pending.get(f);if(pd){pending.delete(f);pd.cb&&pd.cb(false);}}}
+      else if(e.type==="unavailable-id"){mkPeer(null);setTimeout(()=>{if(peer===p||!open)return;},0);}
+      else if(["network","server-error","socket-error","socket-closed"].includes(e.type)){open=false;setTimeout(()=>{if(peer===p){try{p.destroyed?mkPeer(PFX+fid):p.reconnect();}catch(x){mkPeer(PFX+fid);}}},5000);}});
+  }
+  function hello(add){return{t:"hi",f:fid,n:F.name()||"名前なし",g:o.game,add:!!add};}
+  function dial(f,add){
+    if(!peer||!open)return false;
+    const c=peer.connect(PFX+f,{reliable:true});
+    c.on("open",()=>{try{c.send(hello(add));}catch(e){}});
+    c.on("data",m=>onData(c,m));c.on("close",()=>closed(c));c.on("error",()=>{});
+    return true;
+  }
+  function setOn(f,on,g){const s=st.get(f)||{};const ch=s.on!==on||(g&&s.g!==g);s.on=on;if(g)s.g=g;s.t=Date.now();st.set(f,s);if(ch)paint();}
+  function closed(c){if(c.ff&&conns.get(c.ff)===c){conns.delete(c.ff);setOn(c.ff,false);}}
+  function onData(c,m){
+    if(!m||typeof m!=="object")return;
+    const f=String(m.f||c.ff||"").slice(0,6);if(!/^[A-Z0-9]{6}$/.test(f)||f===fid)return;
+    if(m.t==="hi"){
+      reload();let fr=find(f);
+      const pd=pending.get(f);
+      if(!fr&&(m.add||pd)){fr={f,n:String(m.n||"").slice(0,10)||"フレンド",rec:{},t:Date.now()};list.push(fr);saveList();toast(`${fr.n}さんとフレンドになりました`);}
+      if(!fr){try{c.close();}catch(e){}return;}
+      fr.n=String(m.n||fr.n).slice(0,10);saveList();
+      c.ff=f;conns.set(f,c);setOn(f,true,m.g);
+      if(!c.greeted){c.greeted=true;if(!m.re)try{c.send(Object.assign(hello(false),{re:true}));}catch(e){}}
+      if(pd){pending.delete(f);pd.cb&&pd.cb(true);}
+      paint();return;}
+    if(!find(f))return;
+    const s=st.get(f);if(s){s.t=Date.now();}
+    if(m.t==="pg"){if(m.g)setOn(f,true,m.g);}
+    else if(m.t==="inv")invited(f,m);
+    else if(m.t==="no")toast(`${find(f).n}さんは今は参加できないようです`);
+    else if(m.t==="ok")toast(`${find(f).n}さんが参加します`);
+  }
+  function poll(){
+    clearTimeout(pollT);pollT=setTimeout(poll,25000);
+    if(!open)return;reload();
+    for(const fr of list){const c=conns.get(fr.f);if(c&&c.open){try{c.send({t:"pg",f:fid,g:o.game});}catch(e){}continue;}dial(fr.f,false);}
+    const now=Date.now();for(const[f,s]of st){if(s.on&&now-(s.t||0)>60000)setOn(f,false);}
+  }
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&started){if(peer&&peer.disconnected){try{peer.reconnect();}catch(e){}}poll();}});
+  /* ---------- invites ---------- */
+  async function invite(f){
+    const fr=find(f),c=conns.get(f);if(!fr)return;
+    if(!c||!c.open){toast(`${fr.n}さんはオフラインです`);return;}
+    let code;try{code=await o.room();}catch(e){toast(typeof e==="string"?e:"招待できませんでした");return;}
+    try{c.send({t:"inv",f:fid,g:o.game,r:String(code),n:F.name()});F.close();toast(`${fr.n}さんを招待しました。参加を待っています`);}catch(e){toast("送れませんでした");}
+  }
+  function invited(f,m){
+    const g=GAMES[m.g]?m.g:null,r=String(m.r||"").toUpperCase();if(!g||!/^[A-Z0-9]{4}$/.test(r))return;
+    const fr=find(f),box=document.createElement("div");box.className="frinv";box.setAttribute("role","dialog");box.setAttribute("aria-label","招待");
+    box.innerHTML=`<div><b>${esc(fr.n)}さんから「${GAMES[g].t}」に招待されました</b><div class="frrow"><button class="btn frgo" type="button">参加する</button><button class="btn" type="button">あとで</button></div></div>`;
+    document.body.appendChild(box);
+    const [go,no]=box.querySelectorAll("button");
+    const reply=t=>{const c=conns.get(f);try{c&&c.open&&c.send({t,f:fid});}catch(e){}};
+    no.onclick=()=>{reply("no");box.remove();};
+    go.onclick=()=>{box.remove();if(!F.name()){F.open(true);toast("先に名前を入れてください");return;}reply("ok");
+      if(g===o.game)o.join(r);else location.href=urlOf(g)+"#j-"+r;};
+    setTimeout(()=>{if(box.isConnected)box.remove();},60000);
+  }
+  /* ---------- records ---------- */
+  F.record=(g,fs,res)=>{reload();let ch=false;for(const f of fs){const fr=find(f);if(!fr)continue;fr.rec=fr.rec||{};const r=fr.rec[g]=fr.rec[g]||{n:0,w:0,l:0,d:0};r.n++;if(res==="w")r.w++;else if(res==="l")r.l++;else if(res==="d")r.d++;ch=true;}if(ch){saveList();paint();}};
+  const recText=fr=>{const r=fr.rec||{},out=[];
+    if(r.maxi)out.push(`マキシ殺し ${r.maxi.w}勝${r.maxi.l}敗${r.maxi.d?r.maxi.d+"分":""}`);
+    if(r.bappai)out.push(`罰杯ナンバー ${r.bappai.n}回（勝ち${r.bappai.w}）`);
+    if(r.jirai)out.push(`地雷カウント ${r.jirai.n}回（最少杯${r.jirai.w}）`);
+    return out.length?out.join("・"):"まだ一緒に遊んでいません";};
+  /* ---------- UI ---------- */
+  let sheet=null,btn=null,qrDone=false;
+  F.mount=anchor=>{const w=document.createElement("div");w.className="frwrap";anchor.parentNode.insertBefore(w,anchor);
+    btn=document.createElement("button");btn.type="button";btn.className="btn small frbtn";btn.onclick=()=>F.open();w.append(btn,anchor);paint();};
+  function onlineN(){return list.filter(fr=>(st.get(fr.f)||{}).on).length;}
+  function paintBtn(){if(!btn)return;const n=onlineN();btn.innerHTML=`フレンド${n?`<span class="frn">${n}</span>`:""}`;btn.setAttribute("aria-label",n?`フレンド（${n}人オンライン）`:"フレンド");}
+  function paint(){paintBtn();if(sheet&&!sheet.hidden)renderList();}
+  F.open=focusName=>{
+    if(!sheet){sheet=document.createElement("div");sheet.className="frsheet";sheet.hidden=true;sheet.setAttribute("role","dialog");sheet.setAttribute("aria-label","フレンド");document.body.appendChild(sheet);
+      sheet.addEventListener("click",e=>{if(e.target===sheet)F.close();});}
+    reload();
+    sheet.innerHTML=`<div class="frbox"><div class="frhead"><h2>フレンド</h2><button class="btn small" type="button" id="frClose">閉じる</button></div>
+      <div class="frsec"><label class="frlab" for="frName">あなたの名前</label><input id="frName" class="frin" maxlength="10" autocomplete="nickname" value="${esc(F.name())}"></div>
+      <div class="frsec frme"><div><span class="frlab">あなたのフレンドコード</span><b class="frcode">${fid}</b>
+        <p class="frmuted">相手にQRを読んでもらうか、このコードを入れてもらうとフレンドになれます。お互いにアプリを開いているときだけ追加できます。</p></div><div class="frqr" id="frQR"></div></div>
+      <div class="frsec"><span class="frlab">フレンドを追加</span><div class="frrow"><input id="frAdd" class="frin frcodein" maxlength="6" placeholder="コード" aria-label="相手のフレンドコード" autocapitalize="characters" autocomplete="off"><button class="btn" type="button" id="frAddBtn">追加</button></div><p class="frmsg" id="frMsg" role="status"></p></div>
+      <div class="frsec"><span class="frlab">フレンド一覧</span><div id="frList"></div>
+      <p class="frmuted">招待を押すと部屋を作って相手に知らせます。相手もいずれかのゲームを開いている必要があります。</p></div></div>`;
+    sheet.hidden=false;document.documentElement.classList.add("frlock");
+    const nm=sheet.querySelector("#frName");nm.oninput=()=>F.setName(nm.value);
+    sheet.querySelector("#frClose").onclick=F.close;
+    const ai=sheet.querySelector("#frAdd");ai.oninput=()=>{ai.value=ai.value.toUpperCase();};
+    sheet.querySelector("#frAddBtn").onclick=()=>F.add(ai.value.trim().toUpperCase());
+    renderList();qr();start();
+    if(focusName)nm.focus();
+  };
+  F.close=()=>{if(sheet)sheet.hidden=true;document.documentElement.classList.remove("frlock");};
+  function msg(t){const m=sheet&&sheet.querySelector("#frMsg");if(m)m.textContent=t;else toast(t);}
+  F.add=async c=>{
+    if(!F.name()){msg("先にあなたの名前を入れてください");const n=sheet&&sheet.querySelector("#frName");n&&n.focus();return;}
+    if(!/^[A-Z0-9]{6}$/.test(c)){msg("6文字のフレンドコードを入れてください");return;}
+    if(c===fid){msg("自分のコードです");return;}
+    if(find(c)){msg("すでにフレンドです");return;}
+    msg("相手を探しています…");await start();
+    try{await F.waitFor(()=>open,15000);}catch(e){msg("通信の準備ができませんでした。電波を確認してください");return;}
+    pending.set(c,{add:true,cb:ok=>{msg(ok?"":"相手が見つかりません。相手もアプリを開いているか確認してください");if(ok){const a=sheet&&sheet.querySelector("#frAdd");if(a)a.value="";}}});
+    dial(c,true);
+    setTimeout(()=>{const pd=pending.get(c);if(pd){pending.delete(c);pd.cb(false);}},12000);
+  };
+  function renderList(){const el=sheet&&sheet.querySelector("#frList");if(!el)return;
+    if(!list.length){el.innerHTML=`<p class="frmuted" style="margin:4px 0 8px">まだフレンドがいません。</p>`;paintBtn();return;}
+    const sorted=list.slice().sort((a,b)=>((st.get(b.f)||{}).on?1:0)-((st.get(a.f)||{}).on?1:0));
+    el.innerHTML=sorted.map(fr=>{const s=st.get(fr.f)||{};const on=!!s.on;
+      return `<div class="fritem"><div class="frinfo"><b><i class="frdot ${on?"on":""}"></i>${esc(fr.n)}</b><span class="frst">${on?`オンライン${s.g&&GAMES[s.g]?`・${GAMES[s.g].t}を開いています`:""}`:"オフライン"}</span><span class="frrec">${esc(recText(fr))}</span></div>
+        <div class="fract"><button class="btn small frgo" type="button" data-inv="${fr.f}" ${on?"":"disabled"}>招待</button><button class="btn small" type="button" data-del="${fr.f}">削除</button></div></div>`;}).join("");
+    el.querySelectorAll("[data-inv]").forEach(b=>b.onclick=()=>invite(b.dataset.inv));
+    el.querySelectorAll("[data-del]").forEach(b=>{let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent="本当に削除";setTimeout(()=>{armed=false;b.textContent="削除";},3000);return;}
+      reload();list=list.filter(x=>x.f!==b.dataset.del);saveList();const c=conns.get(b.dataset.del);conns.delete(b.dataset.del);try{c&&c.close();}catch(e){}renderList();};});
+    paintBtn();}
+  function qr(){const box=sheet.querySelector("#frQR");if(!box)return;const text=location.origin+location.pathname+"#f-"+fid;
+    const draw=()=>{box.innerHTML="";try{new QRCode(box,{text,width:120,height:120,correctLevel:QRCode.CorrectLevel.M});}catch(e){box.hidden=true;}};
+    if(window.QRCode)return draw();
+    const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";s.onload=draw;s.onerror=()=>{box.hidden=true;};document.head.appendChild(s);}
+  /* boot: #f-CODE opens the add flow; #j-CODE is handled by each game */
+  F.boot=()=>{
+    const m=/^#f-([A-Z0-9]{6})$/i.exec(location.hash||"");
+    if(m){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+      F.open(!F.name());const c=m[1].toUpperCase();const ai=sheet.querySelector("#frAdd");ai.value=c;
+      if(F.name())F.add(c);else msg("名前を入れてから「追加」を押してください");}
+    if(list.length)start();paintBtn();
+  };
+  window.FR=F;
+  return F;
 }
 
 {
@@ -532,8 +746,8 @@ function setupRound(){
   S.phase=S.online?"trap":"set";TSEL=[];PSEL=null;
 }
 function newGame(){
-  const on=HOST(),roster=on?NET.members.map(m=>({n:m.n,id:m.id})):conf.names.map((n,i)=>({n:n.trim()||`${i+1}人目`}));
-  S={v:8,online:on,players:roster.map((r,i)=>({n:r.n,id:r.id,c:COLORS[i%COLORS.length],pt:0,x:0,cups:0,out:false,used:[]})),mode:conf.mode||"personal",trapN:Math.min(conf.traps||1,conf.tags-1),notice:"",goal:conf.goal,outN:conf.out,losers:conf.losers,
+  const on=HOST(),roster=on?NET.members.map(m=>({n:m.n,id:m.id,f:m.f||(m.id===NET.me?FR.id:"")})):conf.names.map((n,i)=>({n:n.trim()||`${i+1}人目`}));
+  S={v:8,online:on,players:roster.map((r,i)=>({n:r.n,id:r.id,f:r.f,c:COLORS[i%COLORS.length],pt:0,x:0,cups:0,out:false,used:[]})),mode:conf.mode||"personal",trapN:Math.min(conf.traps||1,conf.tags-1),notice:"",goal:conf.goal,outN:conf.out,losers:conf.losers,
     laps:conf.laps,steal:conf.steal,setDrink:false,allSafe:!!conf.allSafe,bestBonus:conf.best!==false,instant:!!conf.instant,reach:null,tagsN:conf.tags,tags:[],round:1,log:[],end:null};
   S.maxR=plannedRounds(N(),S.laps,S.tagsN,S.trapN,S.mode);S.tags=freshTags();setupRound();saveState();show();
 }
@@ -651,7 +865,7 @@ function judge(){sfx("tap");S.busy=true;saveState();render();fxAll({s:"drum"});
     const as=S.allSafe&&!hits?1:0;
     st.pt+=steal;st.cups+=sd+as;st.trapHits=(st.trapHits||0)+hits;
     S.result={items,steal,sd:sd+as};S.log.push({r:S.round,s:S.setter,trap:S.traps.map(k=>S.tags[k].v).sort((a,b)=>b-a),items,hits,sd:sd+as});
-    S.phase="result";checkEnd();if(S.end)payEnd();S.busy=false;saveState();render();
+    S.phase="result";checkEnd();if(S.end){payEnd();if(HOST())recEnd();}S.busy=false;saveState();render();
     const hn=items.filter(i=>i.hit).map(i=>P(i.c).n).join("・");
     fxAll(Object.assign(hits?{s:"hit",b:[150,80,300]}:{s:"safe",b:40},{l:hits?{c:"var(--red)",t:"罰杯！",s:`${hn}さんが1杯＆点数リセット`}:{c:"var(--safe)",t:"全員セーフ",s:sd+as?`仕掛け役の${st.n}さんが${sd+as}杯`:"仕掛け役の負け！"}}));
     if(S.end)setTimeout(()=>{fxAll({s:"win",l:null});render();},1800);
@@ -707,7 +921,7 @@ $("quit").onclick=()=>{sfx("tap");if(S&&(!S.end||GUEST())&&!quitArmed){quitArmed
 $("start").onclick=()=>{sfx("tap");if(HOST()&&NET.members.length<2)return;newGame();};
 function lobby(){return{room:NET.room,members:NET.members.map(m=>({id:m.id,n:m.n,on:m.on!==false})),
   conf:{n:pn(),tags:conf.tags,traps:conf.traps,goal:conf.goal,laps:conf.laps,out:conf.out,mode:conf.mode,instant:!!conf.instant,best:conf.best!==false,steal:!!conf.steal,allSafe:!!conf.allSafe,losers:!!conf.losers,online:true}};}
-function guestState(m){const prev=S;S=m.S||null;L=m.L||null;
+function guestState(m){const prev=S;S=m.S||null;L=m.L||null;if(prev&&S&&!prev.end&&S.end)recEnd();
   if(S&&(!prev||prev.round!==S.round||prev.phase!==S.phase||!!prev.end!==!!S.end)){TSEL=[];PSEL=null;}
   if(!!prev!==!!S||(prev&&S&&prev.end&&!S.end))show();else if(S)render();else renderSetup();}
 NET=createNet({prefix:"yuto68-bappai-",key:"bappai",
@@ -719,19 +933,28 @@ NET=createNet({prefix:"yuto68-bappai-",key:"bappai",
   onKicked:w=>{S=null;L=null;show();toast(w);}});
 const netUI=netPanel(NET,$("netPanel"),{mode:()=>conf.net==="online"?"online":"local",
   setMode:v=>{sfx("tap");conf.net=v;saveConf();renderSetup();},
-  getName:()=>conf.myName||"",setName:v=>{conf.myName=v;saveConf();},pendingCode:()=>pendingCode,
-  create:n=>{sfx("tap");conf.myName=n;S=null;save("bappai-state",null);NET.host(n);applyRec();saveConf();renderSetup();},
-  join:(c,n)=>{sfx("tap");conf.myName=n;saveConf();S=null;L=null;NET.join(c,n);renderSetup();},
+  getName:()=>conf.myName||FR.name(),setName:v=>{conf.myName=v;saveConf();},pendingCode:()=>pendingCode,
+  create:n=>{sfx("tap");conf.myName=n;if(!FR.name())FR.setName(n);S=null;save("bappai-state",null);NET.host(n);applyRec();saveConf();renderSetup();},
+  join:(c,n)=>{sfx("tap");conf.myName=n;if(!FR.name())FR.setName(n);saveConf();S=null;L=null;NET.join(c,n);renderSetup();},
   close:()=>{NET.leave();S=null;save("bappai-state",null);show();},
   leave:()=>{NET.leave();S=null;L=null;show();},msg:toast});
+function recEnd(){if(!S||!S.online||!S.end)return;const me=myI();if(me<0)return;const fs=S.players.filter((p,i)=>i!==me&&p.f).map(p=>p.f);if(!fs.length)return;FR.record("bappai",fs,S.end.w.includes(me)?"w":"l");}
+const myName=()=>conf.myName||FR.name()||"ゲスト";
+function frJoin(r){if(HOST()){toast("部屋を作っている間は参加できません。部屋を閉じてからもう一度");return;}if(GUEST())NET.leave(true);conf.net="online";saveConf();S=null;L=null;NET.join(r,myName());FR.close();show();}
+function frRoom(){if(GUEST())return Promise.reject("ほかの部屋に参加中です。部屋を出てから招待してください");
+  if(HOST()){if(S)return Promise.reject("ゲーム中は招待できません。ロビーに戻ってから招待してください");return FR.waitFor(()=>NET.status==="ok"&&NET.room,15000);}
+  conf.net="online";const n=myName();conf.myName=n;S=null;save("bappai-state",null);NET.host(n);applyRec();saveConf();show();return FR.waitFor(()=>NET.status==="ok"&&NET.room,15000);}
+createFriends({game:"bappai",room:frRoom,join:frJoin}).mount($("snd"));
 if(S&&S.v!==8){S=null;save("bappai-state",null);}
 if(S&&S.busy){S.busy=false;}
 if(S&&!S.tagsN)S.tagsN=12;
 if(S&&S.end&&!S.endPaid){payEnd();saveState();}
-{const hm=/^#r-([A-Za-z0-9]{4})$/.exec(location.hash||"");
- if(NET.restore()){conf.net="online";if(GUEST())S=null;}
+{const hm=/^#r-([A-Za-z0-9]{4})$/.exec(location.hash||""),jm=/^#j-([A-Za-z0-9]{4})$/.exec(location.hash||"");
+ if(jm)try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+ if(NET.restore()){conf.net="online";if(GUEST())S=null;if(jm&&!HOST()&&NET.room!==jm[1].toUpperCase())frJoin(jm[1].toUpperCase());}
+ else if(jm){if(S&&S.online){S=null;save("bappai-state",null);}frJoin(jm[1].toUpperCase());}
  else{if(S&&S.online){S=null;save("bappai-state",null);}if(hm){conf.net="online";pendingCode=hm[1].toUpperCase();}}}
-show();
+show();FR.boot();
 }
 
 </script>
