@@ -145,6 +145,10 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .result b.lose{color:var(--red)}
 .empty{text-align:center;padding:20px}
 [hidden]{display:none!important}
+.bulkbar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border:2px solid var(--red);border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.bulkbar b{display:block}
+.bulkbar .btn{white-space:nowrap;flex:none}
+.bulkbar .muted{font-size:13px}
 .num label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
 .num input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;max-width:18em}
 .num{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:20px;color:var(--ink)}
@@ -863,7 +867,7 @@ const FAV={P:"強打",Q:"連打",B:"崩し"};
 const itStats=it=>{const a=[];if(it.spd)a.push(`瞬発${it.spd>0?"+":""}${it.spd}`);if(it.pow)a.push(`攻撃+${it.pow}`);if(it.hp)a.push(`体力+${it.hp}`);if(it.crit)a.push(`会心+${it.crit}%`);if(it.fav)a.push(`得意：${FAV[it.fav]}`);return a.join("・")||"補正なし";};
 /* ---------- tabs ---------- */
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;sfx("tap");if(B&&!B.bt.end&&b.dataset.tab!=="battle"){toast("試合中です");return;}go(b.dataset.tab);});
-function go(t){tab=t;D.tab=t;saveD();render();window.scrollTo(0,0);}
+function go(t){if(t!=="roster")bulk=null;tab=t;D.tab=t;saveD();render();window.scrollTo(0,0);}
 function render(){
   $("money").innerHTML=`予算 <b>${D.money}</b>万`;
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
@@ -875,12 +879,30 @@ function cardHTML(c,i,anim,extra){const pw=SF.power(c),cur=!anim&&(D.sel===c.id|
     <div class="row" style="gap:6px">${rarB(c.rar)}<span class="sub">${esc(c.dept)}</span></div>
     <div class="pw"><span>${itTxt(c.item)}</span><b>${pw}</b></div>
     ${extra&&extra.slot?`<span class="flag" style="background:var(--blue)">${extra.slot}</span>`:c.inj?'<span class="flag">ケガ</span>':c.fat>=70?'<span class="flag" style="background:var(--gold)">お疲れ</span>':""}</button>`;}
+let bulk=null;/* まとめて退職：選んだ社員のidのSet */
 function vRoster(){
-  if(!D.roster.length){$("view").innerHTML=`<div class="panel empty"><h2>まだ社員がいません</h2><p class="muted">採用タブで社員を雇いましょう。</p><button class="btn blue" type="button" id="toG">採用へ</button></div>`;$("toG").onclick=()=>go("gacha");return;}
+  if(!D.roster.length){bulk=null;$("view").innerHTML=`<div class="panel empty"><h2>まだ社員がいません</h2><p class="muted">採用タブで社員を雇いましょう。</p><button class="btn blue" type="button" id="toG">採用へ</button></div>`;$("toG").onclick=()=>go("gacha");return;}
   const sorted=D.roster.slice().sort((a,b)=>SF.power(b)-SF.power(a));
-  $("view").innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">社員名簿</h2><span class="muted">${D.roster.length}人／30人まで・右下の数字は戦闘力</span></div>
-    <div class="grid">${sorted.map((c,i)=>cardHTML(c,i)).join("")}</div></div>`;
-  $("view").querySelectorAll(".card").forEach(b=>b.onclick=()=>{sfx("tap");D.sel=b.dataset.id;lastTrain=null;go("train");});}
+  if(bulk)for(const id of [...bulk])if(!byId(id))bulk.delete(id);
+  const picked=bulk?D.roster.filter(c=>bulk.has(c.id)):[],sev=picked.reduce((s,c)=>s+SF.severance(c),0),inTeam=picked.filter(c=>D.team.includes(c.id)).length;
+  $("view").innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">社員名簿</h2>
+      ${bulk?`<button class="btn small" type="button" id="bulkOff">やめる</button>`:`<div class="row" style="gap:8px"><span class="muted">${D.roster.length}人／30人まで</span><button class="btn small" type="button" id="bulkOn">まとめて退職</button></div>`}</div>
+    ${bulk?`<p class="muted" style="margin:0 0 8px;font-weight:700">退職させる社員をタップして選びます。</p>
+      <div class="row" style="gap:6px;margin-bottom:10px">${["N","R","SR"].map(r=>`<button class="btn small" type="button" data-allr="${r}">${r}を全部選ぶ</button>`).join("")}<button class="btn small" type="button" id="bulkClr">選択を解除</button></div>`:""}
+    <div class="grid">${sorted.map((c,i)=>bulk?cardHTML(c,i,false,{on:bulk.has(c.id),slot:bulk.has(c.id)?"✓":""}):cardHTML(c,i)).join("")}</div></div>
+    ${bulk?`<div class="bulkbar"><div><b>${picked.length}人を選択中</b><span class="muted">退職金 合計${sev}万${inTeam?`・チームの${inTeam}人を含む`:""}</span></div><button class="btn red" type="button" id="bulkGo" ${picked.length?"":"disabled"}>退職させる</button></div>`:""}`;
+  $("view").querySelectorAll(".card").forEach(b=>b.onclick=()=>{sfx("tap");const id=b.dataset.id;
+    if(bulk){bulk.has(id)?bulk.delete(id):bulk.add(id);vRoster();return;}
+    D.sel=id;lastTrain=null;go("train");});
+  const on=$("bulkOn");if(on)on.onclick=()=>{sfx("tap");bulk=new Set();vRoster();};
+  const off=$("bulkOff");if(off)off.onclick=()=>{sfx("tap");bulk=null;vRoster();};
+  const clr=$("bulkClr");if(clr)clr.onclick=()=>{sfx("tap");bulk.clear();vRoster();};
+  $("view").querySelectorAll("[data-allr]").forEach(b=>b.onclick=()=>{sfx("tap");D.roster.filter(c=>c.rar===b.dataset.allr).forEach(c=>bulk.add(c.id));vRoster();});
+  const go2=$("bulkGo");if(go2){let armed=false;go2.onclick=()=>{
+    if(!armed){armed=true;go2.textContent=`本当に${picked.length}人を退職させる？`;setTimeout(()=>{armed=false;if(go2.isConnected)go2.textContent="退職させる";},3500);return;}
+    let pay=0;for(const c of picked){pay+=SF.severance(c);D.roster=D.roster.filter(x=>x.id!==c.id);D.team=D.team.filter(id=>id!==c.id);if(c.item!=="fist")D.items[c.item]=(D.items[c.item]||0)+1;}
+    D.money+=pay;if(!byId(D.sel))D.sel=D.roster[0]?D.roster[0].id:null;saveD();sfx("coin");toast(`${picked.length}人が退職しました。退職金 合計${pay}万`);bulk=null;render();};}
+}
 /* ---------- 育成 ---------- */
 function retire(c,why){D.roster=D.roster.filter(x=>x.id!==c.id);D.team=D.team.filter(id=>id!==c.id);
   if(c.item!=="fist")D.items[c.item]=(D.items[c.item]||0)+1;const pay=SF.severance(c);D.money+=pay;
