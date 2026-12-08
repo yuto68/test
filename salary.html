@@ -823,14 +823,14 @@ function sndIcon(){const b=$("snd");b.setAttribute("aria-label",D.sound?"音あ�
 $("snd").onclick=()=>{D.sound=!D.sound;saveD();sndIcon();sfx("tap");};
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200);}
 /* ---------- portraits: Gemini images in img/ if present, otherwise drawn ---------- */
-const IMG={ok:false,dir:"img/",ext:".png",variants:2};
+const IMG={ok:false,dir:"img/",ext:".jpg",n:{m:4,f:0}};/* 女性の画像を足したら f の数を増やす */
 (()=>{const t=new Image();t.onload=()=>{IMG.ok=true;render();};t.src=IMG.dir+"m20_1"+IMG.ext;})();
 function imgPath(c){const a=c.ag!=null?c.ag:SF.age(c);
   if(c.sp&&c.sp!=="human")return `${IMG.dir}${c.sp}_${1+(c.seed%2)}${IMG.ext}`;
-  const dec=Math.min(60,Math.max(20,Math.floor(a/10)*10));return `${IMG.dir}${c.gen==="f"?"f":"m"}${dec}_${1+(c.seed%IMG.variants)}${IMG.ext}`;}
+  const g=c.gen==="f"?"f":"m",dec=Math.min(60,Math.max(20,Math.floor(a/10)*10));return `${IMG.dir}${g}${dec}_${1+(c.seed%IMG.n[g])}${IMG.ext}`;}
 function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function avatar(c,sz){
-  if(!IMG.ok||(c.sp&&c.sp!=="human"))return svgAva(c,sz);
+  if(!IMG.ok||(c.sp&&c.sp!=="human")||!IMG.n[c.gen==="f"?"f":"m"])return svgAva(c,sz);
   return `<span class="avw" style="width:${sz}px;height:${sz}px"><img class="ava" src="${imgPath(c)}" width="${sz}" height="${sz}" alt="${esc(c.name)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">${svgAva(c,sz).replace("<svg ","<svg hidden ")}</span>`;}
 function svgAva(c,sz){
   const r=mul(c.seed),p=a=>a[Math.floor(r()*a.length)],a=c.ag!=null?c.ag:SF.age(c);
@@ -871,7 +871,7 @@ function render(){
 /* ---------- 社員 ---------- */
 function cardHTML(c,i,anim,extra){const pw=SF.power(c),cur=!anim&&(D.sel===c.id||(!D.sel&&i===0));
   return `<button class="card ${c.rar==="UR"?"UR":""} ${anim?"reveal":""}" type="button" data-id="${esc(c.id)}" aria-pressed="${!!extra?extra.on:cur}" style="${anim?`animation-delay:${i*90}ms`:""}">
-    <div class="top">${avatar(c,52)}<div><div class="nm">${esc(c.name)}</div><div class="sub">${esc(SF.title(c))}・${SF.age(c)}歳</div></div></div>
+    <div class="top">${avatar(c,52)}<div><div class="nm">${esc(c.name)}</div><div class="sub">${SF.age(c)}歳・${esc(SF.title(c))}</div></div></div>
     <div class="row" style="gap:6px">${rarB(c.rar)}<span class="sub">${esc(c.dept)}</span></div>
     <div class="pw"><span>${itTxt(c.item)}</span><b>${pw}</b></div>
     ${extra&&extra.slot?`<span class="flag" style="background:var(--blue)">${extra.slot}</span>`:c.inj?'<span class="flag">ケガ</span>':c.fat>=70?'<span class="flag" style="background:var(--gold)">お疲れ</span>':""}</button>`;}
