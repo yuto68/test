@@ -278,7 +278,7 @@ function createNet(o){
       let mb=N.members.find(x=>x.id===id);
       if(!mb){
         if(o.started()){cn.send({t:"no",why:"ゲーム中のため参加できません。今のゲームが終わってロビーに戻ったら入れます。"});setTimeout(()=>{try{cn.close();}catch(e){}},500);return;}
-        if(N.members.length>=11){cn.send({t:"no",why:"満員です（11人まで）"});setTimeout(()=>{try{cn.close();}catch(e){}},500);return;}
+        if(N.members.length>=(o.max||11)){cn.send({t:"no",why:`満員です（${o.max||11}人まで）`});setTimeout(()=>{try{cn.close();}catch(e){}},500);return;}
         mb={id,n,on:true};N.members.push(mb);o.joined&&o.joined();
       }else if(!o.started())mb.n=n;
       const old=conns.get(id);if(old&&old!==cn){try{old.close();}catch(e){}}
@@ -366,15 +366,15 @@ function netPanel(N,el,o){
   function render(){
     const mode=o.mode(),s=[mode,N.role,N.room].join("|");
     if(s===sig){const st=el.querySelector(".netst");if(st){st.textContent=stText();st.classList.toggle("ok",N.status==="ok");}return;}
-    sig=s;let h=`<div class="seg2 netseg" role="group" aria-label="遊ぶ方法"><button type="button" data-m="local" aria-pressed="${mode!=="online"}">スマホ1台を回す</button><button type="button" data-m="online" aria-pressed="${mode==="online"}">みんなのスマホで</button></div>`;
+    sig=s;let h=o.noMode?"":`<div class="seg2 netseg" role="group" aria-label="遊ぶ方法"><button type="button" data-m="local" aria-pressed="${mode!=="online"}">スマホ1台を回す</button><button type="button" data-m="online" aria-pressed="${mode==="online"}">みんなのスマホで</button></div>`;if(o.noMode)h="";
     if(mode!=="online")h+=`<p class="muted" style="margin:8px 0 0">1台のスマホを順番に回して遊びます。</p>`;
-    else if(!N.role)h+=`<p class="muted" style="margin:8px 0 10px">全員が自分のスマホでこのページを開いて遊びます。つながりにくいときは、誰か1人のテザリングに全員つなぐと安定します。</p>
+    else if(!N.role)h+=`<p class="muted" style="margin:8px 0 10px">${o.intro||"全員が自分のスマホでこのページを開いて遊びます。"}つながりにくいときは、誰か1人のテザリングに全員つなぐと安定します。</p>
       <div class="num"><label for="netName">あなたの名前</label><input id="netName" maxlength="10" autocomplete="nickname" value="${esc(o.getName())}"></div>
       <p class="netmsg" id="netMsg" role="status"></p>
       <div class="netjoin"><div class="netcol"><h3>ホストになる</h3><button class="btn red" type="button" id="netCreate">部屋を作る</button></div>
       <div class="netcol"><h3>部屋に入る</h3><div class="row"><input id="netCode" class="codein" maxlength="4" placeholder="コード" aria-label="部屋コード" autocapitalize="characters" autocomplete="off" value="${esc(o.pendingCode()||"")}"><button class="btn" type="button" id="netJoin">入る</button></div></div></div>`;
     else if(N.role==="host")h+=`<div class="room"><div class="roomtxt"><span class="muted">部屋コード</span><b class="code">${esc(N.room)}</b>
-      <p class="muted" style="margin:0 0 8px">ほかの人はQRコードを読み取るか、このページで「みんなのスマホで」→コードを入れて参加。</p>
+      <p class="muted" style="margin:0 0 8px">${o.joinHint||"ほかの人はQRコードを読み取るか、このページで「みんなのスマホで」→コードを入れて参加。"}</p>
       <p class="netlink">${esc(link())}</p>
       <div class="row"><button class="btn small" type="button" id="netCopy">リンクをコピー</button><button class="btn small" type="button" id="netClose">部屋を閉じる</button></div></div>
       <div class="qr" id="netQR" aria-label="参加用QRコード"></div></div><p class="netst" role="status"></p>`;
@@ -398,7 +398,7 @@ function netPanel(N,el,o){
 }
 /* FRIENDS: shared friend list + presence + invites for マキシ殺し・罰杯ナンバー・地雷カウント (same site, shared storage) */
 function createFriends(o){
-  const GAMES={maxi:{t:"マキシ殺し",u:""},bappai:{t:"罰杯ナンバー",u:"bappai.html"},jirai:{t:"地雷カウント",u:"jirai.html"}};
+  const GAMES={maxi:{t:"マキシ殺し",u:""},bappai:{t:"罰杯ナンバー",u:"bappai.html"},jirai:{t:"地雷カウント",u:"jirai.html"},salary:{t:"サラリーファイト",u:"salary.html"}};
   const ld=(k,d)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}};
   const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -505,6 +505,7 @@ function createFriends(o){
     if(r.maxi)out.push(`マキシ殺し ${r.maxi.w}勝${r.maxi.l}敗${r.maxi.d?r.maxi.d+"分":""}`);
     if(r.bappai)out.push(`罰杯ナンバー ${r.bappai.n}回（勝ち${r.bappai.w}）`);
     if(r.jirai)out.push(`地雷カウント ${r.jirai.n}回（最少杯${r.jirai.w}）`);
+    if(r.salary)out.push(`サラリーファイト ${r.salary.w}勝${r.salary.l}敗${r.salary.d?r.salary.d+"分":""}`);
     return out.length?out.join("・"):"まだ一緒に遊んでいません";};
   /* ---------- UI ---------- */
   let sheet=null,btn=null,qrDone=false;
