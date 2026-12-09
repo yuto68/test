@@ -149,6 +149,10 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .bulkbar b{display:block}
 .bulkbar .btn{white-space:nowrap;flex:none}
 .bulkbar .muted{font-size:13px}
+.recbox{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--blue2)}
+.menu button.recm{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.modal{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{width:100%;max-width:520px;background:var(--bg);color:var(--ink);border-radius:18px;padding:16px}
 .num label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
 .num input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;max-width:18em}
 .num{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:20px;color:var(--ink)}
@@ -627,7 +631,7 @@ const PROMO=[0,3,8,15,25,40,60,85,115,150];
 const RAR={N:{p:.60,lo:38,hi:66,tr:0,sev:1},R:{p:.28,lo:48,hi:76,tr:1,sev:3},SR:{p:.095,lo:58,hi:86,tr:1,sev:5},SSR:{p:.022,lo:68,hi:96,tr:2,sev:10},UR:{p:.003,lo:70,hi:100,tr:2,sev:20}};
 const SPECIES={human:{n:"人間"},alien:{n:"宇宙人",tr:"読心",mod:{ref:18,tec:10,pow:-8,sta:-6}},fish:{n:"半魚人",tr:"ぬめり",mod:{sta:16,tgh:10,spd:-6}},tanuki:{n:"化け狸",tr:"化かし",mod:{spd:10,ref:8,pow:-4}}};
 const TRAITS={
- "早熟":"若いうちによく伸びるが、衰えも早い","晩成":"伸びは遅いが、ピークが遅く長い","痛みに鈍い":"各試合の最初に受けるダメージが半分",
+ "早熟":"最初の10回のトレーニングがよく伸びる（あとは伸びにくい）","晩成":"最初は伸びにくいが、20回目以降がよく伸びる","痛みに鈍い":"各試合の最初に受けるダメージが半分",
  "動体視力":"「反撃」が1.3倍","根性":"一度だけ体力1で踏みとどまる","残業耐性":"疲れがたまりにくい","ケガしにくい":"ケガの確率が大きく下がる",
  "怪力":"「崩し」が1.3倍","先手必勝":"最初の攻撃が1.5倍","気合":"必殺ゲージがたまりやすい","器用":"技術の伸びがよい","強運":"会心が出やすい",
  "読心":"守るとき25%で攻撃を完全に見切る（宇宙人）","ぬめり":"「崩し」を70%ですり抜ける（半魚人）","化かし":"受けた攻撃を20%で無かったことにする（化け狸）"};
@@ -638,7 +642,7 @@ const SUR=["佐藤","鈴木","高橋","田中","伊藤","渡辺","山本","中�
 const GM=["健太","大輔","翔太","拓也","誠","浩二","直樹","剛","聡","学","修","隆","亮","大樹","悠斗","蓮","陽介","和也","達也","茂"],GF=["美咲","陽子","由美","真理","恵","彩","千尋","舞","沙織","奈々","京子","優子","香織","瞳","愛","葵"];
 const ALIEN=["ゾルゲ","ピポパ","グリーム","クゥ","ベガ太郎"],FISH=["ギョロ","サバ夫","ウオ美","アジ郎","マンボウ"],TANU=["ポン吉","ぶん福","タヌ蔵","ころ助","ぽん太"];
 const DEPT=["営業部","経理部","総務部","人事部","開発部","広報部"];
-const RETIRE=65;
+const RETIRE=65,TRMAX=30;
 let rng=Math.random;
 const setRng=f=>{rng=f;};
 const R=()=>rng(),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
@@ -653,13 +657,12 @@ function newChar(rar){
   const nt=r.tr+(R()<.15?1:0);
   while(traits.length<nt+(S.tr?1:0)&&traits.length<4){const t=pick(HUMAN_TRAITS);if(!traits.includes(t)&&!(t==="早熟"&&traits.includes("晩成"))&&!(t==="晩成"&&traits.includes("早熟")))traits.push(t);}
   const age=ri(22,34);
-  let peak=ri(30,40);if(traits.includes("早熟"))peak-=5;if(traits.includes("晩成"))peak+=8;peak=Math.max(peak,age+ri(2,4));
   const gen=R()<.5?"m":"f";
   const name=sp==="alien"?pick(ALIEN):sp==="fish"?pick(FISH):sp==="tanuki"?pick(TANU):pick(SUR)+" "+pick(gen==="m"?GM:GF);
   return{id:Date.now().toString(36)+Math.floor(R()*1e6).toString(36),name,rar,sp,gen,dept:pick(DEPT),bg:bg[0],body:body[0],
-    seed:Math.floor(R()*1e9),age0:age,q:0,peak,cap,st,item:"fist",traits,fat:0,inj:0,w:0,l:0};
+    seed:Math.floor(R()*1e9),age0:age,bt:0,tr:0,cap,st,item:"fist",traits,fat:0,inj:0,w:0,l:0};
 }
-const age=c=>c.age0+Math.floor((c.q||0)/4);
+const age=c=>c.age0+(c.bt||0);/* 1戦ごとに1歳 */
 const titleIdx=c=>{let t=0;for(let i=0;i<PROMO.length;i++)if((c.w||0)>=PROMO[i])t=i;return t;};
 const title=c=>TITLES[titleIdx(c)];
 const nextPromo=c=>{const i=titleIdx(c);return i+1<PROMO.length?{t:TITLES[i+1],need:PROMO[i+1]-(c.w||0)}:null;};
@@ -667,7 +670,7 @@ const capRank=v=>v>=95?"S":v>=85?"A":v>=72?"B":v>=58?"C":v>=45?"D":"E";
 const power=c=>{const it=IT(c.item);return Math.round(STATS.reduce((s,[k])=>s+c.st[k],0)+titleIdx(c)*9+it.spd+it.pow+it.hp/2+it.crit/2);};
 const severance=c=>RAR[c.rar].sev+titleIdx(c);
 const salary=c=>1+Math.floor(titleIdx(c)/2);
-/* ---------- training（1回＝3か月） ---------- */
+/* ---------- training（1人30回まで。休むは回数に入らない） ---------- */
 const MENU={
  gym:{n:"筋トレ",g:{pow:1,tgh:.55},f:24},
  run:{n:"ランニング",g:{sta:1,spd:.65},f:24},
@@ -675,8 +678,8 @@ const MENU={
  study:{n:"資格の勉強",g:{tec:.7,ref:.4},f:14},
  rest:{n:"休む",g:{},f:-55},
  nomi:{n:"飲み会",g:{},f:-20}};
-function growth(c){const a=age(c);let m=a<c.peak?1:Math.max(.2,1-(a-c.peak)*.1);
-  if(c.traits.includes("早熟")&&a<c.peak)m*=1.35;if(c.traits.includes("晩成")&&a<c.peak-8)m*=.8;return m;}
+function growth(c){const n=c.tr||0;let m=1;
+  if(c.traits.includes("早熟"))m=n<10?1.5:.8;if(c.traits.includes("晩成"))m=n<10?.8:n>=20?1.5:1;return m;}
 function gains(c,k,times){const M=MENU[k],g=growth(c),out={};
   for(const[s,w]of Object.entries(M.g)){let mul=w*g*(.75+R()*.5)*times;if(s==="tec"&&c.traits.includes("器用"))mul*=1.3;
     const room=Math.max(0,1-c.st[s]/c.cap[s]);let v=Math.round(5.2*Math.pow(room,.8)*mul*(c.fat>70&&times===1?.6:1)*10)/10;
@@ -685,6 +688,7 @@ function gains(c,k,times){const M=MENU[k],g=growth(c),out={};
 function train(c,k){
   const M=MENU[k];if(!M)return{err:"?"};
   if(c.inj>0&&k!=="rest"&&k!=="nomi")return{err:"ケガ中です。休ませてください"};
+  if(k!=="rest"&&(c.tr||0)>=TRMAX)return{err:`トレーニングは1人${TRMAX}回までです`};
   const out={gain:gains(c,k,1),ev:null};
   let f=M.f;if(f>0&&c.traits.includes("残業耐性"))f*=.6;
   c.fat=clamp(Math.round(c.fat+f),0,100);
@@ -695,13 +699,40 @@ function train(c,k){
     else out.ev="いい感じに打ち解けた";}
   if(c.inj>0)c.inj--;
   else if(f>0){let p=Math.max(0,c.fat-50)/100*.6;if(c.traits.includes("ケガしにくい"))p*=.35;
-    if(R()<p){c.inj=ri(1,2);const s=pick(STATS)[0];c.st[s]=Math.max(1,Math.round((c.st[s]-ri(1,3))*10)/10);out.ev=`ケガをした！（${c.inj}期お休み）`;out.injured=true;}}
-  const before=age(c);c.q=(c.q||0)+1;
-  if(age(c)>before){if(age(c)>c.peak){const dec=c.traits.includes("晩成")?.5:c.traits.includes("早熟")?1.3:.8;
-    for(const[s]of STATS)c.st[s]=Math.max(1,Math.round((c.st[s]-dec*(.5+R()*.8))*10)/10);}out.aged=true;}
-  if(age(c)>=RETIRE)out.retire=true;
+    if(R()<p){c.inj=ri(1,2);const s=pick(STATS)[0];c.st[s]=Math.max(1,Math.round((c.st[s]-ri(1,3))*10)/10);out.ev=`ケガをした！（${c.inj}回休めば治る）`;out.injured=true;}}
+  if(k!=="rest")c.tr=(c.tr||0)+1;
   return out;
 }
+/* おすすめトレーニング：疲れとケガを見て、伸びしろが一番大きいメニューを選ぶ */
+const IMP={pow:1,spd:.9,sta:1,tec:.9,ref:.8,tgh:.8};
+function recommend(c){
+  if(c.inj>0)return{k:"rest",why:"ケガを治すのが先"};
+  if(c.fat>=55)return{k:"rest",why:"疲れがたまっている"};
+  if((c.tr||0)>=TRMAX)return null;
+  let best=null;
+  for(const k of ["gym","run","dojo","study"]){const g=MENU[k].g;let sc=0;
+    for(const[s,w]of Object.entries(g))sc+=w*IMP[s]*Math.pow(Math.max(0,1-c.st[s]/c.cap[s]),.8)*c.cap[s];
+    if(c.fat>=35&&k==="study")sc*=1.25;
+    if(!best||sc>best.sc)best={k,sc};}
+  const ks=Object.keys(MENU[best.k].g).map(s=>STATS.find(x=>x[0]===s)[1]);
+  return{k:best.k,why:`${ks.join("・")}の伸びしろが大きい`};}
+/* 戦ったあと：1歳とる・人生のできごと */
+function afterBattle(c){
+  c.bt=(c.bt||0)+1;const a=age(c),x=R();
+  if(a>=RETIRE)return{kind:"retire",txt:`${c.name}さんは${a}歳で定年退職です`};
+  const dp=a>=60?.004:a>=50?.002:.001;
+  if(x<dp)return{kind:"dead",txt:`${c.name}さんが亡くなりました…（合掌）`};
+  const qp=.005+(c.fat>=70?.01:0)+(c.l>c.w+5?.008:0);
+  if(x<dp+qp)return{kind:"quit",txt:`${c.name}さんが「もっと条件のいい会社に行きます」と転職してしまった！`};
+  if(!c.sick&&x<dp+qp+.03+(a>=50?.02:0)){c.sick=ri(2,4);return{kind:"sick",txt:`${c.name}さんが体調をくずした（${c.sick}戦お休み）`};}
+  return null;}
+/* 引き継ぎ：去る人の能力の一部と特性1つを部下へ（部下の上限も少し上がる） */
+function inherit(from,to){
+  const out={gain:{},trait:null};
+  for(const[s]of STATS){to.cap[s]=Math.min(120,to.cap[s]+3);const v=Math.round(Math.min(to.cap[s]-to.st[s],from.st[s]*.15)*10)/10;if(v>0){to.st[s]=Math.round((to.st[s]+v)*10)/10;out.gain[s]=v;}}
+  const pool=from.traits.filter(t=>HUMAN_TRAITS.includes(t)&&!to.traits.includes(t)&&!(t==="早熟"&&to.traits.includes("晩成"))&&!(t==="晩成"&&to.traits.includes("早熟")));
+  if(pool.length&&to.traits.filter(t=>HUMAN_TRAITS.includes(t)).length<3){out.trait=pick(pool);to.traits.push(out.trait);}
+  return out;}
 /* 特別トレーニング：同じ部署の社員を吸収して、ふつうのトレーニング3回分を一気に（年は取らない） */
 function special(c,partner,k){
   if(!partner||partner.id===c.id)return{err:"相手を選んでください"};
@@ -787,8 +818,8 @@ function cpuPick(bt,side,lv){
 function wpick(o){const t=Object.values(o).reduce((a,b)=>a+b,0);let x=R()*t;for(const[k,v]of Object.entries(o)){x-=v;if(x<0)return k;}return Object.keys(o)[0];}
 function cpuTeam(lv){const rars=[["N","N","N"],["R","N","R"],["SR","R","SR"],["SSR","SR","SSR"],["UR","SSR","SSR"]][lv];
   const items=[["fist","fist","pen"],["pen","umb","fist"],["umb","bag","mop"],["bag","pc","chair"],["chair","ext","fpen"]][lv];
-  return rars.map((r,i)=>{const c=newChar(r);const qs=[0,4,12,22,32][lv];for(let j=0;j<qs;j++){const k=c.fat>55?"rest":pick(["gym","run","dojo","study"]);train(c,k);}c.fat=0;c.inj=0;c.item=items[i];c.w=[0,2,8,20,40][lv];return c;});}
-return{STATS,ITEMS,IT,TITLES,PROMO,RAR,SPECIES,TRAITS,MENU,ATK,DEF,MAT,DEPT,RETIRE,newChar,rollRarity,age,title,titleIdx,nextPromo,capRank,power,severance,salary,train,special,newBattle,resolve,cpuPick,cpuTeam,fighter,cur,setRng,clamp};
+  return rars.map((r,i)=>{const c=newChar(r);const qs=[0,4,10,18,26][lv];for(let j=0;j<qs;j++){const k=c.fat>55?"rest":pick(["gym","run","dojo","study"]);train(c,k);}c.fat=0;c.inj=0;c.item=items[i];c.w=[0,2,8,20,40][lv];return c;});}
+return{TRMAX,recommend,afterBattle,inherit,STATS,ITEMS,IT,TITLES,PROMO,RAR,SPECIES,TRAITS,MENU,ATK,DEF,MAT,DEPT,RETIRE,newChar,rollRarity,age,title,titleIdx,nextPromo,capRank,power,severance,salary,train,special,newBattle,resolve,cpuPick,cpuTeam,fighter,cur,setRng,clamp};
 })();
 if(typeof module!=="undefined")module.exports=SF;
 
@@ -802,7 +833,8 @@ if(!D||!Array.isArray(D.roster))D={money:150,roster:[],sel:null,sound:true,clear
 /* save migration from v1 */
 D.items=D.items||{};D.team=Array.isArray(D.team)?D.team:[];D.cleared=D.cleared||{};
 {const map={umb:"umb",mop:"mop",pen:"pen",card:"card",bag:"bag",chair:"chair"};
- D.roster.forEach(c=>{if(c.q==null){c.q=Math.floor((c.weeks||0)/13);delete c.weeks;}delete c.type;if(!c.gen)c.gen="m";
+ D.roster.forEach(c=>{if(c.q==null&&c.weeks!=null){c.q=Math.floor((c.weeks||0)/13);delete c.weeks;}
+   if(c.q!=null){c.age0+=Math.floor(c.q/4);c.tr=Math.min(30,c.q);delete c.q;delete c.peak;}if(c.bt==null)c.bt=0;if(c.tr==null)c.tr=0;delete c.type;if(!c.gen)c.gen="m";
    if(c.wep){const it=map[c.wep];if(it)D.items[it]=(D.items[it]||0)+1;delete c.wep;}if(!c.item)c.item="fist";});}
 const saveD=()=>sv("salary-save",D);
 const selC=()=>D.roster.find(c=>c.id===D.sel)||D.roster[0]||null;
@@ -878,7 +910,7 @@ function cardHTML(c,i,anim,extra){const pw=SF.power(c),cur=!anim&&(D.sel===c.id|
     <div class="top">${avatar(c,52)}<div><div class="nm">${esc(c.name)}</div><div class="sub">${SF.age(c)}歳・${esc(SF.title(c))}</div></div></div>
     <div class="row" style="gap:6px">${rarB(c.rar)}<span class="sub">${esc(c.dept)}</span></div>
     <div class="pw"><span>${itTxt(c.item)}</span><b>${pw}</b></div>
-    ${extra&&extra.slot?`<span class="flag" style="background:var(--blue)">${extra.slot}</span>`:c.inj?'<span class="flag">ケガ</span>':c.fat>=70?'<span class="flag" style="background:var(--gold)">お疲れ</span>':""}</button>`;}
+    ${extra&&extra.slot?`<span class="flag" style="background:var(--blue)">${extra.slot}</span>`:c.sick?'<span class="flag">体調不良</span>':c.inj?'<span class="flag">ケガ</span>':c.fat>=70?'<span class="flag" style="background:var(--gold)">お疲れ</span>':""}</button>`;}
 let bulk=null;/* まとめて退職：選んだ社員のidのSet */
 function vRoster(){
   if(!D.roster.length){bulk=null;$("view").innerHTML=`<div class="panel empty"><h2>まだ社員がいません</h2><p class="muted">採用タブで社員を雇いましょう。</p><button class="btn blue" type="button" id="toG">採用へ</button></div>`;$("toG").onclick=()=>go("gacha");return;}
@@ -904,12 +936,30 @@ function vRoster(){
     D.money+=pay;if(!byId(D.sel))D.sel=D.roster[0]?D.roster[0].id:null;saveD();sfx("coin");toast(`${picked.length}人が退職しました。退職金 合計${pay}万`);bulk=null;render();};}
 }
 /* ---------- 育成 ---------- */
-function retire(c,why){D.roster=D.roster.filter(x=>x.id!==c.id);D.team=D.team.filter(id=>id!==c.id);
-  if(c.item!=="fist")D.items[c.item]=(D.items[c.item]||0)+1;const pay=SF.severance(c);D.money+=pay;
-  D.sel=D.roster[0]?D.roster[0].id:null;saveD();toast(`${c.name}さんが${why}。退職金${pay}万`);sfx("coin");}
+/* 会社を去る：kind = retire（定年）/ manual（退職）/ dead / quit（転職：引き継ぎなし・退職金なし） */
+const inhQ=[];
+function depart(c,kind){D.roster=D.roster.filter(x=>x.id!==c.id);D.team=D.team.filter(id=>id!==c.id);
+  if(c.item!=="fist")D.items[c.item]=(D.items[c.item]||0)+1;
+  let pay=0;if(kind==="retire"||kind==="manual"){pay=SF.severance(c);D.money+=pay;}
+  if(!byId(D.sel))D.sel=D.roster[0]?D.roster[0].id:null;saveD();
+  const head={retire:`${c.name}さんが定年退職しました`,manual:`${c.name}さんが退職しました`,dead:`${c.name}さんが亡くなりました…`,quit:`${c.name}さんが転職していきました`}[kind];
+  toast(head+(pay?`。退職金${pay}万`:""));if(pay)sfx("coin");
+  if(kind!=="quit"&&D.roster.length){inhQ.push({from:c,kind,head});if(inhQ.length===1)showInherit();}}
+function showInherit(){const q=inhQ[0];if(!q)return;const c=q.from;
+  const cands=D.roster.slice().sort((a,b)=>(b.dept===c.dept)-(a.dept===c.dept)||SF.power(b)-SF.power(a));
+  const m=document.createElement("div");m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-label","引き継ぎ");
+  m.innerHTML=`<div class="mbox"><div class="row" style="gap:12px;flex-wrap:nowrap">${avatar(c,64)}<div><b style="font-size:17px">${esc(q.head)}</b>
+      <p class="muted" style="margin:4px 0 0">${q.kind==="dead"?"遺志を部下に託します。":"最後に部下へ仕事を引き継ぎます。"}能力の15%と特性1つを受け継ぎ、受け継いだ人の能力の上限も少し上がります。</p></div></div>
+    <div class="opps" style="margin-top:12px;max-height:50vh;overflow:auto">${cands.map(x=>`<div class="opp">${avatar(x,40)}<div><b>${esc(x.name)}</b> ${rarB(x.rar)}<div class="muted">${esc(x.dept)}${x.dept===c.dept?"（同じ部署）":""}・戦闘力${SF.power(x)}</div></div><button class="btn small blue" type="button" data-heir="${esc(x.id)}">引き継ぐ</button></div>`).join("")}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn small" type="button" id="noHeir">引き継がない</button></div></div>`;
+  document.body.appendChild(m);
+  const done=()=>{m.remove();inhQ.shift();render();if(inhQ.length)showInherit();};
+  m.querySelectorAll("[data-heir]").forEach(b=>b.onclick=()=>{const to=byId(b.dataset.heir);if(!to)return;const out=SF.inherit(c,to);saveD();sfx("up");
+    const g=Object.entries(out.gain).map(([k,v])=>`${SF.STATS.find(x=>x[0]===k)[1]}+${v}`).join("・");toast(`${to.name}さんが引き継いだ：${g||"上限アップ"}${out.trait?`・特性「${out.trait}」`:""}`);done();});
+  m.querySelector("#noHeir").onclick=()=>{sfx("tap");done();};}
 function vTrain(){
   const c=selC();if(!c){vRoster();return;}
-  const a=SF.age(c),left=SF.RETIRE-a,pk=a<c.peak-1?`伸び盛り（ピークは${c.peak}歳ごろ）`:a<=c.peak+1?"いまがピーク":"ピークを過ぎてゆるやかに衰え中";
+  const a=SF.age(c),left=SF.RETIRE-a,trLeft=SF.TRMAX-(c.tr||0),rc=SF.recommend(c);
   const g=lastTrain&&lastTrain.id===c.id?lastTrain.out:null,np=SF.nextPromo(c);
   const statRows=SF.STATS.map(([k,n])=>{const v=c.st[k],cap=c.cap[k],rk=SF.capRank(cap);
     return `<div class="st"><span>${n}</span><span class="bar" aria-hidden="true"><i style="width:${v/120*100}%"></i><u style="left:${cap/120*100}%"></u></span><span class="v">${Math.floor(v)}${g&&g.gain[k]?`<span class="gain">+${g.gain[k]}</span>`:""}</span><span class="pot ${rk}" title="伸びしろ">${rk}</span></div>`;}).join("");
@@ -920,17 +970,19 @@ function vTrain(){
   const owned=SF.ITEMS.filter(x=>x.id!=="fist"&&(D.items[x.id]||0)>0);
   $("view").innerHTML=`<div class="panel"><div class="prof">${avatar(c,104)}<div><div class="row" style="gap:8px">${rarB(c.rar)}<span class="muted" style="font-weight:700">${esc(c.dept)}</span></div><h2>${esc(c.name)}</h2>
       <div style="font-weight:900">${esc(SF.title(c))}<span class="muted" style="font-weight:700">${np?`（あと${np.need}勝で${np.t}）`:"（最高位）"}</span></div>
-      <div class="muted" style="font-weight:700">${a}歳・${pk}・定年まであと${left}年</div>
+      <div class="muted" style="font-weight:700">${a}歳・定年まであと${left}戦・トレーニング残り${trLeft}回</div>
       <div class="chips"><span class="chip">${esc(SF.SPECIES[c.sp].n)}</span><span class="chip">${esc(c.bg)}</span><span class="chip">${esc(c.body)}</span>${c.traits.map(t=>`<span class="chip t ${["読心","ぬめり","化かし"].includes(t)?"sp":""}">${esc(t)}</span>`).join("")}</div></div></div>
     ${c.traits.length?`<ul class="muted" style="margin:10px 0 0;padding-left:1.2em;font-size:13px">${c.traits.map(t=>`<li><b>${esc(t)}</b>：${esc(SF.TRAITS[t])}</li>`).join("")}</ul>`:""}</div>
   <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">能力</h2><span class="muted">線＝生まれつきの上限・右の文字＝伸びしろ</span></div>
     <div class="stats" style="margin-top:10px">${statRows}</div>
     <p class="muted" style="margin:10px 0 0;font-weight:700">戦闘力 <b class="num">${SF.power(c)}</b>　通算 ${c.w}勝${c.l}敗　役職ボーナス 全能力+${SF.titleIdx(c)*1.5}</p></div>
-  <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">トレーニング</h2><span class="muted">1回＝3か月・給料${SF.salary(c)}万</span></div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">トレーニング</h2><span class="muted">${c.tr||0}/${SF.TRMAX}回・1回ごとに給料${SF.salary(c)}万</span></div>
     <div class="fat" style="margin-top:10px"><span>疲れ</span><span class="bar" aria-hidden="true"><i class="${fcls}" style="width:${c.fat}%"></i></span><span>${c.fat}%</span></div>
-    ${c.inj?`<p style="color:var(--red);font-weight:900;margin:6px 0 0">ケガ中：あと${c.inj}期は「休む」か「飲み会」のみ</p>`:c.fat>=55?`<p style="color:var(--red);font-weight:700;font-size:14px;margin:6px 0 0">疲れていると伸びにくく、ケガをしやすくなります</p>`:""}
-    <div class="menu" style="margin-top:10px">${Object.entries(SF.MENU).map(([k,m])=>`<button type="button" data-tr="${k}" class="${k==="rest"?"rest":""}" ${c.inj&&k!=="rest"&&k!=="nomi"?"disabled":""}>${m.n}<small>${desc[k]}</small></button>`).join("")}</div>
-    <p class="report" role="status" id="rep">${g?trainMsg(g):`${SF.RETIRE}歳で定年退職します。限られた時間で育てましょう。`}</p></div>
+    ${c.sick?`<p style="color:var(--red);font-weight:900;margin:6px 0 0">体調不良：あと${c.sick}戦は試合に出られません</p>`:""}
+    ${c.inj?`<p style="color:var(--red);font-weight:900;margin:6px 0 0">ケガ中：あと${c.inj}回「休む」と治ります</p>`:c.fat>=55?`<p style="color:var(--red);font-weight:700;font-size:14px;margin:6px 0 0">疲れていると伸びにくく、ケガをしやすくなります</p>`:""}
+    ${rc?`<div class="recbox"><div><span class="muted" style="font-weight:700">おすすめ</span> <b>${SF.MENU[rc.k].n}</b><span class="muted">（${esc(rc.why)}）</span></div><div class="row" style="gap:6px"><button class="btn small blue" type="button" id="rec1">おすすめで1回</button><button class="btn small" type="button" id="recAll" ${trLeft>0?"":"disabled"}>残り${trLeft}回をおまかせ</button></div></div>`:`<p class="recbox" style="display:block;font-weight:900">トレーニングは使い切りました。あとは戦って昇進させましょう。</p>`}
+    <div class="menu" style="margin-top:10px">${Object.entries(SF.MENU).map(([k,m])=>`<button type="button" data-tr="${k}" class="${k==="rest"?"rest":""} ${rc&&rc.k===k?"recm":""}" ${(c.inj&&k!=="rest"&&k!=="nomi")||(k!=="rest"&&trLeft<=0)?"disabled":""}>${m.n}<small>${desc[k]}</small></button>`).join("")}</div>
+    <p class="report" role="status" id="rep">${g?trainMsg(g):`トレーニングは1人${SF.TRMAX}回まで（休むは数えない）。戦うたびに1歳とり、${SF.RETIRE}歳で定年です。`}</p></div>
   <div class="panel"><h2>特別トレーニング</h2><p class="muted" style="margin:0 0 10px">同じ部署（${esc(c.dept)}）の社員を1人吸収して、トレーニング3回分の成長を一気に得ます。年は取りません。吸収した社員はいなくなります。</p>
     <div class="seg2" id="spSeg">${["gym","run","dojo","study"].map(k=>`<button type="button" data-v="${k}" aria-pressed="${spMenu===k}">${SF.MENU[k].n}</button>`).join("")}</div>
     <div class="mates">${mates.length?mates.map(m=>`<div class="opp">${avatar(m,40)}<div><b>${esc(m.name)}</b> ${rarB(m.rar)}<div class="muted">${esc(SF.title(m))}・戦闘力${SF.power(m)}${D.team.includes(m.id)?"・チーム":""}</div></div><button class="btn small blue" type="button" data-abs="${esc(m.id)}">吸収</button></div>`).join(""):`<p class="muted" style="margin:0">同じ部署の社員がいません。採用で同じ部署の人が来たら使えます。</p>`}</div></div>
@@ -940,6 +992,8 @@ function vTrain(){
     ${owned.length?"":`<p class="muted" style="margin:8px 0 0">持ち物はショップで買えます。</p>`}</div>
   <div class="row" style="justify-content:flex-end"><button class="btn small" type="button" id="fire">退職させる（退職金${SF.severance(c)}万）</button></div>`;
   $("view").querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>doTrain(c,b.dataset.tr));
+  const r1=$("rec1");if(r1)r1.onclick=()=>{const r=SF.recommend(c);if(r)doTrain(c,r.k);};
+  const ra=$("recAll");if(ra){let armed=false;ra.onclick=()=>{if(!armed){armed=true;ra.textContent="本当におまかせする？";setTimeout(()=>{armed=false;if(ra.isConnected)ra.textContent=`残り${SF.TRMAX-(c.tr||0)}回をおまかせ`;},3000);return;}autoTrain(c);};}
   $("spSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;sfx("tap");spMenu=b.dataset.v;vTrain();};
   $("view").querySelectorAll("[data-abs]").forEach(b=>{let armed=false;b.onclick=()=>{const m=byId(b.dataset.abs);if(!m)return;
     if(!armed){armed=true;b.textContent="本当に？";setTimeout(()=>{armed=false;if(b.isConnected)b.textContent="吸収";},3000);return;}
@@ -949,16 +1003,20 @@ function vTrain(){
   $("view").querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{sfx("tap");equip(c,b.dataset.it);vTrain();});
   $("toShop").onclick=()=>go("shop");
   let armed=false;$("fire").onclick=()=>{if(!armed){armed=true;$("fire").textContent=`本当に${c.name}さんを退職させる？`;setTimeout(()=>{armed=false;const f=$("fire");if(f)f.textContent=`退職させる（退職金${SF.severance(c)}万）`;},3500);return;}
-    retire(c,"退職しました");go("roster");};
+    depart(c,"manual");go("roster");};
 }
 function equip(c,id){if(id===c.item)return;if(id!=="fist"&&!(D.items[id]>0))return;
   if(c.item!=="fist")D.items[c.item]=(D.items[c.item]||0)+1;if(id!=="fist")D.items[id]--;c.item=id;saveD();}
 function trainMsg(o){const parts=Object.entries(o.gain||{}).map(([k,v])=>`${SF.STATS.find(s=>s[0]===k)[1]}+${v}`);
   return `${parts.length?parts.join("・"):"変化なし"}${o.aged?"（誕生日を迎えた）":""}${o.ev?`<span class="ev">${esc(o.ev)}</span>`:""}`;}
 function doTrain(c,k){const out=SF.train(c,k);if(out.err){toast(out.err);return;}
-  D.money+=SF.salary(c);lastTrain={id:c.id,out};
-  if(out.retire){retire(c,`${SF.RETIRE}歳で定年退職しました`);lastTrain=null;go("roster");return;}
+  if(k!=="rest")D.money+=SF.salary(c);lastTrain={id:c.id,out};
   saveD();sfx(out.injured?"lose":"up");if(out.injured)buzz([120,60,120]);render();}
+function autoTrain(c){const sum={},evs=[];let n=0,pay=0,guard=0;
+  while(guard++<200){const r=SF.recommend(c);if(!r)break;const o=SF.train(c,r.k);if(o.err)break;if(r.k!=="rest"){n++;pay+=SF.salary(c);}
+    for(const[k,v]of Object.entries(o.gain||{}))sum[k]=Math.round(((sum[k]||0)+v)*10)/10;if(o.injured)evs.push("途中でケガをした（休んで治した）");}
+  while(c.fat>=55||c.inj>0){SF.train(c,"rest");if(guard++>260)break;}
+  D.money+=pay;lastTrain={id:c.id,out:{gain:sum,ev:`おすすめで${n}回トレーニングした（給料+${pay}万）`+(evs.length?"・"+evs[0]:"")}};saveD();sfx("up");render();}
 /* ---------- 採用 ---------- */
 function vGacha(){
   const full=D.roster.length;
@@ -1000,7 +1058,7 @@ function vBattle(){
   $("view").querySelectorAll("[data-cpu]").forEach(b=>b.onclick=()=>startCPU(+b.dataset.cpu));
   netUI.reset();netUI.render();renderLobby();
 }
-function startCPU(i){const tc=teamChars();if(!tc.length)return;if(tc.some(c=>c.inj)){toast("ケガ中の社員はチームから外してください");return;}sfx("tap");
+function startCPU(i){const tc=teamChars();if(!tc.length)return;if(tc.some(c=>c.inj||c.sick)){toast("ケガ中・体調不良の社員はチームから外してください");return;}sfx("tap");
   const ot=SF.cpuTeam(i);const tag=["総務","営業","開発","役員","社長室"][i];ot.forEach(c=>c.name=tag+"・"+c.name.split(" ")[0]);
   B={cpu:i,bt:SF.newBattle(tc,ot),ids:tc.map(c=>c.id),pick:null,reward:0,promo:[]};shownT=-1;render();window.scrollTo(0,0);}
 /* ---------- fight view (CPU / online) ---------- */
@@ -1046,8 +1104,12 @@ function choose(k){sfx("tap");
   if(B){const bt=B.bt;if(bt.end)return;const meAtk=bt.atk===0,cpu=SF.cpuPick(bt,1,B.cpu);
     SF.resolve(bt,meAtk?k:cpu,meAtk?cpu:k);if(bt.end)finishCPU();vFight();return;}
   act2({a:"pick",v:k});}
-function settle(ids,won){const msgs=[];for(const id of ids){const c=byId(id);if(!c)continue;const t0=SF.titleIdx(c);won?c.w++:c.l++;c.fat=Math.min(100,c.fat+8);
-  const t1=SF.titleIdx(c);if(t1>t0)msgs.push(`${c.name}さんが${SF.TITLES[t1]}に昇進！`);}return msgs;}
+function settle(ids,won){const msgs=[],leave=[];
+  for(const c of D.roster)if(c.sick>0)c.sick--;
+  for(const id of ids){const c=byId(id);if(!c)continue;const t0=SF.titleIdx(c);won?c.w++:c.l++;c.fat=Math.min(100,c.fat+8);
+    const t1=SF.titleIdx(c);if(t1>t0)msgs.push(`${c.name}さんが${SF.TITLES[t1]}に昇進！`);
+    const e=SF.afterBattle(c);if(e){msgs.push(e.txt);if(e.kind!=="sick")leave.push([c,e.kind]);}}
+  saveD();setTimeout(()=>{for(const[c,k]of leave)depart(c,k);},700);return msgs;}
 function finishCPU(){const win=B.bt.end.w===0;const pay=win?CPU[B.cpu].pay:1;D.money+=pay;B.reward=pay;B.promo=settle(B.ids,win);if(win)D.cleared[B.cpu]=true;saveD();
   if(B.promo.length){sfx("coin");}}
 /* ---------- online 3v3 ---------- */
