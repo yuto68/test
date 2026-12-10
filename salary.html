@@ -1144,13 +1144,23 @@ const BGM=(()=>{
       const b=N(S.bass[i%S.bass.length]);if(b){let n=1;while(S.bass[(i+n)%S.bass.length]==="-"&&n<8)n++;note(a,b,next,dt*n*.9,"triangle",.11);}
       const k=dr[i%dr.length];if(k&&k!=="-")drum(a,k,next);
       step++;next+=dt;}}
-  function play(name){if(D.bgm===false||document.hidden){stop();cur=name;return;}if(cur===name&&timer)return;
+  /* 魔王魂のBGMファイル（GitHub Pagesのbgm/）。読めないとき（プレビュー等）は上の合成音 */
+  const FILES={home:"bgm/home.mp3",battle:"bgm/battle.mp3"},fk=n=>n==="kessan"?"home":n,els={};let fileBad=false,fcur=null,lastK=null;
+  function el(k){if(!els[k]){const x=new Audio();x.loop=true;x.preload="auto";x.src=FILES[k];
+    x.addEventListener("error",()=>{if(fileBad)return;fileBad=true;stopFiles();const c=cur;cur=null;if(c)play(c);});els[k]=x;}return els[k];}
+  function stopFiles(){for(const k in els)els[k].pause();fcur=null;}
+  function play(name){
+    if(!fileBad&&FILES[fk(name)]){stopTimer();if(D.bgm===false||document.hidden){stopFiles();cur=name;return;}
+      const k=fk(name),x=el(k);x.volume=Math.min(1,vol());cur=name;if(fcur===k&&!x.paused)return;
+      for(const j in els)if(j!==k)els[j].pause();if(lastK!==k){try{x.currentTime=0;}catch(e){}lastK=k;}fcur=k;
+      const p=x.play();if(p&&p.catch)p.catch(()=>{if(fcur===k)fcur=null;});return;}
+    if(D.bgm===false||document.hidden){stop();cur=name;return;}if(cur===name&&timer)return;
     const a=ctx();if(!a||a.state!=="running"){cur=name;return;}bus();stopTimer();cur=name;step=0;next=a.currentTime+.08;timer=setInterval(tick,50);tick();}
   function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
-  function stop(){stopTimer();}
-  function setVol(){if(out&&AC)out.gain.setTargetAtTime(vol(),AC.currentTime,.05);if(D.bgm===false)stop();else if(cur)play(cur);}
+  function stop(){stopTimer();stopFiles();}
+  function setVol(){if(out&&AC)out.gain.setTargetAtTime(vol(),AC.currentTime,.05);for(const k in els)els[k].volume=Math.min(1,vol());if(D.bgm===false)stop();else if(cur)play(cur);}
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(cur){const c=cur;cur=null;play(c);}});
-  const kick=()=>{const a=ctx();if(a&&a.state==="running"&&cur&&!timer){const c=cur;cur=null;play(c);}};
+  const kick=()=>{if(cur&&!fileBad&&FILES[fk(cur)]){if(!fcur||els[fcur].paused){const c=cur;cur=null;play(c);}return;}const a=ctx();if(a&&a.state==="running"&&cur&&!timer){const c=cur;cur=null;play(c);}};
   ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>setTimeout(kick,30),{passive:true}));
   return{play,stop,setVol,get cur(){return cur;}};})();
 function bgmScene(){return document.querySelector(".kessan")?"kessan":(B||(typeof S!=="undefined"&&S&&ON()))?"battle":"home";}
@@ -1361,7 +1371,7 @@ function vHelp(){
     <li><b>28%</b>：二次会のカラオケで鍛えられ、どれか1つの能力が最大+3</li>
     <li><b>22%</b>：飲みすぎて二日酔い（疲れ+30）</li>
     <li><b>34%</b>：いい感じに打ち解ける（さらに疲れ-15）</li></ul></div>
-  <div class="panel"><h2>クレジット</h2><p class="muted" style="margin:0">効果音：<a href="https://soundeffect-lab.info/" target="_blank" rel="noopener">効果音ラボ</a>　BGM：オリジナル</p></div>
+  <div class="panel"><h2>クレジット</h2><p class="muted" style="margin:0">効果音：<a href="https://soundeffect-lab.info/" target="_blank" rel="noopener">効果音ラボ</a>　BGM：<a href="https://maou.audio/" target="_blank" rel="noopener">魔王魂</a>（読み込めないときはオリジナル曲）</p></div>
   <div class="panel"><h2>特性</h2><ul class="hl">${Object.entries(SF.TRAITS).map(([t,d])=>`<li><b>${esc(t)}</b>：${esc(d)}</li>`).join("")}</ul></div>`;
   $("view").querySelectorAll(":scope > .panel").forEach(p=>{const h=p.querySelector("h2");if(!h)return;const d=document.createElement("details");d.className=p.className+" hsec";
     const sm=document.createElement("summary");sm.appendChild(h);d.appendChild(sm);while(p.firstChild)d.appendChild(p.firstChild);const key=h.textContent;if(helpOpen.has(key))d.open=true;
