@@ -154,7 +154,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .recbox{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--blue2)}
 .menu button.recm{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
 .modal{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.mbox{width:100%;max-width:520px;background:var(--bg);color:var(--ink);border-radius:18px;padding:16px}
+.mbox{width:100%;max-width:520px;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border-radius:18px;padding:16px}
 .tmr{font-family:"Dela Gothic One",sans-serif;font-weight:400;color:var(--ink)}
 .tmr.hurry{color:var(--red)}
 .more summary{font-weight:900;font-size:17px;cursor:pointer}
@@ -338,6 +338,10 @@ html.frlock,html.frlock body{overflow:hidden}
 .synb{display:inline-flex;flex-direction:column;padding:4px 10px;border-radius:10px;background:var(--blue);color:#fff;font-weight:900;font-size:13px;line-height:1.3}.synb small{font-weight:700;font-size:11px;opacity:.9}
 .synh{width:100%;font-size:12px}.synh summary{cursor:pointer;color:var(--muted);font-weight:700}
 .opp.done{opacity:.55}
+.rankdn{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--red);color:#fff;font-weight:900;text-align:center;font-size:13px}
+.evchip.red{background:var(--red);color:#fff}
+.ipo{display:inline-block;margin-left:4px;font-size:10px;padding:1px 6px;border-radius:999px;background:#e0a400;color:#1a1a1a;font-weight:900;vertical-align:2px}
+.lvt{font-size:11px;font-weight:900;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -848,8 +852,8 @@ function special(c,partner,trait){
 /* ===== バトル：ため・こうげき・ぼうぎょ（両者同時に選ぶ） ===== */
 const ACT={T:"ためる",A:"こうげき",G:"ぼうぎょ"};
 /* 持ち物の得意で決まる専用技 */
-const SKILL={"":{n:"張り手",s:"ためなし小技",cost:0,pow:.5,jab:1,d:"ためなしで撃てる小技（ためは潰せない）"},
-  Q:{n:"速攻",s:"ためなしで撃つ",cost:0,pow:.75,jab:1,d:"ためなしで撃てる（ためは潰せない）"},
+const SKILL={"":{n:"張り手",s:"ためなし小技",cost:0,pow:.5,jab:1,d:"ためなしで撃てる小技（ためは潰せない・続けて使うと弱くなる）"},
+  Q:{n:"速攻",s:"ためなしで撃つ",cost:0,pow:.65,jab:1,d:"ためなしで撃てる（ためは潰せない・続けて使うと弱くなる）"},
   B:{n:"ガード崩し",s:"ぼうぎょ貫通",cost:1,pow:1,brk:1,d:"ため1つで、ぼうぎょを貫く"},
   P:{n:"大ため",s:"ため+2（危険）",charge:2,d:"一気に2つためる（その間に殴られると1.5倍）"}};
 const skillOf=F=>SKILL[F.fav||""]||SKILL[""];
@@ -906,7 +910,7 @@ function hit(bt,A,D,r,txt,noEva){
 /* 手の中身：攻撃量・崩し・ため量 */
 function plan(F,k){const s=skillOf(F);
   if(k==="A")return{atk:F.ch,use:F.ch,nm:`こうげき（ため${F.ch}）`};
-  if(k==="X"){if(s.charge)return{gain:s.charge,risky:1,nm:s.n};return{atk:s.pow,use:s.cost||0,brk:s.brk,jab:s.jab,nm:s.n};}
+  if(k==="X"){if(s.charge)return{gain:s.charge,risky:1,nm:s.n};return{atk:s.jab?s.pow*Math.pow(.8,F.jc||0):s.pow,use:s.cost||0,brk:s.brk,jab:s.jab,nm:s.n+(s.jab&&F.jc?`（${F.jc+1}連続）`:"")};}
   if(k==="G")return{guard:1,nm:"ぼうぎょ"};
   return{gain:1,nm:"ためる"};}
 function resolve(bt,k0,k1){
@@ -936,7 +940,7 @@ function resolve(bt,k0,k1){
       else hit(bt,A,Dd,dmg(A,Dd,P[i].atk),`${A.name}の${P[i].nm}！ぼうぎょが崩れていて直撃。`);
     }else{const r=P[j].risky?1.5:1;if(!P[i].jab)P[j].broken=1;hit(bt,A,Dd,dmg(A,Dd,P[i].atk,r),`${A.name}の${P[i].nm}が${P[j].gain&&!P[i].jab?"ため中の":""}${Dd.name}に直撃！${r>1?"（大ため中で1.5倍）":""}`);}
   }
-  for(const i of [0,1]){const X=F[i];
+  for(const i of [0,1]){const X=F[i];X.jc=P[i].jab?(X.jc||0)+1:0;
     if(P[i].use)X.ch=Math.max(0,X.ch-P[i].use);
     if(P[i].gain){if(P[i].broken){X.ch=Math.max(0,X.ch-1);bt.cur.push({k:"msg",txt:`${X.name}のためが崩れた（ため-1）`});}
       else{let g=P[i].gain;if(X.traits.includes("気合")&&R()<.25){g++;bt.cur.push({k:"msg",txt:`${X.name}の気合！もう1つたまった`});}X.ch=Math.min(X.cmax,X.ch+g);}}
@@ -1023,7 +1027,7 @@ const EVENTS={none:{n:"平穏な期",d:"特に何も起きない",w:4},boom:{n:"
   deal:{n:"大型案件",d:"ミッション報酬が2倍",w:1.5},div:{n:"株主から特別配当",d:"期のはじめに予算+30万",w:1},sale:{n:"購買部セール",d:"持ち物が2割引",w:1.5}};
 const evNow=()=>(D.per&&D.per.ev)||"none";const evIs=k=>evNow()===k;
 function rollEvent(){const ks=Object.keys(EVENTS),t=ks.reduce((a,k)=>a+EVENTS[k].w,0);let x=Math.random()*t;for(const k of ks){x-=EVENTS[k].w;if(x<0)return k;}return "none";}
-const payMul=()=>evIs("boom")?1.5:evIs("slump")?.7:1;
+const payMul=()=>(evIs("boom")?1.5:evIs("slump")?.7:1)*(D.per&&D.per.debt?.8:1);
 const priceOf=x=>evIs("sale")?Math.round(x.price*.8):x.price;
 const pull10Cost=()=>evIs("hire")?70:90;
 const era=()=>Math.min(30,(D.per?D.per.n:1)-1);
@@ -1057,15 +1061,24 @@ function newMissions(){let fr=0;try{fr=(JSON.parse(localStorage.getItem("fr-list
 if(!Array.isArray(D.mis))D.mis=newMissions();
 /* ---------- オフィス設備 ---------- */
 const FAC=[
-  {k:"cafe",n:"社員食堂",r:0,p:60,d:"休む・飲み会で、疲れがさらに10取れる"},
-  {k:"nap",n:"仮眠室",r:1,p:150,d:"トレーニングでケガをする確率が3割減る"},
-  {k:"gym",n:"トレーニングルーム",r:1,p:300,d:"トレーニングの伸びが1.1倍"},
-  {k:"ken",n:"研修センター",r:2,p:500,d:"研修の費用が3割引"},
-  {k:"pr",n:"広報スタジオ",r:2,p:800,d:"CPU戦で勝ったときの売上が1.1倍"},
-  {k:"hq",n:"役員会議室",r:3,p:2000,d:"決算ボーナスが1.2倍"}];
-D.fac=D.fac||{};const hasFac=k=>!!D.fac[k];
+  {k:"cafe",n:"社員食堂",r:0,p:60,v:[10,20,30],d:v=>`休む・飲み会で、疲れがさらに${v}取れる`},
+  {k:"nap",n:"仮眠室",r:1,p:150,v:[.7,.5,.35],d:v=>`トレーニングでケガをする確率が${Math.round((1-v)*100)}%減る`},
+  {k:"gym",n:"トレーニングルーム",r:1,p:300,v:[1.1,1.2,1.3],d:v=>`トレーニングの伸びが${v}倍`},
+  {k:"ken",n:"研修センター",r:2,p:500,v:[.7,.55,.4],d:v=>`研修の費用が${Math.round((1-v)*100)}%引き`},
+  {k:"pr",n:"広報スタジオ",r:2,p:800,v:[1.1,1.2,1.3],d:v=>`CPU戦で勝ったときの売上が${v}倍`},
+  {k:"hq",n:"役員会議室",r:3,p:2000,v:[1.2,1.35,1.5],d:v=>`決算ボーナスが${v}倍`}];
+D.fac=D.fac||{};const facLv=k=>D.fac[k]||0,hasFac=k=>facLv(k)>0;
+const facV=(k,d)=>{const f=FAC.find(x=>x.k===k),l=facLv(k);return l?f.v[l-1]:d;};
+const facCost=f=>f.p*[1,4,12][facLv(f.k)]||0,facReq=f=>Math.min(4,f.r+facLv(f.k));
+/* 大型プロジェクト（お金の使い道・業績が大きく伸びる） */
+const MEGA=[
+  {k:"ipo",n:"株式上場",r:2,p:3000,sc:3000,d:"業績+3000。社名の横に「上場」マーク。決算ボーナスがずっと1.1倍"},
+  {k:"tower",n:"本社ビル建て替え",r:3,p:8000,sc:6000,d:"業績+6000。社員名簿の上限を200人まで広げられる"},
+  {k:"world",n:"海外進出",r:4,p:20000,sc:20000,d:"業績+20000。特別なエンディングが見られる"}];
+D.mega=D.mega||{};const capMax=()=>D.mega.tower?200:CAP_MAX;
 const rankIx=()=>{let i=0;RANKS.forEach((r,k)=>{if((D.score||0)>=r[0])i=k;});return i;};
-function applyMods(){SF.setMods({grow:hasFac("gym")?1.1:1,inj:hasFac("nap")?.7:1,relax:hasFac("cafe")?10:0});}
+function invest(n){D.money-=n;D.per.inv=(D.per.inv||0)+n;}
+function applyMods(){SF.setMods({grow:facV("gym",1),inj:facV("nap",1),relax:facV("cafe",0)});}
 applyMods();
 /* ---------- 取引先からの案件（期ごとに3件） ---------- */
 const CLIENTS=["丸の内商事","ナニワ物産","ミライ電機","さくら銀行","北海水産","東都建設","みなと広告","ひかり製薬"];
@@ -1106,13 +1119,14 @@ function misHTML(){return `${D.goal?`<div class="panel goalp"><div class="row" s
 function spend(n){D.money-=n;D.per.spend+=n;}
 function addSales(v,won){const p=D.per;p.games++;p.sales+=v;D.money+=v;won===true?p.w++:won===false?p.l++:0;
   if(p.games>=PER_N){const rate=p.w/Math.max(1,p.w+p.l),bm=rate>=.8?1.5:rate>=.6?1.2:rate<.3?.8:1;
-    const bal=p.sales+(p.bonus||0)-p.spend,total=Math.round((BASE_SALES+Math.max(0,bal)*.3)*bm*(p.ev==="slump"?1.3:1)*(hasFac("hq")?1.2:1)),rep={...p,base:BASE_SALES,bal,bm,total,profit:bal+total};
-    const r0=rankOf(D.score||0);D.score=(D.score||0)+p.sales+(p.bonus||0)+total;rep.rank=rankOf(D.score);if(rep.rank!==r0){rep.up=r0;hist(`会社ランクが${rep.rank}に上がった`);}
+    const bal=p.sales+(p.bonus||0)-p.spend,total=bal<0?0:Math.round((BASE_SALES+Math.max(0,bal)*.3)*bm*(p.ev==="slump"?1.3:1)*facV("hq",1)*(D.mega.ipo?1.1:1)),rep={...p,base:BASE_SALES,bal,bm,total,profit:bal+total};
+    const r0=rankOf(D.score||0),i0=rankIx();D.score=Math.max(0,(D.score||0)+p.sales+(p.bonus||0)+total+(bal<0?bal:0));rep.rank=rankOf(D.score);if(rep.rank!==r0){if(rankIx()>i0){rep.up=r0;hist(`会社ランクが${rep.rank}に上がった`);}else{rep.down=r0;hist(`赤字で会社ランクが${rep.rank}に下がった`);}}
+    D.red=bal<0?(D.red||0)+1:0;rep.red=D.red;rep.inv=p.inv||0;
     if(D.goal){const g=D.goal,ok=GOALS[g.k].ok(p,g,bal);const v=ok?g.pay:-Math.min(g.pen,Math.max(0,D.money+total));D.money+=v;rep.goal={t:goalText(g),ok,v};hist(`第${p.n}期の経営目標「${goalText(g)}」${ok?`達成（+${v}万）`:`未達成（${v}万）`}`);}
     D.money+=total;hist(`第${p.n}期決算：${p.w}勝${p.l}敗・収支${bal}万・決算ボーナス${total}万`);
     rep.ret=[];for(const c of D.roster){if(SF.yearEnd(c))rep.ret.push(c.id);}
     rep.soon=D.roster.filter(c=>!rep.ret.includes(c.id)&&SF.retAge(c)-SF.age(c)===1).map(c=>c.name);
-    const nev=rollEvent();D.per={n:p.n+1,games:0,sales:0,w:0,l:0,spend:0,ev:nev};rep.nev=nev;if(nev==="div"){D.money+=30;D.per.bonus=30;}hist(`第${p.n+1}期のイベント：${EVENTS[nev].n}`);D.mis=newMissions();D.cases=newCases();D.goal=newGoal();D.lastKessan=rep;saveD();setTimeout(showKessan,1200);}}
+    const nev=rollEvent();D.per={n:p.n+1,games:0,sales:0,w:0,l:0,spend:0,ev:nev};rep.nev=nev;if(nev==="div"){D.money+=30;D.per.bonus=30;}if(D.red>=2){D.per.debt=1;D.roster.forEach(c=>c.fat=Math.min(100,(c.fat||0)+20));hist(`${D.red}期連続の赤字。銀行が融資を絞り、社員の士気も下がった`);}hist(`第${p.n+1}期のイベント：${EVENTS[nev].n}`);D.mis=newMissions();D.cases=newCases();D.goal=newGoal();D.lastKessan=rep;saveD();setTimeout(showKessan,1200);}}
 const rehireCost=c=>30+SF.titleIdx(c)*5;
 function retireFlow(list){const c=list[0];if(!c)return;if(document.querySelector(".modal")){setTimeout(()=>retireFlow(list),600);return;}
   const n=(c.rehire||0),can=n<3,cost=rehireCost(c);
@@ -1126,12 +1140,12 @@ function retireFlow(list){const c=list[0];if(!c)return;if(document.querySelector
 function showKessan(){const r=D.lastKessan;if(!r)return;if(document.querySelector(".modal")){setTimeout(showKessan,600);return;}
   const gv=r.goal?(r.goal.ok?`目標「${r.goal.t}」も達成し、株主は大喜び。`:`目標「${r.goal.t}」は未達。株主から「来期こそは」と釘を刺されました。`):"";const voice0=r.profit>=60?"株主総会は拍手喝采。社長の続投が満場一致で決まりました。":r.profit>=20?"株主はおおむね満足。来期も期待しています。":r.profit>=0?"なんとか黒字。株主の顔はまだ険しいです。":"赤字決算…株主から厳しい質問が飛びました。";const voice=voice0+gv;
   const m=document.createElement("div");m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","決算報告");
-  m.innerHTML=`<div class="mbox kessan">${artImg("scene_kessan.jpg","kban")}<p class="muted" style="margin:0;font-weight:800">${esc(coName())}</p><h2 style="margin:2px 0 10px">第${r.n}期 決算報告</h2>${r.up?`${artImg(`rank_${rankNo(r.rank)}.jpg`,"rkimg")}<p class="rankup">ランクアップ！ ${esc(r.up)} → <b>${esc(r.rank)}</b></p>`:""}
+  m.innerHTML=`<div class="mbox kessan">${artImg("scene_kessan.jpg","kban")}<p class="muted" style="margin:0;font-weight:800">${esc(coName())}</p><h2 style="margin:2px 0 10px">第${r.n}期 決算報告</h2>${r.up?`${artImg(`rank_${rankNo(r.rank)}.jpg`,"rkimg")}<p class="rankup">ランクアップ！ ${esc(r.up)} → <b>${esc(r.rank)}</b></p>`:""}${r.down?`<p class="rankdn">ランクダウン… ${esc(r.down)} → <b>${esc(r.rank)}</b></p>`:""}${r.red>=2?`<p class="rankdn">${r.red}期連続の赤字。銀行が融資を絞り、来期は対戦の売上が0.8倍。社員の士気も下がり、全員の疲れ+20。</p>`:""}
     <table class="kt"><tr><th>戦績</th><td>${r.w}勝${r.l}敗${r.games-r.w-r.l?`${r.games-r.w-r.l}分`:""}</td></tr>
     <tr><th>対戦の売上</th><td>+${r.sales}万</td></tr>${r.bonus?`<tr><th>ミッション報酬</th><td>+${r.bonus}万</td></tr>`:""}
     <tr><th>経費</th><td>-${r.spend}万</td></tr>${r.goal?`<tr><th>経営目標</th><td class="${r.goal.ok?"":"neg"}">${r.goal.ok?"達成":"未達成"} ${r.goal.v>=0?"+":""}${r.goal.v}万</td></tr>`:""}<tr class="sum"><th>今期の収支</th><td class="${r.bal<0?"neg":""}">${r.bal>=0?"+":""}${r.bal}万</td></tr>
-    <tr><th>計算</th><td class="kf">（本業${r.base}${r.bal>0?`＋${r.bal}×30%`:""}）×勝率${r.bm}</td></tr><tr class="sum"><th>決算ボーナス</th><td>+${r.total}万</td></tr>
-    <tr class="sum"><th>最終利益</th><td class="${r.profit<0?"neg":""}">${r.profit>=0?"+":""}${r.profit}万</td></tr></table>
+    ${r.bal<0?`<tr><th>赤字</th><td class="neg kf">決算ボーナスなし・業績${r.bal}</td></tr>`:`<tr><th>計算</th><td class="kf">（本業${r.base}${r.bal>0?`＋${r.bal}×30%`:""}）×勝率${r.bm}</td></tr>`}<tr class="sum"><th>決算ボーナス</th><td>+${r.total}万</td></tr>
+    ${r.inv?`<tr><th>設備投資</th><td class="kf">-${r.inv}万（収支には入らない）</td></tr>`:""}<tr class="sum"><th>最終利益</th><td class="${r.profit<0?"neg":""}">${r.profit>=0?"+":""}${r.profit}万</td></tr></table>
     <p style="font-weight:700;margin:12px 0">${esc(voice)}</p>${r.nev?`<p class="evbox"><b>第${r.n+1}期のイベント：${esc(EVENTS[r.nev].n)}</b><br>${esc(EVENTS[r.nev].d)}</p>`:""}<p class="muted" style="margin:0 0 12px;font-weight:700">新しい年度。社員全員が1歳年をとりました。${(r.ret||[]).length?`<br>定年：${r.ret.map(id=>byId(id)).filter(Boolean).map(c=>esc(c.name)+"さん").join("、")}（このあと再雇用するか選べます）`:""}${(r.soon||[]).length?`<br>来期で定年：${r.soon.map(n=>esc(n)+"さん").join("、")}。後継者の準備を。`:""}</p><button class="btn blue" type="button" id="kok" style="width:100%">第${r.n+1}期へ</button></div>`;
   document.body.appendChild(m);sfx("coin");try{BGM.play("kessan");}catch(e){}const done=()=>{m.remove();const ret=(r.ret||[]).map(byId).filter(Boolean);D.lastKessan=null;saveD();render();retireFlow(ret);};$("kok").onclick=done;$("kok").focus();}
 function hist(t){D.hist.unshift({g:D.games,t});if(D.hist.length>120)D.hist.length=120;}
@@ -1287,8 +1301,8 @@ const itStats=it=>{const a=[];if(it.spd)a.push(`スピード${it.spd>0?"+":""}${
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;sfx("tap");if(B&&!B.bt.end&&b.dataset.tab!=="battle"){toast("試合中です");return;}go(b.dataset.tab);});
 function go(t){if(t!=="roster")bulk=null;tab=t;D.tab=t;saveD();render();window.scrollTo(0,0);}
 function moneyHTML(){if(!D.co)return"";const p=D.per;const sc=D.score||0,nr=nextRank(sc);
-  return `<div class="hrow1">${artImg(`rank_${rankNo(rankOf(sc))}.jpg`,"hrk")}<span class="crank">${esc(rankOf(sc))}</span><b class="cname">${esc(coName())}</b><span class="boss">社長 ${esc(D.co.boss)}</span></div>
-  <div class="hrow2"><div class="per"><span>第${p.n}期 <b>${p.games}/${PER_N}</b>戦</span>${evNow()!=="none"?`<span class="evchip" title="${esc(EVENTS[evNow()].d)}">${esc(EVENTS[evNow()].n)}</span>`:""}${(()=>{const b=p.sales+(p.bonus||0)-p.spend;return `<span>今期の収支 <b class="${b<0?"neg":""}">${b>=0?"+":""}${b}</b>万</span>`;})()}${nr?`<span>${esc(nr[1])}まで ${nr[0]-sc}万</span>`:""}</div><div class="bud">予算 <b>${D.money}</b>万</div></div>`;}
+  return `<div class="hrow1">${artImg(`rank_${rankNo(rankOf(sc))}.jpg`,"hrk")}<span class="crank">${esc(rankOf(sc))}</span><b class="cname">${esc(coName())}</b>${D.mega.ipo?`<span class="ipo">上場</span>`:""}<span class="boss">社長 ${esc(D.co.boss)}</span></div>
+  <div class="hrow2"><div class="per"><span>第${p.n}期 <b>${p.games}/${PER_N}</b>戦</span>${evNow()!=="none"?`<span class="evchip" title="${esc(EVENTS[evNow()].d)}">${esc(EVENTS[evNow()].n)}</span>`:""}${D.per.debt?`<span class="evchip red" title="2期以上連続の赤字のため、今期の対戦の売上が0.8倍">融資縮小</span>`:""}${(()=>{const b=p.sales+(p.bonus||0)-p.spend;return `<span>今期の収支 <b class="${b<0?"neg":""}">${b>=0?"+":""}${b}</b>万</span>`;})()}${nr?`<span>${esc(nr[1])}まで ${nr[0]-sc}万</span>`:""}</div><div class="bud">予算 <b>${D.money}</b>万</div></div>`;}
 /* ログインボーナス：1日1回。連続ログインで増える（5万〜最大10万） */
 function loginBonus(){if(!D.co)return;const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(D.login&&D.login.d===today)return;
   const y=new Date(d.getTime()-864e5),yest=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;
@@ -1348,11 +1362,11 @@ function achCheck(){if(!D.co||achBusy)return;achBusy=true;try{dexScan();D.ach=D.
   for(const[id,t,d,pay,ok]of ACH){if(D.ach[id])continue;let v=false;try{v=!!ok();}catch(e){}if(v){D.ach[id]=D.per.n;D.money+=pay;got.push([t,pay]);hist(`実績「${t}」を達成（+${pay}万）`);}}
   if(got.length){saveD();got.forEach(([t,pay],i)=>setTimeout(()=>{toast(`実績解除！「${t}」予算+${pay}万`);sfx("mission");},400+i*900));}
   if(!D.ended&&(D.ach.r4||D.ach.lv5)){D.ended=D.ach.r4?"r4":"lv5";saveD();setTimeout(showEnding,1500);}}finally{achBusy=false;}}
-function showEnding(){if(document.querySelector(".modal")){setTimeout(showEnding,800);return;}const T=T_();
+function showEnding(kind){kind=kind||D.ended;if(document.querySelector(".modal")){setTimeout(()=>showEnding(kind),800);return;}const T=T_();
   const all=D.roster.concat(D.ob||[]).sort((a,b)=>SF.power(b)-SF.power(a)),top=all[0];
   const m=document.createElement("div");m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","エンディング");
-  m.innerHTML=`<div class="mbox ending">${artImg("scene_ending.jpg","kban")}<p class="end-k">${D.ended==="r4"?"財閥誕生":"会長室、制圧"}</p><h2 style="margin:4px 0 8px">${esc(coName())}の物語</h2>
-    <p style="margin:0 0 10px;line-height:1.7">${D.ended==="r4"?"雑居ビルの一室から始まった会社は、ついに日本を代表する財閥になった。":"ついに会長室の刺客たちを打ち破り、名実ともに業界の頂点に立った。"}社長 ${esc(D.co.boss)} の名は、社史に長く刻まれるだろう。</p>
+  m.innerHTML=`<div class="mbox ending">${artImg("scene_ending.jpg","kban")}<p class="end-k">${kind==="world"?"世界進出":kind==="r4"?"財閥誕生":"会長室、制圧"}</p><h2 style="margin:4px 0 8px">${esc(coName())}の物語</h2>
+    <p style="margin:0 0 10px;line-height:1.7">${kind==="world"?"雑居ビルの一室から始まった会社は、ついに海を越え、世界中に支社を持つグローバル企業になった。":kind==="r4"?"雑居ビルの一室から始まった会社は、ついに日本を代表する財閥になった。":"ついに会長室の刺客たちを打ち破り、名実ともに業界の頂点に立った。"}社長 ${esc(D.co.boss)} の名は、社史に長く刻まれるだろう。</p>
     <table class="kt"><tr><th>経営した期間</th><td>第${D.per.n}期</td></tr><tr><th>通算成績</th><td>${T.w||0}勝${T.l||0}敗</td></tr><tr><th>最高連勝</th><td>${T.best||0}連勝</td></tr>
     <tr><th>採用した人数</th><td>${T.hires||0}人</td></tr><tr><th>会社ランク</th><td>${esc(rankOf(D.score||0))}</td></tr><tr><th>実績</th><td>${Object.keys(D.ach||{}).length}/${ACH.length}</td></tr></table>
     ${top?`<div class="row" style="gap:10px;margin:12px 0;flex-wrap:nowrap">${avatar(top,56)}<div><b>史上最強の社員</b><br>${esc(top.name)}（${esc(SF.title(top))}・戦闘力${SF.power(top)}）${top.ob?" OB":""}</div></div>`:""}
@@ -1414,7 +1428,7 @@ const STAT_HELP={
   ref:["カウンター","ぼうぎょで止めたときの反撃ダメージ。1ごとに+0.4（基本10）。守りながら削れる。","格闘ジム・資格の勉強"],
   tgh:["ディフェンス","受けるダメージを減らす。1ごとに-0.3%。","筋トレ"]};
 const MOVE_TO=20;
-const kenCost=c=>Math.round((30+(c.ken||0)*20)*(evIs("ken")?.5:1)*(hasFac("ken")?.7:1));
+const kenCost=c=>Math.round((30+(c.ken||0)*20)*(evIs("ken")?.5:1)*facV("ken",1));
 const helpOpen=new Set();
 function vHelp(){
   const chain=Object.entries(SF.BEATS);
@@ -1455,7 +1469,10 @@ function vHelp(){
     <li><b>取引先からの案件</b>（対戦）：期ごとに3件。条件を守ってCPUに勝つと、売上に上乗せで報酬。負けても何度でも挑めます。</li>
     <li><b>経営目標</b>（対戦）：期ごとに1つ。決算で達成なら予算が増え、未達成なら少し減ります。</li>
     <li><b>社員イベント</b>：CPU戦のあと10%で、資格合格・結婚・表彰・引き抜きの打診などが起きます。</li>
-    <li><b>ケガ率</b>：トレーニングのボタンに表示。疲れが50を超えると上がっていきます。</li></ul></details>
+    <li><b>ケガ率</b>：トレーニングのボタンに表示。疲れが50を超えると上がっていきます。</li>
+    <li><b>赤字</b>：その期の収支がマイナスだと、決算ボーナスがなくなり、業績が赤字の分だけ減ります（会社ランクが下がることも）。2期以上続くと、次の期は対戦の売上が0.8倍になり、社員全員の疲れ+20。</li>
+    <li><b>設備投資</b>：オフィス設備・事業拡大・大型プロジェクトは「設備投資」なので、経費に入らず赤字の原因になりません。</li>
+    <li><b>大型プロジェクト</b>（ショップ）：株式上場→本社ビル建て替え→海外進出。大金がかかるぶん業績が大きく伸びます。</li></ul></details>
   <div class="panel"><h2>飲み会で起きること</h2><p class="muted" style="margin:0 0 8px">会費2万。行くだけで疲れ-20。トレーニング回数（30回）には数えない。ケガ中でも行ける。そのうえで次のどれかが起きる。</p><ul class="hl">
     <li><b>6%</b>：部長の武勇伝に感化され、特性に目覚める（特性が3つ未満のとき）</li>
     <li><b>10%</b>：取引先と意気投合して大口契約。予算+5〜15万</li>
@@ -1646,8 +1663,8 @@ function vGacha(){
     <label for="hhDept" class="hhl">部署</label><select id="hhDept" class="hhs"><option value="">おまかせ</option>${SF.DEPT.map(d=>`<option ${hhDept===d?"selected":""}>${esc(d)}</option>`).join("")}</select>
     <div class="weps" style="margin-top:10px">${HH.map((h,i)=>`<button type="button" data-hh="${i}" ${D.money<h.p||full>=D.cap?"disabled":""}>${h.r}<small>${esc(h.n)}・${h.p}万</small></button>`).join("")}</div></div>
   <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">事業拡大</h2><span class="muted">社員名簿 ${full}/${D.cap}人</span></div>
-    <p class="muted" style="margin:6px 0 10px">オフィスを広げて、社員名簿の上限を${EXP_STEP}人増やします（1回${expandCost()}万・最大${CAP_MAX}人）。</p>
-    ${D.cap>=CAP_MAX?`<p style="font-weight:800;margin:0">これ以上は広げられません（本社ビル完成）。</p>`:`<button class="btn blue" type="button" id="expand" ${D.money<expandCost()?"disabled":""}>上限を${Math.min(CAP_MAX,D.cap+EXP_STEP)}人に広げる（${expandCost()}万）</button>`}</div>`;
+    <p class="muted" style="margin:6px 0 10px">オフィスを広げて、社員名簿の上限を${EXP_STEP}人増やします（1回${expandCost()}万・最大${capMax()}人）。設備投資なので収支には入りません。</p>
+    ${D.cap>=capMax()?`<p style="font-weight:800;margin:0">これ以上は広げられません（本社ビル完成）。</p>`:`<button class="btn blue" type="button" id="expand" ${D.money<expandCost()?"disabled":""}>上限を${Math.min(capMax(),D.cap+EXP_STEP)}人に広げる（${expandCost()}万）</button>`}</div>`;
   $("p1").onclick=()=>pull(1);$("p10").onclick=()=>pull(10);
   $("hhDept").onchange=e=>{hhDept=e.target.value;};
   $("view").querySelectorAll("[data-hh]").forEach(b=>{let armed=false;const lab=b.innerHTML;b.onclick=()=>{const h=HH[+b.dataset.hh];if(D.money<h.p||D.roster.length>=D.cap)return;
@@ -1655,7 +1672,7 @@ function vGacha(){
     spend(h.p);const c=stamp(autoLock(SF.newChar(h.r)));if(hhDept)c.dept=hhDept;newFlags=markNew([c]);D.roster.push(c);T_().hires=(T_().hires||0)+1;D.sel=c.id;lastPull=[c];D.first=false;
     hist(`ヘッドハンティング：${c.name}さん（${c.rar}・${c.dept}）を${h.p}万で引き抜き`);saveD();sfx(h.r==="UR"?"ur":"pull");render();};});
   const ex=$("expand");if(ex){let armed=false;ex.onclick=()=>{const cost=expandCost();if(D.money<cost)return;if(!armed){armed=true;ex.textContent=`本当に？もう一度押すと${cost}万`;setTimeout(()=>{armed=false;if(ex.isConnected)render();},3000);return;}
-    spend(cost);D.cap=Math.min(CAP_MAX,D.cap+EXP_STEP);hist(`事業拡大：社員名簿の上限が${D.cap}人に`);saveD();sfx("coin");toast(`社員名簿の上限が${D.cap}人になりました`);render();};}
+    invest(cost);D.cap=Math.min(capMax(),D.cap+EXP_STEP);hist(`事業拡大：社員名簿の上限が${D.cap}人に`);saveD();sfx("coin");toast(`社員名簿の上限が${D.cap}人になりました`);render();};}
   $("view").querySelectorAll(".results .card").forEach(b=>b.onclick=()=>{sfx("tap");D.sel=b.dataset.id;lastTrain=null;go("train");});
 }
 function pull(n){const free=n===10&&D.free10;const cost=free?0:n===10?pull10Cost():10;if(D.money<cost||D.roster.length+n>D.cap)return;if(cost)spend(cost);if(free){D.free10=false;hist("創業記念の10人採用（無料）");}D.first=false;
@@ -1665,19 +1682,27 @@ function pull(n){const free=n===10&&D.free10;const cost=free?0:n===10?pull10Cost
   got.forEach(c=>{autoLock(c);stamp(c);});newFlags=markNew(got);D.roster.push(...got);misAdd("hire",got.length);T_().hires=(T_().hires||0)+got.length;if(!D.sel)D.sel=got[0].id;if(D.team.length<3)for(const c of got.slice().sort((a,b)=>SF.power(b)-SF.power(a))){if(D.team.length<3)D.team.push(c.id);}
   lastPull=got;saveD();if(got.some(c=>c.rar==="UR")){sfx("ur");buzz([80,60,80,60,200]);}else sfx("pull");render();}
 /* ---------- ショップ ---------- */
-function facHTML(){const ri=rankIx();
-  return `<div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">オフィス設備</h2><span class="muted">会社ランクが上がると増える</span></div>
-    <p class="muted" style="margin:6px 0 10px">一度つくれば、ずっと効果が続きます。</p><div class="shop">${FAC.map(f=>{const own=hasFac(f.k),lock=ri<f.r;
-      return `<div class="opp ${own?"done":""}"><span class="itemico" aria-hidden="true">${{cafe:"🍱",nap:"🛏️",gym:"🏋️",ken:"🏫",pr:"🎙️",hq:"🏛️"}[f.k]}</span><div><b>${esc(f.n)}</b><div class="muted">${esc(f.d)}</div>${lock?`<div class="muted" style="font-weight:700">${esc(RANKS[f.r][1])}になると作れる</div>`:""}</div>
-        <button class="btn small ${own?"":"blue"}" type="button" data-fac="${f.k}" ${own||lock||D.money<f.p?"disabled":""}>${own?"完成":`${f.p}万`}</button></div>`;}).join("")}</div></div>`;}
+function facHTML(){const ri=rankIx();const IC={cafe:"🍱",nap:"🛏️",gym:"🏋️",ken:"🏫",pr:"🎙️",hq:"🏛️"};
+  return `<div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">オフィス設備</h2><span class="muted">Lv3まで強化できる</span></div>
+    <p class="muted" style="margin:6px 0 10px">会社ランクが上がると、作れる設備・強化できるLvが増えます。設備投資なので収支（赤字かどうか）には入りません。</p><div class="shop">${FAC.map(f=>{const l=facLv(f.k),max=l>=3,lock=!max&&ri<facReq(f),cost=facCost(f);
+      return `<div class="opp ${max?"done":""}"><span class="itemico" aria-hidden="true">${IC[f.k]}</span><div><b>${esc(f.n)}</b> <span class="lvt">${l?`Lv${l}`:"未設置"}</span><div class="muted">${l?`今：${esc(f.d(f.v[l-1]))}`:esc(f.d(f.v[0]))}</div>${!max&&l?`<div class="muted">Lv${l+1}：${esc(f.d(f.v[l]))}</div>`:""}${lock?`<div class="muted" style="font-weight:700">${esc(RANKS[facReq(f)][1])}になると${l?"強化できる":"作れる"}</div>`:""}</div>
+        <button class="btn small ${max?"":"blue"}" type="button" data-fac="${f.k}" ${max||lock||D.money<cost?"disabled":""}>${max?"最大":`${l?"強化":"作る"}<br>${cost}万`}</button></div>`;}).join("")}</div></div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">大型プロジェクト</h2><span class="muted">会社の夢</span></div>
+    <p class="muted" style="margin:6px 0 10px">大金がかかるぶん、業績（会社ランクのもと）が大きく伸びます。上から順に挑戦できます。設備投資なので収支には入りません。</p><div class="shop">${MEGA.map((x,i)=>{const done=!!D.mega[x.k],prev=i===0||D.mega[MEGA[i-1].k],lock=!done&&(ri<x.r||!prev);
+      return `<div class="opp ${done?"done":""}"><span class="itemico" aria-hidden="true">${["📈","🏙️","🌏"][i]}</span><div><b>${esc(x.n)}</b><div class="muted">${esc(x.d)}</div>${lock?`<div class="muted" style="font-weight:700">${!prev?`先に「${esc(MEGA[i-1].n)}」が必要`:`${esc(RANKS[x.r][1])}になると挑戦できる`}</div>`:""}</div>
+        <button class="btn small ${done?"":"red"}" type="button" data-mega="${x.k}" ${done||lock||D.money<x.p?"disabled":""}>${done?"達成":`${x.p}万`}</button></div>`;}).join("")}</div></div>`;}
 function vShop(){
   $("view").innerHTML=`<div class="panel"><h2>購買部</h2><p class="muted" style="margin:0 0 12px">買った持ち物は、育成タブで社員に持たせます。得意技を使うとダメージ1.2倍。</p>
     <div class="shop">${SF.ITEMS.filter(x=>x.id!=="fist").map(x=>{const eq=D.roster.filter(c=>c.item===x.id).length;
       return `<div class="opp">${icoImg(x,"itemico")}<div><b>${esc(x.n)}</b><div class="muted">${itStats(x)}</div><div class="muted">在庫${D.items[x.id]||0}・装備中${eq}</div></div><button class="btn small blue" type="button" data-buy="${x.id}" ${D.money<priceOf(x)?"disabled":""}>${priceOf(x)}万</button></div>`;}).join("")}</div></div>`;
   $("view").insertAdjacentHTML("beforeend",facHTML());
-  $("view").querySelectorAll("[data-fac]").forEach(b=>{let armed=false;const lab=b.textContent;b.onclick=()=>{const f=FAC.find(x=>x.k===b.dataset.fac);if(!f||hasFac(f.k)||D.money<f.p||rankIx()<f.r)return;
-    if(!armed){armed=true;b.textContent=`本当に？（${f.p}万）`;setTimeout(()=>{armed=false;if(b.isConnected)b.textContent=lab;},3000);return;}
-    spend(f.p);D.fac[f.k]=1;applyMods();hist(`オフィスに${f.n}ができた`);saveD();sfx("coin");toast(`${f.n}ができました`);render();};});
+  $("view").querySelectorAll("[data-fac]").forEach(b=>{let armed=false;const lab=b.innerHTML;b.onclick=()=>{const f=FAC.find(x=>x.k===b.dataset.fac);if(!f)return;const l=facLv(f.k),cost=facCost(f);if(l>=3||D.money<cost||rankIx()<facReq(f))return;
+    if(!armed){armed=true;b.textContent=`本当に？（${cost}万）`;setTimeout(()=>{armed=false;if(b.isConnected)b.innerHTML=lab;},3000);return;}
+    invest(cost);D.fac[f.k]=l+1;applyMods();hist(l?`${f.n}をLv${l+1}に強化した`:`オフィスに${f.n}ができた`);saveD();sfx("coin");toast(l?`${f.n}がLv${l+1}になりました`:`${f.n}ができました`);render();};});
+  $("view").querySelectorAll("[data-mega]").forEach(b=>{let armed=false;const lab=b.textContent;b.onclick=()=>{const i=MEGA.findIndex(x=>x.k===b.dataset.mega),x=MEGA[i];if(!x||D.mega[x.k]||D.money<x.p||rankIx()<x.r||(i>0&&!D.mega[MEGA[i-1].k]))return;
+    if(!armed){armed=true;b.textContent=`本当に？（${x.p}万）`;setTimeout(()=>{armed=false;if(b.isConnected)b.textContent=lab;},3000);return;}
+    invest(x.p);D.mega[x.k]=D.per.n;const r0=rankOf(D.score||0);D.score=(D.score||0)+x.sc;hist(`大型プロジェクト「${x.n}」を達成！（業績+${x.sc}）`);if(rankOf(D.score)!==r0)hist(`会社ランクが${rankOf(D.score)}に上がった`);
+    saveD();sfx("promo");buzz([60,40,60,40,200]);toast(`「${x.n}」を達成！ 業績+${x.sc}`);if(x.k==="world")setTimeout(()=>showEnding("world"),900);render();};});
   $("view").querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const x=SF.IT(b.dataset.buy);if(D.money<priceOf(x))return;spend(priceOf(x));D.items[x.id]=(D.items[x.id]||0)+1;misAdd("buy");saveD();sfx("buy");toast(`${x.n}を買いました`);render();});}
 /* ---------- 対戦 ---------- */
 const CPU=[{n:"総務部の新人たち",pay:15},{n:"営業部のエース軍団",pay:30},{n:"開発部の鉄人たち",pay:50},{n:"役員会の刺客",pay:80},{n:"会長室（？）",pay:130}];
@@ -1832,7 +1857,7 @@ function settle(ids,won){const msgs=[],leave=[];
     const e=SF.afterBattle(c);if(e){msgs.push(e.txt);if(e.kind!=="sick")leave.push([c,e.kind]);}}
   saveD();setTimeout(()=>{for(const[c,k]of leave)depart(c,k);},700);return msgs;}
 function finishCPU(){if(B.tut!=null){const first=!D.tutDone;D.tutDone=true;if(first){D.money+=10;B.reward=10;}B.promo=["練習試合なので記録・売上には入りません"+(first?"。修了祝いに予算+10万！":"")];saveD();return;}
-  const win=B.bt.end.w===0;misBattle(B.bt,0,win,false);const pay=Math.round((win?cpuPay(B.cpu)*(hasFac("pr")?1.1:1):5)*payMul());if(win)D.per.lvw=Math.max(D.per.lvw||0,B.cpu+1);B.reward=pay;B.promo=settle(B.ids,win);if(win)D.cleared[B.cpu]=true;addSales(pay,win);
+  const win=B.bt.end.w===0;misBattle(B.bt,0,win,false);const pay=Math.round((win?cpuPay(B.cpu)*facV("pr",1):5)*payMul());if(win)D.per.lvw=Math.max(D.per.lvw||0,B.cpu+1);B.reward=pay;B.promo=settle(B.ids,win);if(win)D.cleared[B.cpu]=true;addSales(pay,win);
   if(win&&Math.random()<.02+B.cpu*.005){const it=dropItem();if(it){B.promo.push(`戦利品！ 相手が${it.n}を落としていった（在庫+1）`);hist(`CPU Lv${B.cpu+1}に勝って${it.n}を手に入れた`);}}saveD();
   if(B.case!=null&&D.cases&&D.cases[B.case]){const x=D.cases[B.case],C=CASES[x.k];
     if(win&&(!C.post||C.post(B.bt))){x.done=true;D.money+=x.pay;D.per.sales+=x.pay;D.per.cases=(D.per.cases||0)+1;B.reward+=x.pay;B.promo.unshift(`${x.cl}の案件を達成！ 報酬+${x.pay}万`);hist(`${x.cl}の案件「${caseText(x)}」を達成（+${x.pay}万）`);}
