@@ -326,6 +326,12 @@ html.frlock,html.frlock body{overflow:hidden}
 .envelope .hanko{z-index:1;background:rgba(255,255,255,.82)}
 .cpuav{display:grid;justify-items:center;gap:3px}.cpuav img{width:54px;height:54px;border-radius:10px;object-fit:cover;display:block}
 .card .lk{font-size:12px;line-height:1}
+.rfbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.rfl{display:grid;gap:2px;min-width:0}.rfl span{font-size:11px;color:var(--muted);font-weight:700}
+.rfl select{width:100%;min-width:0;padding:6px 4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+.flag.newf{background:#e0a400;color:#1a1a1a;font-weight:900;top:-9px;right:8px;font-size:10px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.card .newd{font-size:11px;font-weight:800;color:#b07d00;line-height:1.35}
+@media (max-width:420px){.rfbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1225,10 +1231,17 @@ function go(t){if(t!=="roster")bulk=null;tab=t;D.tab=t;saveD();render();window.s
 function moneyHTML(){if(!D.co)return"";const p=D.per;const sc=D.score||0,nr=nextRank(sc);
   return `<div class="hrow1">${artImg(`rank_${rankNo(rankOf(sc))}.jpg`,"hrk")}<span class="crank">${esc(rankOf(sc))}</span><b class="cname">${esc(coName())}</b><span class="boss">社長 ${esc(D.co.boss)}</span></div>
   <div class="hrow2"><div class="per"><span>第${p.n}期 <b>${p.games}/${PER_N}</b>戦</span>${evNow()!=="none"?`<span class="evchip" title="${esc(EVENTS[evNow()].d)}">${esc(EVENTS[evNow()].n)}</span>`:""}${(()=>{const b=p.sales+(p.bonus||0)-p.spend;return `<span>今期の収支 <b class="${b<0?"neg":""}">${b>=0?"+":""}${b}</b>万</span>`;})()}${nr?`<span>${esc(nr[1])}まで ${nr[0]-sc}万</span>`:""}</div><div class="bud">予算 <b>${D.money}</b>万</div></div>`;}
+/* ログインボーナス：1日1回。連続ログインで増える（5万〜最大10万） */
+function loginBonus(){if(!D.co)return;const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(D.login&&D.login.d===today)return;
+  const y=new Date(d.getTime()-864e5),yest=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;
+  const streak=D.login&&D.login.d===yest?Math.min(99,(D.login.n||1)+1):1;const pay=Math.min(10,4+streak);
+  D.login={d:today,n:streak};D.money+=pay;hist(`ログインボーナス：予算+${pay}万（${streak}日連続）`);saveD();
+  setTimeout(()=>{toast(`ログインボーナス！ 予算+${pay}万（${streak}日連続${streak<6?`・明日は+${Math.min(10,5+streak)}万`:""}）`);sfx("coin");},700);}
 function render(){
   const tb=document.querySelector(".tabs");if(tb)tb.hidden=!D.co;
   try{BGM.play(bgmScene());}catch(e){}
   if(!D.co){vSetup();sndIcon();return;}
+  loginBonus();
   $("money").innerHTML=moneyHTML();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
   ({roster:vRoster,train:vTrain,gacha:vGacha,shop:vShop,battle:vBattle,help:vHelp,set:vSettings,ach:vAch})[tab]();
@@ -1265,6 +1278,12 @@ const ACH=[
   ["r1","中小企業へ","会社ランクが中小企業",20,()=>(D.score||0)>=RANKS[1][0]],["r2","中堅企業へ","会社ランクが中堅企業",40,()=>(D.score||0)>=RANKS[2][0]],["r3","大企業へ","会社ランクが大企業",80,()=>(D.score||0)>=RANKS[3][0]],["r4","財閥","会社ランクが財閥",200,()=>(D.score||0)>=RANKS[4][0]],
   ["ob1","OB会発足","OBが1人",5,()=>(D.ob||[]).length>=1],["ob10","OB会の重鎮たち","OBが10人",30,()=>(D.ob||[]).length>=10],["per10","10周年","第11期を迎える",30,()=>D.per.n>=11],
   ["cap","本社ビル完成","社員名簿の上限60人",50,()=>D.cap>=60],["trall","特性コレクター","図鑑の特性をすべて集める",100,()=>D.dex&&D.dex.tr&&Object.keys(SF.TRAITS).every(t=>D.dex.tr[t])]];
+/* 採用時のNEW判定（初めての種族・特性）。判定後すぐ図鑑に登録 */
+function markNew(list){dexScan();const X=D.dex;const flags={};
+  for(const c of list){const f=[];const sp=c.sp||"human";if(sp!=="human"&&!X.sp[sp])f.push("新種族");const nt=(c.traits||[]).filter(t=>!X.tr[t]);if(nt.length)f.push("新特性："+nt.join("・"));
+    if(f.length)flags[c.id]=f;X.sp[sp]=1;X.rar[c.rar]=1;X.dept[c.dept]=1;for(const t of c.traits||[])X.tr[t]=1;}
+  return flags;}
+let newFlags={};
 function dexScan(){D.dex=D.dex||{sp:{},rar:{},tr:{},dept:{}};const X=D.dex;for(const c of D.roster.concat(D.ob||[])){X.sp[c.sp||"human"]=1;X.rar[c.rar]=1;X.dept[c.dept]=1;for(const t of c.traits||[])X.tr[t]=1;}}
 let achBusy=false;
 function achCheck(){if(!D.co||achBusy)return;achBusy=true;try{dexScan();D.ach=D.ach||{};let got=[];
@@ -1377,7 +1396,7 @@ function vHelp(){
     <li><b>10%</b>：取引先と意気投合して大口契約。予算+5〜15万</li>
     <li><b>28%</b>：二次会のカラオケで鍛えられ、どれか1つの能力が最大+3</li>
     <li><b>22%</b>：飲みすぎて二日酔い（疲れ+30）</li>
-    <li><b>34%</b>：いい感じに打ち解ける（さらに疲れ-15）</li></ul><p class="muted" style="margin:8px 0 0">ほかに<b>3%</b>で、帰り道に持ち物を拾うことがあります。CPU戦で勝ったときも、まれに（Lv1で4%〜Lv5で8%）相手が持ち物を落とします。</p></div>
+    <li><b>34%</b>：いい感じに打ち解ける（さらに疲れ-15）</li></ul><p class="muted" style="margin:8px 0 0">ほかに<b>1.5%</b>で、帰り道に持ち物を拾うことがあります。CPU戦で勝ったときも、まれに（Lv1で2%〜Lv5で4%）相手が持ち物を落とします。</p></div>
   <div class="panel"><h2>クレジット</h2><p class="muted" style="margin:0">効果音：<a href="https://soundeffect-lab.info/" target="_blank" rel="noopener">効果音ラボ</a>　BGM：<a href="https://maou.audio/" target="_blank" rel="noopener">魔王魂</a>（読み込めないときはオリジナル曲）</p></div>
   <div class="panel"><h2>特性</h2><ul class="hl">${Object.entries(SF.TRAITS).map(([t,d])=>`<li><b>${esc(t)}</b>：${esc(d)}</li>`).join("")}</ul></div>`;
   $("view").querySelectorAll(":scope > .panel").forEach(p=>{const h=p.querySelector("h2");if(!h)return;const d=document.createElement("details");d.className=p.className+" hsec";
@@ -1386,11 +1405,11 @@ function vHelp(){
 }
 /* ---------- 社員 ---------- */
 function cardHTML(c,i,anim,extra){const pw=SF.power(c),cur=!anim&&(D.sel===c.id||(!D.sel&&i===0));
-  return `<button class="card ${c.rar==="UR"?"UR":""} ${anim?"reveal":""}" type="button" data-id="${esc(c.id)}" aria-pressed="${!!extra?extra.on:cur}" style="${anim?`animation-delay:${i*90}ms`:""}">
+  return `<button class="card ${c.rar==="UR"?"UR":""} ${anim?"reveal":""}" type="button" data-id="${esc(c.id)}" aria-pressed="${extra&&!extra.newf?!!extra.on:cur}" style="${anim?`animation-delay:${i*90}ms`:""}">
     <div class="top">${avatar(c,52)}<div><div class="nm">${esc(c.name)}</div><div class="sub">${c.ob?"OB":SF.age(c)+"歳"}・${esc(SF.title(c))}</div></div></div>
     <div class="row" style="gap:6px">${rarB(c.rar)}<span class="sub">${esc(c.dept)}</span>${c.lock?'<span class="lk" title="ロック中">🔒</span>':""}</div>
     <div class="pw"><span>${itTxt(c.item)}</span><b>${pw}</b></div>
-    ${extra&&extra.slot?`<span class="flag" style="background:var(--blue)">${extra.slot}</span>`:(!c.ob&&SF.retAge(c)-SF.age(c)<=2)?`<span class="flag" style="background:var(--ink)">定年まで${SF.retAge(c)-SF.age(c)}年</span>`:c.sick?'<span class="flag">体調不良</span>':c.inj?'<span class="flag">ケガ</span>':c.fat>=70?'<span class="flag" style="background:var(--gold)">お疲れ</span>':""}</button>`;}
+    ${extra&&extra.newf?`<span class="flag newf" title="${esc(extra.newf.join(" / "))}">NEW</span><div class="newd">${extra.newf.map(esc).join("<br>")}</div>`:extra&&extra.slot?`<span class="flag" style="background:var(--blue)">${extra.slot}</span>`:(!c.ob&&SF.retAge(c)-SF.age(c)<=2)?`<span class="flag" style="background:var(--ink)">定年まで${SF.retAge(c)-SF.age(c)}年</span>`:c.sick?'<span class="flag">体調不良</span>':c.inj?'<span class="flag">ケガ</span>':c.fat>=70?'<span class="flag" style="background:var(--gold)">お疲れ</span>':""}</button>`;}
 let bulk=null;
 const transferHTML=()=>`<details class="panel more"><summary>データの引き継ぎ（機種変更・バックアップ）</summary>
       <p class="muted" style="margin:8px 0">今のデータを「引き継ぎコード」にします。新しいスマホでこのページを開き、下の欄に貼り付けて読み込みます。</p>
@@ -1408,19 +1427,25 @@ async function unpack(code){const m=/^SF([01]):([A-Za-z0-9_-]+)$/.exec(code.repl
   return JSON.parse(new TextDecoder().decode(u));}/* まとめて退職：選んだ社員のidのSet */
 function vRoster(){
   if(!D.roster.length){bulk=null;$("view").innerHTML=`<div class="panel empty">${artImg("scene_empty.jpg","emptyimg")}<h2>まだ社員がいません</h2><p class="muted">採用タブで社員を雇いましょう。</p><button class="btn blue" type="button" id="toG">採用へ</button></div>`;$("toG").onclick=()=>go("gacha");return;}
-  const sorted=D.roster.slice().sort((a,b)=>SF.power(b)-SF.power(a));
+  const F=D.rf=Object.assign({s:"pw",d:"",r:"",l:""},D.rf||{});const RO=["N","R","SR","SSR","UR"];
+  const SORTS={pw:["戦力順",(a,b)=>SF.power(b)-SF.power(a)],rar:["レア度順",(a,b)=>RO.indexOf(b.rar)-RO.indexOf(a.rar)||SF.power(b)-SF.power(a)],ti:["役職順",(a,b)=>SF.titleIdx(b)-SF.titleIdx(a)||SF.power(b)-SF.power(a)],age:["若い順",(a,b)=>SF.age(a)-SF.age(b)],nw:["新しい順",(a,b)=>D.roster.indexOf(b)-D.roster.indexOf(a)]};
+  if(!SORTS[F.s])F.s="pw";
+  const sorted=D.roster.filter(c=>(!F.d||c.dept===F.d)&&(!F.r||c.rar===F.r)&&(!F.l||(F.l==="on")===!!c.lock)).sort(SORTS[F.s][1]);
+  const sel=(id,lab,cur,opts)=>`<label class="rfl"><span>${lab}</span><select id="${id}">${opts.map(([v,t])=>`<option value="${v}" ${v===cur?"selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
+  const fbar=`<div class="rfbar">${sel("rfS","並び",F.s,Object.entries(SORTS).map(([k,v])=>[k,v[0]]))}${sel("rfD","部署",F.d,[["","すべて"]].concat(SF.DEPT.map(d=>[d,d])))}${sel("rfR","レア",F.r,[["","すべて"]].concat(RO.map(r=>[r,r])))}${sel("rfL","ロック",F.l,[["","すべて"],["on","ロック中"],["off","ロックなし"]])}</div>${sorted.length<D.roster.length?`<p class="muted" style="margin:0 0 8px">${sorted.length}人を表示中（全${D.roster.length}人）</p>`:""}`;
   if(bulk)for(const id of [...bulk])if(!byId(id))bulk.delete(id);
   const picked=bulk?D.roster.filter(c=>bulk.has(c.id)):[],sev=picked.reduce((s,c)=>s+SF.severance(c),0),inTeam=picked.filter(c=>D.team.includes(c.id)).length;
   $("view").innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">社員名簿</h2>
-      ${bulk?`<button class="btn small" type="button" id="bulkOff">やめる</button>`:`<div class="row" style="gap:8px"><span class="muted">${D.roster.length}人／30人まで</span><button class="btn small" type="button" id="bulkOn">まとめて退職</button></div>`}</div>
+      ${bulk?`<button class="btn small" type="button" id="bulkOff">やめる</button>`:`<div class="row" style="gap:8px"><span class="muted">${D.roster.length}人／${D.cap}人まで</span><button class="btn small" type="button" id="bulkOn">まとめて退職</button></div>`}</div>
     ${bulk?`<p class="muted" style="margin:0 0 8px;font-weight:700">退職させる社員をタップして選びます。🔒ロック中の社員は選べません。</p>
       <div class="row" style="gap:6px;margin-bottom:10px">${["N","R","SR"].map(r=>`<button class="btn small" type="button" data-allr="${r}">${r}を全部選ぶ</button>`).join("")}<button class="btn small" type="button" id="bulkClr">選択を解除</button></div>`:""}
-    <div class="grid">${sorted.map((c,i)=>bulk?cardHTML(c,i,false,{on:bulk.has(c.id),slot:bulk.has(c.id)?"✓":""}):cardHTML(c,i)).join("")}</div></div>
+    ${fbar}${sorted.length?"":`<p class="muted">条件に合う社員がいません。</p>`}<div class="grid">${sorted.map((c,i)=>bulk?cardHTML(c,i,false,{on:bulk.has(c.id),slot:bulk.has(c.id)?"✓":""}):cardHTML(c,i)).join("")}</div></div>
     ${bulk?"":`<details class="panel more"><summary>社史（${D.hist.length}件）</summary>${D.hist.length?`<ul class="hist">${D.hist.map(h=>`<li><span class="muted">第${h.g}戦</span>${esc(h.t)}</li>`).join("")}</ul>`:`<p class="muted" style="margin:8px 0 0">定年・引き継ぎ・昇進・大型採用などがここに残ります。</p>`}</details>`}
     ${bulk?`<div class="bulkbar"><div><b>${picked.length}人を選択中</b><span class="muted">退職金 合計${sev}万${inTeam?`・チームの${inTeam}人を含む`:""}</span></div><button class="btn red" type="button" id="bulkGo" ${picked.length?"":"disabled"}>退職させる</button></div>`:""}`;
   $("view").querySelectorAll(".card").forEach(b=>b.onclick=()=>{sfx("tap");const id=b.dataset.id;
     if(bulk){const cc=byId(id);if(cc&&cc.lock&&!bulk.has(id)){toast("ロック中の社員は選べません（育成タブで解除）");return;}bulk.has(id)?bulk.delete(id):bulk.add(id);vRoster();return;}
     D.sel=id;lastTrain=null;go("train");});
+  [["rfS","s"],["rfD","d"],["rfR","r"],["rfL","l"]].forEach(([id,k])=>{$(id).onchange=e=>{F[k]=e.target.value;saveD();vRoster();};});
   const on=$("bulkOn");if(on)on.onclick=()=>{sfx("tap");bulk=new Set();vRoster();};
   const off=$("bulkOff");if(off)off.onclick=()=>{sfx("tap");bulk=null;vRoster();};
   const clr=$("bulkClr");if(clr)clr.onclick=()=>{sfx("tap");bulk.clear();vRoster();};
@@ -1533,7 +1558,7 @@ function equip(c,id){if(id===c.item)return;if(id!=="fist"&&!(D.items[id]>0))retu
 function trainMsg(o){const parts=Object.entries(o.gain||{}).map(([k,v])=>`${SF.STATS.find(s=>s[0]===k)[1]}+${v}`);
   return `${parts.length?parts.join("・"):o.ev?"":"変化なし"}${o.aged?"（誕生日を迎えた）":""}${o.ev?`<span class="ev">${esc(o.ev)}</span>`:""}`;}
 function doTrain(c,k){if(D.money<(SF.MENU[k].cost||0)){toast("予算が足りません。対戦で稼ごう");return;}const out=SF.train(c,k);if(out.err){toast(out.err);return;}
-  spend(SF.MENU[k].cost||0);if(out.money)D.money+=out.money;if(k==="nomi"&&Math.random()<.03){const it=dropItem();if(it){out.ev=(out.ev?out.ev+"　":"")+`帰り道で${it.n}を拾った！（在庫+1）`;hist(`飲み会の帰りに${c.name}さんが${it.n}を拾った`);}}misAdd(k==="nomi"?"nomi":k==="rest"?"rest":"train");lastTrain={id:c.id,out};
+  spend(SF.MENU[k].cost||0);if(out.money)D.money+=out.money;if(k==="nomi"&&Math.random()<.015){const it=dropItem();if(it){out.ev=(out.ev?out.ev+"　":"")+`帰り道で${it.n}を拾った！（在庫+1）`;hist(`飲み会の帰りに${c.name}さんが${it.n}を拾った`);}}misAdd(k==="nomi"?"nomi":k==="rest"?"rest":"train");lastTrain={id:c.id,out};
   saveD();sfx(out.injured?"hurt":k==="rest"?"rest":"up");if(out.injured)buzz([120,60,120]);render();}
 function autoTrain(c){const sum={},evs=[];let n=0,pay=0,guard=0;
   while(guard++<200){const r=SF.recommend(c);if(!r)break;const cs=SF.MENU[r.k].cost||0;if(D.money-pay<cs)break;const o=SF.train(c,r.k);if(o.err)break;pay+=cs;if(r.k!=="rest")n++;
@@ -1549,7 +1574,7 @@ function vGacha(){
       <button class="btn blue" type="button" id="p1" ${D.money<10||full>=D.cap?"disabled":""}>1人採用（10万）</button>
       <button class="btn red" type="button" id="p10" ${(!D.free10&&D.money<pull10Cost())||full+10>D.cap?"disabled":""}>${D.free10?"創業記念！10人まとめて無料（SR以上1人確定）":`10人まとめて（${pull10Cost()}万・SR以上1人確定）`}</button>
       <p class="rates">出る確率：N 60%・R 28%・SR 9.5%・SSR 2.2%・<b style="color:var(--ink)">UR（人外）0.3%</b><br>退職金：N 1万・R 3万・SR 5万・SSR 10万・UR 20万（役職が上がると増える）${full+10>D.cap?`<br><b style="color:var(--red)">社員名簿の空きが足りません（${full}/${D.cap}人）。退職させると空きができます</b>`:""}</p></div></div>
-    ${lastPull?`<div class="results">${lastPull.some(c=>c.rar==="UR")?`<p class="urbanner">！？ 人間じゃない人が入社してきた</p>`:""}<div class="grid" style="margin-top:12px">${lastPull.map((c,i)=>cardHTML(c,i,true)).join("")}</div></div>`:""}</div>
+    ${lastPull?`<div class="results">${lastPull.some(c=>c.rar==="UR")?`<p class="urbanner">！？ 人間じゃない人が入社してきた</p>`:""}<div class="grid" style="margin-top:12px">${lastPull.map((c,i)=>cardHTML(c,i,true,newFlags[c.id]?{newf:newFlags[c.id]}:null)).join("")}</div></div>`:""}</div>
     ${D.first?`<p class="muted" style="text-align:center">まずは10人採用して、気に入った社員を育てましょう。</p>`:""}
   <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ヘッドハンティング</h2><span class="muted">高いけど確実</span></div>
     <p class="muted" style="margin:6px 0 10px">ライバル会社から引き抜きます。部署も選べます。</p>
@@ -1562,7 +1587,7 @@ function vGacha(){
   $("hhDept").onchange=e=>{hhDept=e.target.value;};
   $("view").querySelectorAll("[data-hh]").forEach(b=>{let armed=false;const lab=b.innerHTML;b.onclick=()=>{const h=HH[+b.dataset.hh];if(D.money<h.p||D.roster.length>=D.cap)return;
     if(!armed){armed=true;b.innerHTML=`本当に？<small>もう一度押すと${h.p}万</small>`;setTimeout(()=>{armed=false;if(b.isConnected)b.innerHTML=lab;},3000);return;}
-    spend(h.p);const c=autoLock(SF.newChar(h.r));if(hhDept)c.dept=hhDept;D.roster.push(c);T_().hires=(T_().hires||0)+1;D.sel=c.id;lastPull=[c];D.first=false;
+    spend(h.p);const c=autoLock(SF.newChar(h.r));if(hhDept)c.dept=hhDept;newFlags=markNew([c]);D.roster.push(c);T_().hires=(T_().hires||0)+1;D.sel=c.id;lastPull=[c];D.first=false;
     hist(`ヘッドハンティング：${c.name}さん（${c.rar}・${c.dept}）を${h.p}万で引き抜き`);saveD();sfx(h.r==="UR"?"ur":"pull");render();};});
   const ex=$("expand");if(ex){let armed=false;ex.onclick=()=>{const cost=expandCost();if(D.money<cost)return;if(!armed){armed=true;ex.textContent=`本当に？もう一度押すと${cost}万`;setTimeout(()=>{armed=false;if(ex.isConnected)render();},3000);return;}
     spend(cost);D.cap+=5;hist(`事業拡大：社員名簿の上限が${D.cap}人に`);saveD();sfx("coin");toast(`社員名簿の上限が${D.cap}人になりました`);render();};}
@@ -1572,7 +1597,7 @@ function pull(n){const free=n===10&&D.free10;const cost=free?0:n===10?pull10Cost
   const got=[];for(let i=0;i<n;i++)got.push(SF.newChar());
   if(n===10&&!got.some(c=>["SR","SSR","UR"].includes(c.rar))){const r=Math.random();got[9]=SF.newChar(r<.02?"UR":r<.2?"SSR":"SR");}
   got.filter(c=>c.rar==="UR"||c.rar==="SSR").forEach(c=>hist(`${c.rar==="UR"?"謎の中途採用":"大型採用"}：${c.name}さん（${c.rar}）が入社`));
-  got.forEach(autoLock);D.roster.push(...got);misAdd("hire",got.length);T_().hires=(T_().hires||0)+got.length;if(!D.sel)D.sel=got[0].id;if(D.team.length<3)for(const c of got.slice().sort((a,b)=>SF.power(b)-SF.power(a))){if(D.team.length<3)D.team.push(c.id);}
+  got.forEach(autoLock);newFlags=markNew(got);D.roster.push(...got);misAdd("hire",got.length);T_().hires=(T_().hires||0)+got.length;if(!D.sel)D.sel=got[0].id;if(D.team.length<3)for(const c of got.slice().sort((a,b)=>SF.power(b)-SF.power(a))){if(D.team.length<3)D.team.push(c.id);}
   lastPull=got;saveD();if(got.some(c=>c.rar==="UR")){sfx("ur");buzz([80,60,80,60,200]);}else sfx("pull");render();}
 /* ---------- ショップ ---------- */
 function vShop(){
@@ -1723,7 +1748,7 @@ function settle(ids,won){const msgs=[],leave=[];
   saveD();setTimeout(()=>{for(const[c,k]of leave)depart(c,k);},700);return msgs;}
 function finishCPU(){if(B.tut!=null){const first=!D.tutDone;D.tutDone=true;if(first){D.money+=10;B.reward=10;}B.promo=["練習試合なので記録・売上には入りません"+(first?"。修了祝いに予算+10万！":"")];saveD();return;}
   const win=B.bt.end.w===0;misBattle(B.bt,0,win,false);const pay=Math.round((win?cpuPay(B.cpu):5)*payMul());B.reward=pay;B.promo=settle(B.ids,win);if(win)D.cleared[B.cpu]=true;addSales(pay,win);
-  if(win&&Math.random()<.03+B.cpu*.01){const it=dropItem();if(it){B.promo.push(`戦利品！ 相手が${it.n}を落としていった（在庫+1）`);hist(`CPU Lv${B.cpu+1}に勝って${it.n}を手に入れた`);}}saveD();
+  if(win&&Math.random()<.02+B.cpu*.005){const it=dropItem();if(it){B.promo.push(`戦利品！ 相手が${it.n}を落としていった（在庫+1）`);hist(`CPU Lv${B.cpu+1}に勝って${it.n}を手に入れた`);}}saveD();
   if(B.promo.length){sfx("coin");}}
 /* ---------- online 3v3 ---------- */
 let NET=null,S=null,L=null,pendingCode=null,onReward=0,onPromo=[],rewarded=null;
