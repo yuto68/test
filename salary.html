@@ -962,7 +962,7 @@ const ld=(k,d)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}c
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 let D=ld("salary-save",null);
 /* 会社設立前の古いデータは引き継がず、採用（ガチャ）からやり直す */
-if(!D||!Array.isArray(D.roster)||!D.co){const o=D||{};D={money:150,roster:[],sel:null,sound:o.sound!==false,cleared:{},tab:"gacha",first:true};if(o.vol!=null)D.vol=o.vol;if(o.bgm!=null)D.bgm=o.bgm;if(o.bgmVol!=null)D.bgmVol=o.bgmVol;}
+if(!D||!Array.isArray(D.roster)||!D.co){const o=D||{};D={money:150,roster:[],sel:null,sound:o.sound!==false,cleared:{},tab:"gacha",first:true};if(o.vol!=null)D.vol=o.vol;if(o.bgm!=null)D.bgm=o.bgm;if(o.bgmVol!=null)D.bgmVol=o.bgmVol;if(o.vib!=null)D.vib=o.vib;}
 /* save migration from v1 */
 D.cap=D.cap||30;if(D.free10==null)D.free10=D.roster.length===0;D.roster.forEach(c=>{if(c.yr==null){c.age0+=(c.bt||0);c.yr=0;}});if(D.co&&D.co.name&&!D.co.body){D.co={body:D.co.name,kabu:"none",boss:D.co.boss};}
 D.items=D.items||{};D.per=D.per||{n:1,games:0,sales:0,w:0,l:0,spend:0};D.team=Array.isArray(D.team)?D.team:[];D.cleared=D.cleared||{};
@@ -1289,8 +1289,8 @@ function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.
       <div class="setrow"><span>振動（対応スマホのみ）</span><button class="sw" type="button" id="sVib" role="switch" aria-checked="${D.vib!==false}">${D.vib!==false?"ON":"OFF"}</button></div></div>
     <div class="panel setup"><h2>会社と社長の名前</h2><div id="coedit">${coForm("ce",D.co)}<button class="btn small blue" type="button" id="coGo" style="margin-top:10px">変更する</button></div></div>
     ${transferHTML().replace('<details class="panel more">','<details class="panel more" open>')}
-    <details class="panel more"><summary>最初からやり直す</summary><p class="muted" style="margin:8px 0">社員・お金・会社・OB・社史がすべて消えます。先に引き継ぎコードを作っておくと安心です。</p>
-      <button class="btn small" type="button" id="resetAll" style="border-color:var(--red);color:var(--red)">データを消して最初から</button></details>`;
+    <div class="panel"><h2>最初から始める</h2><p class="muted" style="margin:0 0 10px">リセマラ用。社員・お金・会社・OB・社史・実績がすべて消え、会社設立と無料10人採用からやり直せます。音の設定は残ります。</p>
+      <button class="btn" type="button" id="resetAll" style="width:100%;border-color:var(--red);color:var(--red)">最初から始める</button></div>`;
   $("sSound").onclick=()=>{D.sound=!D.sound;saveD();sfx("tap");vSettings();};
   $("sBgm").onclick=()=>{D.bgm=D.bgm===false;saveD();BGM.setVol();if(D.bgm!==false)BGM.play("home");vSettings();};
   const bv=$("sBgmV");bv.oninput=()=>{D.bgmVol=+bv.value/100;$("sBgmVV").textContent=bv.value;BGM.setVol();};bv.onchange=()=>saveD();
@@ -1298,8 +1298,19 @@ function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.
   const vr=$("sVol");vr.oninput=()=>{D.vol=+vr.value/100;$("sVolV").textContent=vr.value;};vr.onchange=()=>{saveD();sfx("coin");};
   bindCoForm("ce");enterTo("coedit","coGo");$("coGo").onclick=()=>{const co=readCo("ce");if(!co){toast("会社名と名前を入れてください");return;}const old=coName();D.co=co;syncFriendName();if(old!==coName())hist(`社名を${coName()}に変更`);saveD();toast("変更しました");render();};
   bindTransfer();
-  const rs=$("resetAll");let stage=0;rs.onclick=()=>{stage++;if(stage===1){rs.textContent="本当に消す？（もう一度押す）";return;}if(stage===2){rs.textContent="最後の確認：押すと全部消えます";return;}
-    try{localStorage.removeItem("salary-save");}catch(e){}location.reload();};}
+  $("resetAll").onclick=()=>{sfx("tap");resetAsk(1);};}
+/* 最初から始める：ポップアップで2回確認 */
+function resetAsk(step){document.querySelectorAll(".modal.reset").forEach(x=>x.remove());
+  const m=document.createElement("div");m.className="modal reset";m.setAttribute("role","alertdialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","最初から始める");
+  m.innerHTML=step===1?`<div class="mbox"><h2 style="margin:0 0 8px">最初から始めますか？</h2><p style="margin:0 0 6px;line-height:1.7">${esc(coName())}の社員${D.roster.length}人・予算${D.money}万・OB・実績が<b>すべて消えます</b>。</p><p class="muted" style="margin:0 0 14px">残したいときは、先に「データの引き継ぎ」でコードを作っておいてください。</p>
+      <div class="row" style="gap:8px"><button class="btn" type="button" id="rsNo" style="flex:1">やめる</button><button class="btn red" type="button" id="rsYes" style="flex:1">次へ</button></div></div>`
+    :`<div class="mbox"><h2 style="margin:0 0 8px;color:var(--red)">最後の確認</h2><p style="margin:0 0 14px;line-height:1.7">本当に全部消して、最初からやり直します。<b>元には戻せません。</b></p>
+      <div class="row" style="gap:8px"><button class="btn" type="button" id="rsNo" style="flex:1">やめる</button><button class="btn red" type="button" id="rsYes" style="flex:1">消して最初から</button></div></div>`;
+  document.body.appendChild(m);const no=m.querySelector("#rsNo");no.focus();
+  no.onclick=()=>{m.remove();sfx("tap");};m.onclick=e=>{if(e.target===m)m.remove();};
+  m.querySelector("#rsYes").onclick=()=>{if(step===1){resetAsk(2);return;}
+    const keep={roster:[],sound:D.sound,vol:D.vol,bgm:D.bgm,bgmVol:D.bgmVol,vib:D.vib};try{localStorage.setItem("salary-save",JSON.stringify(keep));}catch(e){}
+    try{location.reload();}catch(e){}};}
 /* ---------- 説明 ---------- */
 const STAT_HELP={
   pow:["パワー","こうげき・技の威力の大半を決める。1ごとに、ため1つあたりの威力+0.9。撃ち合いでも押し勝ちやすくなる。","筋トレ"],
