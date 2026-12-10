@@ -961,7 +961,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const ld=(k,d)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 let D=ld("salary-save",null);
-if(!D||!Array.isArray(D.roster))D={money:150,roster:[],sel:null,sound:true,cleared:{},tab:"gacha",first:true};
+/* 会社設立前の古いデータは引き継がず、採用（ガチャ）からやり直す */
+if(!D||!Array.isArray(D.roster)||!D.co){const o=D||{};D={money:150,roster:[],sel:null,sound:o.sound!==false,cleared:{},tab:"gacha",first:true};if(o.vol!=null)D.vol=o.vol;if(o.bgm!=null)D.bgm=o.bgm;if(o.bgmVol!=null)D.bgmVol=o.bgmVol;}
 /* save migration from v1 */
 D.cap=D.cap||30;if(D.free10==null)D.free10=D.roster.length===0;D.roster.forEach(c=>{if(c.yr==null){c.age0+=(c.bt||0);c.yr=0;}});if(D.co&&D.co.name&&!D.co.body){D.co={body:D.co.name,kabu:"none",boss:D.co.boss};}
 D.items=D.items||{};D.per=D.per||{n:1,games:0,sales:0,w:0,l:0,spend:0};D.team=Array.isArray(D.team)?D.team:[];D.cleared=D.cleared||{};
