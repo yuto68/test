@@ -1289,7 +1289,7 @@ function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.
       <div class="setrow"><span>振動（対応スマホのみ）</span><button class="sw" type="button" id="sVib" role="switch" aria-checked="${D.vib!==false}">${D.vib!==false?"ON":"OFF"}</button></div></div>
     <div class="panel setup"><h2>会社と社長の名前</h2><div id="coedit">${coForm("ce",D.co)}<button class="btn small blue" type="button" id="coGo" style="margin-top:10px">変更する</button></div></div>
     ${transferHTML().replace('<details class="panel more">','<details class="panel more" open>')}
-    <div class="panel"><h2>最初から始める</h2><p class="muted" style="margin:0 0 10px">リセマラ用。社員・お金・会社・OB・社史・実績がすべて消え、会社設立と無料10人採用からやり直せます。音の設定は残ります。</p>
+    <div class="panel"><h2>最初から始める</h2><p class="muted" style="margin:0 0 10px">社員・お金・会社・OB・社史・実績がすべて消え、会社設立と無料10人採用からやり直せます。音の設定は残ります。</p>
       <button class="btn" type="button" id="resetAll" style="width:100%;border-color:var(--red);color:var(--red)">最初から始める</button></div>`;
   $("sSound").onclick=()=>{D.sound=!D.sound;saveD();sfx("tap");vSettings();};
   $("sBgm").onclick=()=>{D.bgm=D.bgm===false;saveD();BGM.setVol();if(D.bgm!==false)BGM.play("home");vSettings();};
