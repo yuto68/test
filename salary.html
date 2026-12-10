@@ -967,11 +967,12 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ld=(k,d)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const CAP0=50,CAP_MAX=150;
 let D=ld("salary-save",null);
 /* 会社設立前の古いデータは引き継がず、採用（ガチャ）からやり直す */
 if(!D||!Array.isArray(D.roster)||!D.co){const o=D||{};D={money:150,roster:[],sel:null,sound:o.sound!==false,cleared:{},tab:"gacha",first:true};if(o.vol!=null)D.vol=o.vol;if(o.bgm!=null)D.bgm=o.bgm;if(o.bgmVol!=null)D.bgmVol=o.bgmVol;if(o.vib!=null)D.vib=o.vib;}
 /* save migration from v1 */
-D.cap=D.cap||30;if(D.free10==null)D.free10=D.roster.length===0;D.roster.forEach(c=>{if(c.yr==null){c.age0+=(c.bt||0);c.yr=0;}});if(D.co&&D.co.name&&!D.co.body){D.co={body:D.co.name,kabu:"none",boss:D.co.boss};}
+D.cap=Math.max(D.cap||0,CAP0);if(D.free10==null)D.free10=D.roster.length===0;D.roster.forEach(c=>{if(c.yr==null){c.age0+=(c.bt||0);c.yr=0;}});if(D.co&&D.co.name&&!D.co.body){D.co={body:D.co.name,kabu:"none",boss:D.co.boss};}
 D.items=D.items||{};D.per=D.per||{n:1,games:0,sales:0,w:0,l:0,spend:0};D.team=Array.isArray(D.team)?D.team:[];D.cleared=D.cleared||{};
 {const map={umb:"umb",mop:"mop",pen:"pen",card:"card",bag:"bag",chair:"chair"};
  D.roster.forEach(c=>{if(c.q==null&&c.weeks!=null){c.q=Math.floor((c.weeks||0)/13);delete c.weeks;}
@@ -1011,7 +1012,7 @@ const rankOf=v=>{let r=RANKS[0][1];for(const[t,n]of RANKS)if(v>=t)r=n;return r;}
 const nextRank=v=>RANKS.find(([t])=>t>v);
 const KABU={pre:"前株（株式会社○○）",post:"後株（○○株式会社）",none:"つけない"};
 const coName=(co=D.co)=>!co?"":co.kabu==="pre"?"株式会社"+co.body:co.kabu==="post"?co.body+"株式会社":co.body;
-const expandCost=()=>20+(D.cap-30)/5*10;const CAP_MAX=60;
+const EXP_STEP=10,expandCost=()=>30;
 const HH=[{r:"SR",n:"SR確定",p:50},{r:"SSR",n:"SSR確定",p:150},{r:"UR",n:"UR（人外）確定",p:800}];
 /* ---------- ミッション（決算ごとに入れ替え） ---------- */
 const MIS={
@@ -1277,7 +1278,7 @@ const ACH=[
   ["t3","課長誕生","課長に昇進した社員が出る",10,()=>maxTitle()>=3],["t5","部長誕生","部長に昇進した社員が出る",30,()=>maxTitle()>=5],["t9","副社長誕生","副社長まで昇進した社員が出る",100,()=>maxTitle()>=9],
   ["r1","中小企業へ","会社ランクが中小企業",20,()=>(D.score||0)>=RANKS[1][0]],["r2","中堅企業へ","会社ランクが中堅企業",40,()=>(D.score||0)>=RANKS[2][0]],["r3","大企業へ","会社ランクが大企業",80,()=>(D.score||0)>=RANKS[3][0]],["r4","財閥","会社ランクが財閥",200,()=>(D.score||0)>=RANKS[4][0]],
   ["ob1","OB会発足","OBが1人",5,()=>(D.ob||[]).length>=1],["ob10","OB会の重鎮たち","OBが10人",30,()=>(D.ob||[]).length>=10],["per10","10周年","第11期を迎える",30,()=>D.per.n>=11],
-  ["cap","本社ビル完成","社員名簿の上限60人",50,()=>D.cap>=60],["trall","特性コレクター","図鑑の特性をすべて集める",100,()=>D.dex&&D.dex.tr&&Object.keys(SF.TRAITS).every(t=>D.dex.tr[t])]];
+  ["cap","本社ビル完成",`社員名簿の上限${CAP_MAX}人`,50,()=>D.cap>=CAP_MAX],["trall","特性コレクター","図鑑の特性をすべて集める",100,()=>D.dex&&D.dex.tr&&Object.keys(SF.TRAITS).every(t=>D.dex.tr[t])]];
 /* 採用時のNEW判定（初めての種族・特性）。判定後すぐ図鑑に登録 */
 function markNew(list){dexScan();const X=D.dex;const flags={};
   for(const c of list){const f=[];const sp=c.sp||"human";if(sp!=="human"&&!X.sp[sp])f.push("新種族");const nt=(c.traits||[]).filter(t=>!X.tr[t]);if(nt.length)f.push("新特性："+nt.join("・"));
@@ -1581,8 +1582,8 @@ function vGacha(){
     <label for="hhDept" class="hhl">部署</label><select id="hhDept" class="hhs"><option value="">おまかせ</option>${SF.DEPT.map(d=>`<option ${hhDept===d?"selected":""}>${esc(d)}</option>`).join("")}</select>
     <div class="weps" style="margin-top:10px">${HH.map((h,i)=>`<button type="button" data-hh="${i}" ${D.money<h.p||full>=D.cap?"disabled":""}>${h.r}<small>${esc(h.n)}・${h.p}万</small></button>`).join("")}</div></div>
   <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">事業拡大</h2><span class="muted">社員名簿 ${full}/${D.cap}人</span></div>
-    <p class="muted" style="margin:6px 0 10px">オフィスを広げて、社員名簿の上限を5人増やします（最大${CAP_MAX}人）。</p>
-    ${D.cap>=CAP_MAX?`<p style="font-weight:800;margin:0">これ以上は広げられません（本社ビル完成）。</p>`:`<button class="btn blue" type="button" id="expand" ${D.money<expandCost()?"disabled":""}>上限を${D.cap+5}人に広げる（${expandCost()}万）</button>`}</div>`;
+    <p class="muted" style="margin:6px 0 10px">オフィスを広げて、社員名簿の上限を${EXP_STEP}人増やします（1回${expandCost()}万・最大${CAP_MAX}人）。</p>
+    ${D.cap>=CAP_MAX?`<p style="font-weight:800;margin:0">これ以上は広げられません（本社ビル完成）。</p>`:`<button class="btn blue" type="button" id="expand" ${D.money<expandCost()?"disabled":""}>上限を${Math.min(CAP_MAX,D.cap+EXP_STEP)}人に広げる（${expandCost()}万）</button>`}</div>`;
   $("p1").onclick=()=>pull(1);$("p10").onclick=()=>pull(10);
   $("hhDept").onchange=e=>{hhDept=e.target.value;};
   $("view").querySelectorAll("[data-hh]").forEach(b=>{let armed=false;const lab=b.innerHTML;b.onclick=()=>{const h=HH[+b.dataset.hh];if(D.money<h.p||D.roster.length>=D.cap)return;
@@ -1590,7 +1591,7 @@ function vGacha(){
     spend(h.p);const c=autoLock(SF.newChar(h.r));if(hhDept)c.dept=hhDept;newFlags=markNew([c]);D.roster.push(c);T_().hires=(T_().hires||0)+1;D.sel=c.id;lastPull=[c];D.first=false;
     hist(`ヘッドハンティング：${c.name}さん（${c.rar}・${c.dept}）を${h.p}万で引き抜き`);saveD();sfx(h.r==="UR"?"ur":"pull");render();};});
   const ex=$("expand");if(ex){let armed=false;ex.onclick=()=>{const cost=expandCost();if(D.money<cost)return;if(!armed){armed=true;ex.textContent=`本当に？もう一度押すと${cost}万`;setTimeout(()=>{armed=false;if(ex.isConnected)render();},3000);return;}
-    spend(cost);D.cap+=5;hist(`事業拡大：社員名簿の上限が${D.cap}人に`);saveD();sfx("coin");toast(`社員名簿の上限が${D.cap}人になりました`);render();};}
+    spend(cost);D.cap=Math.min(CAP_MAX,D.cap+EXP_STEP);hist(`事業拡大：社員名簿の上限が${D.cap}人に`);saveD();sfx("coin");toast(`社員名簿の上限が${D.cap}人になりました`);render();};}
   $("view").querySelectorAll(".results .card").forEach(b=>b.onclick=()=>{sfx("tap");D.sel=b.dataset.id;lastTrain=null;go("train");});
 }
 function pull(n){const free=n===10&&D.free10;const cost=free?0:n===10?pull10Cost():10;if(D.money<cost||D.roster.length+n>D.cap)return;if(cost)spend(cost);if(free){D.free10=false;hist("創業記念の10人採用（無料）");}D.first=false;
