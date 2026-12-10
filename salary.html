@@ -314,6 +314,17 @@ html.frlock,html.frlock body{overflow:hidden}
 
 @media (max-width:560px){.gacha{grid-template-columns:1fr}.envelope{aspect-ratio:16/9}.envelope b{writing-mode:horizontal-tb}.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.acts button{font-size:16px;min-height:64px}}
 @media (prefers-reduced-motion:reduce){.reveal,.ftr.shake,.dmg{animation:none}}
+
+.itemico img{width:44px;height:44px;object-fit:contain;display:block}
+.weps .wi{display:block;font-size:22px;line-height:1}.weps .wi img{width:34px;height:34px;object-fit:contain;display:block;margin:0 auto 2px}
+.hrk{width:22px;height:22px;border-radius:6px;object-fit:cover;vertical-align:-6px;margin-right:5px}
+.kban{display:block;width:calc(100% + 0px);aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin:0 0 10px}
+.rkimg{display:block;width:120px;height:120px;border-radius:14px;object-fit:cover;margin:0 auto 8px;box-shadow:0 0 0 3px var(--gold,#d4a017)}
+.setimg{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:12px;margin:0 0 12px}
+.emptyimg{display:block;width:100%;max-width:420px;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin:0 auto 12px;opacity:.9}
+.envelope .eimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.envelope .hanko{z-index:1;background:rgba(255,255,255,.82)}
+.cpuav{display:grid;justify-items:center;gap:3px}.cpuav img{width:54px;height:54px;border-radius:10px;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -1043,7 +1054,7 @@ function retireFlow(list){const c=list[0];if(!c)return;if(document.querySelector
 function showKessan(){const r=D.lastKessan;if(!r)return;if(document.querySelector(".modal")){setTimeout(showKessan,600);return;}
   const voice=r.profit>=60?"株主総会は拍手喝采。社長の続投が満場一致で決まりました。":r.profit>=20?"株主はおおむね満足。来期も期待しています。":r.profit>=0?"なんとか黒字。株主の顔はまだ険しいです。":"赤字決算…株主から厳しい質問が飛びました。";
   const m=document.createElement("div");m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","決算報告");
-  m.innerHTML=`<div class="mbox kessan"><p class="muted" style="margin:0;font-weight:800">${esc(coName())}</p><h2 style="margin:2px 0 10px">第${r.n}期 決算報告</h2>${r.up?`<p class="rankup">ランクアップ！ ${esc(r.up)} → <b>${esc(r.rank)}</b></p>`:""}
+  m.innerHTML=`<div class="mbox kessan">${artImg("scene_kessan.jpg","kban")}<p class="muted" style="margin:0;font-weight:800">${esc(coName())}</p><h2 style="margin:2px 0 10px">第${r.n}期 決算報告</h2>${r.up?`${artImg(`rank_${rankNo(r.rank)}.jpg`,"rkimg")}<p class="rankup">ランクアップ！ ${esc(r.up)} → <b>${esc(r.rank)}</b></p>`:""}
     <table class="kt"><tr><th>戦績</th><td>${r.w}勝${r.l}敗${r.games-r.w-r.l?`${r.games-r.w-r.l}分`:""}</td></tr>
     <tr><th>対戦の売上</th><td>+${r.sales}万</td></tr>${r.bonus?`<tr><th>ミッション報酬</th><td>+${r.bonus}万</td></tr>`:""}
     <tr><th>経費</th><td>-${r.spend}万</td></tr><tr class="sum"><th>今期の収支</th><td class="${r.bal<0?"neg":""}">${r.bal>=0?"+":""}${r.bal}万</td></tr>
@@ -1184,13 +1195,17 @@ function svgAva(c,sz){
     face+=(fem?fhair:hair)+`<circle cx="33" cy="36" r="2" fill="#222"/><circle cx="47" cy="36" r="2" fill="#222"/><path d="M36 47 Q40 ${r()<.5?49:46} 44 47" stroke="#7A3B2A" stroke-width="2" fill="none" stroke-linecap="round"/>`+gl+(fem?"":must)+wr;}
   return `<svg class="ava" width="${sz}" height="${sz}" viewBox="0 0 80 80" role="img" aria-label="${esc(c.name)}の顔">${body}${face}${extra}</svg>`;}
 const rarB=r=>`<span class="rar ${r}">${r}</span>`;
+const IMGD="img/";
+const artImg=(f,cls,alt)=>`<img class="${cls||""}" src="${IMGD}${f}" alt="${alt||""}" loading="lazy" onerror="this.remove()">`;
+const icoImg=(x,cls)=>x.id==="fist"?`<span class="${cls}" aria-hidden="true">${x.e}</span>`:`<span class="${cls}" aria-hidden="true"><img src="${IMGD}item_${x.id}.png" alt="" loading="lazy" onerror="this.replaceWith('${x.e}')"></span>`;
+const rankNo=n=>Math.max(0,RANKS.findIndex(r=>r[1]===n))+1;
 const itTxt=id=>{const it=SF.IT(id);return `${it.e} ${it.n}`;};
 const itStats=it=>{const a=[];if(it.spd)a.push(`スピード${it.spd>0?"+":""}${it.spd}`);if(it.pow)a.push(`パワー+${it.pow}`);if(it.hp)a.push(`HP+${it.hp}`);if(it.crit)a.push(`会心+${it.crit}%`);const sk=SF.SKILL[it.fav||""];a.push(`技「${sk.n}」${sk.d}`);return a.join("・");};
 /* ---------- tabs ---------- */
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;sfx("tap");if(B&&!B.bt.end&&b.dataset.tab!=="battle"){toast("試合中です");return;}go(b.dataset.tab);});
 function go(t){if(t!=="roster")bulk=null;tab=t;D.tab=t;saveD();render();window.scrollTo(0,0);}
 function moneyHTML(){if(!D.co)return"";const p=D.per;const sc=D.score||0,nr=nextRank(sc);
-  return `<div class="hrow1"><span class="crank">${esc(rankOf(sc))}</span><b class="cname">${esc(coName())}</b><span class="boss">社長 ${esc(D.co.boss)}</span></div>
+  return `<div class="hrow1">${artImg(`rank_${rankNo(rankOf(sc))}.jpg`,"hrk")}<span class="crank">${esc(rankOf(sc))}</span><b class="cname">${esc(coName())}</b><span class="boss">社長 ${esc(D.co.boss)}</span></div>
   <div class="hrow2"><div class="per"><span>第${p.n}期 <b>${p.games}/${PER_N}</b>戦</span>${evNow()!=="none"?`<span class="evchip" title="${esc(EVENTS[evNow()].d)}">${esc(EVENTS[evNow()].n)}</span>`:""}${(()=>{const b=p.sales+(p.bonus||0)-p.spend;return `<span>今期の収支 <b class="${b<0?"neg":""}">${b>=0?"+":""}${b}</b>万</span>`;})()}${nr?`<span>${esc(nr[1])}まで ${nr[0]-sc}万</span>`:""}</div><div class="bud">予算 <b>${D.money}</b>万</div></div>`;}
 function render(){
   const tb=document.querySelector(".tabs");if(tb)tb.hidden=!D.co;
@@ -1214,7 +1229,7 @@ function enterTo(box,btn){$(box).addEventListener("keydown",e=>{if(e.key==="Ente
 function syncFriendName(){try{if(window.FR&&FR.setName)FR.setName(D.co.boss);}catch(e){}D.myName=D.co.boss;}
 function vSetup(){let nm="";try{nm=(window.FR&&FR.name())||"";}catch(e){}
   $("money").innerHTML="";
-  $("view").innerHTML=`<div class="panel setup"><h2>会社を設立しよう</h2><p class="muted" style="margin:0 0 12px">あなたは社長です。社員を採用して鍛え、対戦で業績を上げましょう。${PER_N}戦ごとに決算があり、収支に応じてボーナスが入ります。</p>
+  $("view").innerHTML=`<div class="panel setup">${artImg("scene_title.jpg","setimg")}<h2>会社を設立しよう</h2><p class="muted" style="margin:0 0 12px">あなたは社長です。社員を採用して鍛え、対戦で業績を上げましょう。${PER_N}戦ごとに決算があり、収支に応じてボーナスが入ります。</p>
     <div id="setupf">${coForm("su",{body:"",kabu:"pre",boss:nm})}<button class="btn red" type="button" id="setupGo" style="width:100%;margin-top:14px">設立する</button></div></div>${transferHTML().replace("データの引き継ぎ（機種変更・バックアップ）","前のデータを引き継ぐ（引き継ぎコード）")}`;
   bindCoForm("su");bindTransfer();
   enterTo("setupf","setupGo");$("setupGo").onclick=()=>{const co=readCo("su");if(!co){toast("会社名と名前を入れてください");return;}
@@ -1241,7 +1256,7 @@ function achCheck(){if(!D.co||achBusy)return;achBusy=true;try{dexScan();D.ach=D.
 function showEnding(){if(document.querySelector(".modal")){setTimeout(showEnding,800);return;}const T=T_();
   const all=D.roster.concat(D.ob||[]).sort((a,b)=>SF.power(b)-SF.power(a)),top=all[0];
   const m=document.createElement("div");m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","エンディング");
-  m.innerHTML=`<div class="mbox ending"><p class="end-k">${D.ended==="r4"?"財閥誕生":"会長室、制圧"}</p><h2 style="margin:4px 0 8px">${esc(coName())}の物語</h2>
+  m.innerHTML=`<div class="mbox ending">${artImg("scene_ending.jpg","kban")}<p class="end-k">${D.ended==="r4"?"財閥誕生":"会長室、制圧"}</p><h2 style="margin:4px 0 8px">${esc(coName())}の物語</h2>
     <p style="margin:0 0 10px;line-height:1.7">${D.ended==="r4"?"雑居ビルの一室から始まった会社は、ついに日本を代表する財閥になった。":"ついに会長室の刺客たちを打ち破り、名実ともに業界の頂点に立った。"}社長 ${esc(D.co.boss)} の名は、社史に長く刻まれるだろう。</p>
     <table class="kt"><tr><th>経営した期間</th><td>第${D.per.n}期</td></tr><tr><th>通算成績</th><td>${T.w||0}勝${T.l||0}敗</td></tr><tr><th>最高連勝</th><td>${T.best||0}連勝</td></tr>
     <tr><th>採用した人数</th><td>${T.hires||0}人</td></tr><tr><th>会社ランク</th><td>${esc(rankOf(D.score||0))}</td></tr><tr><th>実績</th><td>${Object.keys(D.ach||{}).length}/${ACH.length}</td></tr></table>
@@ -1363,7 +1378,7 @@ async function unpack(code){const m=/^SF([01]):([A-Za-z0-9_-]+)$/.exec(code.repl
   if(m[1]==="1"){const st=new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"));u=new Uint8Array(await new Response(st).arrayBuffer());}
   return JSON.parse(new TextDecoder().decode(u));}/* まとめて退職：選んだ社員のidのSet */
 function vRoster(){
-  if(!D.roster.length){bulk=null;$("view").innerHTML=`<div class="panel empty"><h2>まだ社員がいません</h2><p class="muted">採用タブで社員を雇いましょう。</p><button class="btn blue" type="button" id="toG">採用へ</button></div>`;$("toG").onclick=()=>go("gacha");return;}
+  if(!D.roster.length){bulk=null;$("view").innerHTML=`<div class="panel empty">${artImg("scene_empty.jpg","emptyimg")}<h2>まだ社員がいません</h2><p class="muted">採用タブで社員を雇いましょう。</p><button class="btn blue" type="button" id="toG">採用へ</button></div>`;$("toG").onclick=()=>go("gacha");return;}
   const sorted=D.roster.slice().sort((a,b)=>SF.power(b)-SF.power(a));
   if(bulk)for(const id of [...bulk])if(!byId(id))bulk.delete(id);
   const picked=bulk?D.roster.filter(c=>bulk.has(c.id)):[],sev=picked.reduce((s,c)=>s+SF.severance(c),0),inTeam=picked.filter(c=>D.team.includes(c.id)).length;
@@ -1459,8 +1474,8 @@ function vTrain(){
     <p class="muted" style="margin:6px 0 10px">${esc(c.dept)}は${SF.BEATS[c.dept].map(esc).join("・")}に抜群、${weakTo(c.dept).map(esc).join("・")}にはいまいち。</p>
     <div class="weps">${SF.DEPT.filter(d=>d!==c.dept).map(d=>`<button type="button" data-mv="${esc(d)}" ${D.money<MOVE_TO?"disabled":""}>${esc(d)}<small>${SF.BEATS[d].map(x=>esc(x.replace("部",""))).join("・")}に抜群</small></button>`).join("")}</div></div>
   <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">持ち物</h2><button class="btn small" type="button" id="toShop">ショップへ</button></div>
-    <div class="opp" style="margin-top:10px"><span class="itemico" aria-hidden="true">${it.e}</span><div><b>${esc(it.n)}</b><div class="muted">${itStats(it)}</div></div><span></span></div>
-    <h3>手持ちから持たせる</h3><div class="weps">${[SF.ITEMS[0]].concat(owned).map(x=>`<button type="button" data-it="${x.id}" aria-pressed="${x.id===c.item}"><span aria-hidden="true">${x.e}</span>${x.n}<small>${x.id==="fist"?"何も持たない":`在庫${D.items[x.id]}`}</small></button>`).join("")}</div>
+    <div class="opp" style="margin-top:10px">${icoImg(it,"itemico")}<div><b>${esc(it.n)}</b><div class="muted">${itStats(it)}</div></div><span></span></div>
+    <h3>手持ちから持たせる</h3><div class="weps">${[SF.ITEMS[0]].concat(owned).map(x=>`<button type="button" data-it="${x.id}" aria-pressed="${x.id===c.item}">${icoImg(x,"wi")}${x.n}<small>${x.id==="fist"?"何も持たない":`在庫${D.items[x.id]}`}</small></button>`).join("")}</div>
     ${owned.length?"":`<p class="muted" style="margin:8px 0 0">持ち物はショップで買えます。</p>`}</div>
   <div class="row" style="justify-content:flex-end"><button class="btn small" type="button" id="fire">退職させる（退職金${SF.severance(c)}万）</button></div>`;
   $("view").querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>doTrain(c,b.dataset.tr));
@@ -1499,7 +1514,7 @@ function autoTrain(c){const sum={},evs=[];let n=0,pay=0,guard=0;
 let hhDept="";
 function vGacha(){
   const full=D.roster.length;
-  $("view").innerHTML=`<div class="panel"><div class="gacha"><div class="envelope" aria-hidden="true"><b>辞令</b><span class="hanko">採用</span></div>
+  $("view").innerHTML=`<div class="panel"><div class="gacha"><div class="envelope" aria-hidden="true"><b>辞令</b>${artImg("scene_hire.jpg","eimg")}<span class="hanko">採用</span></div>
     <div class="pulls"><h2 style="margin:0">採用面接</h2><p class="muted" style="margin:0">能力の上限、伸び方、部署、特性は一人ひとり違います。ごくまれに人間じゃない人も応募してきます。</p>
       <button class="btn blue" type="button" id="p1" ${D.money<10||full>=D.cap?"disabled":""}>1人採用（10万）</button>
       <button class="btn red" type="button" id="p10" ${(!D.free10&&D.money<pull10Cost())||full+10>D.cap?"disabled":""}>${D.free10?"創業記念！10人まとめて無料（SR以上1人確定）":`10人まとめて（${pull10Cost()}万・SR以上1人確定）`}</button>
@@ -1533,7 +1548,7 @@ function pull(n){const free=n===10&&D.free10;const cost=free?0:n===10?pull10Cost
 function vShop(){
   $("view").innerHTML=`<div class="panel"><h2>購買部</h2><p class="muted" style="margin:0 0 12px">買った持ち物は、育成タブで社員に持たせます。得意技を使うとダメージ1.2倍。</p>
     <div class="shop">${SF.ITEMS.filter(x=>x.id!=="fist").map(x=>{const eq=D.roster.filter(c=>c.item===x.id).length;
-      return `<div class="opp"><span class="itemico" aria-hidden="true">${x.e}</span><div><b>${esc(x.n)}</b><div class="muted">${itStats(x)}</div><div class="muted">在庫${D.items[x.id]||0}・装備中${eq}</div></div><button class="btn small blue" type="button" data-buy="${x.id}" ${D.money<priceOf(x)?"disabled":""}>${priceOf(x)}万</button></div>`;}).join("")}</div></div>`;
+      return `<div class="opp">${icoImg(x,"itemico")}<div><b>${esc(x.n)}</b><div class="muted">${itStats(x)}</div><div class="muted">在庫${D.items[x.id]||0}・装備中${eq}</div></div><button class="btn small blue" type="button" data-buy="${x.id}" ${D.money<priceOf(x)?"disabled":""}>${priceOf(x)}万</button></div>`;}).join("")}</div></div>`;
   $("view").querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const x=SF.IT(b.dataset.buy);if(D.money<priceOf(x))return;spend(priceOf(x));D.items[x.id]=(D.items[x.id]||0)+1;misAdd("buy");saveD();sfx("buy");toast(`${x.n}を買いました`);render();});}
 /* ---------- 対戦 ---------- */
 const CPU=[{n:"総務部の新人たち",pay:15},{n:"営業部のエース軍団",pay:30},{n:"開発部の鉄人たち",pay:50},{n:"役員会の刺客",pay:80},{n:"会長室（？）",pay:130}];
@@ -1543,12 +1558,12 @@ const friendChars=()=>{D.fteam=(D.fteam||[]).filter(id=>byId(id)||obById(id));co
 function vBattle(){
   if(B||(ON()&&S)){vFight();return;}
   D.team=D.team.filter(id=>byId(id));
-  if(!D.roster.length){$("view").innerHTML=`<div class="panel empty"><h2>戦う社員がいません</h2><button class="btn blue" type="button" id="toG">採用へ</button></div>`;$("toG").onclick=()=>go("gacha");return;}
+  if(!D.roster.length){$("view").innerHTML=`<div class="panel empty">${artImg("scene_empty.jpg","emptyimg")}<h2>戦う社員がいません</h2><button class="btn blue" type="button" id="toG">採用へ</button></div>`;$("toG").onclick=()=>go("gacha");return;}
   const tc=teamChars();
   $("view").innerHTML=(D.tutDone?"":`<div class="panel tutp"><h2 style="margin:0 0 6px">はじめての方へ</h2><p class="muted" style="margin:0 0 10px">1対1の練習試合で、バトルの読み合いを4手で覚えられます（記録には残りません）。</p><button class="btn red" type="button" id="tutGo" style="width:100%">練習試合をする</button></div>`)+misHTML()+`<div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">チーム編成（3人）</h2><span class="muted">タップで入れる・外す。番号の順に出場</span></div>
       <div class="slots">${[0,1,2].map(i=>tc[i]?`<div class="slot">${avatar(tc[i],44)}<div><b>${i+1}. ${esc(tc[i].name)}</b><div class="muted">${itTxt(tc[i].item)}・${SF.power(tc[i])}${tc[i].inj?"・ケガ":""}</div></div></div>`:`<div class="slot empty"><b>${i+1}. 空き</b></div>`).join("")}</div>
       <details class="pick"${tc.length<3?" open":""}><summary>メンバーを選ぶ</summary><div class="grid" style="margin-top:10px">${D.roster.slice().sort((a,b)=>SF.power(b)-SF.power(a)).map((c,i)=>{const k=D.team.indexOf(c.id);return cardHTML(c,i,false,{on:k>=0,slot:k>=0?String(k+1):""});}).join("")}</div></details></div>
-    <div class="panel"><h2>CPUと対戦（3対3）</h2>${era()?`<p class="muted" style="margin:-4px 0 8px;font-weight:700">ライバル会社も成長中：全能力+${Math.round(era()*1.2)}（期が進むほど強くなる）</p>`:""}<div class="opps">${CPU.map((o,i)=>`<div class="opp"><span class="rar ${["N","R","SR","SSR","UR"][i]}">Lv${i+1}</span><div><b>${o.n}</b>${D.cleared[i]?' <span class="chip" style="font-size:11px">勝利済み</span>':""}<div class="muted">勝つと売上+${cpuPay(i)}万</div></div><button class="btn small blue" type="button" data-cpu="${i}" ${tc.length?"":"disabled"}>挑む</button></div>`).join("")}</div></div>
+    <div class="panel"><h2>CPUと対戦（3対3）</h2>${era()?`<p class="muted" style="margin:-4px 0 8px;font-weight:700">ライバル会社も成長中：全能力+${Math.round(era()*1.2)}（期が進むほど強くなる）</p>`:""}<div class="opps">${CPU.map((o,i)=>`<div class="opp"><span class="cpuav">${artImg(`cpu_${i+1}.jpg`,"")}<span class="rar ${["N","R","SR","SSR","UR"][i]}">Lv${i+1}</span></span><div><b>${o.n}</b>${D.cleared[i]?' <span class="chip" style="font-size:11px">勝利済み</span>':""}<div class="muted">勝つと売上+${cpuPay(i)}万</div></div><button class="btn small blue" type="button" data-cpu="${i}" ${tc.length?"":"disabled"}>挑む</button></div>`).join("")}</div></div>
     ${ftHTML()}<div class="panel" id="netPanel"></div><div id="lobby"></div>`;
   $("view").querySelectorAll(".pick .card").forEach(b=>b.onclick=()=>{sfx("tap");const id=b.dataset.id,k=D.team.indexOf(id);if(k>=0)D.team.splice(k,1);else if(D.team.length<3)D.team.push(id);else{toast("3人までです。先に誰かを外してください");return;}saveD();vBattle();const d=document.querySelector(".pick");if(d)d.open=true;});
   $("view").querySelectorAll("[data-cpu]").forEach(b=>b.onclick=()=>startCPU(+b.dataset.cpu));
