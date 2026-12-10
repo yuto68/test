@@ -342,6 +342,7 @@ html.frlock,html.frlock body{overflow:hidden}
 .evchip.red{background:var(--red);color:#fff}
 .ipo{display:inline-block;margin-left:4px;font-size:10px;padding:1px 6px;border-radius:999px;background:#e0a400;color:#1a1a1a;font-weight:900;vertical-align:2px}
 .lvt{font-size:11px;font-weight:900;color:var(--blue)}
+.sdash{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff4cc;color:#1a1a1a;font-size:13px;line-height:1.5;border:1px solid #e0a400}
 </style>
 </head>
 <body>
@@ -706,16 +707,16 @@ const STATS=[["pow","パワー"],["spd","スピード"],["sta","HP"],["tec","テ
 /* 持ち物（ショップで買う）: spd/pow/hp/crit と得意技 */
 const ITEMS=[
  {id:"fist",n:"手ぶら",e:"✊",price:0,spd:0,pow:0,hp:0,crit:0,fav:""},
- {id:"pen",n:"ボールペン",e:"🖊️",price:5,spd:4,pow:1,hp:0,crit:5,fav:"Q"},
- {id:"card",n:"名刺ケース",e:"📇",price:8,spd:5,pow:0,hp:0,crit:9,fav:"Q"},
- {id:"umb",n:"ビニール傘",e:"☂️",price:10,spd:2,pow:3,hp:4,crit:3,fav:"B"},
- {id:"mop",n:"モップ",e:"🧹",price:12,spd:0,pow:4,hp:8,crit:0,fav:"B"},
+ {id:"pen",n:"ボールペン",e:"🖊️",price:5,spd:3,pow:0,hp:0,crit:4,fav:"Q"},
+ {id:"card",n:"名刺ケース",e:"📇",price:8,spd:4,pow:1,hp:0,crit:6,fav:"Q"},
+ {id:"umb",n:"ビニール傘",e:"☂️",price:10,spd:2,pow:4,hp:6,crit:3,fav:"B"},
+ {id:"mop",n:"モップ",e:"🧹",price:12,spd:0,pow:5,hp:10,crit:0,fav:"B"},
  {id:"bag",n:"ビジネスバッグ",e:"💼",price:15,spd:-2,pow:6,hp:8,crit:0,fav:"P"},
- {id:"pc",n:"ノートPC",e:"💻",price:25,spd:-2,pow:8,hp:3,crit:7,fav:"P"},
- {id:"chair",n:"パイプ椅子",e:"🪑",price:35,spd:-4,pow:10,hp:8,crit:3,fav:"P"},
- {id:"ext",n:"消火器",e:"🧯",price:50,spd:-3,pow:9,hp:16,crit:3,fav:"P"},
- {id:"gumb",n:"高級傘",e:"🌂",price:70,spd:5,pow:7,hp:10,crit:7,fav:"B"},
- {id:"fpen",n:"社長の万年筆",e:"✒️",price:100,spd:9,pow:6,hp:0,crit:16,fav:"Q"}];
+ {id:"pc",n:"ノートPC",e:"💻",price:25,spd:-2,pow:10,hp:8,crit:7,fav:"P"},
+ {id:"chair",n:"パイプ椅子",e:"🪑",price:35,spd:-3,pow:12,hp:12,crit:3,fav:"P"},
+ {id:"ext",n:"消火器",e:"🧯",price:50,spd:-2,pow:13,hp:20,crit:3,fav:"P"},
+ {id:"gumb",n:"高級傘",e:"🌂",price:70,spd:6,pow:11,hp:18,crit:7,fav:"B"},
+ {id:"fpen",n:"社長の万年筆",e:"✒️",price:100,spd:10,pow:9,hp:0,crit:16,fav:"Q"}];
 const IT=id=>ITEMS.find(x=>x.id===id)||ITEMS[0];
 const TITLES=["平社員","主任","係長","課長","次長","部長","本部長","常務","専務","副社長"];
 const PROMO=[0,3,8,15,25,40,60,85,115,150];
@@ -854,7 +855,7 @@ const ACT={T:"ためる",A:"こうげき",G:"ぼうぎょ"};
 /* 持ち物の得意で決まる専用技 */
 const SKILL={"":{n:"張り手",s:"ためなし小技",cost:0,pow:.5,jab:1,d:"ためなしで撃てる小技（ためは潰せない・続けて使うと弱くなる）"},
   Q:{n:"速攻",s:"ためなしで撃つ",cost:0,pow:.65,jab:1,d:"ためなしで撃てる（ためは潰せない・続けて使うと弱くなる）"},
-  B:{n:"ガード崩し",s:"ぼうぎょ貫通",cost:1,pow:1,brk:1,d:"ため1つで、ぼうぎょを貫く"},
+  B:{n:"ガード崩し",s:"ぼうぎょ貫通",cost:1,pow:.9,brk:1,d:"ため1つで、ぼうぎょを貫く"},
   P:{n:"大ため",s:"ため+2（危険）",charge:2,d:"一気に2つためる（その間に殴られると1.5倍）"}};
 const skillOf=F=>SKILL[F.fav||""]||SKILL[""];
 /* 部署の相性：各部署に「効果抜群」2つ・「いまいち」2つ・普通1つ（＋同じ部署） */
@@ -881,7 +882,7 @@ const AFF_UP=1.35,AFF_DN=.7;
 const aff=(a,d)=>(BEATS[a]||[]).includes(d)?AFF_UP:(BEATS[d]||[]).includes(a)?AFF_DN:1;
 function fighter(c){const it=IT(c.item),b=titleIdx(c)*3,st=c.st;const spd=st.spd+b+it.spd;
   return{id:c.id,name:c.name,seed:c.seed,sp:c.sp,gen:c.gen,dept:c.dept||"総務部",ag:age(c),rar:c.rar,item:it.id,ti:titleIdx(c),
-    atk:(st.pow+b)*.65+(st.tec+b)*.35+it.pow,spd,ref:st.ref+b,tgh:st.tgh+b,cmax:4,eva:Math.max(0,Math.min(18,spd*.12)),
+    atk:(st.pow+b)*.65+(st.tec+b)*.35+it.pow,spd,ref:st.ref+b,tgh:st.tgh+b,cmax:4,eva:Math.max(0,Math.min(22,spd*.18)),
     crit:5+st.tec*.08+it.crit+(c.traits.includes("強運")?8:0),fav:it.fav,
     hpMax:Math.round(70+(st.sta+b)*1.5+it.hp+(c.sp==="fish"?15:0)),traits:c.traits.slice()};}
 function prep(F){return Object.assign(F,{hp:F.hpMax,ch:F.ch0||0,gc:0,hurt:false,guts:true,first:true});}
@@ -895,7 +896,7 @@ function valid(F){const o=[];if(F.ch<F.cmax)o.push("T");if(F.ch>=1)o.push("A");o
 /* 交代できる控え（"S0","S2"…） */
 function swaps(bt,side){return bt.teams[side].map((x,i)=>x.hp>0&&i!==bt.act[side]?"S"+i:null).filter(Boolean);}
 const unit=F=>(12+F.atk*.4)*3.4;
-function dmg(A,D,amt,bonus){const ef=aff(A.dept,D.dept);let d=unit(A)*amt*(1-D.tgh/330)*(.92+R()*.16)*(bonus||1)*ef;
+function dmg(A,D,amt,bonus){const ef=aff(A.dept,D.dept);let d=unit(A)*amt*(1.35*85/(85+D.tgh))*(.92+R()*.16)*(bonus||1)*ef;
   if(A.traits.includes("怪力"))d*=1.15;
   if(A.first&&A.traits.includes("先手必勝"))d*=1.5;
   let crit=false;if(R()*100<A.crit){d*=1.5;crit=true;}
@@ -908,8 +909,9 @@ function hit(bt,A,D,r,txt,noEva){
   if(D.hp<=0&&D.guts&&D.traits.includes("根性")){D.hp=1;D.guts=false;bt.cur.push({k:"guts",txt:`${D.name}は根性で踏みとどまった！`});}
   bt.cur.push({k:"hit",to:D.id,d:r.d,crit:r.crit,ef:r.ef,txt:txt+(r.ef>1?"効果は抜群だ！":r.ef<1?"いまいちのようだ…":"")+(r.crit?"会心の一撃！":"")});}
 /* 手の中身：攻撃量・崩し・ため量 */
+const CHP=[0,1,2.3,3.8,5.5];/* ため数→威力（ためるほどお得） */
 function plan(F,k){const s=skillOf(F);
-  if(k==="A")return{atk:F.ch,use:F.ch,nm:`こうげき（ため${F.ch}）`};
+  if(k==="A")return{atk:CHP[F.ch]||F.ch,use:F.ch,big:F.ch>=3,nm:`こうげき（ため${F.ch}）`};
   if(k==="X"){if(s.charge)return{gain:s.charge,risky:1,nm:s.n};return{atk:s.jab?s.pow*Math.pow(.8,F.jc||0):s.pow,use:s.cost||0,brk:s.brk,jab:s.jab,nm:s.n+(s.jab&&F.jc?`（${F.jc+1}連続）`:"")};}
   if(k==="G")return{guard:1,nm:"ぼうぎょ"};
   return{gain:1,nm:"ためる"};}
@@ -917,6 +919,7 @@ function resolve(bt,k0,k1){
   if(bt.end)return bt;
   let F=[cur(bt,0),cur(bt,1)];const K=[k0,k1].map((k,i)=>valid(F[i]).includes(k)||swaps(bt,i).includes(k)?k:(F[i].ch<F[i].cmax?"T":"G"));
   bt.t++;bt.ex++;bt.cur=[];
+  bt.hab=bt.hab||[{},{}];bt.lastK=bt.lastK||["",""];for(const i of [0,1])if(K[i][0]!=="S"){const b=Math.min(3,F[i].ch);for(const key of [b,b+bt.lastK[i]]){const H=bt.hab[i][key]=bt.hab[i][key]||{T:0,A:0,G:0,X:0,n:0};H[K[i]]++;H.n++;}bt.lastK[i]=K[i];}else bt.lastK[i]="";
   /* 交代は先に行われ、出てきた社員が相手の手を受ける */
   const SW=[null,null];
   for(const i of [0,1])if(K[i][0]==="S"){const old=F[i];old.gc=0;bt.act[i]=+K[i].slice(1);SW[i]=cur(bt,i);SW[i].gc=0;bt.cur.push({k:"in",txt:`${old.name}が下がって、${SW[i].name}が出てきた！`});}
@@ -927,15 +930,16 @@ function resolve(bt,k0,k1){
   for(const i of [0,1]){F[i].gc=P[i].guard&&!P[i].auto?F[i].gc+1:P[i].auto?F[i].gc:0;}
   const pw=i=>P[i].atk?unit(F[i])*P[i].atk*(P[i].brk?.5:1):0;
   if(P[0].atk&&P[1].atk){/* 撃ち合い */
-    const a=pw(0),b=pw(1);
+    const sf=Math.max(-.3,Math.min(.3,(F[0].spd-F[1].spd)/200)),a=pw(0)*(1+sf),b=pw(1)*(1-sf);
     if(Math.abs(a-b)<4)bt.cur.push({k:"dodge",txt:"撃ち合い！互角で相殺した"});
     else{const w=a>b?0:1,l=1-w,amt=(Math.max(a,b)-Math.min(a,b))/unit(F[w]);hit(bt,F[w],F[l],dmg(F[w],F[l],amt),`撃ち合い！${F[w].name}が押し勝った。`);}
   }else for(const i of [0,1]){const j=1-i,A=F[i],Dd=F[j];if(!P[i].atk||P[i].miss)continue;
     if(P[j].guard&&!P[j].auto){
       const full=Dd.traits.includes("ぬめり")?2:1;
-      if(P[i].brk){Dd.gc=0;hit(bt,A,Dd,dmg(A,Dd,P[i].atk),`${A.name}の${P[i].nm}！ぼうぎょごと崩した。`);}
+      if(P[i].big&&Dd.gc<=full){bt.cur.push({k:"msg",txt:`${Dd.name}がぼうぎょ！…でも大技は止めきれない`});hit(bt,A,Dd,dmg(A,Dd,P[i].atk,.5),`${A.name}の${P[i].nm}！半分だけ通った。`);}
+      else if(P[i].brk){Dd.gc=0;hit(bt,A,Dd,dmg(A,Dd,P[i].atk),`${A.name}の${P[i].nm}！ぼうぎょごと崩した。`);}
       else if(Dd.gc<=full){bt.cur.push({k:"dodge",txt:`${Dd.name}がぼうぎょで完全に止めた！`});
-        const cd=(10+Dd.ref*.4)*(Dd.traits.includes("動体視力")?1.5:1)*(.9+R()*.2);hit(bt,Dd,A,{d:Math.round(cd),crit:false},`${Dd.name}の反撃。`,true);}
+        const cd=(10+Dd.ref*.6)*(Dd.traits.includes("動体視力")?1.5:1)*(.9+R()*.2);hit(bt,Dd,A,{d:Math.round(cd),crit:false},`${Dd.name}の反撃。`,true);}
       else if(Dd.gc===full+1)hit(bt,A,Dd,dmg(A,Dd,P[i].atk,.5),`${A.name}の${P[i].nm}！ぼうぎょ疲れで半分しか防げない。`);
       else hit(bt,A,Dd,dmg(A,Dd,P[i].atk),`${A.name}の${P[i].nm}！ぼうぎょが崩れていて直撃。`);
     }else{const r=P[j].risky?1.5:1;if(!P[i].jab)P[j].broken=1;hit(bt,A,Dd,dmg(A,Dd,P[i].atk,r),`${A.name}の${P[i].nm}が${P[j].gain&&!P[i].jab?"ため中の":""}${Dd.name}に直撃！${r>1?"（大ため中で1.5倍）":""}`);}
@@ -951,7 +955,8 @@ function resolve(bt,k0,k1){
   if(!ko.length&&bt.ex>=20){const r0=cur(bt,0).hp/cur(bt,0).hpMax,r1=cur(bt,1).hp/cur(bt,1).hpMax;const s=r0<r1?0:1;cur(bt,s).hp=0;ko.push(s);bt.cur.push({k:"msg",txt:`時間切れ！判定で${cur(bt,s).name}の負け`});}
   if(ko.length){bt.ex=0;
     const out=[false,false];
-    for(const s of ko){bt.cur.push({k:"ko",txt:`${cur(bt,s).name}、ダウン！`});const nx=bt.teams[s].findIndex(x=>x.hp>0);if(nx>=0){bt.act[s]=nx;bt.cur.push({k:"in",txt:`${cur(bt,s).name}が出てきた！`});}else out[s]=true;}
+    for(const s of ko){bt.cur.push({k:"ko",txt:`${cur(bt,s).name}、ダウン！`});const nx=bt.teams[s].findIndex(x=>x.hp>0);if(nx>=0){bt.act[s]=nx;bt.cur.push({k:"in",txt:`${cur(bt,s).name}が出てきた！`});
+      if(bt.teams[s].filter(x=>x.hp>0).length===1&&bt.teams[s].length>1){const L=cur(bt,s);L.ch=Math.min(L.cmax,L.ch+1);bt.cur.push({k:"msg",txt:`最後の1人！${L.name}は背水の陣（ため+1）`});}}else out[s]=true;}
     if(out[0]||out[1])bt.end={w:out[0]&&out[1]?-1:out[0]?1:0};}
   return bt;}
 /* CPU：見えている「ため」と「ぼうぎょ連続」から読む */
@@ -968,9 +973,29 @@ function cpuPick(bt,side,lv){
   const w={T:2.2-op.ch*.5+(op.ch===0?1:0),A:me.ch*.9+(op.gc>=1?1.2:0)+(op.ch===0?.8:0)+(me.ch>=me.cmax?2.5:0)+(op.ch>=op.cmax?-.5:0),
     G:threat*.7+(op.ch>=op.cmax?3:op.ch>=op.cmax-1?1:0)+(low?.6:0)-me.gc*1.3,X:0};
   if(ms.charge)w.X=(op.ch===0&&!opFree?2.5:.3);else if(ms.brk)w.X=op.gc>=1?2.2:.5;else w.X=(op.ch===0?1:.4)+(op.gc>=2?1:0);
-  const h=(bt.log||[]).slice(-4).map(l=>l.k[1-side]),f=k=>h.filter(x=>x===k).length/Math.max(1,h.length);
+  const h=(bt.log||[]).slice(-6).map(l=>l.k[1-side]),f=k=>h.filter(x=>x===k).length/Math.max(1,h.length);
   w.A+=f("T")*2*(me.ch>0?1:0);w.G+=(f("A")+f("X")*(opFree?1:.3))*1.8;w.T+=f("G")*1.5;if(ms.brk)w.X+=f("G")*2;
+  /* 相手の得意技に合わせた読み */
+  if(os.brk&&op.ch>=(os.cost||1)){w.G*=.7;w.A+=me.ch>=1?1.2:0;w.T+=.4;}
+  if(os.charge){w.A+=(f("X")*2.5+(op.ch>=2?.8:0))*(me.ch>0?1:.2);w.X+=0;}
+  if(f("G")>=.5){w.T+=1;if(ms.brk)w.X+=1.5;w.A-=.8;}
+  if(f("A")>=.5&&op.ch<=1)w.G+=1;
+  /* 相手のクセ読み：同じ「ため」のときに何をしてきたかを覚えていて、勝てる手を選ぶ */
+  const hb=bt.hab&&bt.hab[1-side],b0=Math.min(3,op.ch),H2=hb&&hb[b0+((bt.lastK||[])[1-side]||"")],H=H2&&H2.n>=2?H2:hb&&hb[b0];
+  if(H&&H.n>=2){const beta=[.4,.8,1.2,1.6,2][lv]??1;const ks=["T","A","G","X"].filter(k=>H[k]>0);
+    for(const k of ok){let ev=0;for(const o of ks)ev+=H[o]/H.n*pay(k,o,me,op);w[k]=Math.max(.05,w[k])*Math.exp(beta*Math.max(-2.5,Math.min(2.5,ev)));}}
   const o={};for(const k of ok)o[k]=Math.max(.05,w[k]);return wpick(o);}
+/* 自分の手mと相手の手oの、ざっくりした損得 */
+function pay(m,o,me,op){const ms=skillOf(me),os=skillOf(op);
+  const oT=o==="T"||(o==="X"&&os.charge),oG=o==="G",oA=!oT&&!oG,oRisky=o==="X"&&!!os.charge,oBrk=o==="X"&&!!os.brk;
+  const oPow=o==="A"?(CHP[op.ch]||0):oA?(os.pow||0):0;
+  let atk=false,mPow=0,g=0;if(m==="A"){atk=true;mPow=CHP[me.ch]||0;}else if(m==="X"){if(ms.charge)g=2;else{atk=true;mPow=ms.pow||0;}}else if(m==="T")g=1;
+  if(atk){if(oT)return mPow*(oRisky?1.5:1)+(ms.jab&&m==="X"?0:.8);
+    if(oA)return (mPow-oPow)*.8;
+    if(m==="X"&&ms.brk)return mPow;if(m==="A"&&me.ch>=3)return mPow*.5;return -1.2-mPow*.3;}
+  if(g){if(oA)return -oPow*(g===2?1.5:1)-.8;if(oG)return g*.6;return g*.4;}
+  if(oA){if(oBrk)return -oPow;if(o==="A"&&op.ch>=3)return -oPow*.5;return oPow*.6+1;}
+  if(oT)return -.6*(oRisky?2:1);return 0;}
 function wpick(o){const t=Object.values(o).reduce((a,b)=>a+b,0);let x=R()*t;for(const[k,v]of Object.entries(o)){x-=v;if(x<0)return k;}return Object.keys(o)[0];}
 function cpuTeam(lv,era){era=Math.min(30,era||0);const rars=[["N","N","N"],["R","N","R"],["SR","R","SR"],["SSR","SR","SSR"],["UR","SSR","SSR"]][lv];
   const items=[["fist","fist","pen"],["pen","umb","fist"],["umb","bag","mop"],["chair","pc","ext"],["ext","gumb","fpen"]][lv];
@@ -1029,7 +1054,7 @@ const evNow=()=>(D.per&&D.per.ev)||"none";const evIs=k=>evNow()===k;
 function rollEvent(){const ks=Object.keys(EVENTS),t=ks.reduce((a,k)=>a+EVENTS[k].w,0);let x=Math.random()*t;for(const k of ks){x-=EVENTS[k].w;if(x<0)return k;}return "none";}
 const payMul=()=>(evIs("boom")?1.5:evIs("slump")?.7:1)*(D.per&&D.per.debt?.8:1);
 const priceOf=x=>evIs("sale")?Math.round(x.price*.8):x.price;
-const pull10Cost=()=>evIs("hire")?70:90;
+const PULL1=20,pull10Cost=()=>evIs("hire")?140:180;
 const era=()=>Math.min(30,(D.per?D.per.n:1)-1);
 const cpuPay=i=>Math.round(CPU[i].pay*(1+era()*.05));
 const RANKS=[[0,"零細企業"],[1500,"中小企業"],[5000,"中堅企業"],[12000,"大企業"],[25000,"財閥"]];
@@ -1038,7 +1063,7 @@ const nextRank=v=>RANKS.find(([t])=>t>v);
 const KABU={pre:"前株（株式会社○○）",post:"後株（○○株式会社）",none:"つけない"};
 const coName=(co=D.co)=>!co?"":co.kabu==="pre"?"株式会社"+co.body:co.kabu==="post"?co.body+"株式会社":co.body;
 const EXP_STEP=10,expandCost=()=>30;
-const HH=[{r:"SR",n:"SR確定",p:50},{r:"SSR",n:"SSR確定",p:150},{r:"UR",n:"UR（人外）確定",p:800}];
+const HH=[{r:"SR",n:"SR確定",p:75},{r:"SSR",n:"SSR確定",p:225},{r:"UR",n:"UR（人外）確定",p:1200}];
 /* ---------- ミッション（決算ごとに入れ替え） ---------- */
 const MIS={
   win3:{t:"今期3勝する",ev:"win",need:3,pay:15},win6:{t:"今期6勝する",ev:"win",need:6,pay:35},
@@ -1072,9 +1097,9 @@ const facV=(k,d)=>{const f=FAC.find(x=>x.k===k),l=facLv(k);return l?f.v[l-1]:d;}
 const facCost=f=>f.p*[1,4,12][facLv(f.k)]||0,facReq=f=>Math.min(4,f.r+facLv(f.k));
 /* 大型プロジェクト（お金の使い道・業績が大きく伸びる） */
 const MEGA=[
-  {k:"ipo",n:"株式上場",r:2,p:3000,sc:3000,d:"業績+3000。社名の横に「上場」マーク。決算ボーナスがずっと1.1倍"},
-  {k:"tower",n:"本社ビル建て替え",r:3,p:8000,sc:6000,d:"業績+6000。社員名簿の上限を200人まで広げられる"},
-  {k:"world",n:"海外進出",r:4,p:20000,sc:20000,d:"業績+20000。特別なエンディングが見られる"}];
+  {k:"ipo",n:"株式上場",r:2,p:3000,sc:3000,d:"業績+3000・UR社員が1人入社。社名の横に「上場」マーク。決算ボーナスがずっと1.1倍"},
+  {k:"tower",n:"本社ビル建て替え",r:3,p:8000,sc:6000,d:"業績+6000・UR社員が1人入社。社員名簿の上限を200人まで広げられる"},
+  {k:"world",n:"海外進出",r:4,p:20000,sc:20000,d:"業績+20000・UR社員が1人入社。特別なエンディングが見られる"}];
 D.mega=D.mega||{};const capMax=()=>D.mega.tower?200:CAP_MAX;
 const rankIx=()=>{let i=0;RANKS.forEach((r,k)=>{if((D.score||0)>=r[0])i=k;});return i;};
 function invest(n){D.money-=n;D.per.inv=(D.per.inv||0)+n;}
@@ -1088,7 +1113,7 @@ const CASES={
   low:{t:()=>"SSR・URを入れずに勝つ",pre:t=>t.every(c=>!["SSR","UR"].includes(c.rar))},
   young:{t:()=>"3人とも30歳以下で勝つ",pre:t=>t.every(c=>SF.age(c)<=30)},
   perf:{t:()=>"誰も倒されずに勝つ",post:bt=>bt.teams[0].every(F=>F.hp>0)},
-  fast:{t:()=>"30手以内に勝つ",post:bt=>bt.t<=30}};
+  fast:{t:()=>"25手以内に勝つ",post:bt=>bt.t<=25}};
 const caseText=x=>CASES[x.k].t(x);
 function newCases(){const top=Math.max(-1,...[0,1,2,3,4].filter(i=>D.cleared&&D.cleared[i]));const ks=Object.keys(CASES).sort(()=>Math.random()-.5).slice(0,3);
   const cl=CLIENTS.slice().sort(()=>Math.random()-.5);
@@ -1304,16 +1329,22 @@ function moneyHTML(){if(!D.co)return"";const p=D.per;const sc=D.score||0,nr=next
   return `<div class="hrow1">${artImg(`rank_${rankNo(rankOf(sc))}.jpg`,"hrk")}<span class="crank">${esc(rankOf(sc))}</span><b class="cname">${esc(coName())}</b>${D.mega.ipo?`<span class="ipo">上場</span>`:""}<span class="boss">社長 ${esc(D.co.boss)}</span></div>
   <div class="hrow2"><div class="per"><span>第${p.n}期 <b>${p.games}/${PER_N}</b>戦</span>${evNow()!=="none"?`<span class="evchip" title="${esc(EVENTS[evNow()].d)}">${esc(EVENTS[evNow()].n)}</span>`:""}${D.per.debt?`<span class="evchip red" title="2期以上連続の赤字のため、今期の対戦の売上が0.8倍">融資縮小</span>`:""}${(()=>{const b=p.sales+(p.bonus||0)-p.spend;return `<span>今期の収支 <b class="${b<0?"neg":""}">${b>=0?"+":""}${b}</b>万</span>`;})()}${nr?`<span>${esc(nr[1])}まで ${nr[0]-sc}万</span>`:""}</div><div class="bud">予算 <b>${D.money}</b>万</div></div>`;}
 /* ログインボーナス：1日1回。連続ログインで増える（5万〜最大10万） */
+/* プレゼント社員（名簿がいっぱいなら空きができたら入社） */
+function giftChar(rar,why){const c=stamp(autoLock(SF.newChar(rar)));newFlags=markNew([c]);
+  if(D.roster.length>=D.cap){(D.gifts=D.gifts||[]).push({c,why});toast(`${why}：${rar}の社員が待っています（名簿に空きができたら入社）`);saveD();return;}
+  D.roster.push(c);T_().hires=(T_().hires||0)+1;D.sel=c.id;lastPull=[c];hist(`${why}：${c.name}さん（${rar}）が入社`);saveD();
+  setTimeout(()=>{toast(`${why}！ ${c.name}さん（${rar}）が入社しました（採用タブで確認）`);sfx(rar==="UR"?"ur":"pull");},400);}
+function flushGifts(){if(!D.gifts||!D.gifts.length)return;while(D.gifts.length&&D.roster.length<D.cap){const g=D.gifts.shift();D.roster.push(g.c);hist(`${g.why}：${g.c.name}さん（${g.c.rar}）が入社`);toast(`${g.c.name}さん（${g.c.rar}）が入社しました`);}saveD();}
 function loginBonus(){if(!D.co)return;const d=new Date(),today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(D.login&&D.login.d===today)return;
   const y=new Date(d.getTime()-864e5),yest=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;
   const streak=D.login&&D.login.d===yest?Math.min(99,(D.login.n||1)+1):1;const pay=Math.min(10,4+streak);
-  D.login={d:today,n:streak};D.money+=pay;hist(`ログインボーナス：予算+${pay}万（${streak}日連続）`);saveD();
+  D.login={d:today,n:streak};D.money+=pay;D.lgd=(D.lgd||0)+1;if(D.lgd>=3&&!D.sdDone){D.sdDone=1;setTimeout(()=>giftChar("SSR","スタートダッシュボーナス（ログイン3日目）"),1800);}hist(`ログインボーナス：予算+${pay}万（${streak}日連続）`);saveD();
   setTimeout(()=>{toast(`ログインボーナス！ 予算+${pay}万（${streak}日連続${streak<6?`・明日は+${Math.min(10,5+streak)}万`:""}）`);sfx("coin");},700);}
 function render(){
   const tb=document.querySelector(".tabs");if(tb)tb.hidden=!D.co;
   try{BGM.play(bgmScene());}catch(e){}
   if(!D.co){vSetup();sndIcon();return;}
-  loginBonus();if(!D.cases)D.cases=newCases();if(!D.goal)D.goal=newGoal();
+  loginBonus();flushGifts();if(!D.cases)D.cases=newCases();if(!D.goal)D.goal=newGoal();
   $("money").innerHTML=moneyHTML();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
   ({roster:vRoster,train:vTrain,gacha:vGacha,shop:vShop,battle:vBattle,help:vHelp,set:vSettings,ach:vAch})[tab]();
@@ -1652,8 +1683,8 @@ let hhDept="";
 function vGacha(){
   const full=D.roster.length;
   $("view").innerHTML=`<div class="panel"><div class="gacha"><div class="envelope" aria-hidden="true"><b>辞令</b>${artImg("scene_hire.jpg","eimg")}<span class="hanko">採用</span></div>
-    <div class="pulls"><h2 style="margin:0">採用面接</h2><p class="muted" style="margin:0">能力の上限、伸び方、部署、特性は一人ひとり違います。ごくまれに人間じゃない人も応募してきます。</p>
-      <button class="btn blue" type="button" id="p1" ${D.money<10||full>=D.cap?"disabled":""}>1人採用（10万）</button>
+    <div class="pulls">${!D.sdDone?`<div class="sdash"><b>スタートダッシュ</b>：ログイン3日目に<b>SSR社員1人</b>をプレゼント（今${Math.min(3,D.lgd||1)}日目）</div>`:""}<h2 style="margin:0">採用面接</h2><p class="muted" style="margin:0">能力の上限、伸び方、部署、特性は一人ひとり違います。ごくまれに人間じゃない人も応募してきます。</p>
+      <button class="btn blue" type="button" id="p1" ${D.money<PULL1||full>=D.cap?"disabled":""}>1人採用（${PULL1}万）</button>
       <button class="btn red" type="button" id="p10" ${(!D.free10&&D.money<pull10Cost())||full+10>D.cap?"disabled":""}>${D.free10?"創業記念！10人まとめて無料（SR以上1人確定）":`10人まとめて（${pull10Cost()}万・SR以上1人確定）`}</button>
       <p class="rates">出る確率：N 60%・R 28%・SR 9.5%・SSR 2.2%・<b style="color:var(--ink)">UR（人外）0.3%</b><br>退職金：N 1万・R 3万・SR 5万・SSR 10万・UR 20万（役職が上がると増える）${full+10>D.cap?`<br><b style="color:var(--red)">社員名簿の空きが足りません（${full}/${D.cap}人）。退職させると空きができます</b>`:""}</p></div></div>
     ${lastPull?`<div class="results">${lastPull.some(c=>c.rar==="UR")?`<p class="urbanner">！？ 人間じゃない人が入社してきた</p>`:""}<div class="grid" style="margin-top:12px">${lastPull.map((c,i)=>cardHTML(c,i,true,newFlags[c.id]?{newf:newFlags[c.id]}:null)).join("")}</div></div>`:""}</div>
@@ -1675,7 +1706,7 @@ function vGacha(){
     invest(cost);D.cap=Math.min(capMax(),D.cap+EXP_STEP);hist(`事業拡大：社員名簿の上限が${D.cap}人に`);saveD();sfx("coin");toast(`社員名簿の上限が${D.cap}人になりました`);render();};}
   $("view").querySelectorAll(".results .card").forEach(b=>b.onclick=()=>{sfx("tap");D.sel=b.dataset.id;lastTrain=null;go("train");});
 }
-function pull(n){const free=n===10&&D.free10;const cost=free?0:n===10?pull10Cost():10;if(D.money<cost||D.roster.length+n>D.cap)return;if(cost)spend(cost);if(free){D.free10=false;hist("創業記念の10人採用（無料）");}D.first=false;
+function pull(n){const free=n===10&&D.free10;const cost=free?0:n===10?pull10Cost():PULL1;if(D.money<cost||D.roster.length+n>D.cap)return;if(cost)spend(cost);if(free){D.free10=false;hist("創業記念の10人採用（無料）");}D.first=false;
   const got=[];for(let i=0;i<n;i++)got.push(SF.newChar());
   if(n===10&&!got.some(c=>["SR","SSR","UR"].includes(c.rar))){const r=Math.random();got[9]=SF.newChar(r<.02?"UR":r<.2?"SSR":"SR");}
   got.filter(c=>c.rar==="UR"||c.rar==="SSR").forEach(c=>hist(`${c.rar==="UR"?"謎の中途採用":"大型採用"}：${c.name}さん（${c.rar}）が入社`));
@@ -1702,7 +1733,7 @@ function vShop(){
   $("view").querySelectorAll("[data-mega]").forEach(b=>{let armed=false;const lab=b.textContent;b.onclick=()=>{const i=MEGA.findIndex(x=>x.k===b.dataset.mega),x=MEGA[i];if(!x||D.mega[x.k]||D.money<x.p||rankIx()<x.r||(i>0&&!D.mega[MEGA[i-1].k]))return;
     if(!armed){armed=true;b.textContent=`本当に？（${x.p}万）`;setTimeout(()=>{armed=false;if(b.isConnected)b.textContent=lab;},3000);return;}
     invest(x.p);D.mega[x.k]=D.per.n;const r0=rankOf(D.score||0);D.score=(D.score||0)+x.sc;hist(`大型プロジェクト「${x.n}」を達成！（業績+${x.sc}）`);if(rankOf(D.score)!==r0)hist(`会社ランクが${rankOf(D.score)}に上がった`);
-    saveD();sfx("promo");buzz([60,40,60,40,200]);toast(`「${x.n}」を達成！ 業績+${x.sc}`);if(x.k==="world")setTimeout(()=>showEnding("world"),900);render();};});
+    saveD();sfx("promo");buzz([60,40,60,40,200]);toast(`「${x.n}」を達成！ 業績+${x.sc}`);setTimeout(()=>giftChar("UR",`${x.n}の記念`),700);if(x.k==="world")setTimeout(()=>showEnding("world"),2500);render();};});
   $("view").querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{const x=SF.IT(b.dataset.buy);if(D.money<priceOf(x))return;spend(priceOf(x));D.items[x.id]=(D.items[x.id]||0)+1;misAdd("buy");saveD();sfx("buy");toast(`${x.n}を買いました`);render();});}
 /* ---------- 対戦 ---------- */
 const CPU=[{n:"総務部の新人たち",pay:15},{n:"営業部のエース軍団",pay:30},{n:"開発部の鉄人たち",pay:50},{n:"役員会の刺客",pay:80},{n:"会長室（？）",pay:130}];
