@@ -1455,9 +1455,9 @@ const STAT_HELP={
   pow:["パワー","こうげき・技の威力の大半を決める。1ごとに、ため1つあたりの威力+0.9。撃ち合いでも押し勝ちやすくなる。","筋トレ"],
   tec:["テクニック","威力と会心率。1ごとに、ため1つあたりの威力+0.5、会心率+0.08%（基本5%）。会心が出るとダメージ1.5倍。","格闘ジム・資格の勉強"],
   sta:["HP","倒れるまでの体力。1ごとに最大HP+1.5（基本70）。","ランニング"],
-  spd:["スピード","相手のこうげきをひらりとかわす確率。1ごとに+0.12%（最大18%）。重い持ち物を持つと下がる。","ランニング"],
-  ref:["カウンター","ぼうぎょで止めたときの反撃ダメージ。1ごとに+0.4（基本10）。守りながら削れる。","格闘ジム・資格の勉強"],
-  tgh:["ディフェンス","受けるダメージを減らす。1ごとに-0.3%。","筋トレ"]};
+  spd:["スピード","相手のこうげきをひらりとかわす確率。1ごとに+0.18%（最大22%）。撃ち合いでも、相手より速いほど押し勝ちやすい（差1ごとに+0.5%、最大30%）。重い持ち物を持つと下がる。","ランニング"],
+  ref:["カウンター","ぼうぎょで止めたときの反撃ダメージ。1ごとに+0.6（基本10）。守りながら削れる。","格闘ジム・資格の勉強"],
+  tgh:["ディフェンス","受けるダメージを減らす。1ごとに約-0.6%（ディフェンス50前後のとき。高いほど効きはゆるやかに）。","筋トレ"]};
 const MOVE_TO=20;
 const kenCost=c=>Math.round((30+(c.ken||0)*20)*(evIs("ken")?.5:1)*facV("ken",1));
 const helpOpen=new Set();
@@ -1485,10 +1485,11 @@ function vHelp(){
   <div class="panel"><h2>バトルの手</h2><p class="muted" style="margin:0 0 8px">毎ターン、両者が同時に1つ選ぶ。</p>
     <div class="tblw"><table class="mvt"><thead><tr><th>手</th><th>何をする</th><th>勝てる相手</th><th>負ける相手</th></tr></thead><tbody>
       <tr><th>ためる</th><td>ため+1</td><td>ぼうぎょ（タダでたまる）</td><td>こうげき（くらって、ため-1）</td></tr>
-      <tr><th>こうげき</th><td>ためを全部使う。ため数×威力</td><td>ため中の相手</td><td>ぼうぎょ（止められて反撃）</td></tr>
-      <tr><th>ぼうぎょ</th><td>こうげきを止めて反撃</td><td>こうげき・小技</td><td>ガード崩し。連続2回目は半分、3回目は効かない</td></tr>
+      <tr><th>こうげき</th><td>ためを全部使う。威力はため1〜4で1・2.3・3.8・5.5倍（ためるほどお得）</td><td>ため中の相手</td><td>ぼうぎょ（止められて反撃）。ただしため3以上の大技は、ぼうぎょされても半分通る</td></tr>
+      <tr><th>ぼうぎょ</th><td>こうげきを止めて反撃</td><td>こうげき・小技</td><td>ガード崩し・大技（半分通る）。連続2回目は半分、3回目は効かない</td></tr>
       <tr><th>交代</th><td>控えと入れ替わる（先に行われる）</td><td>相性の悪い相手から逃げる</td><td>読まれると出た直後に殴られる</td></tr></tbody></table></div>
-    <p class="muted" style="margin:8px 0 0">こうげき同士なら、ためが多い方が押し勝つ。</p></div>
+    <p class="muted" style="margin:8px 0 0">こうげき同士なら、威力が高い方が押し勝つ（スピードが速いほど有利）。張り手・速攻は続けて使うと1回ごとに威力0.8倍。最後の1人になると「背水の陣」で、ためが1つたまった状態で出てくる。</p>
+    <p class="muted" style="margin:6px 0 0"><b>CPUはあなたのクセを読みます。</b>「ため○つのとき、前に△をしたら次は□」という打ち方を試合の中で覚えて、勝てる手を出してきます（Lvが高いほど鋭い）。同じパターンを繰り返さないのがコツ。</p></div>
   <div class="panel"><h2>持ち物の技</h2><div class="tblw"><table class="mvt"><thead><tr><th>技</th><th>持ち物</th><th>効果</th></tr></thead><tbody>
     ${Object.entries(SF.SKILL).map(([f,k])=>`<tr><th>${esc(k.n)}</th><td>${SF.ITEMS.filter(x=>(x.fav||"")===f).map(x=>esc(x.n)).join("・")}</td><td>${esc(k.d)}</td></tr>`).join("")}</tbody></table></div></div>
   <div class="panel"><h2>部署の相性</h2><p class="muted" style="margin:0 0 8px">攻める側から見て、効果抜群ならダメージ${SF.AFF_UP}倍、いまいちなら${SF.AFF_DN}倍。どの部署も抜群2つ・いまいち2つ・普通1つ。表は◎＝抜群、△＝いまいち（左が攻める側）。部署は${MOVE_TO}万で異動できる（育成画面）。</p>
@@ -1828,7 +1829,7 @@ function vFight(){
     act=`<div class="result"><b class="${w===me||w===-1?"":"lose"}">${res}</b><p class="muted" style="font-weight:700">${st.reward?`予算+${st.reward}万`:""}${(st.promo||[]).map(p=>`<br>${esc(p)}`).join("")}</p>
       <div class="row" style="justify-content:center"><button class="btn blue" type="button" id="again">${st.online?"もう一戦":"もう一度"}</button><button class="btn" type="button" id="back">${st.online?(GUEST()?"部屋を出る":"ロビーへ"):"戻る"}</button></div></div>`;}
   else{const can=st.picked==null,F=SF.cur(bt,me),O=SF.cur(bt,op),ok=SF.valid(F),sk=SF.skillOf(F);
-    const lab={T:["ためる",F.ch>=F.cmax?"もう満タン":`ため+1（最大${F.cmax}）`],A:["こうげき",F.ch?`ため${F.ch}つ分の威力`:"ためが必要"],
+    const lab={T:["ためる",F.ch>=F.cmax?"もう満タン":`ため+1（最大${F.cmax}）`],A:["こうげき",F.ch?`威力×${[0,1,2.3,3.8,5.5][F.ch]}${F.ch>=3?"（大技）":""}`:"ためが必要"],
       G:["ぼうぎょ",F.gc>=1?`${F.gc+1}連続目は効きが落ちる`:"こうげきを止めて反撃"],X:[sk.n,sk.s]};
     const tu=B&&B.tut!=null?TUT[Math.min(B.tut,4)]:null;
     act=(tu?`<div class="tutor"><b>練習試合</b>${esc(tu.h)}</div>`:"")+`<div class="acts" role="group" aria-label="手を選ぶ">${["T","A","G","X"].map(k=>`<button type="button" data-a="${k}" class="${k==="A"&&F.ch>=3?"sp":""} ${tu&&tu.rec===k?"rec":""}" ${!can||!ok.includes(k)?"disabled":""} aria-pressed="${st.picked===k}">${lab[k][0]}<small>${esc(lab[k][1])}</small></button>`).join("")}</div>
@@ -1836,8 +1837,8 @@ function vFight(){
       <p class="rule3">${st.online?`<b id="tmr" class="tmr"></b>`:""}${!can?(st.online?"相手が選ぶのを待っています…":""):st.online&&st.opPicked?"相手はもう選びました":readHint(F,O)}</p>
       <details class="rules"><summary>ルール</summary><ul>
         <li>毎ターン、両者が同時に1つ選ぶ。</li><li><b>ためる</b>：ためを1つ増やす。ため中に殴られると、ためが1つ崩れる。</li>
-        <li><b>こうげき</b>：ためを全部使う。ためた数だけ強い。撃ち合いは強い方が押し勝つ。</li>
-        <li><b>ぼうぎょ</b>：こうげきを完全に止めて反撃。ただし連続すると効きが落ち、3回目はほぼ無防備。</li>
+        <li><b>こうげき</b>：ためを全部使う。ため1〜4で威力1・2.3・3.8・5.5倍。撃ち合いは強い方が押し勝つ。</li>
+        <li><b>ぼうぎょ</b>：こうげきを完全に止めて反撃。ため3以上の大技は半分通る。連続すると効きが落ち、3回目はほぼ無防備。</li><li><b>背水の陣</b>：最後の1人は、ためが1つたまった状態で出てくる。</li><li><b>CPUはクセを読む</b>：同じパターンを繰り返すと見破られる。</li>
         <li><b>技</b>：持ち物で決まる（ショップで変えられる）。</li>
         <li><b>相性</b>：部署で決まる。抜群ならダメージ${SF.AFF_UP}倍、いまいちなら${SF.AFF_DN}倍。くわしくは「説明」タブ。</li>
         <li><b>交代</b>：手の代わりに控えと入れ替わる。交代は先に行われ、出てきた社員が相手の手を受ける。ためは各社員ごとに残る。</li>
