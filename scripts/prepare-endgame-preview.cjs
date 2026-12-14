@@ -29,6 +29,11 @@ Object.assign(g.D, {
   weaponLevels: Object.fromEntries(SF.ITEMS.filter(it => it.id !== 'fist').map(it => [it.id, 5])),
   items: Object.fromEntries(SF.ITEMS.filter(it => it.id !== 'fist').map(it => [it.id, 3]))
 });
+// The browser runs the real achievement check on first render. Record only the
+// achievements this synthetic company has already earned, using the shipped
+// predicates, so their historical rewards do not alter the advertised budget.
+g.ctx.dexScan();
+g.run('D.ach = Object.fromEntries(ACH.filter(([, , , , ok]) => ok()).map(([id]) => [id, D.per.n]));');
 const dir = path.join(__dirname, '..', 'docs', 'fixtures'); fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, 'endgame-company-20261214.json'), JSON.stringify(g.D, null, 2) + '\n');
 console.log('Prepared isolated endgame preview fixture: 9 employees; no player data copied.');
