@@ -468,7 +468,8 @@ function createNet(o){
   const SK=o.key+"-net";
   const persist=()=>sv(SK,N.role?{role:N.role,room:N.room,name:N.name,members:N.members}:null);
   const conns=new Map();
-  let hc=null,last=0,retryT=null,syncQ=false;
+  let hc=null,last=0,retryT=null,syncQ=false,guestPending=false,guestAt=0,guestSeq=0,dialAt=0,joined=false;
+  const CONNECT_WAIT=45000;
   const CH="ACDEFHJKMNPRTWXY34679";
   const code=()=>Array.from({length:4},()=>CH[Math.floor(Math.random()*CH.length)]).join("");
   const retry=(fn,ms)=>{clearTimeout(retryT);retryT=setTimeout(fn,ms);};
@@ -525,42 +526,50 @@ function createNet(o){
   N.move=(i,j)=>{const a=N.members;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];persist();o.onChange();};
   N.isOn=id=>{const m=N.members.find(x=>x.id===id);return !m||m.on!==false;};
   /* ---------- guest ---------- */
-  N.join=(c,name)=>{N.role="guest";N.room=String(c).toUpperCase();N.name=name;persist();guestPeer();};
+  N.join=(c,name)=>{if(N.role)N.leave(true);N.role="guest";N.room=String(c).toUpperCase();N.name=name;persist();guestPeer();};
   async function guestPeer(){
     if(N.role!=="guest")return;
-    const room=N.room;
-    setStatus("接続中…");
-    try{await lib();}catch(e){setStatus("通信の準備に失敗しました（電波を確認してください）。再試行中…");retry(guestPeer,4000);return;}
-    if(N.role!=="guest"||N.room!==room)return;
-    if(N.peer&&!N.peer.destroyed&&N.peer.open){connectHost();return;}
-    if(N.peer){try{N.peer.destroy();}catch(e){}}
+    if(N.peer&&!N.peer.destroyed&&N.peer.open){guestPending=false;connectHost();return;}
+    const now=Date.now();if(guestPending&&now-guestAt<CONNECT_WAIT)return;
+    const timedOut=guestPending,room=N.room,seq=++guestSeq;
+    guestPending=true;guestAt=last=now;
+    setStatus(timedOut?"通信サーバーへの接続に時間がかかっています。再試行中…":"通信サーバーへ接続中…");
+    try{await lib();}catch(e){if(N.role!=="guest"||N.room!==room||seq!==guestSeq)return;guestPending=false;setStatus("通信の準備に失敗しました（電波を確認してください）。再試行中…");retry(guestPeer,4000);return;}
+    if(N.role!=="guest"||N.room!==room||seq!==guestSeq)return;
+    if(N.peer&&!N.peer.destroyed&&N.peer.open){guestPending=false;connectHost();return;}
+    if(N.peer){const old=N.peer;N.peer=null;dropHost();try{old.destroy();}catch(e){}}
     const p=new Peer(popts());N.peer=p;
-    p.on("open",()=>{if(N.peer===p)connectHost();});
-    p.on("disconnected",()=>{if(N.peer===p&&!p.destroyed)retry(()=>{try{p.reconnect();}catch(e){guestPeer();}},1500);});
+    p.on("open",()=>{if(N.peer===p){guestPending=false;clearTimeout(retryT);connectHost();}});
+    p.on("disconnected",()=>{if(N.peer===p&&!p.destroyed)retry(()=>{if(N.peer!==p||N.role!=="guest")return;try{p.reconnect();}catch(e){guestPending=false;guestPeer();}},1500);});
     p.on("error",e=>{if(N.peer!==p)return;
-      if(e.type==="peer-unavailable"){setStatus("部屋が見つかりません。ホストの画面が開いているか確認してください（再試行中）");retry(connectHost,3000);}
+      guestPending=false;
+      if(e.type==="peer-unavailable"){dropHost();setStatus("部屋が見つかりません。ホストの画面が開いているか確認してください（再試行中）");retry(connectHost,3000);}
       else if(e.type==="browser-incompatible")setStatus("このブラウザは対応していません");
       else{setStatus("再接続中…");retry(guestPeer,3000);}});
   }
+  function dropHost(){const old=hc;hc=null;joined=false;if(old)try{old.close();}catch(e){}}
   function connectHost(){
     if(N.role!=="guest")return;const p=N.peer;
+    const now=Date.now();
+    if(hc){if(!joined&&now-dialAt<CONNECT_WAIT)return;if(joined&&hc.open&&now-last<=12000){setStatus("ok");return;}}
     if(!p||p.destroyed||!p.open){guestPeer();return;}
-    if(hc){const old=hc;hc=null;try{old.close();}catch(e){}}
-    last=Date.now();
+    if(hc){setStatus(joined?"相手との接続が途切れました。再接続中…":"相手との接続に時間がかかっています。再試行中…");dropHost();}
+    else setStatus("相手と接続中…");
+    dialAt=last=now;joined=false;
     const c=p.connect(o.prefix+N.room,{reliable:true});hc=c;
     c.on("open",()=>{if(c!==hc)return;last=Date.now();c.send({t:"hi",id:nid,n:N.name,f:(window.FR&&window.FR.id)||""});});
     c.on("data",m=>{if(c!==hc||!m)return;last=Date.now();
-      if(m.t==="st"){setStatus("ok");o.onState(m);}
+      if(m.t==="st"){joined=true;clearTimeout(retryT);setStatus("ok");o.onState(m);}
       else if(m.t==="fx")o.onFx(m);
       else if(m.t==="no"){const w=m.why;N.leave(true);o.onKicked(w);}});
-    c.on("close",()=>{if(c===hc&&N.role==="guest"){hc=null;setStatus("再接続中…");retry(connectHost,1500);}});
-    c.on("error",()=>{});
+    c.on("close",()=>{if(c===hc&&N.role==="guest"){hc=null;joined=false;setStatus("相手との接続が途切れました。再接続中…");retry(connectHost,1500);}});
+    c.on("error",()=>{if(c!==hc||N.role!=="guest")return;dropHost();setStatus("相手との通信でエラーが起きました。再試行中…");retry(connectHost,3000);});
   }
   N.send=m=>{if(N.role!=="guest"||!hc||!hc.open)return false;try{hc.send(Object.assign({t:"act"},m));return true;}catch(e){return false;}};
   N.leave=silent=>{
     if(N.role==="guest"&&hc&&hc.open&&!silent){try{hc.send({t:"bye"});}catch(e){}}
     if(N.role==="host"){for(const cn of conns.values()){try{cn.send({t:"no",why:"ホストが部屋を閉じました"});}catch(e){}}}
-    const p=N.peer;N.peer=null;hc=null;conns.clear();clearTimeout(retryT);
+    const p=N.peer;N.peer=null;hc=null;joined=false;guestPending=false;++guestSeq;conns.clear();clearTimeout(retryT);
     setTimeout(()=>{try{p&&p.destroy();}catch(e){}},400);
     N.role=null;N.room=null;N.members=[];N.status="";persist();o.onChange();};
   N.restore=(connect=true)=>{const s=ld(SK,null);if(!s||!["host","guest"].includes(s.role)||!/^[A-Z0-9]{4}$/.test(s.room||""))return false;
@@ -574,7 +583,7 @@ function createNet(o){
       for(const[id,cn]of conns){if(cn.open)try{cn.send({t:"pg"});}catch(e){}}
       for(const m of N.members){if(m.id!==nid&&m.on&&now-(m.t||0)>12000)mark(m.id,false);}}
     else if(N.role==="guest"){if(hc&&hc.open)try{hc.send({t:"pg"});}catch(e){}
-      if(Date.now()-last>12000){setStatus("再接続中…");connectHost();}}
+      if(!joined||Date.now()-last>12000)connectHost();}
   },3000);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;
     if(N.role==="host"){const p=N.peer;if(!p||p.destroyed)hostPeer(N.room,false);else if(p.disconnected){try{p.reconnect();}catch(e){hostPeer(N.room,false);}}}
