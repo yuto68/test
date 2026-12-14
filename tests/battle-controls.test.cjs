@@ -121,8 +121,8 @@ test('tournament turns retain the fixed auto control and checkpoint a user stopp
   assert.equal(g.calls.created, 1);
 });
 
-test('practice and a paused tournament hide controls and reject stale automatic or surrender callbacks', () => {
-  for (const state of [{practice: 'pc'}, {tournamentId: 'cup-1', paused: true}]) {
+test('practice and paused tournament or league matches hide controls and reject stale automatic or surrender callbacks', () => {
+  for (const state of [{practice: 'pc'}, {tournamentId: 'cup-1', paused: true}, {leagueId: 'league-1', paused: true}]) {
     const g = controls(); g.sync({online: false});
     const buttons = ['autoB', 'skipB', 'giveup'].map(id => g.nodes.get(id));
     Object.assign(g.context.B, state, {auto: false});
@@ -134,4 +134,15 @@ test('practice and a paused tournament hide controls and reject stale automatic 
     assert.equal(g.calls.saved, 0);
     assert.equal(g.calls.finished, 0, 'No practice action can fall through to normal settlement');
   }
+});
+
+test('stopping league auto and confirming surrender checkpoint only the league and keep the stop button stable', () => {
+  const g = controls(); let checkpoints = 0;
+  g.context.B.leagueId = 'league-1'; g.context.checkpointLeague = () => { checkpoints++; };
+  g.sync({online: false}); const stop = g.nodes.get('autoB');
+  for (let turn = 1; turn <= 12; turn++) { g.context.B.bt.t = turn; g.sync({online: false}); assert.equal(g.nodes.get('autoB'), stop); }
+  stop.onclick(); assert.equal(g.context.B.auto, false); assert.equal(checkpoints, 1);
+  const surrender = g.nodes.get('giveup'); surrender.onclick(); assert.equal(checkpoints, 2);
+  assert.equal(g.context.B.bt.end, null); surrender.onclick(); assert.equal(g.calls.finished, 1);
+  assert.equal(g.calls.saved, 0, 'The league checkpoint owns persistence during an active league match');
 });

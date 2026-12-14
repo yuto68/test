@@ -11,6 +11,9 @@ function section(start, end) {
   assert.ok(first >= 0 && last > first, `Source section exists: ${start}`);
   return html.slice(first, last);
 }
+// The battle hub also previews league enemies. Use the shipped species, rarity
+// and equipment definitions while keeping this suite's focused UI overrides.
+const engine = vm.runInNewContext(section('const SF=(()=>{', 'if(typeof module!==') + '\nSF;');
 
 // Run the actual game functions against a small DOM adapter. No browser/network
 // APIs or live save data are used by these regression tests.
@@ -32,7 +35,7 @@ function game() {
   const context = vm.createContext({
     D: {money: 100, per: {n: 1, ev: 'none', games: 0, bonus: 0}, fac: {}, roster: [],
       team: [], fteam: [], cleared: {}, hist: [], mis: [], cap: 50, tutDone: true},
-    SF: {DEPT: ['営業部', '総務部'], power: c => c.pw || 100,
+    SF: {...engine, DEPT: ['営業部', '総務部'], power: c => c.pw || 100,
       STATS: ['pow', 'spd', 'sta', 'tec', 'ref', 'tgh'].map(k => [k, k]), STAT_CAP: 130,
       titleIdx: () => 0, title: () => '平社員', age: c => c.age0 || 30,
       retAge: () => 65, severance: () => 1, aff: () => 1,

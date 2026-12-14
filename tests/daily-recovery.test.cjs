@@ -250,7 +250,8 @@ test('recovery display escapes employee names and explains stock, symptom, effec
 
 test('home integration persists daily rollover and the compact panel has touch-friendly responsive controls', () => {
   const home = section('function vHome()', '/* ---------- 会社設立 ---------- */');
-  assert.match(home, /const dailyChanged=ensureDaily\(\);if\(collectionScan\(\)\|\|dailyChanged\)saveD\(\)/);
+  assert.match(home, /const dailyChanged=ensureDaily\(\)/);
+  assert.match(home, /if\(collectionScan\(\)\|\|dailyChanged(?:\|\|branchChanged)?\)saveD\(\)/);
   assert.match(home, /\$\{dailyHTML\(\)\}/); assert.match(home, /bindDaily\(\)/);
   const style = section('<style id="salary-daily-recovery">', '</style>');
   assert.match(style, /min-height:44px/); assert.match(style, /@media\(max-width:420px\)/); assert.match(style, /grid-template-columns:minmax\(0,1fr\)/);

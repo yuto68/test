@@ -150,6 +150,7 @@ function accountingFixture({ games = 9, winner = 0, caseKind = 'fist', turns = 3
     section('const GOALS=', 'function newGoal(') +
     section('const goalText=', '\n') +
     section('const cpuReward=', '\n') +
+    section('function formatFunds(', 'function addSales(') +
     section('function addSales(', 'const rehireCost=') +
     section('function finishCPU(', '/* ---------- 社員イベント'),
     context

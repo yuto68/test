@@ -1,0 +1,496 @@
+{
+  "sourceSHA256": "8e583688050926d6dea615078c41d7ce5a515edf3e8176e08b4d21b1ecce7570",
+  "seed": 20261214,
+  "attemptsPerCondition": 200,
+  "conditions": 12,
+  "totalBattles": 7200,
+  "method": "実装のSF.newBattle / cpuPick(level4) / resolveを使用。全3試合の2勝で制覇。固定の合成編成を同一シード群で比較。獲得・育成・収支のシミュレーションではない。",
+  "profiles": [
+    {
+      "id": "developing",
+      "name": "育成途中の混成9人",
+      "stats": 100,
+      "rarity": [
+        "SR",
+        "SSR",
+        "SR"
+      ],
+      "wins": 25,
+      "weapon": 2,
+      "counters": false
+    },
+    {
+      "id": "mature_ssr",
+      "name": "SSR中心・能力145の9人",
+      "stats": 145,
+      "rarity": [
+        "SSR",
+        "SSR",
+        "SSR"
+      ],
+      "wins": 85,
+      "weapon": 5,
+      "counters": false
+    },
+    {
+      "id": "max_ur",
+      "name": "UR全能力170・共通編成",
+      "stats": 170,
+      "rarity": [
+        "UR",
+        "UR",
+        "UR"
+      ],
+      "wins": 150,
+      "weapon": 5,
+      "counters": false
+    },
+    {
+      "id": "max_ur_counter",
+      "name": "UR全能力170・相手別編成",
+      "stats": 170,
+      "rarity": [
+        "UR",
+        "UR",
+        "UR"
+      ],
+      "wins": 150,
+      "weapon": 5,
+      "counters": true
+    }
+  ],
+  "rows": [
+    {
+      "profile": "developing",
+      "name": "育成途中の混成9人",
+      "tier": "regional",
+      "attempts": 200,
+      "cleared": 72,
+      "clearRate": 0.36,
+      "rounds": [
+        {
+          "wins": 85,
+          "losses": 115,
+          "draws": 0,
+          "turns": 6417,
+          "winRate": 0.425,
+          "averageTurns": 32.09
+        },
+        {
+          "wins": 72,
+          "losses": 128,
+          "draws": 0,
+          "turns": 8023,
+          "winRate": 0.36,
+          "averageTurns": 40.12
+        },
+        {
+          "wins": 94,
+          "losses": 106,
+          "draws": 0,
+          "turns": 6876,
+          "winRate": 0.47,
+          "averageTurns": 34.38
+        }
+      ],
+      "playerAveragePower": 665,
+      "opponentAveragePower": 847
+    },
+    {
+      "profile": "developing",
+      "name": "育成途中の混成9人",
+      "tier": "deepsea",
+      "attempts": 200,
+      "cleared": 11,
+      "clearRate": 0.055,
+      "rounds": [
+        {
+          "wins": 27,
+          "losses": 173,
+          "draws": 0,
+          "turns": 6221,
+          "winRate": 0.135,
+          "averageTurns": 31.11
+        },
+        {
+          "wins": 24,
+          "losses": 176,
+          "draws": 0,
+          "turns": 7477,
+          "winRate": 0.12,
+          "averageTurns": 37.38
+        },
+        {
+          "wins": 40,
+          "losses": 160,
+          "draws": 0,
+          "turns": 6930,
+          "winRate": 0.2,
+          "averageTurns": 34.65
+        }
+      ],
+      "playerAveragePower": 665,
+      "opponentAveragePower": 987
+    },
+    {
+      "profile": "developing",
+      "name": "育成途中の混成9人",
+      "tier": "orbital",
+      "attempts": 200,
+      "cleared": 9,
+      "clearRate": 0.045,
+      "rounds": [
+        {
+          "wins": 18,
+          "losses": 182,
+          "draws": 0,
+          "turns": 6010,
+          "winRate": 0.09,
+          "averageTurns": 30.05
+        },
+        {
+          "wins": 13,
+          "losses": 187,
+          "draws": 0,
+          "turns": 7280,
+          "winRate": 0.065,
+          "averageTurns": 36.4
+        },
+        {
+          "wins": 33,
+          "losses": 167,
+          "draws": 0,
+          "turns": 6805,
+          "winRate": 0.165,
+          "averageTurns": 34.02
+        }
+      ],
+      "playerAveragePower": 665,
+      "opponentAveragePower": 1091
+    },
+    {
+      "profile": "mature_ssr",
+      "name": "SSR中心・能力145の9人",
+      "tier": "regional",
+      "attempts": 200,
+      "cleared": 180,
+      "clearRate": 0.9,
+      "rounds": [
+        {
+          "wins": 169,
+          "losses": 31,
+          "draws": 0,
+          "turns": 5972,
+          "winRate": 0.845,
+          "averageTurns": 29.86
+        },
+        {
+          "wins": 164,
+          "losses": 36,
+          "draws": 0,
+          "turns": 7952,
+          "winRate": 0.82,
+          "averageTurns": 39.76
+        },
+        {
+          "wins": 163,
+          "losses": 37,
+          "draws": 0,
+          "turns": 6458,
+          "winRate": 0.815,
+          "averageTurns": 32.29
+        }
+      ],
+      "playerAveragePower": 969,
+      "opponentAveragePower": 847
+    },
+    {
+      "profile": "mature_ssr",
+      "name": "SSR中心・能力145の9人",
+      "tier": "deepsea",
+      "attempts": 200,
+      "cleared": 126,
+      "clearRate": 0.63,
+      "rounds": [
+        {
+          "wins": 127,
+          "losses": 73,
+          "draws": 0,
+          "turns": 6913,
+          "winRate": 0.635,
+          "averageTurns": 34.56
+        },
+        {
+          "wins": 108,
+          "losses": 92,
+          "draws": 0,
+          "turns": 8297,
+          "winRate": 0.54,
+          "averageTurns": 41.48
+        },
+        {
+          "wins": 122,
+          "losses": 78,
+          "draws": 0,
+          "turns": 6961,
+          "winRate": 0.61,
+          "averageTurns": 34.8
+        }
+      ],
+      "playerAveragePower": 969,
+      "opponentAveragePower": 987
+    },
+    {
+      "profile": "mature_ssr",
+      "name": "SSR中心・能力145の9人",
+      "tier": "orbital",
+      "attempts": 200,
+      "cleared": 70,
+      "clearRate": 0.35,
+      "rounds": [
+        {
+          "wins": 77,
+          "losses": 123,
+          "draws": 0,
+          "turns": 7227,
+          "winRate": 0.385,
+          "averageTurns": 36.13
+        },
+        {
+          "wins": 75,
+          "losses": 125,
+          "draws": 0,
+          "turns": 8391,
+          "winRate": 0.375,
+          "averageTurns": 41.95
+        },
+        {
+          "wins": 92,
+          "losses": 108,
+          "draws": 0,
+          "turns": 7428,
+          "winRate": 0.46,
+          "averageTurns": 37.14
+        }
+      ],
+      "playerAveragePower": 969,
+      "opponentAveragePower": 1091
+    },
+    {
+      "profile": "max_ur",
+      "name": "UR全能力170・共通編成",
+      "tier": "regional",
+      "attempts": 200,
+      "cleared": 200,
+      "clearRate": 1,
+      "rounds": [
+        {
+          "wins": 198,
+          "losses": 2,
+          "draws": 0,
+          "turns": 5245,
+          "winRate": 0.99,
+          "averageTurns": 26.23
+        },
+        {
+          "wins": 187,
+          "losses": 13,
+          "draws": 0,
+          "turns": 7506,
+          "winRate": 0.935,
+          "averageTurns": 37.53
+        },
+        {
+          "wins": 189,
+          "losses": 11,
+          "draws": 0,
+          "turns": 5918,
+          "winRate": 0.945,
+          "averageTurns": 29.59
+        }
+      ],
+      "playerAveragePower": 1139,
+      "opponentAveragePower": 847
+    },
+    {
+      "profile": "max_ur",
+      "name": "UR全能力170・共通編成",
+      "tier": "deepsea",
+      "attempts": 200,
+      "cleared": 180,
+      "clearRate": 0.9,
+      "rounds": [
+        {
+          "wins": 177,
+          "losses": 23,
+          "draws": 0,
+          "turns": 6523,
+          "winRate": 0.885,
+          "averageTurns": 32.62
+        },
+        {
+          "wins": 160,
+          "losses": 40,
+          "draws": 0,
+          "turns": 8257,
+          "winRate": 0.8,
+          "averageTurns": 41.28
+        },
+        {
+          "wins": 154,
+          "losses": 46,
+          "draws": 0,
+          "turns": 6882,
+          "winRate": 0.77,
+          "averageTurns": 34.41
+        }
+      ],
+      "playerAveragePower": 1139,
+      "opponentAveragePower": 987
+    },
+    {
+      "profile": "max_ur",
+      "name": "UR全能力170・共通編成",
+      "tier": "orbital",
+      "attempts": 200,
+      "cleared": 149,
+      "clearRate": 0.745,
+      "rounds": [
+        {
+          "wins": 134,
+          "losses": 66,
+          "draws": 0,
+          "turns": 7416,
+          "winRate": 0.67,
+          "averageTurns": 37.08
+        },
+        {
+          "wins": 124,
+          "losses": 76,
+          "draws": 0,
+          "turns": 8803,
+          "winRate": 0.62,
+          "averageTurns": 44.02
+        },
+        {
+          "wins": 148,
+          "losses": 52,
+          "draws": 0,
+          "turns": 7247,
+          "winRate": 0.74,
+          "averageTurns": 36.23
+        }
+      ],
+      "playerAveragePower": 1139,
+      "opponentAveragePower": 1091
+    },
+    {
+      "profile": "max_ur_counter",
+      "name": "UR全能力170・相手別編成",
+      "tier": "regional",
+      "attempts": 200,
+      "cleared": 199,
+      "clearRate": 0.995,
+      "rounds": [
+        {
+          "wins": 194,
+          "losses": 6,
+          "draws": 0,
+          "turns": 5463,
+          "winRate": 0.97,
+          "averageTurns": 27.32
+        },
+        {
+          "wins": 197,
+          "losses": 3,
+          "draws": 0,
+          "turns": 7545,
+          "winRate": 0.985,
+          "averageTurns": 37.73
+        },
+        {
+          "wins": 186,
+          "losses": 14,
+          "draws": 0,
+          "turns": 6166,
+          "winRate": 0.93,
+          "averageTurns": 30.83
+        }
+      ],
+      "playerAveragePower": 1139,
+      "opponentAveragePower": 847
+    },
+    {
+      "profile": "max_ur_counter",
+      "name": "UR全能力170・相手別編成",
+      "tier": "deepsea",
+      "attempts": 200,
+      "cleared": 183,
+      "clearRate": 0.915,
+      "rounds": [
+        {
+          "wins": 168,
+          "losses": 32,
+          "draws": 0,
+          "turns": 6988,
+          "winRate": 0.84,
+          "averageTurns": 34.94
+        },
+        {
+          "wins": 169,
+          "losses": 31,
+          "draws": 0,
+          "turns": 8649,
+          "winRate": 0.845,
+          "averageTurns": 43.24
+        },
+        {
+          "wins": 160,
+          "losses": 40,
+          "draws": 0,
+          "turns": 7214,
+          "winRate": 0.8,
+          "averageTurns": 36.07
+        }
+      ],
+      "playerAveragePower": 1139,
+      "opponentAveragePower": 987
+    },
+    {
+      "profile": "max_ur_counter",
+      "name": "UR全能力170・相手別編成",
+      "tier": "orbital",
+      "attempts": 200,
+      "cleared": 151,
+      "clearRate": 0.755,
+      "rounds": [
+        {
+          "wins": 139,
+          "losses": 61,
+          "draws": 0,
+          "turns": 7680,
+          "winRate": 0.695,
+          "averageTurns": 38.4
+        },
+        {
+          "wins": 133,
+          "losses": 67,
+          "draws": 0,
+          "turns": 9234,
+          "winRate": 0.665,
+          "averageTurns": 46.17
+        },
+        {
+          "wins": 137,
+          "losses": 63,
+          "draws": 0,
+          "turns": 7589,
+          "winRate": 0.685,
+          "averageTurns": 37.95
+        }
+      ],
+      "playerAveragePower": 1139,
+      "opponentAveragePower": 1091
+    }
+  ]
+}

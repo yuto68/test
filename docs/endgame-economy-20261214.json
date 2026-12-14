@@ -1,0 +1,6251 @@
+{
+  "date": "2026-12-14",
+  "source": "salary.html",
+  "sourceSha256": "8e583688050926d6dea615078c41d7ce5a515edf3e8176e08b4d21b1ecce7570",
+  "seed": 20261214,
+  "moneyUnit": "万",
+  "method": {
+    "sourceFunctions": [
+      "cpuReward",
+      "addSales",
+      "invest",
+      "spend",
+      "settlementBonusTiers",
+      "settlementProfitBonus"
+    ],
+    "earlyCurve": "Profit through 2,000 retains 30%. Only the next 8,000 is at 10%, then the part above 10,000 at 5%. Base 20, win rate, office, listing and event multipliers remain.",
+    "outcomes": "Wins are prescribed sensitivity inputs, not measured win probabilities. Normal columns use ten wins; labelled variants use nine or seven. The separate smoke test uses the real SF.resolve battle engine.",
+    "excluded": "No goals, missions, daily claims, achievements, login bonuses, contract pay, random employee events, drops, training, recruitment or retirement in fiscal rows. Staffing is deliberately omitted to isolate income and investment accounting.",
+    "oldComparison": "The oldClosing reference is the formula in fdfa6d0, applied to the same prescribed sales, expenses and multipliers. No player wallet or historical report is rewritten.",
+    "projection": "Periods 31 through 100, ten wins on Lv5 every period, sales policy, PR3/HQ3, listed, neutral event each period. Starting cash 100,000 assumes already owned facilities. This is a cash-flow model, not a complete 70-period playthrough.",
+    "investmentAssumption": "The sample plan assumes each challenge gate has already been cleared on the listed date. It calls the real invest function for the stated costs; it does not claim to test challenge completion, purchase eligibility or battle odds. Spending is optional, not a recurring forced fee.",
+    "daily": "The repaired base harness loads actual daily, recovery and current weapon/shop code. Progress does not auto-pay; the smoke test explicitly claims each of the three daily rewards once."
+  },
+  "rows": [
+    {
+      "key": "opening",
+      "label": "第1期・Lv1・標準・設備なし",
+      "period": 1,
+      "wins": 10,
+      "losses": 0,
+      "level": 1,
+      "event": "none",
+      "policy": "balanced",
+      "opening": 100000,
+      "winPay": 15,
+      "lossPay": 5,
+      "sales": 150,
+      "expenses": 0,
+      "investments": 0,
+      "payments": [],
+      "operatingProfit": 150,
+      "closing": 98,
+      "oldClosing": 98,
+      "cashGain": 248,
+      "oldFormulaCashGain": 248,
+      "closingReduction": 0,
+      "ending": 100248,
+      "bonusTiers": [
+        {
+          "from": 0,
+          "to": 2000,
+          "rate": 30,
+          "amount": 150
+        }
+      ],
+      "bonusMultipliers": {
+        "event": 1,
+        "office": 1,
+        "listing": 1
+      }
+    },
+    {
+      "key": "late-entry",
+      "label": "第31期・Lv1・営業・設備最大・上場",
+      "period": 31,
+      "wins": 10,
+      "losses": 0,
+      "level": 1,
+      "event": "none",
+      "policy": "sales",
+      "opening": 100000,
+      "winPay": 57,
+      "lossPay": 5,
+      "sales": 570,
+      "expenses": 0,
+      "investments": 0,
+      "payments": [],
+      "operatingProfit": 570,
+      "closing": 473,
+      "oldClosing": 473,
+      "cashGain": 1043,
+      "oldFormulaCashGain": 1043,
+      "closingReduction": 0,
+      "ending": 101043,
+      "bonusTiers": [
+        {
+          "from": 0,
+          "to": 2000,
+          "rate": 30,
+          "amount": 570
+        }
+      ],
+      "bonusMultipliers": {
+        "event": 1,
+        "office": 1.5,
+        "listing": 1.1
+      }
+    },
+    {
+      "key": "late-basic",
+      "label": "第31期・Lv5・標準・設備なし",
+      "period": 31,
+      "wins": 10,
+      "losses": 0,
+      "level": 5,
+      "event": "none",
+      "policy": "balanced",
+      "opening": 100000,
+      "winPay": 325,
+      "lossPay": 5,
+      "sales": 3250,
+      "expenses": 0,
+      "investments": 0,
+      "payments": [],
+      "operatingProfit": 3250,
+      "closing": 1118,
+      "oldClosing": 1493,
+      "cashGain": 4368,
+      "oldFormulaCashGain": 4743,
+      "closingReduction": 375,
+      "ending": 104368,
+      "bonusTiers": [
+        {
+          "from": 0,
+          "to": 2000,
+          "rate": 30,
+          "amount": 2000
+        },
+        {
+          "from": 2000,
+          "to": 10000,
+          "rate": 10,
+          "amount": 1250
+        }
+      ],
+      "bonusMultipliers": {
+        "event": 1,
+        "office": 1,
+        "listing": 1
+      }
+    },
+    {
+      "key": "late-max",
+      "label": "第31期・Lv5・営業・設備最大・上場",
+      "period": 31,
+      "wins": 10,
+      "losses": 0,
+      "level": 5,
+      "event": "none",
+      "policy": "sales",
+      "opening": 100000,
+      "winPay": 486,
+      "lossPay": 5,
+      "sales": 4860,
+      "expenses": 0,
+      "investments": 0,
+      "payments": [],
+      "operatingProfit": 4860,
+      "closing": 2242,
+      "oldClosing": 3658,
+      "cashGain": 7102,
+      "oldFormulaCashGain": 8518,
+      "closingReduction": 1416,
+      "ending": 107102,
+      "bonusTiers": [
+        {
+          "from": 0,
+          "to": 2000,
+          "rate": 30,
+          "amount": 2000
+        },
+        {
+          "from": 2000,
+          "to": 10000,
+          "rate": 10,
+          "amount": 2860
+        }
+      ],
+      "bonusMultipliers": {
+        "event": 1,
+        "office": 1.5,
+        "listing": 1.1
+      }
+    },
+    {
+      "key": "late-boom",
+      "label": "同条件・好景気",
+      "period": 31,
+      "wins": 10,
+      "losses": 0,
+      "level": 5,
+      "event": "boom",
+      "policy": "sales",
+      "opening": 100000,
+      "winPay": 729,
+      "lossPay": 8,
+      "sales": 7290,
+      "expenses": 0,
+      "investments": 0,
+      "payments": [],
+      "operatingProfit": 7290,
+      "closing": 2844,
+      "oldClosing": 5462,
+      "cashGain": 10134,
+      "oldFormulaCashGain": 12752,
+      "closingReduction": 2618,
+      "ending": 110134,
+      "bonusTiers": [
+        {
+          "from": 0,
+          "to": 2000,
+          "rate": 30,
+          "amount": 2000
+        },
+        {
+          "from": 2000,
+          "to": 10000,
+          "rate": 10,
+          "amount": 5290
+        }
+      ],
+      "bonusMultipliers": {
+        "event": 1,
+        "office": 1.5,
+        "listing": 1.1
+      }
+    },
+    {
+      "key": "late-slump",
+      "label": "同条件・不景気",
+      "period": 31,
+      "wins": 10,
+      "losses": 0,
+      "level": 5,
+      "event": "slump",
+      "policy": "sales",
+      "opening": 100000,
+      "winPay": 340,
+      "lossPay": 4,
+      "sales": 3400,
+      "expenses": 0,
+      "investments": 0,
+      "payments": [],
+      "operatingProfit": 3400,
+      "closing": 2445,
+      "oldClosing": 3346,
+      "cashGain": 5845,
+      "oldFormulaCashGain": 6746,
+      "closingReduction": 901,
+      "ending": 105845,
+      "bonusTiers": [
+        {
+          "from": 0,
+          "to": 2000,
+          "rate": 30,
+          "amount": 2000
+        },
+        {
+          "from": 2000,
+          "to": 10000,
+          "rate": 10,
+          "amount": 1400
+        }
+      ],
+      "bonusMultipliers": {
+        "event": 1.3,
+        "office": 1.5,
+        "listing": 1.1
+      }
+    },
+    {
+      "key": "late-90",
+      "label": "同条件・平穏・9勝1敗",
+      "period": 31,
+      "wins": 9,
+      "losses": 1,
+      "level": 5,
+      "event": "none",
+      "policy": "sales",
+      "opening": 100000,
+      "winPay": 486,
+      "lossPay": 5,
+      "sales": 4379,
+      "expenses": 0,
+      "investments": 0,
+      "payments": [],
+      "operatingProfit": 4379,
+      "closing": 2123,
+      "oldClosing": 3301,
+      "cashGain": 6502,
+      "oldFormulaCashGain": 7680,
+      "closingReduction": 1178,
+      "ending": 106502,
+      "bonusTiers": [
+        {
+          "from": 0,
+          "to": 2000,
+          "rate": 30,
+          "amount": 2000
+        },
+        {
+          "from": 2000,
+          "to": 10000,
+          "rate": 10,
+          "amount": 2379
+        }
+      ],
+      "bonusMultipliers": {
+        "event": 1,
+        "office": 1.5,
+        "listing": 1.1
+      }
+    },
+    {
+      "key": "late-70",
+      "label": "同条件・平穏・7勝3敗",
+      "period": 31,
+      "wins": 7,
+      "losses": 3,
+      "level": 5,
+      "event": "none",
+      "policy": "sales",
+      "opening": 100000,
+      "winPay": 486,
+      "lossPay": 5,
+      "sales": 3417,
+      "expenses": 0,
+      "investments": 0,
+      "payments": [],
+      "operatingProfit": 3417,
+      "closing": 1508,
+      "oldClosing": 2069,
+      "cashGain": 4925,
+      "oldFormulaCashGain": 5486,
+      "closingReduction": 561,
+      "ending": 104925,
+      "bonusTiers": [
+        {
+          "from": 0,
+          "to": 2000,
+          "rate": 30,
+          "amount": 2000
+        },
+        {
+          "from": 2000,
+          "to": 10000,
+          "rate": 10,
+          "amount": 1417
+        }
+      ],
+      "bonusMultipliers": {
+        "event": 1,
+        "office": 1.5,
+        "listing": 1.1
+      }
+    }
+  ],
+  "investmentExample": {
+    "period": 31,
+    "wins": 10,
+    "losses": 0,
+    "level": 5,
+    "event": "none",
+    "policy": "sales",
+    "opening": 100000,
+    "winPay": 486,
+    "lossPay": 5,
+    "sales": 4860,
+    "expenses": 0,
+    "investments": 10000,
+    "payments": [
+      {
+        "label": "1億の任意投資",
+        "cost": 10000
+      }
+    ],
+    "operatingProfit": 4860,
+    "closing": 2242,
+    "oldClosing": 3658,
+    "cashGain": -2898,
+    "oldFormulaCashGain": -1482,
+    "closingReduction": 1416,
+    "ending": 97102,
+    "bonusTiers": [
+      {
+        "from": 0,
+        "to": 2000,
+        "rate": 30,
+        "amount": 2000
+      },
+      {
+        "from": 2000,
+        "to": 10000,
+        "rate": 10,
+        "amount": 2860
+      }
+    ],
+    "bonusMultipliers": {
+      "event": 1,
+      "office": 1.5,
+      "listing": 1.1
+    }
+  },
+  "spendingPlan": [
+    {
+      "period": 31,
+      "label": "地方支社",
+      "cost": 3000
+    },
+    {
+      "period": 35,
+      "label": "海底支社",
+      "cost": 10000
+    },
+    {
+      "period": 35,
+      "label": "海底リーグの新規挑戦",
+      "cost": 500
+    },
+    {
+      "period": 40,
+      "label": "宇宙支社",
+      "cost": 30000
+    },
+    {
+      "period": 40,
+      "label": "宇宙リーグの新規挑戦",
+      "cost": 1500
+    }
+  ],
+  "projections": [
+    {
+      "label": "追加投資なしの会計例",
+      "opening": 100000,
+      "periods": 70,
+      "endPeriod": 100,
+      "totalInvestment": 0,
+      "ending": 597140,
+      "cashGain": 497140,
+      "rows": [
+        {
+          "period": 31,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 100000,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 107102,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 32,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 107102,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 114204,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 33,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 114204,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 121306,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 34,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 121306,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 128408,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 35,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 128408,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 135510,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 36,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 135510,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 142612,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 37,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 142612,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 149714,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 38,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 149714,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 156816,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 39,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 156816,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 163918,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 40,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 163918,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 171020,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 41,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 171020,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 178122,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 42,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 178122,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 185224,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 43,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 185224,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 192326,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 44,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 192326,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 199428,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 45,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 199428,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 206530,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 46,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 206530,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 213632,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 47,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 213632,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 220734,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 48,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 220734,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 227836,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 49,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 227836,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 234938,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 50,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 234938,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 242040,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 51,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 242040,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 249142,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 52,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 249142,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 256244,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 53,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 256244,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 263346,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 54,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 263346,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 270448,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 55,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 270448,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 277550,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 56,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 277550,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 284652,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 57,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 284652,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 291754,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 58,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 291754,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 298856,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 59,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 298856,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 305958,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 60,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 305958,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 313060,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 61,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 313060,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 320162,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 62,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 320162,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 327264,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 63,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 327264,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 334366,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 64,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 334366,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 341468,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 65,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 341468,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 348570,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 66,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 348570,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 355672,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 67,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 355672,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 362774,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 68,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 362774,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 369876,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 69,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 369876,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 376978,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 70,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 376978,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 384080,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 71,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 384080,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 391182,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 72,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 391182,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 398284,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 73,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 398284,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 405386,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 74,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 405386,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 412488,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 75,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 412488,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 419590,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 76,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 419590,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 426692,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 77,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 426692,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 433794,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 78,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 433794,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 440896,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 79,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 440896,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 447998,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 80,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 447998,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 455100,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 81,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 455100,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 462202,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 82,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 462202,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 469304,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 83,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 469304,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 476406,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 84,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 476406,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 483508,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 85,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 483508,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 490610,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 86,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 490610,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 497712,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 87,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 497712,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 504814,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 88,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 504814,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 511916,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 89,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 511916,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 519018,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 90,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 519018,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 526120,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 91,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 526120,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 533222,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 92,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 533222,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 540324,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 93,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 540324,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 547426,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 94,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 547426,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 554528,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 95,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 554528,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 561630,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 96,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 561630,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 568732,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 97,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 568732,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 575834,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 98,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 575834,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 582936,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 99,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 582936,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 590038,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 100,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 590038,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 597140,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        }
+      ]
+    },
+    {
+      "label": "所定の支社投資・参加費を支払う会計例",
+      "opening": 100000,
+      "periods": 70,
+      "endPeriod": 100,
+      "totalInvestment": 45000,
+      "ending": 552140,
+      "cashGain": 452140,
+      "rows": [
+        {
+          "period": 31,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 100000,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 3000,
+          "payments": [
+            {
+              "period": 31,
+              "label": "地方支社",
+              "cost": 3000
+            }
+          ],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 4102,
+          "oldFormulaCashGain": 5518,
+          "closingReduction": 1416,
+          "ending": 104102,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 32,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 104102,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 111204,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 33,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 111204,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 118306,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 34,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 118306,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 125408,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 35,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 125408,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 10500,
+          "payments": [
+            {
+              "period": 35,
+              "label": "海底支社",
+              "cost": 10000
+            },
+            {
+              "period": 35,
+              "label": "海底リーグの新規挑戦",
+              "cost": 500
+            }
+          ],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": -3398,
+          "oldFormulaCashGain": -1982,
+          "closingReduction": 1416,
+          "ending": 122010,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 36,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 122010,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 129112,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 37,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 129112,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 136214,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 38,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 136214,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 143316,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 39,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 143316,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 150418,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 40,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 150418,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 31500,
+          "payments": [
+            {
+              "period": 40,
+              "label": "宇宙支社",
+              "cost": 30000
+            },
+            {
+              "period": 40,
+              "label": "宇宙リーグの新規挑戦",
+              "cost": 1500
+            }
+          ],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": -24398,
+          "oldFormulaCashGain": -22982,
+          "closingReduction": 1416,
+          "ending": 126020,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 41,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 126020,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 133122,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 42,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 133122,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 140224,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 43,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 140224,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 147326,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 44,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 147326,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 154428,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 45,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 154428,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 161530,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 46,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 161530,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 168632,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 47,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 168632,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 175734,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 48,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 175734,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 182836,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 49,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 182836,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 189938,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 50,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 189938,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 197040,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 51,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 197040,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 204142,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 52,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 204142,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 211244,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 53,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 211244,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 218346,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 54,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 218346,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 225448,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 55,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 225448,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 232550,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 56,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 232550,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 239652,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 57,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 239652,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 246754,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 58,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 246754,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 253856,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 59,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 253856,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 260958,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 60,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 260958,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 268060,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 61,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 268060,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 275162,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 62,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 275162,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 282264,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 63,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 282264,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 289366,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 64,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 289366,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 296468,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 65,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 296468,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 303570,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 66,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 303570,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 310672,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 67,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 310672,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 317774,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 68,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 317774,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 324876,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 69,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 324876,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 331978,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 70,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 331978,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 339080,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 71,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 339080,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 346182,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 72,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 346182,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 353284,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 73,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 353284,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 360386,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 74,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 360386,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 367488,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 75,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 367488,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 374590,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 76,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 374590,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 381692,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 77,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 381692,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 388794,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 78,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 388794,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 395896,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 79,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 395896,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 402998,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 80,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 402998,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 410100,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 81,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 410100,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 417202,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 82,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 417202,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 424304,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 83,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 424304,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 431406,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 84,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 431406,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 438508,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 85,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 438508,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 445610,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 86,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 445610,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 452712,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 87,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 452712,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 459814,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 88,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 459814,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 466916,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 89,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 466916,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 474018,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 90,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 474018,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 481120,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 91,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 481120,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 488222,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 92,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 488222,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 495324,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 93,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 495324,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 502426,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 94,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 502426,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 509528,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 95,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 509528,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 516630,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 96,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 516630,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 523732,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 97,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 523732,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 530834,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 98,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 530834,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 537936,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 99,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 537936,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 545038,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        },
+        {
+          "period": 100,
+          "wins": 10,
+          "losses": 0,
+          "level": 5,
+          "event": "none",
+          "policy": "sales",
+          "opening": 545038,
+          "winPay": 486,
+          "lossPay": 5,
+          "sales": 4860,
+          "expenses": 0,
+          "investments": 0,
+          "payments": [],
+          "operatingProfit": 4860,
+          "closing": 2242,
+          "oldClosing": 3658,
+          "cashGain": 7102,
+          "oldFormulaCashGain": 8518,
+          "closingReduction": 1416,
+          "ending": 552140,
+          "bonusTiers": [
+            {
+              "from": 0,
+              "to": 2000,
+              "rate": 30,
+              "amount": 2000
+            },
+            {
+              "from": 2000,
+              "to": 10000,
+              "rate": 10,
+              "amount": 2860
+            }
+          ],
+          "bonusMultipliers": {
+            "event": 1,
+            "office": 1.5,
+            "listing": 1.1
+          }
+        }
+      ]
+    }
+  ],
+  "actualHarnessSmoke": {
+    "model": "actual-auto",
+    "prescribedOutcome": null,
+    "actualBattle": {
+      "won": true,
+      "draw": false,
+      "turns": 17,
+      "pay": 15,
+      "cashDelta": 15
+    },
+    "initial": 160,
+    "dailyClaimed": 20,
+    "ending": 195,
+    "dailyState": {
+      "v": 1,
+      "day": "2026-12-14",
+      "done": {
+        "login": true,
+        "rest": true,
+        "cpu": true
+      },
+      "claimed": {
+        "login": true,
+        "rest": true,
+        "cpu": true
+      }
+    }
+  }
+}

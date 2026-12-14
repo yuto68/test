@@ -1,0 +1,557 @@
+{
+  "money": 100000,
+  "co": {
+    "body": "終盤テスト",
+    "kabu": "pre",
+    "boss": "テスト社長"
+  },
+  "roster": [
+    {
+      "id": "preview-employee-0",
+      "name": "検証社員1",
+      "rar": "UR",
+      "sp": "alien",
+      "gen": "f",
+      "dept": "営業部",
+      "bg": "元ヤン",
+      "body": "標準",
+      "seed": 763711541,
+      "age0": 28,
+      "yr": 0,
+      "bt": 0,
+      "tr": 30,
+      "nomiCount": 0,
+      "cap": {
+        "pow": 170,
+        "spd": 170,
+        "sta": 170,
+        "tec": 170,
+        "ref": 170,
+        "tgh": 170
+      },
+      "st": {
+        "pow": 165,
+        "spd": 165,
+        "sta": 165,
+        "tec": 165,
+        "ref": 165,
+        "tgh": 165
+      },
+      "item": "sig_alien",
+      "traits": [
+        "読心"
+      ],
+      "fat": 0,
+      "inj": 0,
+      "w": 90,
+      "l": 0,
+      "sick": 0,
+      "weaponLv": 5,
+      "tactic": "balanced",
+      "lock": true
+    },
+    {
+      "id": "preview-employee-1",
+      "name": "検証社員2",
+      "rar": "UR",
+      "sp": "fish",
+      "gen": "f",
+      "dept": "経理部",
+      "bg": "ゲーマー",
+      "body": "小柄",
+      "seed": 241595929,
+      "age0": 28,
+      "yr": 0,
+      "bt": 0,
+      "tr": 30,
+      "nomiCount": 0,
+      "cap": {
+        "pow": 170,
+        "spd": 170,
+        "sta": 170,
+        "tec": 170,
+        "ref": 170,
+        "tgh": 170
+      },
+      "st": {
+        "pow": 165,
+        "spd": 165,
+        "sta": 165,
+        "tec": 165,
+        "ref": 165,
+        "tgh": 165
+      },
+      "item": "sig_fish",
+      "traits": [
+        "ぬめり"
+      ],
+      "fat": 0,
+      "inj": 0,
+      "w": 90,
+      "l": 0,
+      "sick": 0,
+      "weaponLv": 5,
+      "tactic": "assault",
+      "lock": true
+    },
+    {
+      "id": "preview-employee-2",
+      "name": "検証社員3",
+      "rar": "UR",
+      "sp": "tanuki",
+      "gen": "m",
+      "dept": "総務部",
+      "bg": "文化部",
+      "body": "大柄",
+      "seed": 101861338,
+      "age0": 28,
+      "yr": 0,
+      "bt": 0,
+      "tr": 30,
+      "nomiCount": 0,
+      "cap": {
+        "pow": 170,
+        "spd": 170,
+        "sta": 170,
+        "tec": 170,
+        "ref": 170,
+        "tgh": 170
+      },
+      "st": {
+        "pow": 165,
+        "spd": 165,
+        "sta": 165,
+        "tec": 165,
+        "ref": 165,
+        "tgh": 165
+      },
+      "item": "sig_tanuki",
+      "traits": [
+        "化かし"
+      ],
+      "fat": 0,
+      "inj": 0,
+      "w": 90,
+      "l": 0,
+      "sick": 0,
+      "weaponLv": 5,
+      "tactic": "guard",
+      "lock": true
+    },
+    {
+      "id": "preview-employee-3",
+      "name": "検証社員4",
+      "rar": "UR",
+      "sp": "robot",
+      "gen": "f",
+      "dept": "人事部",
+      "bg": "元バンドマン",
+      "body": "小柄",
+      "seed": 350632266,
+      "age0": 28,
+      "yr": 0,
+      "bt": 0,
+      "tr": 30,
+      "nomiCount": 0,
+      "cap": {
+        "pow": 170,
+        "spd": 170,
+        "sta": 170,
+        "tec": 170,
+        "ref": 170,
+        "tgh": 170
+      },
+      "st": {
+        "pow": 165,
+        "spd": 165,
+        "sta": 165,
+        "tec": 165,
+        "ref": 165,
+        "tgh": 165
+      },
+      "item": "sig_robot",
+      "traits": [
+        "予備電源"
+      ],
+      "fat": 0,
+      "inj": 0,
+      "w": 90,
+      "l": 0,
+      "sick": 0,
+      "weaponLv": 5,
+      "tactic": "balanced",
+      "lock": true
+    },
+    {
+      "id": "preview-employee-4",
+      "name": "検証社員5",
+      "rar": "UR",
+      "sp": "tsukumogami",
+      "gen": "m",
+      "dept": "開発部",
+      "bg": "体育会系",
+      "body": "大柄",
+      "seed": 208937994,
+      "age0": 28,
+      "yr": 0,
+      "bt": 0,
+      "tr": 30,
+      "nomiCount": 0,
+      "cap": {
+        "pow": 170,
+        "spd": 170,
+        "sta": 170,
+        "tec": 170,
+        "ref": 170,
+        "tgh": 170
+      },
+      "st": {
+        "pow": 165,
+        "spd": 165,
+        "sta": 165,
+        "tec": 165,
+        "ref": 165,
+        "tgh": 165
+      },
+      "item": "sig_tsukumogami",
+      "traits": [
+        "備品の恩返し"
+      ],
+      "fat": 0,
+      "inj": 0,
+      "w": 90,
+      "l": 0,
+      "sick": 0,
+      "weaponLv": 5,
+      "tactic": "assault",
+      "lock": true
+    },
+    {
+      "id": "preview-employee-5",
+      "name": "検証社員6",
+      "rar": "UR",
+      "sp": "alien",
+      "gen": "m",
+      "dept": "広報部",
+      "bg": "ゲーマー",
+      "body": "標準",
+      "seed": 931071964,
+      "age0": 28,
+      "yr": 0,
+      "bt": 0,
+      "tr": 30,
+      "nomiCount": 0,
+      "cap": {
+        "pow": 170,
+        "spd": 170,
+        "sta": 170,
+        "tec": 170,
+        "ref": 170,
+        "tgh": 170
+      },
+      "st": {
+        "pow": 165,
+        "spd": 165,
+        "sta": 165,
+        "tec": 165,
+        "ref": 165,
+        "tgh": 165
+      },
+      "item": "sig_alien",
+      "traits": [
+        "読心"
+      ],
+      "fat": 0,
+      "inj": 0,
+      "w": 90,
+      "l": 0,
+      "sick": 0,
+      "weaponLv": 5,
+      "tactic": "guard",
+      "lock": true
+    },
+    {
+      "id": "preview-employee-6",
+      "name": "検証社員7",
+      "rar": "UR",
+      "sp": "fish",
+      "gen": "m",
+      "dept": "営業部",
+      "bg": "元バンドマン",
+      "body": "大柄",
+      "seed": 185451153,
+      "age0": 28,
+      "yr": 0,
+      "bt": 0,
+      "tr": 30,
+      "nomiCount": 0,
+      "cap": {
+        "pow": 170,
+        "spd": 170,
+        "sta": 170,
+        "tec": 170,
+        "ref": 170,
+        "tgh": 170
+      },
+      "st": {
+        "pow": 165,
+        "spd": 165,
+        "sta": 165,
+        "tec": 165,
+        "ref": 165,
+        "tgh": 165
+      },
+      "item": "sig_fish",
+      "traits": [
+        "ぬめり"
+      ],
+      "fat": 0,
+      "inj": 0,
+      "w": 90,
+      "l": 0,
+      "sick": 0,
+      "weaponLv": 5,
+      "tactic": "balanced",
+      "lock": true
+    },
+    {
+      "id": "preview-employee-7",
+      "name": "検証社員8",
+      "rar": "UR",
+      "sp": "tanuki",
+      "gen": "f",
+      "dept": "経理部",
+      "bg": "野生児",
+      "body": "標準",
+      "seed": 318506410,
+      "age0": 28,
+      "yr": 0,
+      "bt": 0,
+      "tr": 30,
+      "nomiCount": 0,
+      "cap": {
+        "pow": 170,
+        "spd": 170,
+        "sta": 170,
+        "tec": 170,
+        "ref": 170,
+        "tgh": 170
+      },
+      "st": {
+        "pow": 165,
+        "spd": 165,
+        "sta": 165,
+        "tec": 165,
+        "ref": 165,
+        "tgh": 165
+      },
+      "item": "sig_tanuki",
+      "traits": [
+        "化かし"
+      ],
+      "fat": 0,
+      "inj": 0,
+      "w": 90,
+      "l": 0,
+      "sick": 0,
+      "weaponLv": 5,
+      "tactic": "assault",
+      "lock": true
+    },
+    {
+      "id": "preview-employee-8",
+      "name": "検証社員9",
+      "rar": "UR",
+      "sp": "robot",
+      "gen": "m",
+      "dept": "総務部",
+      "bg": "帰宅部",
+      "body": "小柄",
+      "seed": 628822956,
+      "age0": 28,
+      "yr": 0,
+      "bt": 0,
+      "tr": 30,
+      "nomiCount": 0,
+      "cap": {
+        "pow": 170,
+        "spd": 170,
+        "sta": 170,
+        "tec": 170,
+        "ref": 170,
+        "tgh": 170
+      },
+      "st": {
+        "pow": 165,
+        "spd": 165,
+        "sta": 165,
+        "tec": 165,
+        "ref": 165,
+        "tgh": 165
+      },
+      "item": "sig_robot",
+      "traits": [
+        "予備電源"
+      ],
+      "fat": 0,
+      "inj": 0,
+      "w": 90,
+      "l": 0,
+      "sick": 0,
+      "weaponLv": 5,
+      "tactic": "guard",
+      "lock": true
+    }
+  ],
+  "team": [
+    "preview-employee-0",
+    "preview-employee-1",
+    "preview-employee-2"
+  ],
+  "ob": [],
+  "items": {
+    "pen": 3,
+    "card": 3,
+    "umb": 3,
+    "mop": 3,
+    "bag": 3,
+    "file": 3,
+    "timer": 3,
+    "pc": 3,
+    "chair": 3,
+    "ext": 3,
+    "gumb": 3,
+    "fpen": 3,
+    "sig_alien": 3,
+    "sig_fish": 3,
+    "sig_tanuki": 3,
+    "sig_robot": 3,
+    "sig_tsukumogami": 3
+  },
+  "cap": 50,
+  "free10": false,
+  "first": false,
+  "per": {
+    "n": 31,
+    "games": 0,
+    "sales": 0,
+    "spend": 0,
+    "inv": 0,
+    "w": 0,
+    "l": 0,
+    "ev": "none",
+    "policy": "sales",
+    "policyChosen": true
+  },
+  "games": 300,
+  "score": 50000,
+  "cleared": {
+    "0": true,
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true
+  },
+  "hist": [],
+  "fac": {
+    "cafe": 3,
+    "nap": 3,
+    "gym": 3,
+    "ken": 3,
+    "pr": 3,
+    "hq": 3
+  },
+  "mega": {
+    "ipo": 1,
+    "tower": 1,
+    "world": 1
+  },
+  "pendingRetire": [],
+  "pendingInheritance": [],
+  "tot": {
+    "games": 300,
+    "w": 250,
+    "l": 50,
+    "best": 20
+  },
+  "gifts": [],
+  "mis": [],
+  "cases": [
+    {
+      "k": "diverse",
+      "lv": 0,
+      "cl": "丸の内商事",
+      "d": null,
+      "pay": 22,
+      "done": false
+    },
+    {
+      "k": "young",
+      "lv": 0,
+      "cl": "東都建設",
+      "d": null,
+      "pay": 22,
+      "done": false
+    },
+    {
+      "k": "perf",
+      "lv": 0,
+      "cl": "ナニワ物産",
+      "d": null,
+      "pay": 22,
+      "done": false
+    }
+  ],
+  "goal": null,
+  "tutDone": true,
+  "sel": "preview-employee-0",
+  "sound": false,
+  "bgm": false,
+  "vib": false,
+  "tab": "home",
+  "autoPref": false,
+  "ended": "world",
+  "league": {
+    "version": 1,
+    "seq": 0,
+    "formations": [
+      [
+        "preview-employee-0",
+        "preview-employee-1",
+        "preview-employee-2"
+      ],
+      [
+        "preview-employee-3",
+        "preview-employee-4",
+        "preview-employee-5"
+      ],
+      [
+        "preview-employee-6",
+        "preview-employee-7",
+        "preview-employee-8"
+      ]
+    ],
+    "registered": {},
+    "cleared": {},
+    "run": null
+  },
+  "weaponLevels": {
+    "pen": 5,
+    "card": 5,
+    "umb": 5,
+    "mop": 5,
+    "bag": 5,
+    "file": 5,
+    "timer": 5,
+    "pc": 5,
+    "chair": 5,
+    "ext": 5,
+    "gumb": 5,
+    "fpen": 5,
+    "sig_alien": 5,
+    "sig_fish": 5,
+    "sig_tanuki": 5,
+    "sig_robot": 5,
+    "sig_tsukumogami": 5
+  }
+}
