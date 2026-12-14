@@ -105,3 +105,33 @@ test('surrender pauses auto before confirmation and does not carry confirmation 
   surrender.onclick();
   assert.equal(g.calls.finished, 1);
 });
+
+test('tournament turns retain the fixed auto control and checkpoint a user stopping it', () => {
+  const g = controls(); let checkpoints = 0;
+  g.context.B.tournamentId = 'cup-1';
+  g.context.checkpointTournament = () => { checkpoints++; };
+  g.sync({online: false}); const button = g.nodes.get('autoB');
+  for (let turn = 1; turn <= 12; turn++) {
+    g.context.B.bt.t = turn; g.sync({online: false});
+    assert.equal(g.nodes.get('autoB'), button);
+  }
+  button.onclick();
+  assert.equal(g.context.B.auto, false);
+  assert.equal(checkpoints, 1);
+  assert.equal(g.calls.created, 1);
+});
+
+test('practice and a paused tournament hide controls and reject stale automatic or surrender callbacks', () => {
+  for (const state of [{practice: 'pc'}, {tournamentId: 'cup-1', paused: true}]) {
+    const g = controls(); g.sync({online: false});
+    const buttons = ['autoB', 'skipB', 'giveup'].map(id => g.nodes.get(id));
+    Object.assign(g.context.B, state, {auto: false});
+    g.sync({online: false});
+    assert.equal(g.nodes.get('battleControls').hidden, true);
+    for (const button of buttons) { button.onclick(); button.onclick(); }
+    assert.equal(g.context.B.auto, false);
+    assert.equal(g.context.B.bt.end, null);
+    assert.equal(g.calls.saved, 0);
+    assert.equal(g.calls.finished, 0, 'No practice action can fall through to normal settlement');
+  }
+});

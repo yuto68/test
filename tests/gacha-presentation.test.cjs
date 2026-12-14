@@ -386,3 +386,39 @@ test('first SSR achievement is credited before the initial hiring header and bud
     assert.match(header.innerHTML, new RegExp('予算 <b>' + budget + '</b>万'));
   }
 });
+
+test('executive and species arrivals follow the saved rarity and can be skipped immediately without extra hires', () => {
+  for (const [rarity, species, expected] of [
+    ['N', 'human', 'office'], ['R', 'human', 'office'], ['SR', 'human', 'office'], ['SSR', 'human', 'board'],
+    ['UR', 'alien', 'alien'], ['UR', 'fish', 'fish'], ['UR', 'tanuki', 'tanuki'],
+    ['UR', 'robot', 'robot'], ['UR', 'tsukumogami', 'tsukumogami'], ['UR', 'future-species', 'special']
+  ]) {
+    const g = game(); const employee = g.context.SF.newChar(rarity); employee.sp = species;
+    g.context.D.roster = [employee];
+    const before = JSON.stringify(g.context.D), generated = g.requestedRarities.length;
+    g.context.showHirePresentation([employee], {}); g.click('[data-hire-all]');
+    const html = g.modal().innerHTML;
+    assert.match(html, new RegExp('data-scene="' + expected + '"'));
+    assert.match(html, new RegExp('hire-upgrade-envelope" data-rarity="' + rarity + '"'));
+    assert.match(html, /入社メモを読む/);
+    assert.ok(g.modal().querySelector('[data-hire-next]'), 'The reveal never disables the next action while animating');
+    g.click('[data-hire-skip]');
+    assert.equal(g.run('hireReveal.phase'), 'summary');
+    assert.equal(JSON.stringify(g.context.D), before); assert.equal(g.requestedRarities.length, generated);
+    assert.equal(g.saves.length, 0, 'The animation reads an existing result without changing the save');
+  }
+});
+
+test('arrival text is deterministic, escaped, and uses the company seal already selected by the player', () => {
+  const g = game();
+  const employee = g.context.SF.newChar('SSR'); employee.name = '<img src=x onerror=bad>';
+  g.context.D.collection = { selected: { seal: 'seal_master' }, owned: { seal_master: 1 } };
+  const memo = g.context.hireEntryMemo(employee);
+  assert.equal(g.context.hireEntryMemo(employee), memo);
+  g.context.showHirePresentation([employee], {}); g.click('[data-hire-all]');
+  assert.match(g.modal().innerHTML, /company-seal seal_master/);
+  assert.match(g.modal().innerHTML, /役員面接/);
+  assert.doesNotMatch(g.modal().innerHTML, /<img src=x/);
+  assert.match(g.modal().innerHTML, /&lt;img/);
+  assert.match(source, /\.hire-upgrade-envelope\{display:none\}/, 'Reduced motion leaves the portrait visible instead of an unopened envelope');
+});

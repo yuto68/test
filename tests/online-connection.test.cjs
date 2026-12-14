@@ -40,10 +40,14 @@ function clock() {
 // Only the byte transport and clock are simulated. Room, identity, handshake,
 // lobby, readiness, restore and start behavior come from the shipped source.
 function transport() {
-  const peers = new Map();
+  const peers = new Map(), created = [];
   let serial = 0;
   class Connection extends EventEmitter {
-    constructor() { super(); this.open = false; this.sent = []; }
+    constructor() {
+      super(); this.open = false; this.sent = [];
+      this.peerConnection = Object.assign(new EventEmitter(), { iceConnectionState: 'new', iceGatheringState: 'new', connectionState: 'new' });
+      this.peerConnection.addEventListener = this.peerConnection.on.bind(this.peerConnection);
+    }
     send(message) {
       if (!this.open) throw new Error('Connection is not open');
       this.sent.push(copy(message));
@@ -60,6 +64,7 @@ function transport() {
       super();
       if (typeof id !== 'string') { options = id; id = 'anonymous-' + ++serial; }
       Object.assign(this, { id, options, open: false, destroyed: false, disconnected: false, connections: [] });
+      created.push(this);
       queueMicrotask(() => {
         if (this.destroyed) return;
         if (peers.has(id)) { this.destroyed = true; this.emit('error', { type: 'unavailable-id' }); return; }
@@ -79,15 +84,18 @@ function transport() {
       });
       return outgoing;
     }
-    reconnect() { this.disconnected = false; this.open = true; this.emit('open', this.id); }
+    reconnect() { if (this.destroyed) throw new Error('Peer has been destroyed'); this.disconnected = false; this.open = true; this.emit('open', this.id); }
     destroy() {
+      if (this.destroyed) return;
+      // PeerJS 1.5.4 emits disconnected before it sets destroyed=true.
+      this.disconnected = true; this.open = false; this.emit('disconnected');
       this.destroyed = true; this.open = false;
       if (peers.get(this.id) === this) peers.delete(this.id);
       this.connections.forEach(c => c.close());
       this.emit('close');
     }
   }
-  return { Peer, peers };
+  return { Peer, peers, created };
 }
 
 function employee(id) {
@@ -282,4 +290,77 @@ test('a friend code temporarily occupied during reload is reclaimed after the pr
   const restored = network.peers.get('yuto68-u-ABCDEF');
   assert.ok(restored && restored !== previous, 'The new page becomes reachable by the same advertised friend code');
   assert.ok(restored.open);
+});
+
+test('a current host rejects a guest without the current protocol before adding it to the lobby', async () => {
+  const network = transport(), timer = clock(), host = client('host', network, timer);
+  host.net.host('Host'); await flush();
+  const legacy = new network.Peer('old-client'); await flush();
+  const channel = legacy.connect('yuto68-salary-' + host.net.room); let response;
+  channel.on('data', message => { response = message; });
+  channel.on('open', () => channel.send({ t: 'hi', id: 'legacy-player', n: 'Old Version' }));
+  await flush();
+  assert.equal(response.t, 'no'); assert.match(response.why, /バージョン.*両方.*更新/);
+  assert.equal(host.net.members.length, 1); assert.equal(host.state, null);
+});
+
+test('a current guest rejects a state from an old host instead of loading unknown rules', async () => {
+  const network = transport(), timer = clock(), guest = client('guest', network, timer);
+  const oldHost = new network.Peer('yuto68-salary-OLD1');
+  oldHost.on('connection', channel => channel.on('data', message => {
+    if (message.t === 'hi') channel.send({ t: 'st', S: null, L: { members: [] } });
+  }));
+  await flush(); guest.net.join('OLD1', 'Guest'); await flush();
+  assert.equal(guest.net.role, null); assert.equal(guest.state, null);
+  assert.ok(guest.calls.toasts.some(text => /バージョン.*更新/.test(text)));
+});
+
+test('manual reconnect preserves the room and membership and cannot interrupt an active match', async () => {
+  const { host, guest, timer } = await pair(); const room = host.net.room;
+  assert.equal(guest.net.reconnect(), true); await flush(); await timer.advance(2000);
+  assert.equal(guest.net.room, room); assert.equal(guest.net.status, 'ok');
+  assert.deepEqual(Array.from(host.net.members, m => m.id), ['host', 'guest']);
+  host.run('startOnline();'); await flush(); const matchId = guest.state.matchId;
+  assert.equal(host.net.reconnect(), false); assert.equal(guest.net.reconnect(), false);
+  assert.equal(guest.state.matchId, matchId); assert.equal(guest.net.status, 'ok');
+});
+
+test('connection reports show transport progress without identities, room codes or IP addresses', async () => {
+  const { guest } = await pair(); const channel = guest.net.peer.connections.at(-1), pc = channel.peerConnection;
+  pc.emit('icecandidate', { candidate: { type: 'host', address: '203.0.113.15' } });
+  pc.iceConnectionState = 'connected'; pc.iceGatheringState = 'complete'; pc.connectionState = 'connected';
+  pc.emit('iceconnectionstatechange'); const report = guest.net.connectionReport();
+  assert.equal(report.version, 3); assert.equal(report.channelOpen, true); assert.equal(report.candidates, 1); assert.equal(report.ice, 'connected');
+  assert.deepEqual(Object.keys(report).sort(), ['version', 'role', 'stage', 'serverOpen', 'channelOpen', 'ice', 'gathering', 'candidates'].sort());
+  assert.ok(!JSON.stringify(report).includes('203.0.113.15'));
+  guest.net.leave(); pc.emit('icecandidate', { candidate: { type: 'relay' } });
+  assert.equal(guest.net.connectionReport().candidates, 0); assert.equal(guest.net.connectionReport().ice, 'none');
+});
+
+test('a superseded host preparation does not create a second Peer for the same room', async () => {
+  const network = transport(), timer = clock(), host = client('host', network, timer);
+  host.net.host('Host'); const room = host.net.room;
+  assert.equal(host.net.reconnect(), true); await flush();
+  assert.equal(network.created.filter(p => p.id === 'yuto68-salary-' + room).length, 1);
+  assert.equal(host.net.status, 'ok');
+});
+
+test('an abandoned host library failure cannot change the new guest connection', async () => {
+  const network = transport(), timer = clock(), owner = client('owner', network, timer);
+  let rejectLibrary; delete owner.ctx.Peer;
+  owner.ctx.loadPeerLibrary = () => new Promise((_, reject) => { rejectLibrary = reject; });
+  owner.net.host('Host'); owner.net.leave(true);
+  owner.ctx.Peer = network.Peer; owner.net.join('NONE', 'Guest'); await flush();
+  const before = owner.net.status; rejectLibrary(new Error('request timed out')); await flush();
+  assert.equal(owner.net.role, 'guest'); assert.equal(owner.net.status, before);
+});
+
+test('host reconnect does not let the destroyed Peer repeatedly destroy its replacement', async () => {
+  const { network, timer, host, guest } = await pair(), room = host.net.room;
+  const before = host.net.peer;
+  assert.equal(host.net.reconnect(), true); await flush(); await timer.advance(10000);
+  assert.notEqual(host.net.peer, before); assert.equal(before.destroyed, true);
+  assert.equal(host.net.peer.destroyed, false); assert.equal(host.net.status, 'ok');
+  assert.equal(network.created.filter(p => p.id === 'yuto68-salary-' + room).length, 2);
+  assert.equal(guest.net.status, 'ok'); assert.equal(host.net.members.length, 2);
 });
