@@ -80,7 +80,7 @@ function domFixture() {
   return { document, view, get: id => id === 'view' ? view : view.querySelector('#' + id) };
 }
 
-function fixture({ empty = false, room = null, tournament = false } = {}) {
+function fixture({ empty = false, room = null, tournament = false, league = false } = {}) {
   const g = createGame(20261214, { neutralEvents: true, noAchievements: true, noMissions: true, noGoals: true, noLogin: true });
   const ui = domFixture(), calls = { resets: 0, networkRenders: 0, lobbyRenders: 0, resumed: 0, fights: 0 };
   const ctx = g.ctx;
@@ -107,9 +107,10 @@ function fixture({ empty = false, room = null, tournament = false } = {}) {
     section('function activeBattle()', '\n')
   ].join('\n'));
   if (!empty) {
-    g.D.roster = ['A', 'B', 'C', 'reserve'].map(id => Object.assign(ctx.SF.newChar('N'), { id, name: id, inj: 0, sick: 0, fat: 0 }));
+    g.D.roster = (league ? ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'] : ['A', 'B', 'C', 'reserve']).map(id => Object.assign(ctx.SF.newChar('N'), { id, name: id, inj: 0, sick: 0, fat: 0 }));
     g.D.team = ['A', 'B', 'C'];
   }
+  if (league) { g.D.cleared[4] = true; g.D.money = 1500; ctx.autoLeagueTeams(); }
   if (tournament) {
     const opponents = copy(ctx.tournamentPreview('street').opponents);
     ctx.tournamentState().run = { id: 'hub-cup', kind: 'street', status: 'ready', round: 1, opponents,
@@ -127,7 +128,7 @@ test('changing modes preserves online inputs, all cached opponents and company s
   const g = fixture(), net = g.get('netPanel'), code = g.get('netCode'), name = g.get('netName');
   code.value = 'ABCD'; name.value = '入力中の名前';
   const before = copy(g.D), resets = g.calls.resets, renders = g.calls.networkRenders, saves = g.metrics.saves;
-  for (const mode of ['friend', 'practice', 'tournament', 'cpu']) {
+  for (const mode of ['friend', 'practice', 'tournament', 'league', 'cpu']) {
     g.clickMode(mode); assert.deepEqual(visibleModes(g), [mode]);
     const tabs = g.view.querySelectorAll('[data-battle-mode]');
     assert.equal(tabs.filter(t => t.getAttribute('aria-selected') === 'true')[0].dataset.battleMode, mode);
@@ -144,9 +145,9 @@ test('changing modes preserves online inputs, all cached opponents and company s
 test('keyboard mode navigation wraps, focuses the selected tab and exposes the shared team only where relevant', () => {
   const g = fixture(); let prevented = 0;
   const key = k => g.get('battleMode-' + g.mode()).onkeydown({ key: k, preventDefault() { prevented++; } });
-  key('ArrowLeft'); assert.equal(g.mode(), 'friend'); assert.equal(g.get('battleTeamEditor').hidden, true);
+  key('ArrowLeft'); assert.equal(g.mode(), 'league'); assert.equal(g.get('battleTeamEditor').hidden, true);
   key('ArrowRight'); assert.equal(g.mode(), 'cpu'); assert.equal(g.get('battleTeamEditor').hidden, false);
-  key('End'); assert.equal(g.mode(), 'friend'); key('Home'); assert.equal(g.mode(), 'cpu');
+  key('End'); assert.equal(g.mode(), 'league'); key('Home'); assert.equal(g.mode(), 'cpu');
   key('ArrowRight'); assert.equal(g.mode(), 'tournament'); assert.equal(g.get('battleTeamEditor').hidden, false);
   key('ArrowRight'); assert.equal(g.mode(), 'practice'); assert.equal(g.get('battleTeamEditor').hidden, true);
   assert.equal(g.document.activeElement, g.get('battleMode-practice'));
@@ -209,4 +210,32 @@ test('stale mode and tactic callbacks cannot change a replacement lobby or an ac
   g.ctx.B = { bt: { end: null } }; const battle = g.ctx.B;
   g.get('battleMode-friend').onclick(); const liveTactic = g.view.querySelector('[data-tactic]'); liveTactic.value = 'charge'; liveTactic.onchange();
   assert.equal(g.ctx.B, battle); assert.equal(g.mode(), mode); assert.deepEqual(copy(g.D), before);
+});
+
+test('paid league enrollment previews the debit, cancels safely and stale confirmation buttons cannot charge again', () => {
+  const g = fixture({ league: true });
+  g.ctx.leagueState().cleared.regional = true; g.ctx.vBattle(); g.clickMode('league');
+  assert.equal(g.get('battleTeamEditor').hidden, true);
+  const start = () => g.view.querySelectorAll('[data-league-start]').find(b => b.dataset.leagueStart === 'deepsea');
+  start().onclick();
+  assert.match(g.view.innerHTML, /初回登録料：500万/); assert.match(g.view.innerHTML, /登録後の予算：1,000万/);
+  const old = g.view.querySelector('[data-league-confirm]'); assert.equal(g.document.activeElement, old);
+  assert.equal(g.D.money, 1500); g.get('leagueCancel').onclick(); old.onclick();
+  assert.equal(g.D.money, 1500); assert.equal(g.ctx.B, null);
+  start().onclick(); const current = g.view.querySelector('[data-league-confirm]'); current.onclick();
+  assert.equal(g.D.money, 1000); assert.equal(g.D.per.inv, 500); assert.equal(g.D.league.registered.deepsea, true);
+  assert.equal(g.ctx.B.leagueRound, 0); assert.equal(g.mode(), 'league');
+  current.onclick(); assert.equal(g.D.money, 1000);
+});
+
+test('league selectors reject a duplicate employee, preserve normal teams and keep the current slot focused', () => {
+  const g = fixture({ league: true }), initial = copy(g.D.team); g.clickMode('league');
+  const selectors = g.view.querySelectorAll('[data-league-member]'); assert.equal(selectors.length, 9);
+  const target = selectors[3], before = copy(g.D.league.formations); target.value = before[0][0]; target.onchange();
+  assert.deepEqual(copy(g.D.league.formations), before); assert.deepEqual(copy(g.D.team), initial);
+  assert.equal(g.document.activeElement.dataset.leagueMember, target.dataset.leagueMember);
+  const next = g.view.querySelectorAll('[data-league-member]')[3]; next.value = ''; next.onchange();
+  assert.equal(g.D.league.formations[1][0], ''); assert.deepEqual(copy(g.D.team), initial);
+  const stale = next; g.ctx.B = { bt: { end: null }, leagueId: 'active' }; stale.value = before[1][0]; stale.onchange();
+  assert.equal(g.D.league.formations[1][0], '');
 });

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>サラリーファイト・終盤の動作確認</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#e8edf5;color:#172b49;font:14px/1.6 system-ui,sans-serif}header{padding:14px 20px;background:white;border-bottom:1px solid #cad5e4}h1{font-size:18px;margin:0 0 5px}p{margin:4px 0 8px}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}button,a,select{font:inherit;min-height:44px;padding:8px 12px;border:1px solid #7186a5;border-radius:8px;background:white;color:#173969;cursor:pointer}button[aria-pressed="true"]{background:#173969;color:white}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d64b32;outline-offset:2px}main{padding:20px;overflow:auto}iframe{box-sizing:content-box;display:block;width:390px;height:700px;border:1px solid #7186a5;border-radius:12px;background:white;margin:0 auto;box-shadow:0 10px 35px #172b4920}#status{font-weight:700}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>終盤の動作確認</h1>
+    <p>架空の会社でリーグ・支社開発を試せます。本編の保存データには影響しません。</p>
+    <nav aria-label="テストデータ">
+      <label for="scenario">会社の状態</label>
+      <select id="scenario"><option value="fresh">リーグ未制覇・9人育成済み</option><option value="cleared">全リーグ制覇・支社購入前</option><option value="poor">全リーグ制覇・予算2,000万</option></select>
+      <button id="start" type="button">選んだ状態で開始</button>
+      <button id="resume" type="button">直前の保存から再読込</button>
+      <a href="../salary.html">本編を開く</a>
+    </nav>
+    <nav aria-label="表示幅">
+      <button type="button" data-width="320" data-height="560" aria-pressed="false">320px</button>
+      <button type="button" data-width="390" data-height="700" aria-pressed="true">390px</button>
+      <button type="button" data-width="1024" data-height="760" aria-pressed="false">1024px</button>
+    </nav>
+    <p id="status" role="status">確認用データを準備しています。</p>
+  </header>
+  <main><iframe id="phone" title="保存データを分離したサラリーファイト" sandbox="allow-scripts allow-forms allow-modals"></iframe></main>
+  <script>
+    'use strict';
+    const frame=document.getElementById('phone'),status=document.getElementById('status');
+    let store={},source='',fixture=null;
+    // The opaque-origin iframe receives a dedicated in-memory Storage adapter.
+    // Only synthetic preview state crosses this boundary; production storage is never read.
+    function loadFrame(){
+      if(!source)return;
+      const seed=JSON.stringify(store).replace(/</g,'\\u003c');
+      const boot=`<script>(()=>{const store=${seed};const send=()=>parent.postMessage({salaryPreviewStore:{...store}},'*');const storage={getItem:k=>Object.prototype.hasOwnProperty.call(store,String(k))?store[String(k)]:null,setItem:(k,v)=>{store[String(k)]=String(v);send();},removeItem:k=>{delete store[String(k)];send();},clear:()=>{for(const k of Object.keys(store))delete store[k];send();},key:i=>Object.keys(store)[i]||null,get length(){return Object.keys(store).length;}};Object.defineProperty(window,'localStorage',{value:storage});})();<\/script>`;
+      const base=new URL('../',location.href).href;
+      frame.srcdoc=source.replace('<head>','<head><base href="'+base+'">'+boot);
+      status.textContent='確認用の会社を表示中。本編の保存データは変更されません。';
+    }
+    window.addEventListener('message',e=>{
+      if(e.source!==frame.contentWindow||!e.data||!e.data.salaryPreviewStore)return;
+      const next=e.data.salaryPreviewStore;
+      if(typeof next!=='object'||Array.isArray(next))return;
+      store=Object.fromEntries(Object.entries(next).filter(([k,v])=>typeof k==='string'&&typeof v==='string'&&v.length<1000000));
+    });
+    function start(){
+      if(!fixture)return;
+      const company=JSON.parse(JSON.stringify(fixture)),scenario=document.getElementById('scenario').value,now=new Date();
+      company.login={d:`${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`,n:1};
+      if(scenario!=='fresh'){company.league.cleared={regional:true,deepsea:true,orbital:true};company.league.registered={regional:true,deepsea:true,orbital:true};}
+      if(scenario==='poor')company.money=2000;
+      store={'salary-save':JSON.stringify(company)};loadFrame();
+    }
+    document.getElementById('start').onclick=start;
+    document.getElementById('resume').onclick=loadFrame;
+    document.querySelectorAll('[data-width]').forEach(button=>button.onclick=()=>{
+      frame.style.width=button.dataset.width+'px';frame.style.height=button.dataset.height+'px';
+      document.querySelectorAll('[data-width]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+    });
+    Promise.all([fetch('../salary.html').then(r=>{if(!r.ok)throw new Error();return r.text();}),fetch('fixtures/endgame-company-20261214.json').then(r=>{if(!r.ok)throw new Error();return r.json();})]).then(([html,data])=>{source=html;fixture=data;start();}).catch(()=>{status.textContent='確認用データを読み込めませんでした。公開ページで開いてください。';});
+  </script>
+</body>
+</html>

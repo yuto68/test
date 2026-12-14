@@ -191,6 +191,7 @@ test('a zero-budget company can start a real CPU battle with the relief employee
     section('function teamBlockReason(', '/* フレンド対戦用チーム'),
     section('const cpuReward=', '\n'),
     section('function startCPU(', '/* ---------- fight view'),
+    section('function formatFunds(', 'function addSales('),
     section('function addSales(', 'const rehireCost='),
     section('function finishCPU(', '/* ---------- 社員イベント')
   ].join('\n'));

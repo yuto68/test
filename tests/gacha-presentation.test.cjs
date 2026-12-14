@@ -377,7 +377,7 @@ test('first SSR achievement is credited before the initial hiring header and bud
     Object.assign(g.context.D, { co: { boss: 'テスト社長' }, money: 5000, mega: {}, cleared: {} });
     g.context.D.per.sales = 0;
     Object.assign(g.context, { PER_N: 10, nextRank: () => null, rankOf: () => '零細企業', rankNo: () => 1, coName: () => 'テスト会社', evNow: () => 'none' });
-    g.run(section('function moneyHTML()', '/* ログインボーナス'));
+    g.run(section('function formatFunds(', 'function settlementBonusTiers(') + section('function moneyHTML()', '/* ログインボーナス'));
     const header = g.document.createElement('div'); header.setAttribute('id', 'money'); g.document.body.appendChild(header);
     g.context.render = () => { header.innerHTML = g.context.moneyHTML(); g.context.vGacha(); };
     if (method === 'ten') g.context.pull(10);
@@ -385,7 +385,7 @@ test('first SSR achievement is credited before the initial hiring header and bud
     const cost = method === 'ten' ? 180 : 200, budget = 5000 - cost + 15;
     assert.equal(g.context.D.ach.ssr, 1);
     assert.equal(g.context.D.money, budget);
-    assert.match(header.innerHTML, new RegExp('予算 <b>' + budget + '</b>万'));
+    assert.match(header.innerHTML, new RegExp('予算 <b>' + g.context.formatFunds(budget) + '</b>'));
     assert.match(g.view.innerHTML, new RegExp('採用後の予算：<b>' + (budget - 180) + '万</b> ／ 今期経費：<b>' + (cost + 180) + '万</b>'));
     const opened = g.events.find(e => e.kind === 'open');
     assert.equal(opened.saved.money, budget); assert.equal(opened.saved.ach.ssr, 1);
@@ -394,7 +394,7 @@ test('first SSR achievement is credited before the initial hiring header and bud
     assert.equal(g.context.D.money, budget, 'The scheduled achievement check cannot credit the same reward again');
     assert.equal(g.saves.length, saves);
     g.click('[data-hire-skip]'); g.click('[data-hire-done]');
-    assert.match(header.innerHTML, new RegExp('予算 <b>' + budget + '</b>万'));
+    assert.match(header.innerHTML, new RegExp('予算 <b>' + g.context.formatFunds(budget) + '</b>'));
   }
 });
 

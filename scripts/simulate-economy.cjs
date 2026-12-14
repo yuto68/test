@@ -18,6 +18,7 @@ function section(start, end) {
 }
 const engineScript = new vm.Script(section('const SF=(()=>{', 'if(typeof module!==') + '\nglobalThis.SF=SF;');
 const appScript = new vm.Script([
+  section('/* ---------- デイリー・回復アイテム ---------- */', '/* ---------- デイリー・回復アイテム 終わり ---------- */'),
   section('const byId=', '\n'),
   section('const stamp=', '\n'),
   section('const autoLock=', '\n'),
@@ -30,7 +31,7 @@ const appScript = new vm.Script([
   section('function equip(', 'function trainMsg('),
   section('function doTrain(', '/* ---------- 採用'),
   section('let hhDept=', '/* ---------- ショップ'),
-  section('function facHTML(', '/* ---------- 対戦'),
+  section('function normalizeWeaponProgress(', '/* ---------- 対戦'),
   section('function loginBonus()', 'function render('),
   section('function settle(', '/* ---------- 社員イベント')
 ].join('\n'));
@@ -167,6 +168,7 @@ function createGame(seed = 20261214, options = {}) {
     return { teamPower: team.reduce((s, c) => s + ctx.SF.power(c), 0), rawStats: team.reduce((s, c) => s + Object.values(c.st).reduce((a, b) => a + b, 0), 0), roster: D.roster.length };
   }
   function open() {
+    ctx.ensureDaily();
     if (!options.noLogin) { const before = D.money; ctx.loginBonus(); metrics.cashSources.login = D.money - before; }
     ctx.pull(10); chooseTeam();
     const before = D.money;
@@ -359,8 +361,8 @@ function main() {
     method: {
       authoritativeLogic: ['SF.newChar/train/recommend/yearEnd/promoGift/afterBattle', 'pull', 'vGacha headhunt callback', 'vShop purchase/invest callbacks', 'choosePolicy', 'doTrain/restAll', 'misAdd/misBattle', 'finishCPU/settle/addSales', 'newMissions/newGoal/newCases/rollEvent', 'loginBonus/achCheck'],
       outcomes: 'Exact 0/2/5/8/10 wins per ten matches are prescribed sensitivity cases, not measured combat win probabilities. Prescribed wins have one KO and an empty action log, so perfect/guard/affinity/large-charge/switch bonuses are not invented.',
-      included: 'Start 150; actual free ten-hire; one initial login; first practice reward; achievements; paid training/recovery; purchases; random period events and goals/missions; fiscal transitions; age/health/promotion.',
-      excluded: 'Optional random post-match employee events, item drops, repeat-day login/gifts, OJT/subordinates, optional cash for poaching, and retirement after year 20. These choices and windfalls can improve the real outcome.',
+      included: 'Start 150; actual free ten-hire; one initial login; first practice reward; achievements; paid training/recovery; purchases; random period events and goals/missions; fiscal transitions; age/health/promotion; actual daily mission progression without automatic claiming.',
+      excluded: 'Unclaimed daily rewards, optional random post-match employee events, item drops, repeat-day login/gifts, OJT/subordinates, optional cash for poaching, and retirement after year 20. These choices and windfalls can improve the real outcome.',
       horizons: '10-period scenarios are 100 matches and do not reach retirement for initial recruits aged 22-34. Acknowledging closing reports is scripted; no retirement decision is skipped.',
       figures: 'All money is in 万. RNG seed and virtual clock are deterministic. Aggregate intervals show seed variation, not confidence intervals on real player win rates. Opening raw-stat change includes employee replacement in recruitment strategies.',
       actualBattleScenarios: 'Six coupled three-period runs use SF.resolve + SF.cpuPick(side 0,4) versus period-fixed rivalTeam(0), with actual logs/bonuses. These are model-controlled automatic games, not observations of human players.'
