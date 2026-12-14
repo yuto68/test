@@ -13,27 +13,28 @@ function section(start, end) {
 }
 
 function game() {
-  const nodes = new Map(), calls = { saves: [], missions: [], locks: 0, empty: 0, focuses: [] };
-  let markup = '', buttons = [], context;
+  const nodes = new Map(), calls = { saves: [], missions: [], locks: 0, empty: 0, focuses: [], timers: [] };
+  let markup = '', elements = [], context;
   const document = { activeElement: null };
   const makeNode = attributes => {
     const attrs = Object.fromEntries([...attributes.matchAll(/([^\s=]+)(?:="([^"]*)")?/g)].map(m => [m[1], m[2] || '']));
     const node = {
       id: attrs.id, attributes: attrs, dataset: {}, value: attrs.value || '', isConnected: true,
-      disabled: Object.hasOwn(attrs, 'disabled'),
+      disabled: Object.hasOwn(attrs, 'disabled'), hidden: Object.hasOwn(attrs, 'hidden'), open: Object.hasOwn(attrs, 'open'),
       focus(options) { document.activeElement = node; calls.focuses.push({ id: node.id, options }); }
     };
     for (const [key, value] of Object.entries(attrs)) if (key.startsWith('data-')) node.dataset[key.slice(5)] = value;
     if (node.id) nodes.set(node.id, node);
+    elements.push(node);
     return node;
   };
   const view = {
     get innerHTML() { return markup; },
     set innerHTML(html) {
-      markup = html; for (const node of nodes.values()) node.isConnected = false;
-      nodes.clear(); buttons = [];
+      markup = html; for (const node of elements) node.isConnected = false;
+      nodes.clear(); elements = [];
       for (const m of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
-        const node = makeNode(m[1]); node.textContent = m[2]; node.innerHTML = m[2]; buttons.push(node);
+        const node = makeNode(m[1]); node.textContent = m[2]; node.innerHTML = m[2];
       }
       for (const m of html.matchAll(/<select\b([^>]*)>([\s\S]*?)<\/select>/g)) {
         const node = makeNode(m[1]);
@@ -43,10 +44,12 @@ function game() {
         });
         node.value = (node.options.find(option => option.selected) || node.options[0] || {}).value || '';
       }
+      for (const m of html.matchAll(/<(?:section|details)\b([^>]*)>/g)) makeNode(m[1]);
     },
+    contains: node => elements.includes(node) && node.isConnected,
     querySelectorAll: selector => {
       const attr = /^\[data-([^\]]+)\]$/.exec(selector);
-      return attr ? buttons.filter(button => Object.hasOwn(button.dataset, attr[1])) : [];
+      return attr ? elements.filter(element => Object.hasOwn(element.dataset, attr[1])) : [];
     }
   };
   context = vm.createContext({
@@ -63,7 +66,7 @@ function game() {
     spend: n => { context.D.money -= n; context.D.per.spend += n; },
     saveD: () => calls.saves.push(JSON.parse(JSON.stringify(context.D))),
     misAdd: (...args) => calls.missions.push(args),
-    hist() {}, sfx() {}, buzz() {}, toast() {}, setTimeout() {},
+    hist() {}, sfx() {}, buzz() {}, toast() {}, setTimeout: fn => calls.timers.push(fn),
     render: () => context.vTrain(),
     vRoster: () => { calls.empty++; view.innerHTML = '<p>社員がいません</p>'; }
   });
@@ -80,6 +83,7 @@ function game() {
     section('const selC=', '\n'), section('const byId=', '\n'),
     section('function conditionHTML(', 'function cardHTML('),
     section('function trainingFocusHTML(', 'function equip('),
+    section('function equip(', 'function trainMsg('),
     section('function doTrain(', 'function autoTrain(')
   ].join('\n'));
   context.vTrain();
@@ -165,4 +169,105 @@ test('health badges distinguish unavailable illness or injury from fatigue witho
   const tired = g.context.conditionHTML({ fat: 80 });
   assert.match(tired, /疲労 80%（出場可）/); assert.doesNotMatch(tired, /出場不可/);
   assert.equal(g.context.conditionHTML({ sick: 0, inj: 0, fat: 0 }), '');
+});
+
+test('training tabs support keyboard navigation without changing saved game state', () => {
+  const g = game(), before = JSON.stringify(g.context.D);
+  const activePane = () => ['training', 'items', 'details'].filter(key => !g.nodes.get('trainingPane-' + key).hidden);
+  const keypress = key => {
+    const tab = g.nodes.get('trainingTab-' + g.context.vTrain.ui.pane);
+    let prevented = false;
+    tab.onkeydown({ key, preventDefault() { prevented = true; } });
+    return prevented;
+  };
+  assert.deepEqual(activePane(), ['training']);
+  assert.equal(keypress('ArrowRight'), true);
+  assert.deepEqual(activePane(), ['items']);
+  assert.equal(g.document.activeElement, g.nodes.get('trainingTab-items'));
+  assert.equal(g.nodes.get('trainingTab-items').attributes['aria-selected'], 'true');
+  assert.equal(g.nodes.get('trainingTab-training').attributes.tabindex, '-1');
+  assert.equal(keypress('End'), true); assert.deepEqual(activePane(), ['details']);
+  assert.equal(keypress('ArrowRight'), true); assert.deepEqual(activePane(), ['training']);
+  assert.equal(keypress('ArrowLeft'), true); assert.deepEqual(activePane(), ['details']);
+  assert.equal(keypress('Home'), true); assert.deepEqual(activePane(), ['training']);
+  assert.equal(keypress('ArrowDown'), false);
+  assert.equal(JSON.stringify(g.context.D), before);
+  assert.equal(g.calls.saves.length, 0);
+});
+
+test('equipment and employee changes stay in the item pane and preserve inventory accounting', () => {
+  const g = game();
+  g.context.D.items.pen = 1;
+  g.context.D.roster[0].item = 'fist';
+  g.nodes.get('trainingTab-items').onclick();
+  const equipButton = g.nodes.get('train-item-pen');
+  equipButton.focus(); equipButton.onclick();
+  assert.equal(g.context.D.roster[0].item, 'pen');
+  assert.equal(g.context.D.items.pen, 0);
+  assert.equal(g.context.D.money, 20);
+  assert.equal(g.nodes.get('trainingPane-items').hidden, false);
+  assert.equal(g.nodes.get('train-item-pen').attributes['aria-pressed'], 'true');
+  assert.match(g.nodes.get('train-item-pen').textContent, /装備中/);
+  assert.equal(g.document.activeElement, g.nodes.get('train-item-pen'));
+  g.nodes.get('train-item-fist').onclick();
+  assert.equal(g.context.D.items.pen, 1);
+  assert.equal(g.context.D.roster[0].item, 'fist');
+  g.choose('sick');
+  assert.equal(g.nodes.get('trainingPane-items').hidden, false);
+  g.nodes.get('train-item-pen').onclick();
+  assert.equal(g.context.D.roster[1].item, 'pen');
+  assert.equal(g.context.D.items.pen, 0);
+  g.nodes.get('trainRestNow').onclick();
+  assert.equal(g.context.D.roster[1].sick, 2);
+  assert.equal(g.nodes.get('trainingPane-items').hidden, false);
+  assert.equal(g.context.D.roster[1].item, 'pen');
+});
+
+test('training keeps the current action focused and preserves expanded guidance across rerenders', () => {
+  const g = game();
+  const fold = name => g.view.querySelectorAll('[data-trainfold]').find(node => node.dataset.trainfold === name);
+  fold('focus').open = true;
+  fold('rules').open = true;
+  const action = g.nodes.get('train-menu-study');
+  action.focus(); action.onclick();
+  assert.equal(g.document.activeElement, g.nodes.get('train-menu-study'));
+  assert.equal(g.calls.focuses.at(-1).options.preventScroll, true);
+  assert.equal(fold('focus').open, true); assert.equal(fold('rules').open, true);
+  assert.equal(g.context.D.roster[0].tr, 1);
+  assert.equal(g.context.D.money, 19);
+  assert.equal(g.context.lastTrain.id, 'healthy');
+  g.nodes.get('trainingTab-details').onclick(); g.nodes.get('trainingTab-training').onclick();
+  assert.equal(fold('focus').open, true); assert.equal(fold('rules').open, true);
+});
+
+test('leaving a pane cancels its confirmations and detached training controls cannot affect another employee', () => {
+  const g = game(), workshop = g.nodes.get('kenshu'), oldTraining = g.nodes.get('train-menu-gym');
+  workshop.onclick(); assert.match(workshop.textContent, /本当に/);
+  g.nodes.get('trainingTab-items').onclick();
+  const before = JSON.stringify(g.context.D), saves = g.calls.saves.length;
+  workshop.onclick();
+  assert.equal(JSON.stringify(g.context.D), before); assert.equal(g.calls.saves.length, saves);
+  g.choose('sick');
+  const afterSelection = JSON.stringify(g.context.D);
+  oldTraining.onclick();
+  assert.equal(JSON.stringify(g.context.D), afterSelection);
+  g.nodes.get('trainingTab-training').onclick();
+  g.nodes.get('kenshu').onclick();
+  assert.equal(g.context.D.money, 20, 'A newly rendered action requires a fresh confirmation');
+  g.nodes.get('kenshu').onclick();
+  assert.equal(g.context.D.money, 10); assert.equal(g.context.D.roster[1].ken, 1);
+  assert.equal(g.context.D.roster[0].ken || 0, 0);
+});
+
+test('an expired confirmation for a previous employee cannot relabel the current employee action', () => {
+  const g = game();
+  g.nodes.get('trainingTab-details').onclick();
+  g.nodes.get('fire').onclick();
+  const oldTimeout = g.calls.timers.at(-1);
+  g.choose('sick');
+  const fire = g.nodes.get('fire'); fire.onclick();
+  assert.match(fire.textContent, /本当にsickさん/);
+  oldTimeout();
+  assert.match(fire.textContent, /本当にsickさん/);
+  assert.equal(g.context.D.roster.length, 4);
 });

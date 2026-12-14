@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>サラリーファイト・画面幅プレビュー</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#e8edf5;color:#172b49;font:14px/1.6 system-ui,sans-serif}header{padding:14px 20px;background:white;border-bottom:1px solid #cad5e4}h1{font-size:18px;margin:0 0 5px}p{margin:4px 0 8px}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,a{font:inherit;min-height:44px;padding:8px 14px;border:1px solid #7186a5;border-radius:8px;background:white;color:#173969;cursor:pointer}button[aria-pressed="true"]{background:#173969;color:white}button:focus-visible,a:focus-visible{outline:3px solid #d64b32;outline-offset:2px}main{padding:20px;overflow:auto}iframe{box-sizing:content-box;display:block;width:390px;height:700px;border:1px solid #7186a5;border-radius:12px;background:white;margin:0 auto;box-shadow:0 10px 35px #172b4920}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>画面幅プレビュー</h1>
+    <p>表示幅を切り替えて操作できます。ゲームの保存データは通常画面と共通です。</p>
+    <nav aria-label="プレビューサイズ">
+      <button type="button" data-width="320" data-height="520" aria-pressed="false">小さいスマホ 320 × 520</button>
+      <button type="button" data-width="390" data-height="700" aria-pressed="true">スマホ 390 × 700</button>
+      <button type="button" data-width="1024" data-height="760" aria-pressed="false">PC 1024 × 760</button>
+      <a href="../salary.html">通常画面で開く</a>
+    </nav>
+  </header>
+  <main><iframe id="phone" title="サラリーファイトのプレビュー" src="../salary.html"></iframe></main>
+  <script>
+    document.querySelectorAll('[data-width]').forEach(button=>button.addEventListener('click',()=>{
+      const frame=document.getElementById('phone');frame.style.width=button.dataset.width+'px';frame.style.height=button.dataset.height+'px';
+      document.querySelectorAll('[data-width]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+    }));
+  </script>
+</body>
+</html>

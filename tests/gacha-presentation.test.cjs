@@ -61,7 +61,7 @@ function dom(onOpen) {
       if (this['on' + type]) this['on' + type](event);
       return event;
     }
-    focus() { document.activeElement = this; }
+    focus(options) { this.focusOptions = options; document.activeElement = this; }
     appendChild(node) { this.children.push(node); node.parent = this; node.isConnected = true; return node; }
     showModal() { this.open = true; onOpen(this); }
     close() { this.open = false; this.dispatch('close'); }
@@ -244,6 +244,17 @@ test('the modal has an accessible name, traps Tab and returns focus and page scr
   m.dispatch('keydown', { key: 'Tab' }); assert.equal(g.document.activeElement, m.querySelector('[data-hire-skip]'));
   g.click('[data-hire-skip]'); g.click('[data-hire-done]');
   assert.equal(g.document.activeElement.id, 'hireResults'); assert.equal(g.document.body.style.overflow, 'auto');
+});
+
+test('individual reveal keeps the artwork at the top and lets the arrival note use normal Tab navigation', () => {
+  const g = game({ rarities: ['UR'] }); g.context.pull(1); g.click('[data-hire-all]');
+  const m = g.modal(), title = m.querySelector('#hireTitle'), note = m.querySelector('summary');
+  assert.equal(title.focusOptions.preventScroll, true, 'Focusing the name cannot scroll past the artwork');
+  assert.equal(m.querySelector('.hire-shell').scrollTop, 0);
+  assert.ok(note, 'The arrival note remains an interactive disclosure');
+  note.focus();
+  assert.equal(m.dispatch('keydown', { key: 'Tab' }).defaultPrevented, false, 'Tab continues past the note normally');
+  assert.equal(m.dispatch('keydown', { key: 'Tab', shiftKey: true }).defaultPrevented, false, 'Shift+Tab can return to the preceding control');
 });
 
 test('sound and vibration preferences are respected, and skipping does not play reveal audio', () => {

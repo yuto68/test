@@ -24,7 +24,7 @@ function game() {
   const allRarity = ['N', 'R', 'SR'].map(r => ({dataset: {allr: r}}));
   const node = id => {
     if (!nodes.has(id)) nodes.set(id, {
-      innerHTML: '', focus() {}, isConnected: true,
+      innerHTML: '', focus() {}, isConnected: true, replaceWith() {}, querySelector: () => null,
       querySelectorAll: selector => selector === '[data-allr]' ? allRarity : []
     });
     return nodes.get(id);
@@ -46,7 +46,7 @@ function game() {
       ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
     avatar: () => '', artImg: () => '', rarB: rarity => `<span>${rarity}</span>`,
     itTxt: item => item || '手ぶら', synHTML: () => '', ftHTML: () => '',
-    B: null, S: null, pendingCode: null, ON: () => false, vFight: () => {},
+    B: null, S: null, pendingCode: null, ON: () => false, vFight: () => {}, tab: 'battle',
     bulkMode: 'retire', bulkDept: '', MOVE_TO: 20,
     netUI: {reset() {}, render() {}}, renderLobby() {},
     saveD() {}, sfx() {}, hist() {}, toast() {}, setTimeout() {}, applyMods() {}, render() {},
@@ -58,6 +58,7 @@ function game() {
   run([
     section('const PULL1=', 'const RANKS='),
     section('function pendingBusiness()', '\n'),
+    section('function activeBattle()', '\n'),
     section('function healthyEmployees()', '\n'),
     section('const FAC=[', '/* 大型プロジェクト'),
     section('const MIS={', 'function newMissions()'),
@@ -71,7 +72,7 @@ function game() {
     section('function vRoster()', 'function bindTransfer()'),
     section('function BULKGO()', '/* ---------- 育成 ---------- */'),
     section('function casesHTML(', 'function startTutorial()'),
-    section('function vBattle()', 'function ftHTML()'),
+    section('const BATTLE_HUB_MODES=', 'function ftHTML()'),
     section('function financeHTML()', 'function vHome()')
   ].join('\n'));
   return {run, nodes, allRarity, context};
