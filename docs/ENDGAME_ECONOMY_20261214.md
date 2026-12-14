@@ -61,6 +61,6 @@ node scripts/simulate-endgame-economy.cjs
 
 実測データ： [endgame-economy-20261214.json](endgame-economy-20261214.json)
 
-対象 salary.html SHA-256: ba7151d0b63ac3f47aeb1d7c803b4ec2c28b4804fa7416f3f0edfd040ead4647
+対象 salary.html SHA-256: d5e6912de730b7eebf0a76c65004edecb7fa692ca1fee72e707c46d150d588a3
 
 統合後に再実行すれば、出力の対象ハッシュも統合版へ更新される。過去の economy-results-20261214.json は上書きしない。

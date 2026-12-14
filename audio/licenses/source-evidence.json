@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "source": "https://opengameart.org/content/hard-battle-2",
+      "retrievedDate": "2026-12-14",
+      "pageSha256": "d837bab278f07d1ac138ebbef24b21d63b3b615b4d3e214a821197968b5efaab",
+      "title": "Hard Battle 2",
+      "author": "MintoDog",
+      "licenseFieldText": "License(s): CC0",
+      "licenseFieldHtml": "<div class=\"field field-name-field-art-licenses field-type-taxonomy-term-reference field-label-above\"><div class=\"field-label\">License(s):&nbsp;</div><div class=\"field-items\"><div class=\"field-item even\"><div class='license-icon'><a href='http://creativecommons.org/publicdomain/zero/1.0/' target='_blank'><img src='https://opengameart.org/sites/default/files/license_images/cc0.png' alt='' title=''><div class='license-name'>CC0</div></a></div></div></div></div>",
+      "creditFieldText": null,
+      "loopableDeclared": true,
+      "originalFile": "hard_battle_2_bpm140.mp3"
+    },
+    {
+      "source": "https://opengameart.org/content/boss-battle-theme",
+      "retrievedDate": "2026-12-14",
+      "pageSha256": "e7e91d4274a5d0b2a220caf46ed5957025cc48e0c681ea30ccbc770bbe765d3b",
+      "title": "Boss Battle Theme",
+      "author": "CleytonKauffman",
+      "licenseFieldText": "License(s): CC0",
+      "licenseFieldHtml": "<div class=\"field field-name-field-art-licenses field-type-taxonomy-term-reference field-label-above\"><div class=\"field-label\">License(s):&nbsp;</div><div class=\"field-items\"><div class=\"field-item even\"><div class='license-icon'><a href='http://creativecommons.org/publicdomain/zero/1.0/' target='_blank'><img src='https://opengameart.org/sites/default/files/license_images/cc0.png' alt='' title=''><div class='license-name'>CC0</div></a></div></div></div></div>",
+      "creditFieldText": "Copyright/Attribution Notice: Music by Cleyton Kauffman - https://soundcloud.com/cleytonkauffman",
+      "loopableDeclared": true,
+      "originalFile": "CleytonRX - Battle RPG Theme_1.mp3"
+    },
+    {
+      "source": "https://kenney.nl/assets/music-jingles",
+      "retrievedDate": "2026-12-14",
+      "title": "Music Jingles",
+      "author": "Kenney Vleugels (Kenney.nl)",
+      "licenseEvidence": "audio/licenses/kenney-music-jingles.txt",
+      "licenseEvidenceSha256": "373b1c880ee6c7a83c1ccf209f251cf45fc9ea9b1f0330844fa7be64a401adc4",
+      "originalArchiveSha256": "b729ba57959bd58793d2c5cafa348aaf2655d354f3da35ec4729e03ec77197b8",
+      "licenseFieldText": "License (Creative Commons Zero, CC0)"
+    }
+  ]
+}
