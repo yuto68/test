@@ -397,6 +397,87 @@ h1{font-size:clamp(25px,5.4vw,38px)}h2{letter-spacing:-.02em}
 @media(max-width:740px){.rfbar{grid-template-columns:repeat(2,minmax(0,1fr))}.roster-searchbar{grid-template-columns:minmax(0,1fr) auto}.roster-searchbar .clear-search{grid-column:1/-1;justify-self:start;min-height:36px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<style id="salary-training-ux">
+.training-workspace{display:grid;gap:12px}
+.training-workspace>.panel,.training-workspace .training-pane>.panel{margin:0}
+.training-summary.train-profile .train-picker{padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.training-summary .train-picker label{font-size:14px;margin-bottom:6px}
+.training-summary .train-picker .muted{font-size:12px;line-height:1.5;margin:6px 0 0}
+.training-summary.train-profile .prof{grid-template-columns:auto minmax(0,1fr);gap:12px}
+.training-summary.train-profile .prof>.ava,.training-summary.train-profile .prof>.avw,.training-summary.train-profile .prof>.avw .ava{width:64px!important;height:64px!important}
+.training-summary.train-profile .prof h2{font-size:23px;overflow-wrap:anywhere}
+.training-identity{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;font-size:13px}
+.training-title{font-size:13px;color:var(--muted);font-weight:700;margin-top:5px}
+.training-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.training-metric{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:12px;color:var(--muted)}
+.training-metric strong{display:block;color:var(--ink);font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}
+.training-metric strong small{font-size:12px;margin-left:3px}
+.training-metric .bar{display:block;margin-top:5px;height:5px}
+.training-metric .bar i{background:var(--safe)}.training-metric .bar i.mid{background:var(--gold)}.training-metric .bar i.hi{background:var(--red)}
+.training-status{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;min-height:44px}
+.training-status .conditions{margin:0!important;flex:1 1 180px}
+.training-status .condition.ready{background:var(--bg);color:var(--safe);border:1px solid var(--safe)}
+.training-status .btn{min-height:44px;border-color:var(--safe)}
+.training-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border:1px solid var(--line);border-radius:14px;padding:4px;background:var(--panel)}
+.training-tabs button{min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:900;padding:8px 4px;cursor:pointer}
+.training-tabs button[aria-selected="true"]{background:var(--blue);color:var(--onblue)}
+.training-pane{display:grid;gap:12px;min-width:0}
+.training-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.training-heading h2{margin:0}
+.training-heading>.muted{font-size:13px}
+.training-result{padding:12px 14px;border:1px solid var(--blue);border-radius:12px;background:var(--blue2);font-size:14px;font-weight:800;line-height:1.6;overflow-wrap:anywhere}
+.training-result:empty{display:none}
+.training-result-label{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.training-result .ev{display:block;color:var(--red)}
+.training-recommendation{align-items:stretch;margin-top:12px;gap:10px}
+.training-recommendation-copy{flex:1 1 230px;font-size:14px}
+.training-recommendation-copy .muted{display:block;font-size:12px;margin-top:3px}
+.training-recommendation-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.training-recommendation-actions .btn{min-height:44px}
+.training-workspace .menu{margin-top:12px}
+.training-workspace .menu button{padding:12px 8px;min-height:82px}
+.training-workspace .menu button small{line-height:1.5;margin-top:4px}
+.training-focus{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.training-focus-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,1fr);gap:10px;align-items:center}
+.training-focus-row label{margin:0;font-size:13px}
+.training-focus-row .hhs{min-height:44px}
+.training-focus>p{font-size:12px;line-height:1.6;margin:8px 0 0}
+.training-focus-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.training-focus-progress .muted{font-size:12px;margin:3px 0}
+.training-fold{border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
+.training-fold>summary{display:flex;align-items:center;gap:8px;justify-content:space-between;list-style:none;cursor:pointer;min-height:52px;padding:12px 16px;font-weight:900;font-size:15px}
+.training-fold>summary::-webkit-details-marker{display:none}
+.training-fold>summary:after{content:"＋";font-size:18px;flex:none;color:var(--muted)}
+.training-fold[open]>summary:after{content:"−"}
+.training-fold>summary span{flex:1;min-width:0}
+.training-fold>summary small{display:block;font-weight:600;font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px}
+.training-fold-body{padding:0 16px 16px;font-size:14px;line-height:1.6}
+.training-fold-body>p:first-child{margin-top:0}
+.training-fold-body>p:last-child{margin-bottom:0}
+.training-focus .training-fold,.training-rules{margin-top:10px;background:var(--bg)}
+.training-focus .training-fold>summary,.training-rules>summary{font-size:13px;padding:10px 12px;min-height:44px}
+.training-focus .training-fold-body,.training-rules .training-fold-body{padding:0 12px 12px}
+.training-rules ul{padding-left:18px;margin:0}
+.training-personal{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;line-height:1.6}
+.training-personal p{margin:0 0 8px}
+.training-personal ul{padding-left:18px;margin:10px 0 0}
+.training-warning{padding:10px 12px;border-left:3px solid var(--red);background:var(--bg);border-radius:6px}
+.training-workspace .weps button{min-height:64px}
+.training-workspace .weps button[aria-pressed="true"] small{color:var(--ink);font-weight:900}
+.training-personnel-actions{display:flex;gap:8px;flex-wrap:wrap}
+.training-personnel-actions .btn{min-height:44px}
+@media(max-width:520px){
+ .training-summary.train-profile .prof h2{font-size:21px}
+ .training-summary.train-profile .train-picker{padding:0 0 12px}
+ .training-metric{padding:8px}.training-metric strong{font-size:18px}
+ .training-tabs button{font-size:13px}
+ .training-workspace .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .training-recommendation-actions{width:100%}.training-recommendation-actions .btn{flex:1 1 145px}
+ .training-focus-row{grid-template-columns:1fr;gap:6px}
+ .training-workspace .stats .st{grid-template-columns:6em 1fr 2.8em 1.4em;gap:5px;font-size:13px}
+ .training-personnel-actions .btn{flex:1 1 180px}
+}
+</style>
 <style id="salary-hire-presentation">
 .hire-modal{margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:transparent;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));color:var(--ink)}
 .hire-modal:not([open]){display:none}.hire-modal::backdrop{background:#0c172a}
@@ -453,25 +534,56 @@ body.has-battle-controls{padding-bottom:110px;overflow-anchor:none}.has-battle-c
 .train-picker label{display:block;font-size:15px;font-weight:900;margin-bottom:7px}.train-picker .hhs{min-height:46px;max-width:100%}.train-picker .muted{margin:7px 0 0;font-size:13px}.train-health-actions{margin-top:10px}.train-health-actions .btn{min-height:44px}.train-profile .conditions{margin:8px 0}.train-profile .condition{font-size:13px}
 @media(max-width:520px){.train-picker{padding:16px}.train-profile .prof{grid-template-columns:auto minmax(0,1fr);gap:12px}.train-profile .prof>.ava,.train-profile .prof>.avw{width:72px!important;height:72px!important}.train-profile .prof>.avw .ava{width:72px!important;height:72px!important}.train-profile .prof h2{font-size:21px}.train-health-actions .btn{width:100%}}
 </style>
+<style id="salary-battle-hub-ux">
+.battle-hub{min-width:0}.battle-hub [hidden]{display:none!important}.battle-hub .btn,.battle-hub summary,.battle-hub select{min-height:44px}.battle-hub summary{box-sizing:border-box}.battle-hub .btn{white-space:normal;overflow-wrap:anywhere}.battle-hub h2,.battle-hub h3,.battle-hub p{overflow-wrap:anywhere}
+.battle-hub-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px}.battle-hub-heading h2{margin:0;font-size:21px}.battle-hub-heading p{margin:0;font-size:12px;color:var(--muted)}
+.battle-mode-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}.battle-mode-nav button{min-width:0;min-height:66px;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}.battle-mode-nav b,.battle-mode-nav small{display:block}.battle-mode-nav b{font-size:15px;line-height:1.4}.battle-mode-nav small{margin-top:4px;font-size:11px;color:var(--muted);line-height:1.3}.battle-mode-nav button[aria-selected="true"]{border:2px solid var(--blue);background:var(--blue);color:var(--onblue);box-shadow:0 3px 10px #21518b1f}.battle-mode-nav button[aria-selected="true"] small{color:inherit}.battle-mode-nav button:focus-visible,.battle-hub summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.battle-team-editor{padding:0!important;overflow:hidden}.battle-team-editor>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;list-style:none;padding:15px;cursor:pointer;align-items:center}.battle-team-editor>summary::-webkit-details-marker{display:none}.battle-team-heading{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.battle-team-heading small{font-size:12px;color:var(--muted);font-weight:700}.battle-team-status{font-size:12px;font-weight:800;color:var(--blue)}.battle-team-status.unavailable{color:var(--red)}.battle-team-members{display:flex;align-items:center;gap:9px;grid-column:1/-1;min-width:0}.battle-team-avatars{display:flex;gap:3px;flex:none}.battle-team-avatars>.avw,.battle-team-avatars>.ava{width:30px!important;height:30px!important}.battle-team-members>span:last-child{min-width:0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.battle-team-toggle{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:10px 9px;font-size:12px;font-weight:800;color:var(--blue);min-height:44px;box-sizing:border-box}.battle-team-toggle:after{content:"＋"}.battle-team-editor[open] .battle-team-toggle:after{content:"−"}.battle-team-editor .battle-team-close{display:none}.battle-team-editor[open] .battle-team-open{display:none}.battle-team-editor[open] .battle-team-close{display:inline}.battle-team-body{padding:0 16px 16px;border-top:1px solid var(--line)}.battle-team-body>.muted{margin:14px 0 0;font-size:13px;line-height:1.6}.battle-team-body .team-tools{align-items:center}.battle-team-body .team-tools>.muted{font-size:12px}.battle-team-body .team-slot>.row>div{min-width:0}.battle-team-body .team-slot b{overflow-wrap:anywhere}
+.battle-resume-card{padding:15px;border:2px solid var(--blue);border-radius:14px;margin:0 0 16px;background:var(--panel)}.battle-resume-card h3{margin:6px 0;font-size:17px}.battle-resume-card p{margin:6px 0 12px;font-size:13px;color:var(--muted);line-height:1.6}.battle-resume-card>.chip{font-size:11px}.battle-resume-card .row{gap:8px}.battle-resume-card .row>.btn:first-child{flex:1}.battle-pane{min-width:0}.battle-pane>.event-practice,.battle-pane>.event-tournaments{border:0;background:transparent;margin:0;border-radius:0}.battle-pane>.event-practice>.panel,.battle-pane>.event-tournaments>.panel{margin-bottom:18px}.battle-pane .rival-preview>summary{padding:10px 0;line-height:1.7}.battle-pane .rival-preview>p{font-size:12px;margin:4px 0 10px}.battle-practice-intro p{line-height:1.7}.battle-practice-intro .chip{font-size:11px}.battle-pane .tutp{border-color:var(--blue)}.battle-pane .battle-mode-intro{font-size:13px;line-height:1.7;margin:0 0 12px}.battle-pane>.fold-panel>summary{padding:12px 14px}.battle-pane .event-options>details>summary,.battle-pane .event-rounds details>summary{padding:10px 0;line-height:1.65}.battle-pane .event-options>details{min-width:0}
+@media(max-width:520px){.battle-mode-nav{gap:5px;margin-bottom:12px}.battle-mode-nav button{padding:9px 2px;min-height:64px;border-radius:10px}.battle-mode-nav b{font-size:12px}.battle-mode-nav small{font-size:10px}.battle-hub-heading{display:block}.battle-hub-heading p{margin-top:5px}.battle-team-editor>summary{padding:12px;gap:8px}.battle-team-body{padding:0 12px 12px}.battle-team-toggle{font-size:11px;padding:9px 7px}.battle-team-avatars{gap:2px}.battle-team-avatars>.avw,.battle-team-avatars>.ava{width:26px!important;height:26px!important}.battle-team-members{gap:7px}.battle-team-body .team-tools>.btn{width:100%}.battle-resume-card{padding:12px}.battle-resume-card .row{display:grid;grid-template-columns:1fr}.battle-resume-card .row>.btn{width:100%}.battle-pane .rival{padding:12px;gap:8px}.battle-pane .rival-main{min-width:0}.battle-pane .rival-meta{font-size:12px;gap:4px 8px}.battle-pane .rival .btn{min-height:44px}.battle-pane .event-options,.battle-pane .event-run{overflow-wrap:anywhere}.battle-pane #netPanel input{min-width:0;max-width:100%;box-sizing:border-box}}
+</style>
 <style id="salary-events">
 .event-options{display:grid;gap:12px}.event-options>div,.event-options>details{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.event-options p,.event-banner p{margin:8px 0 12px;line-height:1.65;font-size:13px}.event-options>details>summary{font-weight:900;cursor:pointer;padding:3px 0}.event-rounds{padding-left:24px;margin:12px 0}.event-rounds>li{padding:8px 0;border-bottom:1px solid var(--line);line-height:1.7;font-size:13px}.event-rounds ul{padding-left:18px;overflow-wrap:anywhere}.event-run{padding:16px;border:2px solid var(--blue);border-radius:12px;margin:14px 0}.event-run h3{margin:0}.event-banner .row{justify-content:space-between}.event-banner .chip{white-space:normal}.event-paused{border:2px solid var(--blue)}.fighter-effect{color:var(--blue);font-size:12px;font-weight:800;margin:5px 0;line-height:1.5}
 @media(max-width:520px){.event-tournaments>.panel,.event-practice>.panel{padding:12px}.event-run{padding:12px}.event-options .btn,.event-run .btn,.event-paused .btn{width:100%;min-height:44px}.event-rounds>li>.muted{display:block}.event-banner .row{align-items:stretch}.event-banner .row>.btn{min-height:44px}}
 </style>
+<style id="salary-shell-ux">
+/* Keep the next action in view and reserve the lower edge for one set of controls. */
+.nav-shell{display:contents}.nav-icon,.nav-more{display:none}.nav-shell[hidden],.more-navigation[hidden]{display:none!important}
+.more-navigation{position:fixed;z-index:25;background:var(--bg);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:14px;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.more-navigation p{grid-column:1/-1;font-weight:900;font-size:14px;margin:0 0 4px}.more-navigation button{font:inherit;font-size:14px;font-weight:800;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:9px}
+.more-navigation button[aria-current="page"]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+.money-primary{display:flex;align-items:center;justify-content:space-between;gap:10px}.period-short{font-size:14px;color:var(--ink)}.period-short strong{margin-left:4px}.money .bud{margin:0;white-space:nowrap}.money-alerts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.company-details{margin-top:6px;border-top:1px solid var(--line);white-space:normal}.company-details>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;cursor:pointer;min-height:40px;font-size:13px;color:var(--ink)}.company-details>summary::-webkit-details-marker{display:none}.company-details>summary>span:first-child{min-width:0;overflow-wrap:anywhere}.company-summary-hint{white-space:nowrap;color:var(--muted);font-size:12px;flex:none}.company-summary-hint::after{content:" ＋"}.company-details[open] .company-summary-hint::after{content:" −"}.company-details>summary:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:4px}.company-details .hrow1{padding:6px 0}.company-finance{display:flex;gap:8px 18px;flex-wrap:wrap;padding:4px 0 6px;font-size:13px}.company-finance .neg{color:var(--red)}
+.rar.SSR{background:#946300;color:#fff}.card .flag.newf{color:#664100;background:#ffedaf}.card .newd{color:var(--ink);font-weight:900}.synb{color:var(--onblue)}
+@media(max-width:640px){
+ .wrap{padding-top:12px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}.head{margin-bottom:12px;gap:8px}.head h1{font-size:25px}.brand-note{display:none}.head .frbtn{font-size:12px;min-height:40px;padding:6px 9px}.money{padding:8px 12px}.money b{font-size:22px}.money .bud{font-size:12px}.company-details{margin-top:3px}.company-details>summary{min-height:36px}
+ .nav-shell{position:fixed;display:grid;grid-template-columns:minmax(0,1fr) 50px;left:0;right:0;bottom:0;top:auto;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:5px max(5px,env(safe-area-inset-left,0px)) calc(5px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px rgba(0,0,0,.06);gap:2px}
+ .tabs{position:static;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0;margin:0;gap:2px;background:transparent;overflow:visible;border:0;box-shadow:none}.tabs button,.nav-more{min-width:0;min-height:52px;padding:5px 1px;font-size:11px;line-height:1.3;white-space:normal;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:900;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;cursor:pointer}.tabs button.nav-extra{display:none}.tabs button[aria-selected="true"],.nav-more[data-current="true"],.nav-more[aria-expanded="true"]{background:var(--blue2);color:var(--blue)}.nav-icon{display:block;flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.nav-more{font-family:inherit}.nav-more .nav-icon{fill:currentColor}
+ body.has-live-battle .nav-shell{display:none}body.has-live-battle .wrap{padding-bottom:36px}body.has-battle-controls .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+ .bulkbar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}.toast,.frtoast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}body.has-live-battle .toast,body.has-live-battle .frtoast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.has-battle-controls .toast,body.has-battle-controls .frtoast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+ .hero{padding:20px}.hero .eyebrow{font-size:11px;letter-spacing:.04em;margin-bottom:8px}.hero h2{font-size:24px;line-height:1.4}.hero p:not(.eyebrow){font-size:14px;line-height:1.7}.hero .row{margin-top:16px}.hero .btn{min-height:46px;width:100%;font-size:14px}.dashboard-kpis{gap:8px;margin-bottom:14px}.kpi{padding:12px}.kpi b{font-size:24px}.kpi span,.kpi small{font-size:12px}
+}
+</style>
+
 </head>
 <body>
 <div class="wrap">
   <div class="head"><div><h1>サラリー<span>ファイト</span></h1><span class="brand-note">採用して、育てて、会社ごと強くなる。</span></div><span id="snd" hidden></span></div>
+  <div class="nav-shell" id="navigationShell">
   <nav class="tabs" role="tablist" aria-label="メニュー">
-    <button type="button" role="tab" data-tab="home">ホーム</button>
-    <button type="button" role="tab" data-tab="roster">社員</button>
-    <button type="button" role="tab" data-tab="train">育成</button>
-    <button type="button" role="tab" data-tab="gacha">採用</button>
-    <button type="button" role="tab" data-tab="battle">対戦</button>
-    <button type="button" role="tab" data-tab="shop">購買・設備</button>
-    <button type="button" role="tab" data-tab="ach">実績</button>
-    <button type="button" role="tab" data-tab="help">遊び方</button>
-    <button type="button" role="tab" data-tab="set">設定</button>
+    <button type="button" role="tab" data-tab="home"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-7h6v7"/></svg><span>ホーム</span></button>
+    <button type="button" role="tab" data-tab="roster"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v2"/></svg><span>社員</span></button>
+    <button type="button" role="tab" data-tab="train"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-4m8-8 4-4M3 14l7 7M14 3l7 7M7 11l6 6M11 7l6 6M9 15l6-6"/></svg><span>育成</span></button>
+    <button type="button" role="tab" data-tab="gacha"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="m3 7 9 7 9-7M9 3h6"/></svg><span>採用</span></button>
+    <button type="button" role="tab" data-tab="battle"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 6 7-3 3-6-7 3-3Zm14 0 3 3-6 7-3-3 6-7ZM5 15l4 4M3 21l4-4M19 15l-4 4m6 2-4-4"/></svg><span>対戦</span></button>
+    <button type="button" role="tab" data-tab="shop" class="nav-extra"><span>購買・設備</span></button>
+    <button type="button" role="tab" data-tab="ach" class="nav-extra"><span>実績</span></button>
+    <button type="button" role="tab" data-tab="help" class="nav-extra"><span>遊び方</span></button>
+    <button type="button" role="tab" data-tab="set" class="nav-extra"><span>設定</span></button>
   </nav>
+  <button class="nav-more" id="navMore" type="button" aria-expanded="false" aria-controls="moreNavigation" aria-label="その他のメニュー"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>その他</span></button>
+  <nav class="more-navigation" id="moreNavigation" aria-label="その他のメニュー" hidden><p>その他のメニュー</p><button type="button" data-more-tab="shop">購買・設備</button><button type="button" data-more-tab="ach">実績</button><button type="button" data-more-tab="help">遊び方</button><button type="button" data-more-tab="set">設定</button></nav>
+  </div>
   <div class="money" id="money" style="margin:-4px 0 8px"></div>
   <main id="view" role="tabpanel" tabindex="-1"></main>
 </div>
@@ -1647,11 +1759,20 @@ const itTxt=id=>{const it=SF.IT(id);return `${it.e} ${it.n}`;};
 const itStats=it=>{const a=[];if(it.spd)a.push(`スピード${it.spd>0?"+":""}${it.spd}`);if(it.pow)a.push(`パワー+${it.pow}`);if(it.hp)a.push(`HP+${it.hp}`);if(it.crit)a.push(`会心+${it.crit}%`);const sk=SF.SKILL[it.fav||""]||SF.SKILL[""];a.push(`技「${sk.n}」${sk.d}`);if(it.d&&it.fav!=="D")a.push(it.d);return a.join("・");};
 /* ---------- tabs ---------- */
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;sfx("tap");go(b.dataset.tab);});
-document.querySelector(".tabs").addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;const buttons=[...document.querySelectorAll(".tabs [data-tab]")],i=buttons.indexOf(e.target);if(i<0)return;e.preventDefault();const n=e.key==="Home"?0:e.key==="End"?buttons.length-1:(i+(e.key==="ArrowRight"?1:-1)+buttons.length)%buttons.length;go(buttons[n].dataset.tab);const active=buttons.find(b=>b.dataset.tab===tab);if(active)active.focus();});
+document.querySelector(".tabs").addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;const buttons=[...document.querySelectorAll(".tabs [data-tab]")].filter(b=>b.getClientRects().length),i=buttons.indexOf(e.target);if(i<0)return;e.preventDefault();const n=e.key==="Home"?0:e.key==="End"?buttons.length-1:(i+(e.key==="ArrowRight"?1:-1)+buttons.length)%buttons.length;go(buttons[n].dataset.tab);const active=buttons.find(b=>b.dataset.tab===tab);if(active)active.focus();});
+function syncNavKeyboard(){const all=[...document.querySelectorAll(".tabs [data-tab]")],visible=all.filter(b=>b.getClientRects().length),active=visible.find(b=>b.dataset.tab===tab)||visible[0];for(const button of all)button.tabIndex=button===active?0:-1;}
+function setMoreMenu(open,restore=false){const panel=$("moreNavigation"),button=$("navMore");if(!panel||!button)return;panel.hidden=!open;button.setAttribute("aria-expanded",String(open));if(open){const first=panel.querySelector('[aria-current="page"]')||panel.querySelector("button");if(first)first.focus();}else if(restore)button.focus();}
+$("navMore").onclick=()=>setMoreMenu($("moreNavigation").hidden);
+$("moreNavigation").addEventListener("click",e=>{const button=e.target.closest("[data-more-tab]");if(!button)return;setMoreMenu(false);sfx("tap");go(button.dataset.moreTab);$("navMore").focus();});
+document.addEventListener("click",e=>{if(!$("moreNavigation").hidden&&!e.target.closest(".nav-shell"))setMoreMenu(false);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("moreNavigation").hidden){e.preventDefault();setMoreMenu(false,true);}});
+$("navigationShell").addEventListener("focusout",e=>{if(e.relatedTarget&&!$("navigationShell").contains(e.relatedTarget))setMoreMenu(false);});
+window.addEventListener("resize",()=>{if(window.innerWidth>640)setMoreMenu(false);syncNavKeyboard();const focused=document.activeElement;if($("navigationShell").contains(focused)&&!focused.getClientRects().length){const active=document.querySelector('.tabs [data-tab][tabindex="0"]');if(active)active.focus();}});
 function go(t){if(t!=="battle"&&((B&&!B.bt.end)||(typeof S!=="undefined"&&S&&!S.bt.end))){toast("対戦中です。試合を終えてから移動できます。");return;}if(!["home","roster","train","gacha","shop","battle","help","set","ach"].includes(t))t="home";if(t!=="battle"&&B&&B.bt.end){clearTimeout(window.__autoT);B=null;shownT=-1;}if(t!=="roster")bulk=null;tab=t;D.tab=t;saveD();render();window.scrollTo(0,0);}
-function moneyHTML(){if(!D.co)return"";const p=D.per;const sc=D.score||0,nr=nextRank(sc);
-  return `<div class="hrow1">${artImg(`rank_${rankNo(rankOf(sc))}.jpg`,"hrk")}<span class="crank">${esc(rankOf(sc))}</span><b class="cname">${esc(coName())}</b>${D.mega.ipo?`<span class="ipo">上場</span>`:""}<span class="boss">社長 ${esc(D.co.boss)}</span></div>
-  <div class="hrow2"><div class="per"><span>第${p.n}期 <b>${p.games}/${PER_N}</b>戦</span>${evNow()!=="none"?`<span class="evchip" title="${esc(EVENTS[evNow()].d)}">${esc(EVENTS[evNow()].n)}</span>`:""}${D.per.debt?`<span class="evchip red" title="2期以上連続の赤字のため、今期の対戦の売上が0.8倍">融資縮小</span>`:""}${(()=>{const b=p.sales+(p.bonus||0)-p.spend;return `<span>今期の収支 <b class="${b<0?"neg":""}">${b>=0?"+":""}${b}</b>万</span>`;})()}${nr?`<span>${esc(nr[1])}まで ${nr[0]-sc}万</span>`:""}</div><div class="bud">予算 <b>${D.money}</b>万</div></div>`;}
+function moneyHTML(){if(!D.co)return"";const p=D.per,sc=D.score||0,nr=nextRank(sc),balance=p.sales+(p.bonus||0)-p.spend,info=$("companyInfo"),open=!!(info&&info.open);
+  return `<div class="money-primary"><span class="period-short">第${p.n}期 <strong>${p.games}/${PER_N}</strong>戦</span><div class="bud">予算 <b>${D.money}</b>万</div></div>
+  ${evNow()!=="none"||D.per.debt?`<div class="money-alerts">${evNow()!=="none"?`<span class="evchip" title="${esc(EVENTS[evNow()].d)}">${esc(EVENTS[evNow()].n)}</span>`:""}${D.per.debt?'<span class="evchip red" title="2期以上連続の赤字のため、今期の対戦の売上が0.8倍">融資縮小</span>':""}</div>`:""}
+  <details class="company-details" id="companyInfo" ${open?"open":""}><summary><span>${esc(coName())}</span><span class="company-summary-hint">会社情報</span></summary><div class="hrow1">${artImg(`rank_${rankNo(rankOf(sc))}.jpg`,"hrk")}<span class="crank">${esc(rankOf(sc))}</span>${D.mega.ipo?'<span class="ipo">上場</span>':""}<span class="boss">社長 ${esc(D.co.boss)}</span></div><div class="company-finance"><span>今期の収支 <strong class="${balance<0?"neg":""}">${balance>=0?"+":""}${balance}万</strong></span>${nr?`<span>${esc(nr[1])}まで ${nr[0]-sc}万</span>`:""}</div></details>`;}
 /* ログインボーナス：1日1回。連続ログインで増える（5万〜最大10万） */
 /* プレゼント社員（名簿がいっぱいなら空きができたら入社） */
 function giftChar(rar,why){const c=stamp(autoLock(SF.newChar(rar)));newFlags=markNew([c]);
@@ -1666,13 +1787,14 @@ function loginBonus(){if(!D.co)return;const d=new Date(),today=`${d.getFullYear(
   setTimeout(()=>{toast(`ログインボーナス！ 予算+${pay}万（${streak}日連続${streak<6?`・明日は+${Math.min(10,5+streak)}万`:""}）`);sfx("coin");},700);}
 function render(){
   if(tab!=="battle"||!B||B.bt.end)syncBattleControls(null);
-  const tb=document.querySelector(".tabs");if(tb)tb.hidden=!D.co;
+  const tb=document.querySelector(".tabs");if(tb)tb.hidden=!D.co;const shell=$("navigationShell");if(shell)shell.hidden=!D.co;
   try{BGM.play(bgmScene());}catch(e){}
   if(!D.co){vSetup();sndIcon();return;}
   loginBonus();flushGifts();if(!D.cases)D.cases=newCases();if(!D.goal)D.goal=newGoal();
   $("money").innerHTML=moneyHTML();
   const views={home:vHome,roster:vRoster,train:vTrain,gacha:vGacha,shop:vShop,battle:vBattle,help:vHelp,set:vSettings,ach:vAch};if(!views[tab])tab="home";
-  document.querySelectorAll(".tabs button").forEach(b=>{const on=b.dataset.tab===tab;b.id="tab-"+b.dataset.tab;b.setAttribute("aria-selected",String(on));b.setAttribute("aria-controls","view");b.tabIndex=on?0:-1;});
+  document.querySelectorAll(".tabs [data-tab]").forEach(b=>{const on=b.dataset.tab===tab;b.id="tab-"+b.dataset.tab;b.setAttribute("aria-selected",String(on));b.setAttribute("aria-controls","view");b.tabIndex=on?0:-1;});
+  syncNavKeyboard();const more=$("navMore");if(more){const extra=["shop","ach","help","set"].includes(tab),label=({shop:"購買・設備",ach:"実績",help:"遊び方",set:"設定"})[tab];more.dataset.current=String(extra);more.setAttribute("aria-label",extra?`その他：${label}を表示中`:"その他のメニュー");$("moreNavigation").querySelectorAll("[data-more-tab]").forEach(b=>{if(b.dataset.moreTab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});setMoreMenu(false);}
   $("view").setAttribute("aria-labelledby","tab-"+tab);views[tab]();
   setTimeout(achCheck,300);sndIcon();}
 /* ---------- ホーム：今の状況と次の一歩 ---------- */
@@ -1697,13 +1819,13 @@ function journeyHTML(){const hired=D.roster.length>0,trained=D.roster.some(c=>(c
 function financeHTML(){const p=D.per,sales=p.sales||0,bonus=p.bonus||0,spend=p.spend||0,investment=p.inv||0,balance=sales+bonus-spend;
   return `<details class="panel finance-panel" id="finance"><summary><span>今期のお金の流れ</span><b>${balance>=0?"+":""}${balance}万</b></summary><table class="finance-table"><tbody><tr><th scope="row">対戦の売上</th><td>+${sales}万</td></tr><tr><th scope="row">ミッションなどの報酬</th><td>+${bonus}万</td></tr><tr><th scope="row">経費<small>採用・育成・持ち物・再雇用など</small></th><td>−${spend}万</td></tr><tr class="finance-total"><th scope="row">今期の収支<small>決算ボーナスの計算に使います</small></th><td>${balance>=0?"+":""}${balance}万</td></tr><tr><th scope="row">設備投資<small>予算から支払い、収支には含めません</small></th><td>−${investment}万</td></tr><tr class="finance-total"><th scope="row">いま使える予算</th><td>${D.money}万</td></tr></tbody></table><p class="finance-note">予算は前の期からの持ち越しやログインボーナスなどを含む手持ちのお金です。今期の収支とは別に管理します。採用や育成は経費、オフィス拡張や設備は投資に入ります。</p>${balance<0?`<p class="finance-hint">今の経費なら、あと${-balance}万の売上・報酬で収支が0になります。決算時の収支が0以上なら、決算ボーナスの対象です。</p>`:""}</details>`;}
 function vHome(){if(collectionScan())saveD();const p=D.per,ready=healthyEmployees(),balance=p.sales+(p.bonus||0)-p.spend,score=D.score||0,nr=nextRank(score),r=rankIx(),floor=RANKS[r][0],step=homeStep(),tc=teamChars();
-  $("view").innerHTML=`<section class="panel hero ${companyLook("office").id}"><p class="eyebrow">社長、おかえりなさい。</p><h2>次の一戦を、会社の成長に。</h2><p>社員の個性を伸ばし、作戦を決めてライバル企業に挑戦。あなたの選択が、会社の未来を変えます。</p><div class="row"><button class="btn blue" type="button" id="homeHero">${esc(step.label)}</button><button class="btn" type="button" data-home-go="battle">チームと対戦相手を見る</button></div></section>
+  $("view").innerHTML=`<section class="panel hero ${companyLook("office").id}"><p class="eyebrow">社長、おかえりなさい。／次におすすめ</p><h2>${esc(step.title)}</h2><p>${esc(step.text)}</p><div class="row"><button class="btn blue" type="button" id="homeHero">${esc(step.label)}</button></div></section>
   <div class="dashboard-kpis"><div class="kpi"><span>使える予算</span><b>${D.money}<em>万</em></b><small>採用・育成・設備へ</small></div><div class="kpi ${balance<0?"negative":""}"><span>今期の収支</span><b>${balance>=0?"+":""}${balance}<em>万</em></b><small>決算まであと${Math.max(0,PER_N-p.games)}戦</small></div><div class="kpi"><span>出場できる社員</span><b>${ready.length}<em>／${D.roster.length}人</em></b><small>ケガ・体調不良を除く</small></div><div class="kpi"><span>今期の戦績</span><b>${p.w}<em>勝 ${p.l}敗${p.games-p.w-p.l?` ${p.games-p.w-p.l}分`:""}</em></b><small>通算${D.games||0}戦</small></div></div>
-  ${!(D.tutDone&&(D.games||0)>0)?journeyHTML():""}<div class="dashboard-grid"><div><section class="panel next-step"><span class="eyebrow" style="color:var(--blue)">次におすすめ</span><h3>${esc(step.title)}</h3><p>${esc(step.text)}</p><button class="btn blue" type="button" id="homeNext">${esc(step.label)}</button><div class="quick-actions"><button class="btn" type="button" data-home-go="gacha">採用する</button><button class="btn" type="button" data-home-go="train">育成する</button><button class="btn" type="button" data-home-go="battle">対戦する</button></div></section>${policyHTML()}${financeHTML()}${misHTML()}</div>
+  ${!(D.tutDone&&(D.games||0)>0)?journeyHTML():""}<div class="dashboard-grid"><div>${policyHTML()}${financeHTML()}${misHTML()}</div>
   <aside><section class="panel"><div class="section-head"><h2>会社の成長</h2><span class="crank">${esc(rankOf(score))}</span></div><p class="goal-note">${nr?`次は<b>${esc(nr[1])}</b>。あと${nr[0]-score}万の業績で到達。`:"財閥まで成長しました。大型プロジェクトにも挑戦しよう。"}</p><progress class="rank-progress" max="${nr?nr[0]-floor:1}" value="${nr?Math.max(0,score-floor):1}" aria-label="次の会社ランクまでの進捗"></progress><p class="muted" style="margin:0;font-size:13px">累計業績 ${score}万</p><ol class="rank-path">${RANKS.map(([v,n],i)=>`<li class="${score>=v?"reached":""}" ${i===r?'aria-current="step"':""}>${esc(n)}</li>`).join("")}</ol><button class="btn small" type="button" data-home-go="shop" style="margin-top:16px;width:100%">設備と大型プロジェクトを見る</button></section>
   <section class="panel"><div class="section-head"><h2>いまのチーム</h2><button class="btn small" type="button" data-home-go="battle">編成へ</button></div><div class="mini-team">${tc.length?tc.map((c,i)=>`<button class="mini-employee" type="button" data-home-train="${esc(c.id)}"><span class="mini-number">${i+1}</span>${avatar(c,46)}<span><strong>${esc(c.name)}</strong><small>${esc(c.dept)}・戦力${SF.power(c)}・${esc(SF.tacticOf(c).n)}</small>${conditionHTML(c)}</span></button>`).join(""):'<p class="muted">採用した社員から、対戦するメンバーを選びましょう。</p>'}</div><div class="team-tools"><button class="btn small" type="button" id="homeAuto" ${ready.length?"":"disabled"}>おまかせ編成</button><button class="btn small" type="button" id="homeRest" ${D.roster.some(c=>c.inj||c.sick||c.fat>0)?"":"disabled"}>全員休養・無料</button></div></section>
   ${companyIdentityHTML()}<section class="panel"><h2>成長の記録</h2><p class="muted" style="margin:0 0 12px">昇進、図鑑、会社の実績を集めよう。</p><button class="btn small" type="button" data-home-go="ach">実績と図鑑を見る</button></section></aside></div>`;
-  $("homeHero").onclick=$("homeNext").onclick=()=>runHomeStep(step);$("homeAuto").onclick=autoTeam;$("homeRest").onclick=restAll;
+  $("homeHero").onclick=()=>runHomeStep(step);$("homeAuto").onclick=autoTeam;$("homeRest").onclick=restAll;
   $("view").querySelectorAll("[data-home-go]").forEach(b=>b.onclick=()=>go(b.dataset.homeGo));$("view").querySelectorAll("[data-home-train]").forEach(b=>b.onclick=()=>{D.sel=b.dataset.homeTrain;go("train");});bindPolicy();}
 /* ---------- 会社設立 ---------- */
 function coForm(id,co){co=co||{body:"",kabu:"pre",boss:""};return `
@@ -2024,11 +2146,18 @@ function showInherit(){const q=inhQ[0];if(!q||D.businessDeferred)return;if(D.las
     const g=Object.entries(out.gain).map(([k,v])=>`${SF.STATS.find(x=>x[0]===k)[1]}+${v}`).join("・");toast(`${to.name}さんが引き継いだ：${g||"上限アップ"}${out.trait?`・特性「${out.trait}」`:""}${out.w?`・${out.w}勝ぶん`:""}${out.promo?`・${out.promo}に昇進！`:""}`);done();});
   m.querySelector("#noHeir").onclick=()=>{if(handled||!m.isConnected||inhQ[0]!==q)return;handled=true;sfx("tap");done();};}
 function trainingFocusHTML(c){const focus=SF.focusOf(c);
-  return `<div class="panel"><h2>育成方針</h2><label for="trainingFocus" class="hhl">${esc(c.name)}さんの育て方</label><select id="trainingFocus" class="hhs">${Object.entries(SF.FOCUS).map(([key,v])=>`<option value="${key}" ${key===focus.k?"selected":""}>${v.n}</option>`).join("")}</select>
-    <p class="muted" style="margin:8px 0 4px">${focus.d} 「おすすめ」「おまかせ」に反映します。方針はいつでも変更できます。</p><h3>現在の上限に対する到達度</h3>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${focus.stats.map(k=>{const n=SF.STATS.find(s=>s[0]===k)[1],v=Math.round(c.st[k]*10)/10,cap=c.cap[k],pct=Math.round(Math.min(1,v/Math.max(1,cap))*100);return `<div><b style="font-size:13px">${n}</b><div class="muted" style="font-size:12px">${v} / ${cap}（${pct}%）</div><div class="bar" role="meter" aria-label="${n}の到達度" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${v}"><i style="width:${pct}%"></i></div></div>`;}).join("")}</div></div>`;}
+  return `<div class="training-focus"><div class="training-focus-row"><label for="trainingFocus" class="hhl">${esc(c.name)}さんの育成方針</label><select id="trainingFocus" class="hhs" aria-describedby="trainingFocusHelp">${Object.entries(SF.FOCUS).map(([key,v])=>`<option value="${key}" ${key===focus.k?"selected":""}>${v.n}</option>`).join("")}</select></div>
+    <p class="muted" id="trainingFocusHelp">${focus.d} おすすめ・おまかせに反映します。いつでも変更できます。</p>
+    <details class="training-fold" data-trainfold="focus"><summary><span>方針に沿った能力の到達度</span></summary><div class="training-fold-body training-focus-progress">${focus.stats.map(k=>{const n=SF.STATS.find(s=>s[0]===k)[1],v=Math.round(c.st[k]*10)/10,cap=c.cap[k],pct=Math.round(Math.min(1,v/Math.max(1,cap))*100);return `<div><b>${n}</b><div class="muted">${v} / ${cap}（${pct}%）</div><div class="bar" role="meter" aria-label="${n}の到達度" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${v}"><i style="width:${pct}%"></i></div></div>`;}).join("")}</div></details></div>`;}
 function vTrain(){
+  const ticket=vTrain.ticket=(vTrain.ticket||0)+1;
   const c=selC();if(!c){if(D.sel){D.sel=null;lastTrain=null;saveD();}vRoster();return;}if(D.sel!==c.id){D.sel=c.id;lastTrain=null;saveD();}
+  const view=$("view"),ui=vTrain.ui||(vTrain.ui={pane:"training",open:{}}),panes=[["training","育成"],["items","持ち物"],["details","能力・人事"]];
+  if(!panes.some(([key])=>key===ui.pane))ui.pane="training";
+  const focusId=document.activeElement&&view.contains(document.activeElement)?document.activeElement.id:null;
+  view.querySelectorAll("[data-trainfold]").forEach(d=>ui.open[d.dataset.trainfold]=d.open);
+  const live=node=>vTrain.ticket===ticket&&node&&node.isConnected!==false&&D.sel===c.id&&byId(c.id)===c;
+  const ready=node=>live(node)&&!node.disabled&&careerReady();
   const a=SF.age(c),left=SF.retAge(c)-a,trLeft=SF.trLimit(c)-(c.tr||0),rc=SF.recommend(c);
   const g=lastTrain&&lastTrain.id===c.id?lastTrain.out:null,np=SF.nextPromo(c);
   const statRows=SF.STATS.map(([k,n])=>{const v=c.st[k],cap=c.cap[k],rk=SF.capRank(cap);
@@ -2038,66 +2167,69 @@ function vTrain(){
   const mates=D.roster.filter(x=>x.id!==c.id&&x.dept===c.dept);
   const it=SF.IT(c.item);
   const owned=SF.ITEMS.filter(x=>x.id!=="fist"&&(D.items[x.id]||0)>0);
-  $("view").innerHTML=`<div class="panel train-picker"><label for="trainingEmployee">育成する社員（${D.roster.length}人）</label><select id="trainingEmployee" class="hhs" aria-describedby="trainingEmployeeHelp">${D.roster.map(x=>{const status=[x.sick?"体調不良":"",x.inj?"ケガ":""].filter(Boolean).join("・"),note=status?`出場不可：${status} ／ `:x.fat>=70?`疲労${x.fat}%・出場可 ／ `:"";return `<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(note+x.name)}（${x.rar}・${esc(x.dept)}）</option>`;}).join("")}</select><p class="muted" id="trainingEmployeeHelp">全社員から切り替えられます。体調不良やケガの社員も選んで休ませましょう。</p></div>
-  <div class="panel train-profile"><div class="prof">${avatar(c,104)}<div><div class="row" style="gap:8px">${rarB(c.rar)}<span class="muted" style="font-weight:700">${esc(c.dept)}</span></div><h2>${esc(c.name)}</h2>${conditionHTML(c)}
-      <div style="font-weight:900">${esc(SF.title(c))}<span class="muted" style="font-weight:700">${np?`（あと${np.need}勝で${np.t}）`:"（最高位）"}</span></div>
-      <div class="muted" style="font-weight:700">${a}歳・定年まであと${left}年（約${left*PER_N}戦）・トレーニング残り${trLeft}回</div>
-      <div class="chips"><span class="chip">${esc(SF.speciesOf(c).n)}</span><span class="chip">${esc(c.bg)}</span><span class="chip">${esc(c.body)}</span>${c.traits.map(t=>`<span class="chip t ${t===SF.speciesOf(c).tr?"sp":""}">${esc(t)}</span>`).join("")}</div></div></div>
-    ${c.inj||c.sick||c.fat>0?`<div class="train-health-actions"><button class="btn small" type="button" id="trainRestNow" aria-label="${esc(c.name)}さんを1回休ませる（無料）">1回休む・無料</button></div>`:""}${c.traits.length?`<ul class="muted" style="margin:10px 0 0;padding-left:1.2em;font-size:13px">${c.traits.map(t=>`<li><b>${esc(t)}</b>：${esc(SF.TRAITS[t])}</li>`).join("")}</ul>`:""}</div>
-  <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">能力</h2><span class="muted">｜＝その人の限界値　S〜E＝限界の高さ</span></div>
-    <div class="stats" style="margin-top:10px">${statRows}</div>
-    <details class="rules" style="text-align:left"><summary>能力の意味</summary><ul>${["pow","tec","sta","spd","ref","tgh"].map(k=>`<li><b>${STAT_HELP[k][0]}</b>：${esc(STAT_HELP[k][1])}</li>`).join("")}</ul></details>
-    <p class="muted" style="margin:10px 0 0;font-weight:700">戦闘力 <b class="num">${SF.power(c)}</b>　通算 ${c.w}勝${c.l}敗　役職ボーナス 全能力+${SF.titleIdx(c)*3}</p></div>
-  ${trainingFocusHTML(c)}
-  <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">トレーニング</h2><span class="muted">${c.tr||0}/${SF.trLimit(c)}回・費用は1回1〜2万</span></div>
-    <div class="fat" style="margin-top:10px"><span>疲れ</span><span class="bar" aria-hidden="true"><i class="${fcls}" style="width:${c.fat}%"></i></span><span>${c.fat}%</span></div>
-    ${c.sick?`<p style="font-weight:800;margin:6px 0 0">体調不良はあと${c.sick}回の休養で回復します。ほかの社員が対戦しても回復が進みます。</p>`:""}
-    ${c.inj?`<p style="font-weight:800;margin:6px 0 0">ケガはあと${c.inj}回の休養で回復します。</p>`:""}${c.fat>=55?`<p class="muted" style="font-weight:700;margin:6px 0 0">疲労だけなら出場できますが、疲れていると育成で伸びにくく、ケガをしやすくなります。</p>`:""}
-    ${rc?`<div class="recbox"><div><span class="muted" style="font-weight:700">おすすめ</span> <b>${SF.MENU[rc.k].n}</b><span class="muted">（${esc(rc.why)}）</span></div><div class="row" style="gap:6px"><button class="btn small blue" type="button" id="rec1">おすすめで1回</button><button class="btn small" type="button" id="recAll" ${trLeft>0?"":"disabled"}>残り${trLeft}回をおまかせ</button></div></div>`:`<p class="recbox" style="display:block;font-weight:900">${trLeft<=0?"トレーニング枠を使い切りました。決算・研修で枠を増やせます。":"能力が現在の上限に達しています。特別トレーニングや昇進で上限を伸ばせます。"}</p>`}
-    <div class="menu" style="margin-top:10px">${Object.entries(SF.MENU).map(([k,m])=>`<button type="button" data-tr="${k}" class="${k==="rest"?"rest":""} ${rc&&rc.k===k?"recm":""}" ${(c.inj&&k!=="rest"&&k!=="nomi")||(k!=="rest"&&k!=="nomi"&&trLeft<=0)||D.money<m.cost?"disabled":""}>${m.n}<small>${desc[k]}${m.cost?`・${m.cost}万`:""}</small>${(()=>{const p=SF.injRate(c,k);return p>0?`<em class="inj ${p>=15?"hi":""}">ケガ率${p}%</em>`:"";})()}</button>`).join("")}</div>
-    <p class="report" role="status" id="rep">${g?trainMsg(g):`トレーニング枠は最初${SF.TRMAX}回。決算ごとに+${SF.TR_YEAR}回、研修でも増やせる（休む・飲み会は数えない）。決算（${PER_N}戦）ごとに1歳とり、${SF.RETIRE}歳で定年です。`}</p></div>
-  <div class="panel"><h2>特別トレーニング</h2><p class="muted" style="margin:0 0 10px">同じ部署（${esc(c.dept)}）の社員を1人吸収して、その人の特性をもらいます（特性は3つまで）。もらえる特性がない人からは、その人の得意な能力の上限が最大4上がります（上限${SF.STAT_CAP}まで）。トレーニング回数は使いません。吸収した社員はいなくなります。</p>
-    <div class="mates">${mates.length?mates.map(m=>{const tf=SF.transferable(m,c),full=c.traits.filter(t=>!["読心","ぬめり","化かし"].includes(t)).length>=3,stat=SF.bestStat(m),bs=SF.STATS.find(x=>x[0]===stat)[1],capGain=Math.max(0,Math.min(4,SF.STAT_CAP-c.cap[stat]));
+  const equipment=[...new Map([SF.ITEMS[0],...owned,it].map(x=>[x.id,x])).values()];
+  view.innerHTML=`<div class="training-workspace"><div class="panel train-profile training-summary"><div class="train-picker"><label for="trainingEmployee">育成する社員（${D.roster.length}人）</label><select id="trainingEmployee" class="hhs" aria-describedby="trainingEmployeeHelp">${D.roster.map(x=>{const status=[x.sick?"体調不良":"",x.inj?"ケガ":""].filter(Boolean).join("・"),note=status?`出場不可：${status} ／ `:x.fat>=70?`疲労${x.fat}%・出場可 ／ `:"";return `<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(note+x.name)}（${x.rar}・${esc(x.dept)}）</option>`;}).join("")}</select><p class="muted" id="trainingEmployeeHelp">全社員から選択できます。出場不可の社員もここで休養できます。</p></div>
+    <div class="prof">${avatar(c,64)}<div><div class="training-identity">${rarB(c.rar)}<span class="muted">${esc(c.dept)}</span></div><h2>${esc(c.name)}</h2><div class="training-title">${esc(SF.title(c))}${np?`・あと${np.need}勝で${esc(np.t)}`:"・最高位"}</div></div></div>
+    <div class="training-metrics"><div class="training-metric">戦闘力<strong>${SF.power(c)}</strong></div><div class="training-metric">育成の残り<strong>${trLeft}<small>回</small></strong></div><div class="training-metric">疲労<strong>${c.fat}<small>%</small></strong><span class="bar" aria-hidden="true"><i class="${fcls}" style="width:${c.fat}%"></i></span></div></div>
+    <div class="training-status">${conditionHTML(c)||`<div class="conditions"><span class="condition ready">出場可</span></div>`}${c.inj||c.sick||c.fat>0?`<button class="btn small" type="button" id="trainRestNow" aria-label="${esc(c.name)}さんを1回休ませる（無料）">1回休む・無料</button>`:""}</div></div>
+    <div class="training-tabs" role="tablist" aria-label="育成画面の表示">${panes.map(([key,label])=>`<button type="button" role="tab" id="trainingTab-${key}" data-trainpane="${key}" aria-controls="trainingPane-${key}" aria-selected="${ui.pane===key}" tabindex="${ui.pane===key?0:-1}">${label}</button>`).join("")}</div>
+    <div class="training-result" role="status" aria-live="polite" aria-atomic="true" id="rep">${g?`<span class="training-result-label">${esc(c.name)}さんの直近の育成結果</span>${trainMsg(g)}`:""}</div>
+    <section class="training-pane" role="tabpanel" id="trainingPane-training" aria-labelledby="trainingTab-training" ${ui.pane==="training"?"":"hidden"}>
+      <div class="panel"><div class="training-heading"><h2>トレーニング</h2><span class="muted">予算 ${D.money}万・使用 ${c.tr||0}/${SF.trLimit(c)}回</span></div>
+        ${rc?`<div class="recbox training-recommendation"><div class="training-recommendation-copy"><b>次は「${SF.MENU[rc.k].n}」がおすすめ</b><span class="muted">${esc(rc.why)}</span></div><div class="training-recommendation-actions"><button class="btn small blue" type="button" id="rec1" ${D.money<SF.MENU[rc.k].cost?"disabled":""}>${SF.MENU[rc.k].n}を1回・${SF.MENU[rc.k].cost?`${SF.MENU[rc.k].cost}万`:"無料"}</button><button class="btn small" type="button" id="recAll" ${trLeft>0?"":"disabled"}>残り${trLeft}回をおまかせ</button></div></div>`:`<p class="recbox" style="display:block;font-weight:900">${trLeft<=0?"育成の枠を使い切りました。下の「研修」で枠を増やせます。決算でも回復します。":"能力が現在の上限に達しています。「能力・人事」の特別トレーニングや、昇進で上限を伸ばせます。"}</p>`}
+        ${D.money<1?`<p class="muted" style="font-size:13px">有料メニューには予算が必要です。休む操作は無料です。</p>`:""}
+        <div class="menu">${Object.entries(SF.MENU).map(([k,m])=>`<button type="button" id="train-menu-${k}" data-tr="${k}" class="${k==="rest"?"rest":""} ${rc&&rc.k===k?"recm":""}" ${(c.inj&&k!=="rest"&&k!=="nomi")||(k!=="rest"&&k!=="nomi"&&trLeft<=0)||D.money<m.cost?"disabled":""}>${m.n}<small>${desc[k]}${m.cost?`・${m.cost}万`:""}</small>${(()=>{const p=SF.injRate(c,k);return p>0?`<em class="inj ${p>=15?"hi":""}">ケガ率${p}%</em>`:"";})()}</button>`).join("")}</div>
+        ${trainingFocusHTML(c)}
+        <details class="training-fold training-rules" data-trainfold="rules"><summary><span>回数・休養・おまかせのルール</span></summary><div class="training-fold-body muted"><ul><li>トレーニング枠は最初${SF.TRMAX}回。決算ごとに+${SF.TR_YEAR}回、研修でも増やせます。休む・飲み会は回数に含みません。</li><li>休む操作は無料です。体調不良・ケガには表示された回数の休養が必要です。体調不良はほかの社員の対戦でも回復が進みます。</li><li>疲労だけなら出場できますが、疲れていると育成で伸びにくく、ケガをしやすくなります。</li><li>おまかせは予算内で育成し、必要に応じて休養します。確認のため2回押すと開始します。</li><li>決算（${PER_N}戦）ごとに1歳とり、${SF.RETIRE}歳で定年です。</li></ul></div></details>
+      </div>
+      <details class="training-fold" data-trainfold="workshop"><summary><span>研修で育成の枠を増やす<small>${kenCost(c)}万で+${SF.KENSHU}回・これまで${c.ken||0}回</small></span></summary><div class="training-fold-body"><p class="muted">外部研修でトレーニング枠を増やします。行くたびに費用が上がります。確認のため2回押すと実行します。</p><button class="btn blue" type="button" id="kenshu" ${D.money<kenCost(c)?"disabled":""}>研修に出す（${kenCost(c)}万・枠+${SF.KENSHU}）</button></div></details>
+    </section>
+    <section class="training-pane" role="tabpanel" id="trainingPane-items" aria-labelledby="trainingTab-items" ${ui.pane==="items"?"":"hidden"}>
+      <div class="panel"><div class="training-heading"><h2>持ち物</h2><button class="btn small" type="button" id="toShop">ショップへ</button></div><p class="muted" style="font-size:13px">${esc(c.name)}さんの装備を変更します。上の社員選択でほかの社員にも持たせられます。</p>
+        <div class="opp">${icoImg(it,"itemico")}<div><b>${esc(it.n)}</b><div class="muted">${itStats(it)}</div></div><span class="chip">装備中</span></div>
+        <h3>手持ちから持たせる</h3><div class="weps">${equipment.map(x=>`<button type="button" id="train-item-${x.id}" data-it="${x.id}" aria-pressed="${x.id===c.item}">${icoImg(x,"wi")}${esc(x.n)}<small>${x.id===c.item?"装備中":x.id==="fist"?"何も持たない":`在庫${D.items[x.id]||0}`}</small></button>`).join("")}</div>
+        ${owned.length?"":`<p class="muted" style="margin:10px 0 0;font-size:13px">空いている持ち物はありません。ショップで購入するか、ほかの社員の装備を外すと持たせられます。</p>`}</div>
+    </section>
+    <section class="training-pane" role="tabpanel" id="trainingPane-details" aria-labelledby="trainingTab-details" ${ui.pane==="details"?"":"hidden"}>
+      <div class="panel"><div class="training-heading"><h2>能力と社員情報</h2><span class="muted">｜＝限界値・S〜E＝限界の高さ</span></div><div class="stats" style="margin-top:10px">${statRows}</div>
+        <details class="training-fold training-rules" data-trainfold="stats"><summary><span>能力の意味</span></summary><div class="training-fold-body"><ul>${["pow","tec","sta","spd","ref","tgh"].map(k=>`<li><b>${STAT_HELP[k][0]}</b>：${esc(STAT_HELP[k][1])}</li>`).join("")}</ul></div></details>
+        <div class="training-personal"><p><b>${a}歳</b>・定年まであと${left}年（約${left*PER_N}戦）<br>通算 ${c.w}勝${c.l}敗・役職ボーナス 全能力+${SF.titleIdx(c)*3}</p><div class="chips"><span class="chip">${esc(SF.speciesOf(c).n)}</span><span class="chip">${esc(c.bg)}</span><span class="chip">${esc(c.body)}</span>${c.traits.map(t=>`<span class="chip t ${t===SF.speciesOf(c).tr?"sp":""}">${esc(t)}</span>`).join("")}</div>${c.traits.length?`<ul class="muted">${c.traits.map(t=>`<li><b>${esc(t)}</b>：${esc(SF.TRAITS[t])}</li>`).join("")}</ul>`:""}</div></div>
+      <details class="training-fold" data-trainfold="ojt"><summary><span>部下（OJT）<small>${c.sub&&byId(c.sub)?`現在の部下：${esc(byId(c.sub).name)}`:"部下を選ぶと、試合に出るたびに育ちます"}</small></span></summary><div class="training-fold-body"><p class="muted">${esc(c.name)}さんが試合に出るたび、部下の能力が少し伸びます（${esc(SF.STATS.find(x=>x[0]===SF.bestStat(c))[1])}がよく伸びる）。退職のときは部下が引き継ぎ候補の先頭に出ます。</p><label for="subSel" class="hhl">${esc(c.name)}さんの部下</label><select id="subSel" class="hhs"><option value="">部下なし</option>${D.roster.filter(x=>x.id!==c.id).sort((a,b)=>SF.age(a)-SF.age(b)).map(x=>`<option value="${esc(x.id)}" ${c.sub===x.id?"selected":""}>${esc(x.name)}（${SF.age(x)}歳・${x.rar}・${esc(x.dept)}）</option>`).join("")}</select></div></details>
+      <details class="training-fold" data-trainfold="department"><summary><span>部署異動<small>今：${esc(c.dept)}・1回${MOVE_TO}万</small></span></summary><div class="training-fold-body"><p class="muted">${esc(c.dept)}は${SF.BEATS[c.dept].map(esc).join("・")}に抜群、${weakTo(c.dept).map(esc).join("・")}にはいまいち。行き先を2回押すと異動します。</p><div class="weps">${SF.DEPT.filter(d=>d!==c.dept).map(d=>`<button type="button" id="train-dept-${SF.DEPT.indexOf(d)}" data-mv="${esc(d)}" ${D.money<MOVE_TO?"disabled":""}>${esc(d)}<small>${SF.BEATS[d].map(x=>esc(x.replace("部",""))).join("・")}に抜群</small></button>`).join("")}</div></div></details>
+      <details class="training-fold" data-trainfold="special"><summary><span>特別トレーニング<small>同じ部署の社員を吸収して、特性・上限を強化</small></span></summary><div class="training-fold-body"><p class="training-warning"><b>吸収した社員はいなくなります。</b>同じ部署（${esc(c.dept)}）の社員を1人選び、確認のため2回押すと実行します。</p><p class="muted">通常の特性は3つまで受け取れます。もらえる特性がない人からは、得意な能力の上限が最大4上がります（上限${SF.STAT_CAP}まで）。トレーニング回数は使いません。</p>
+    <div class="mates">${mates.length?mates.map(m=>{const tf=SF.transferable(m,c),full=SF.transferable(c,{traits:[]}).length>=3,stat=SF.bestStat(m),bs=SF.STATS.find(x=>x[0]===stat)[1],capGain=Math.max(0,Math.min(4,SF.STAT_CAP-c.cap[stat]));
       return `<div class="opp">${avatar(m,40)}<div><b>${esc(m.name)}</b> ${rarB(m.rar)}<div class="muted">${esc(SF.title(m))}・戦闘力${SF.power(m)}${D.team.includes(m.id)?"・チーム":""}</div>
-        <div class="row" style="gap:6px;margin-top:6px">${m.lock?`<span class="muted" style="font-weight:700">🔒 ロック中のため吸収できません</span>`:!full&&tf.length?tf.map(t=>`<button class="btn small blue" type="button" data-abs="${esc(m.id)}" data-trt="${esc(t)}" title="${esc(SF.TRAITS[t])}">「${esc(t)}」をもらう</button>`).join(""):`<button class="btn small blue" type="button" data-abs="${esc(m.id)}" ${capGain?"":"disabled"}>${capGain?`${esc(bs)}の上限+${capGain}`:`${esc(bs)}は上限到達`}</button>`}</div></div><span></span></div>`;}).join(""):`<p class="muted" style="margin:0">同じ部署の社員がいません。採用で同じ部署の人が来たら使えます。</p>`}</div></div>
-  <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">部下（OJT）</h2><span class="muted">試合に出るたびに部下が育つ</span></div>
-    <p class="muted" style="margin:6px 0 10px">${esc(c.name)}さんが試合に出るたび、部下の能力が少し伸びます（${esc(SF.STATS.find(x=>x[0]===SF.bestStat(c))[1])}がよく伸びる）。退職のときは部下が引き継ぎ候補の先頭に出ます。</p>
-    <select id="subSel" class="hhs"><option value="">部下なし</option>${D.roster.filter(x=>x.id!==c.id).sort((a,b)=>SF.age(a)-SF.age(b)).map(x=>`<option value="${esc(x.id)}" ${c.sub===x.id?"selected":""}>${esc(x.name)}（${SF.age(x)}歳・${x.rar}・${esc(x.dept)}）</option>`).join("")}</select></div>
-  <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">研修に出す</h2><span class="muted">これまで${c.ken||0}回</span></div>
-    <p class="muted" style="margin:6px 0 10px">外部研修でトレーニング枠を${SF.KENSHU}回増やします。行くたびに費用が上がります。</p>
-    <button class="btn blue" type="button" id="kenshu" ${D.money<kenCost(c)?"disabled":""}>研修に出す（${kenCost(c)}万・枠+${SF.KENSHU}）</button></div>
-  <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">部署異動</h2><span class="muted">今：${esc(c.dept)}・1回${MOVE_TO}万</span></div>
-    <p class="muted" style="margin:6px 0 10px">${esc(c.dept)}は${SF.BEATS[c.dept].map(esc).join("・")}に抜群、${weakTo(c.dept).map(esc).join("・")}にはいまいち。</p>
-    <div class="weps">${SF.DEPT.filter(d=>d!==c.dept).map(d=>`<button type="button" data-mv="${esc(d)}" ${D.money<MOVE_TO?"disabled":""}>${esc(d)}<small>${SF.BEATS[d].map(x=>esc(x.replace("部",""))).join("・")}に抜群</small></button>`).join("")}</div></div>
-  <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">持ち物</h2><button class="btn small" type="button" id="toShop">ショップへ</button></div>
-    <div class="opp" style="margin-top:10px">${icoImg(it,"itemico")}<div><b>${esc(it.n)}</b><div class="muted">${itStats(it)}</div></div><span></span></div>
-    <h3>手持ちから持たせる</h3><div class="weps">${[SF.ITEMS[0]].concat(owned).map(x=>`<button type="button" data-it="${x.id}" aria-pressed="${x.id===c.item}">${icoImg(x,"wi")}${x.n}<small>${x.id==="fist"?"何も持たない":`在庫${D.items[x.id]}`}</small></button>`).join("")}</div>
-    ${owned.length?"":`<p class="muted" style="margin:8px 0 0">持ち物はショップで買えます。</p>`}</div>
-  <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn small" type="button" id="lockBtn" aria-pressed="${!!c.lock}">${c.lock?"🔒 ロック中（タップで解除）":"🔓 ロックする"}</button><button class="btn small" type="button" id="fire" ${c.lock?"disabled title=\"ロック中は退職できません\"":""}>退職させる（退職金${SF.severance(c)}万）</button></div>`;
-  $("trainingEmployee").onchange=e=>{const next=byId(e.target.value);if(!next){e.target.value=c.id;return;}if(next.id===D.sel)return;D.sel=next.id;lastTrain=null;saveD();sfx("select");render();const picker=$("trainingEmployee");if(picker)picker.focus({preventScroll:true});};
-  const restNow=$("trainRestNow");if(restNow)restNow.onclick=()=>doTrain(c,"rest");
-  $("view").querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>doTrain(c,b.dataset.tr));
-  $("trainingFocus").onchange=e=>{if(!careerReady()){e.target.value=SF.focusOf(c).k;return;}if(!Object.prototype.hasOwnProperty.call(SF.FOCUS,e.target.value))return;c.focus=e.target.value;lastTrain=null;saveD();sfx("select");render();};
-  const ss=$("subSel");if(ss)ss.onchange=()=>{if(ss.value){c.sub=ss.value;misAdd("sub");}else delete c.sub;saveD();toast(ss.value?`${byId(ss.value).name}さんを部下にしました`:"部下を外しました");};
-  const kb=$("kenshu");if(kb){let armed=false;kb.onclick=()=>{const cost=kenCost(c);if(D.money<cost)return;if(!armed){armed=true;kb.textContent=`本当に？もう一度押すと${cost}万`;setTimeout(()=>{armed=false;if(kb.isConnected)render();},3000);return;}
+        <div class="row" style="gap:6px;margin-top:6px">${m.lock?`<span class="muted" style="font-weight:700">🔒 ロック中のため吸収できません</span>`:!full&&tf.length?tf.map((t,i)=>`<button class="btn small blue" type="button" id="train-special-${esc(m.id)}-${i}" data-abs="${esc(m.id)}" data-trt="${esc(t)}" title="${esc(SF.TRAITS[t])}">「${esc(t)}」をもらう</button>`).join(""):`<button class="btn small blue" type="button" id="train-special-${esc(m.id)}-cap" data-abs="${esc(m.id)}" ${capGain?"":"disabled"}>${capGain?`${esc(bs)}の上限+${capGain}`:`${esc(bs)}は上限到達`}</button>`}</div></div><span></span></div>`;}).join(""):`<p class="muted" style="margin:0">同じ部署の社員がいません。採用で同じ部署の人が来たら使えます。</p>`}</div></div></details>
+      <details class="training-fold" data-trainfold="retirement"><summary><span>社員の保護・退職<small>${c.lock?"ロック中：退職・吸収から保護されています":"大切な社員はロックして保護できます"}</small></span></summary><div class="training-fold-body"><p class="muted">退職は確認のため2回押すと実行します。退職した社員は元に戻せません。</p><div class="training-personnel-actions"><button class="btn small" type="button" id="lockBtn" aria-pressed="${!!c.lock}">${c.lock?"🔒 ロック中（タップで解除）":"🔓 ロックする"}</button><button class="btn small" type="button" id="fire" ${c.lock?"disabled title=\"ロック中は退職できません\"":""}>退職させる（退職金${SF.severance(c)}万）</button></div></div></details>
+    </section></div>`;
+  view.querySelectorAll("[data-trainfold]").forEach(d=>d.open=!!ui.open[d.dataset.trainfold]);
+  const showPane=key=>{if(!panes.some(([value])=>value===key))return;ui.pane=key;vTrain();const tab=$("trainingTab-"+key);if(tab)tab.focus({preventScroll:true});};
+  view.querySelectorAll("[data-trainpane]").forEach(b=>{b.onclick=()=>{if(live(b))showPane(b.dataset.trainpane);};b.onkeydown=e=>{if(!live(b))return;const i=panes.findIndex(([key])=>key===b.dataset.trainpane),next=e.key==="ArrowRight"?(i+1)%panes.length:e.key==="ArrowLeft"?(i+panes.length-1)%panes.length:e.key==="Home"?0:e.key==="End"?panes.length-1:-1;if(next<0)return;e.preventDefault();showPane(panes[next][0]);};});
+  $("trainingEmployee").onchange=e=>{if(!live(e.target))return;const next=byId(e.target.value);if(!next){e.target.value=c.id;return;}if(next.id===D.sel)return;D.sel=next.id;lastTrain=null;saveD();sfx("select");render();const picker=$("trainingEmployee");if(picker)picker.focus({preventScroll:true});};
+  const restNow=$("trainRestNow");if(restNow)restNow.onclick=()=>{if(live(restNow))doTrain(c,"rest");};
+  view.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{if(live(b)&&!b.disabled)doTrain(c,b.dataset.tr);});
+  $("trainingFocus").onchange=e=>{if(!live(e.target))return;if(!careerReady()){e.target.value=SF.focusOf(c).k;return;}if(!Object.prototype.hasOwnProperty.call(SF.FOCUS,e.target.value))return;c.focus=e.target.value;lastTrain=null;saveD();sfx("select");render();};
+  const ss=$("subSel");if(ss)ss.onchange=()=>{if(!ready(ss)){ss.value=c.sub||"";return;}const sub=ss.value?byId(ss.value):null;if(ss.value&&(!sub||sub.id===c.id)){ss.value=c.sub||"";return;}if(sub){c.sub=sub.id;misAdd("sub");}else delete c.sub;saveD();toast(sub?`${sub.name}さんを部下にしました`:"部下を外しました");vTrain();};
+  const kb=$("kenshu");if(kb){let armed=false;const label=kb.textContent;kb.onclick=()=>{if(!ready(kb))return;const cost=kenCost(c);if(D.money<cost)return;if(!armed){armed=true;kb.textContent=`本当に？もう一度押すと${cost}万`;setTimeout(()=>{armed=false;if(live(kb))kb.textContent=label;},3000);return;}
     spend(cost);c.trx=(c.trx||0)+SF.KENSHU;c.ken=(c.ken||0)+1;misAdd("kenshu");saveD();sfx("up");toast(`${c.name}さんが研修から戻りました。トレーニング枠+${SF.KENSHU}`);render();};}
-  $("view").querySelectorAll("[data-mv]").forEach(b=>{let armed=false;const lab=b.innerHTML;b.onclick=()=>{
-    if(D.money<MOVE_TO)return;if(!armed){armed=true;b.innerHTML=`${esc(b.dataset.mv)}へ異動<small>もう一度押すと${MOVE_TO}万</small>`;setTimeout(()=>{armed=false;if(b.isConnected)b.innerHTML=lab;},3000);return;}
+  view.querySelectorAll("[data-mv]").forEach(b=>{let armed=false;const lab=b.innerHTML;b.onclick=()=>{
+    if(!ready(b)||D.money<MOVE_TO)return;if(!armed){armed=true;b.innerHTML=`${esc(b.dataset.mv)}へ異動<small>もう一度押すと${MOVE_TO}万</small>`;setTimeout(()=>{armed=false;if(live(b))b.innerHTML=lab;},3000);return;}
     const from=c.dept;spend(MOVE_TO);misAdd("move");c.dept=b.dataset.mv;hist(`${c.name}が${from}から${c.dept}へ異動`);saveD();sfx("tap");toast(`${c.name}は${c.dept}へ異動しました`);render();};});
-  const r1=$("rec1");if(r1)r1.onclick=()=>{const r=SF.recommend(c);if(r)doTrain(c,r.k);};
-  const ra=$("recAll");if(ra){let armed=false;ra.onclick=()=>{if(!armed){armed=true;ra.textContent="本当におまかせする？";setTimeout(()=>{armed=false;if(ra.isConnected)ra.textContent=`残り${SF.trLimit(c)-(c.tr||0)}回をおまかせ`;},3000);return;}autoTrain(c);};}
-  $("view").querySelectorAll("[data-abs]").forEach(b=>{let armed=false;const lab=b.textContent;b.onclick=()=>{const m=byId(b.dataset.abs);if(!m||m.lock)return;
+  const r1=$("rec1");if(r1)r1.onclick=()=>{if(!live(r1)||r1.disabled)return;const r=SF.recommend(c);if(r)doTrain(c,r.k);};
+  const ra=$("recAll");if(ra){let armed=false;ra.onclick=()=>{if(!ready(ra))return;if(!armed){armed=true;ra.textContent="本当におまかせする？";setTimeout(()=>{armed=false;if(live(ra))ra.textContent=`残り${SF.trLimit(c)-(c.tr||0)}回をおまかせ`;},3000);return;}autoTrain(c);};}
+  view.querySelectorAll("[data-abs]").forEach(b=>{let armed=false;const lab=b.textContent;b.onclick=()=>{if(!ready(b))return;const m=byId(b.dataset.abs);if(!m||m.lock||m.id===c.id||m.dept!==c.dept)return;
     if(!b.dataset.trt&&c.cap[SF.bestStat(m)]>=SF.STAT_CAP){toast("この能力の上限はすでに最大です");vTrain();return;}
-    if(!armed){armed=true;b.textContent=`${m.name}さんを吸収する？`;setTimeout(()=>{armed=false;if(b.isConnected)b.textContent=lab;},3000);return;}
+    if(!armed){armed=true;b.textContent=`${m.name}さんを吸収する？`;setTimeout(()=>{armed=false;if(live(b))b.textContent=lab;},3000);return;}
     const out=SF.special(c,m,b.dataset.trt||null);if(out.err){toast(out.err);return;}
     D.roster=D.roster.filter(x=>x.id!==m.id);D.team=D.team.filter(id=>id!==m.id);if(m.item!=="fist")D.items[m.item]=(D.items[m.item]||0)+1;
     const ev=out.trait?`${m.name}さんを吸収して、特性「${out.trait}」を手に入れた！`:`${m.name}さんを吸収して、${SF.STATS.find(x=>x[0]===out.cap)[1]}の上限が${out.capGain}上がった！`;
     hist(`${c.name}さんが${ev.replace("さんを吸収して、","さんを吸収し、")}`);lastTrain={id:c.id,out:{gain:{},ev}};saveD();sfx("up");buzz(40);vTrain();};});
-  $("view").querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{sfx("tap");const before=c.item;equip(c,b.dataset.it);if(c.item!==before&&c.item!=="fist")misAdd("equip");saveD();vTrain();});
-  $("toShop").onclick=()=>go("shop");
-  $("lockBtn").onclick=()=>{c.lock=!c.lock;saveD();sfx("tap");toast(c.lock?`${c.name}さんをロックしました`:`${c.name}さんのロックを解除しました`);vTrain();};
-  let armed=false;$("fire").onclick=()=>{if(c.lock)return;if(!armed){armed=true;$("fire").textContent=`本当に${c.name}さんを退職させる？`;setTimeout(()=>{armed=false;const f=$("fire");if(f)f.textContent=`退職させる（退職金${SF.severance(c)}万）`;},3500);return;}
+  view.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{if(!ready(b))return;sfx("tap");const before=c.item;equip(c,b.dataset.it);if(c.item!==before&&c.item!=="fist")misAdd("equip");saveD();vTrain();});
+  const shop=$("toShop");shop.onclick=()=>{if(live(shop))go("shop");};
+  const lock=$("lockBtn");lock.onclick=()=>{if(!live(lock))return;c.lock=!c.lock;saveD();sfx("tap");toast(c.lock?`${c.name}さんをロックしました`:`${c.name}さんのロックを解除しました`);vTrain();};
+  let armed=false;const fire=$("fire");fire.onclick=()=>{if(!ready(fire)||c.lock)return;if(!armed){armed=true;fire.textContent=`本当に${c.name}さんを退職させる？`;setTimeout(()=>{armed=false;if(live(fire))fire.textContent=`退職させる（退職金${SF.severance(c)}万）`;},3500);return;}
     depart(c,"manual");go("roster");};
+  if(focusId){const next=$(focusId),target=next&&!next.disabled?next:$("trainingTab-"+ui.pane);if(target)target.focus({preventScroll:true});}
 }
 function equip(c,id){if(id===c.item)return;if(id!=="fist"&&!(D.items[id]>0))return;
   if(c.item!=="fist")D.items[c.item]=(D.items[c.item]||0)+1;if(id!=="fist")D.items[id]--;c.item=id;saveD();}
@@ -2171,7 +2303,7 @@ function renderHirePresentation(){const h=hireReveal;if(!h)return;const m=h.moda
   const one=m.querySelector("[data-hire-one]");if(one)one.onclick=()=>showHireOne(0);
   const next=m.querySelector("[data-hire-next]");if(next)next.onclick=()=>showHireOne(h.index+1);
   const done=m.querySelector("[data-hire-done]");if(done)done.onclick=closeHirePresentation;
-  const focus=m.querySelector(h.phase==="envelope"?"[data-hire-primary]":"#hireTitle");if(focus)focus.focus();
+  const focus=m.querySelector(h.phase==="envelope"?"[data-hire-primary]":"#hireTitle");if(focus)focus.focus({preventScroll:true});const shell=m.querySelector(".hire-shell");if(shell)shell.scrollTop=0;
 }
 function showHirePresentation(list,flags=newFlags){if(!list.length||hireReveal||document.querySelector(".modal"))return false;
   const m=document.createElement("dialog");if(typeof m.showModal!=="function"){focusHireResults();return false;}m.className="modal hire-modal";m.setAttribute("aria-modal","true");m.setAttribute("aria-labelledby","hireTitle");m.setAttribute("aria-label","採用通知");
@@ -2179,7 +2311,7 @@ function showHirePresentation(list,flags=newFlags){if(!list.length||hireReveal||
   hireReveal={modal:m,list:list.slice(),flags:copiedFlags,index:0,phase:"envelope",previous:document.activeElement,overflow:document.body.style.overflow};
   m.addEventListener("cancel",e=>{e.preventDefault();if(hireReveal&&hireReveal.phase!=="summary")showHireSummary();else closeHirePresentation();});
   m.addEventListener("close",()=>{if(hireReveal&&hireReveal.modal===m)closeHirePresentation();});
-  m.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const nodes=[...m.querySelectorAll('button:not([disabled]),[href],select,input,[tabindex="0"]')],first=nodes[0],last=nodes[nodes.length-1];if(!first){e.preventDefault();return;}
+  m.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const nodes=[...m.querySelectorAll('button:not([disabled]),[href],select,input,summary,[tabindex="0"]')],first=nodes[0],last=nodes[nodes.length-1];if(!first){e.preventDefault();return;}
     if(e.shiftKey&&(document.activeElement===first||!nodes.includes(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!nodes.includes(document.activeElement))){e.preventDefault();first.focus();}});
   try{document.body.appendChild(m);document.body.style.overflow="hidden";m.showModal();renderHirePresentation();return true;}catch(e){closeHirePresentation();return false;}}
 let hhDept="";
@@ -2263,42 +2395,69 @@ function rivalTeam(i){if(!Number.isInteger(i)||!CPU[i])return[];
   for(const c of team)if(c.culture!==culture){c.culture=culture;changed=true;}if(changed)saveD();
   return team;}
 function rivalHTML(i,tc){const rt=rivalTeam(i),pw=rt.reduce((s,c)=>s+SF.power(c),0),a=tc.length?SF.aff(tc[0].dept,rt[0].dept):1,culture=SF.cultureOf(rt[0].culture);
-  return `<p class="muted" style="margin:4px 0 8px;font-size:13px">${esc(CPU[i].hint)}</p><div class="rival-meta"><span>戦力目安 ${pw}</span><span>先鋒：${esc(rt[0].dept)}</span><span>社風：${esc(culture.n)}</span>${tc.length?`<span class="matchup ${a>1?"good":a<1?"bad":""}">先鋒の攻撃相性：${a>1?"抜群":a<1?"いまいち":"通常"}</span>`:""}</div><p class="muted" style="margin:6px 0;font-size:13px">${esc(culture.d)}。社風による能力補正はありません。</p><details class="rival-preview"><summary>相手の3人を見る</summary><ol>${rt.map(c=>`<li><b>${esc(c.name)}</b><span>${esc(c.dept)}・${itTxt(c.item)}・戦力${SF.power(c)}</span></li>`).join("")}</ol></details>`;}
+  return `<p class="muted" style="margin:4px 0 8px;font-size:13px">${esc(CPU[i].hint)}</p><div class="rival-meta"><span>戦力目安 ${pw}</span><span>先鋒：${esc(rt[0].dept)}</span><span>社風：${esc(culture.n)}</span>${tc.length?`<span class="matchup ${a>1?"good":a<1?"bad":""}">先鋒の攻撃相性：${a>1?"抜群":a<1?"いまいち":"通常"}</span>`:""}</div><details class="rival-preview"><summary>相手の3人・作戦を見る</summary><p class="muted">${esc(culture.d)}。社風による能力補正はありません。</p><ol>${rt.map(c=>`<li><b>${esc(c.name)}</b><span>${esc(c.dept)}・${itTxt(c.item)}・戦力${SF.power(c)}</span></li>`).join("")}</ol></details>`;}
 function teamBlockReason(tc,min=1){if(tc.length<min)return min===3?"案件を受けるには社員3人を編成してください。":"社員を1人以上編成してください。";
   const unavailable=tc.filter(c=>!c.ob&&(c.inj||c.sick));return unavailable.length?`ケガ・体調不良で出場できません：${unavailable.map(c=>c.name).join("、")}。回復するか、メンバーを入れ替えてください。`:"";}
 /* フレンド対戦用チーム（今の社員＋OB）。未設定ならCPU戦と同じチーム */
 const friendChars=()=>{D.fteam=(D.fteam||[]).filter(id=>byId(id)||obById(id));const t=D.fteam.map(id=>byId(id)||obById(id)).filter(Boolean);return t.length?t:teamChars();};
+/* 対戦ロビーだけの表示状態。モード切替では通信欄・入力・対戦相手を作り直さない。 */
+const BATTLE_HUB_MODES=[{k:"cpu",n:"CPU戦",d:"1試合ずつ"},{k:"tournament",n:"企業大会",d:"無料の3連戦"},{k:"practice",n:"練習",d:"基本・応用"},{k:"friend",n:"フレンド",d:"友だちと"}];
+const battleHubUI={mode:null,room:"",teamOpen:null,pickOpen:null,friendOpen:false};
+function battleHubRemember(){const hub=$("battleHub");if(!hub)return;const team=$("battleTeamEditor"),pick=hub.querySelector(".pick"),friend=hub.querySelector(".fpick");if(team)battleHubUI.teamOpen=team.open;if(pick)battleHubUI.pickOpen=pick.open;if(friend)battleHubUI.friendOpen=friend.open;}
+function battleHubMode(){const room=ON()?`${NET.role}:${NET.room||""}`:pendingCode?`invite:${pendingCode}`:"";
+  if(room&&room!==battleHubUI.room)battleHubUI.mode="friend";battleHubUI.room=room;
+  if(!BATTLE_HUB_MODES.some(m=>m.k===battleHubUI.mode))battleHubUI.mode=tournamentOngoing(tournamentState().run)?"tournament":"cpu";
+  return battleHubUI.mode;}
+function setBattleMode(mode,focus=false){const hub=$("battleHub");if(!hub||tab!=="battle"||activeBattle()||!BATTLE_HUB_MODES.some(m=>m.k===mode))return false;
+  battleHubUI.mode=mode;hub.querySelectorAll("[data-battle-mode]").forEach(b=>{const selected=b.dataset.battleMode===mode;b.setAttribute("aria-selected",String(selected));b.tabIndex=selected?0:-1;if(selected&&focus)b.focus({preventScroll:true});});
+  hub.querySelectorAll("[data-battle-pane]").forEach(p=>p.hidden=p.dataset.battlePane!==mode);const team=$("battleTeamEditor");if(team)team.hidden=mode!=="cpu"&&mode!=="tournament";return true;}
+function bindBattleHub(){const hub=$("battleHub");if(!hub)return;
+  hub.querySelectorAll("[data-battle-mode]").forEach(b=>{b.onclick=()=>{if(b.isConnected)setBattleMode(b.dataset.battleMode);};b.onkeydown=e=>{if(!b.isConnected)return;const i=BATTLE_HUB_MODES.findIndex(m=>m.k===b.dataset.battleMode),next=e.key==="ArrowRight"?(i+1)%4:e.key==="ArrowLeft"?(i+3)%4:e.key==="Home"?0:e.key==="End"?3:null;if(next==null)return;e.preventDefault();setBattleMode(BATTLE_HUB_MODES[next].k,true);};});
+  hub.querySelectorAll("[data-battle-mode-link]").forEach(b=>b.onclick=()=>{if(b.isConnected)setBattleMode(b.dataset.battleModeLink,true);});
+  for(const[selector,key]of [["#battleTeamEditor","teamOpen"],[".pick","pickOpen"],[".fpick","friendOpen"]]){const el=hub.querySelector(selector);if(el)el.ontoggle=()=>{if(el.isConnected)battleHubUI[key]=el.open;};}
+  const resume=$("battleTournamentResume");if(resume)resume.onclick=()=>{if(resume.isConnected)startTournamentRound();};setBattleMode(battleHubUI.mode);
+}
+function battleTeamSummaryHTML(tc){const unavailable=tc.filter(c=>c.inj||c.sick).length,power=tc.reduce((s,c)=>s+SF.power(c),0);
+  return `<span class="battle-team-heading"><b>出場チーム</b><small>${tc.length}/3人</small><span class="battle-team-status ${unavailable?"unavailable":""}">${unavailable?`出場不可 ${unavailable}人`:tc.length?`戦力目安 ${power}`:"社員を選んでください"}</span></span><span class="battle-team-toggle"><span class="battle-team-open">編成・作戦</span><span class="battle-team-close">閉じる</span></span><span class="battle-team-members"><span class="battle-team-avatars" aria-hidden="true">${tc.map(c=>avatar(c,30)).join("")}</span><span>${tc.length?tc.map((c,i)=>`${i+1}. ${esc(c.name)}${c.inj||c.sick?"（出場不可）":""}`).join(" / "):"元気な社員でおまかせ編成もできます"}</span></span>`;}
+function battleTournamentResumeHTML(tc){const r=tournamentState().run;if(!tournamentOngoing(r))return"";const pending=pendingBusiness(),blocked=teamBlockReason(tc);
+  return `<section class="battle-resume-card" aria-label="進行中の大会"><span class="chip">大会の続きがあります</span><h3>${esc(TOURNAMENTS[r.kind].n)} · ${Math.min(3,r.round+1)}回戦へ</h3><p>${r.results.length}試合を終了・売上${r.results.reduce((sum,x)=>sum+x.reward,0)}万は精算済み。編成や休養を済ませてから続けられます。</p>${blocked?`<p class="battle-team-status unavailable" id="battleTournamentBlock">${esc(blocked)}</p>`:""}<div class="row"><button class="btn blue" type="button" id="battleTournamentResume" ${blocked&&!pending?'disabled aria-describedby="battleTournamentBlock"':""}>${r.status==="fighting"?"保存した試合を再開":pending?"手続きを終えて続ける":`${r.round+1}回戦を始める`}</button><button class="btn" type="button" data-battle-mode-link="tournament">大会の相手・詳細</button></div></section>`;}
 function vBattle(){
   if(!B)restoreTournamentBattle();
   if(B||(ON()&&S)){vFight();return;}
+  battleHubRemember();const previousNet=$("battleHub")?$("netPanel"):null;
   D.team=D.team.filter(id=>byId(id));
   if(typeof collectionScan==="function"&&collectionScan())saveD();
-  if(!D.roster.length){$("view").innerHTML=`<div class="panel empty">${artImg("scene_empty.jpg","emptyimg")}<h2>戦う社員がいません</h2><button class="btn blue" type="button" id="toG">採用へ</button></div>`+eventCardsHTML([]);$("toG").onclick=()=>go("gacha");bindEventCards();return;}
-  const tc=teamChars(),blocked=teamBlockReason(tc),pending=pendingBusiness();
-  $("view").innerHTML=(pending?`<div class="pending-banner" role="status"><b>決算・人事の手続きが残っています。</b><p>手続きを終えると、次の対戦を始められます。</p><button class="btn blue" id="battleResume" type="button">続きを確認する</button></div>`:"")+(D.tutDone?"":`<div class="panel tutp"><h2 style="margin:0 0 6px">まずは4手でバトルを練習</h2><p class="muted" style="margin:0 0 10px">ためる・こうげき・ぼうぎょの使い分けを1対1で体験。記録や決算には影響しません。</p><button class="btn blue" type="button" id="tutGo">練習試合をする</button></div>`)+`<div class="panel"><div class="section-head"><h2>チームと作戦</h2><span class="chip">戦力目安 ${tc.reduce((s,c)=>s+SF.power(c),0)}</span></div><p class="muted" style="margin:6px 0 12px">番号の順に出場します。部署の相性と社員ごとの作戦を組み合わせましょう。</p>
+  const tc=teamChars(),blocked=teamBlockReason(tc),pending=pendingBusiness(),mode=battleHubMode(),ongoing=tournamentOngoing(tournamentState().run),lessons=Object.keys(PRACTICE).filter(k=>D.practice&&D.practice.cleared&&D.practice.cleared[k]===true).length;
+  const teamOpen=battleHubUI.teamOpen===null?!tc.length:battleHubUI.teamOpen,pickOpen=battleHubUI.pickOpen===null?tc.length<3:battleHubUI.pickOpen;
+  $("view").innerHTML=`<div class="battle-hub" id="battleHub"><div class="battle-hub-heading"><h2>対戦モードを選ぶ</h2><p>編成を整えて、次の1戦へ。</p></div><div class="battle-mode-nav" role="tablist" aria-label="対戦モード">${BATTLE_HUB_MODES.map(m=>`<button type="button" role="tab" id="battleMode-${m.k}" data-battle-mode="${m.k}" aria-controls="battlePane-${m.k}" aria-selected="${mode===m.k}" tabindex="${mode===m.k?0:-1}"><b>${m.n}</b><small>${m.k==="tournament"&&ongoing?"続きあり":m.k==="practice"?`応用 ${lessons}/3 修了`:m.k==="friend"&&ON()?"入室中":m.d}</small></button>`).join("")}</div>`+
+    (pending?`<div class="pending-banner" role="status"><b>決算・人事の手続きが残っています。</b><p>手続きを終えると、次の対戦を始められます。</p><button class="btn blue" id="battleResume" type="button">続きを確認する</button></div>`:"")+battleTournamentResumeHTML(tc)+
+    (D.roster.length?`<details class="panel battle-team-editor" id="battleTeamEditor" ${teamOpen?"open":""}${mode==="practice"||mode==="friend"?" hidden":""}><summary>${battleTeamSummaryHTML(tc)}</summary><div class="battle-team-body"><p class="muted">番号の順に出場します。CPU戦と企業大会で共通のチームです。</p>
       <div class="team-tools"><button class="btn small" id="battleAutoTeam" type="button">元気な社員でおまかせ編成</button><button class="btn small" id="battleRestAll" type="button">全員休養（無料）</button><span class="muted">${healthyEmployees().length}人が出場できます</span></div>
       <div class="slots">${[0,1,2].map(i=>tc[i]?`<div class="slot team-slot"><div class="row">${avatar(tc[i],44)}<div><b>${i+1}. ${esc(tc[i].name)}</b><div class="muted">${esc(tc[i].dept)}・戦力${SF.power(tc[i])}</div><div class="muted">${itTxt(tc[i].item)}</div>${conditionHTML(tc[i])}</div></div><label class="team-select">作戦<select data-tactic="${esc(tc[i].id)}" aria-label="${esc(tc[i].name)}の作戦">${Object.values(SF.TACTICS).map(t=>`<option value="${t.k}" ${SF.tacticOf(tc[i]).k===t.k?"selected":""}>${esc(t.n)}</option>`).join("")}</select></label><p class="tactic-desc">${esc(SF.tacticOf(tc[i]).d)}</p><div class="row"><button class="btn small" type="button" data-team-up="${i}" ${i===0?"disabled":""} aria-label="${esc(tc[i].name)}を1つ前へ">前へ</button><button class="btn small" type="button" data-team-train="${esc(tc[i].id)}">育成・装備</button></div></div>`:`<div class="slot empty"><b>${i+1}. 空き</b></div>`).join("")}</div>
       ${synHTML(tc)}
-      <details class="pick"${tc.length<3?" open":""}><summary>メンバーを選ぶ</summary><div class="grid" style="margin-top:10px">${D.roster.slice().sort((a,b)=>SF.power(b)-SF.power(a)).map((c,i)=>{const k=D.team.indexOf(c.id);return cardHTML(c,i,false,{on:k>=0,slot:k>=0?String(k+1):""});}).join("")}</div></details></div>
-    <div class="panel"><div class="section-head"><h2>ライバル企業に挑戦</h2><span class="chip">${esc(POLICIES[policyNow()].n)}</span></div><p class="muted" style="margin:6px 0 12px">顔ぶれは今期中固定。戦力は能力の目安です。作戦や相性、読み合いでも勝負は変わります。</p>${era()?`<p class="muted" style="font-size:13px">ライバルも成長中：基礎能力+${Math.round(era()*1.2)}（期の進行に応じて成長）</p>`:""}${blocked?`<p class="battle-note" id="cpuBlock" role="status">${esc(blocked)}</p>`:""}<div class="opps">${CPU.map((o,i)=>`<div class="opp rival"><span class="cpuav">${artImg(`cpu_${i+1}.jpg`,"")}<span class="rar ${["N","R","SR","SSR","UR"][i]}">Lv${i+1}</span></span><div class="rival-main"><b>${esc(o.n)}</b>${D.cleared[i]?' <span class="chip" style="font-size:11px">勝利済み</span>':""}<div class="reward-label">勝つと売上+${cpuReward(i)}万</div>${rivalHTML(i,tc)}</div><button class="btn small blue" type="button" data-cpu="${i}" ${blocked?'disabled aria-describedby="cpuBlock"':pending?"disabled":""}>挑む</button></div>`).join("")}</div></div>
-    ${eventCardsHTML(tc)}${casesHTML(tc)}<details class="fold-panel"><summary>今期の目標とミッション</summary>${misHTML()}</details>
-    <details class="fold-panel" ${ON()||pendingCode?"open":""}><summary>友だちとオンライン対戦</summary>${ftHTML()}<div class="panel" id="netPanel"></div><div id="lobby"></div></details>`;
-  $("view").querySelectorAll(".pick .card").forEach(b=>b.onclick=()=>{sfx("tap");const id=b.dataset.id,k=D.team.indexOf(id);if(k>=0)D.team.splice(k,1);else if(D.team.length<3)D.team.push(id);else{toast("3人までです。先に誰かを外してください");return;}saveD();vBattle();const d=document.querySelector(".pick");if(d)d.open=true;});
+      <details class="pick"${pickOpen?" open":""}><summary>メンバーを選ぶ・入れ替える</summary><div class="grid" style="margin-top:10px">${D.roster.slice().sort((a,b)=>SF.power(b)-SF.power(a)).map((c,i)=>{const k=D.team.indexOf(c.id);return cardHTML(c,i,false,{on:k>=0,slot:k>=0?String(k+1):""});}).join("")}</div></details></div></details>`:"")+
+    `<section class="battle-pane" id="battlePane-cpu" data-battle-pane="cpu" role="tabpanel" aria-labelledby="battleMode-cpu" ${mode!=="cpu"?"hidden":""}>`+
+    (D.roster.length?`${D.tutDone?"":`<div class="panel tutp"><b>初めての対戦ですか？</b><p class="muted">「練習」で、ためる・こうげき・ぼうぎょを試せます。</p><button class="btn" type="button" data-battle-mode-link="practice">練習から始める</button></div>`}<div class="panel"><div class="section-head"><h2>ライバル企業に挑戦</h2><span class="chip">${esc(POLICIES[policyNow()].n)}</span></div><p class="muted battle-mode-intro">1試合ごとに売上・戦績・疲れ・年齢が進みます。相手は今期中固定。戦力だけでなく作戦や部署相性も勝負を左右します。</p>${era()?`<p class="muted" style="font-size:13px">ライバルも成長中：基礎能力+${Math.round(era()*1.2)}（期の進行に応じて成長）</p>`:""}${blocked?`<p class="battle-note" id="cpuBlock" role="status">${esc(blocked)}</p>`:""}<div class="opps">${CPU.map((o,i)=>`<div class="opp rival"><span class="cpuav">${artImg(`cpu_${i+1}.jpg`,"")}<span class="rar ${["N","R","SR","SSR","UR"][i]}">Lv${i+1}</span></span><div class="rival-main"><b>${esc(o.n)}</b>${D.cleared[i]?' <span class="chip" style="font-size:11px">勝利済み</span>':""}<div class="reward-label">勝つと売上+${cpuReward(i)}万</div>${rivalHTML(i,tc)}</div><button class="btn small blue" type="button" data-cpu="${i}" ${blocked?'disabled aria-describedby="cpuBlock"':pending?"disabled":""}>Lv${i+1}に挑む</button></div>`).join("")}</div></div>${casesHTML(tc)}<details class="fold-panel"><summary>今期の目標とミッション</summary>${misHTML()}</details>`:`<div class="panel empty">${artImg("scene_empty.jpg","emptyimg")}<h2>戦う社員がいません</h2><p class="muted">社員を採用して編成しましょう。応用練習は貸出社員で体験できます。</p><div class="row"><button class="btn blue" type="button" id="toG">採用へ</button><button class="btn" type="button" data-battle-mode-link="practice">貸出社員で練習</button></div></div>`)+
+    `</section><section class="battle-pane" id="battlePane-tournament" data-battle-pane="tournament" role="tabpanel" aria-labelledby="battleMode-tournament" ${mode!=="tournament"?"hidden":""}>${eventCardsHTML(tc,"tournament")}</section>
+    <section class="battle-pane" id="battlePane-practice" data-battle-pane="practice" role="tabpanel" aria-labelledby="battleMode-practice" ${mode!=="practice"?"hidden":""}><div class="panel battle-practice-intro"><span class="chip">基本の操作</span><h2>4手でバトルを練習</h2><p class="muted">ためる・こうげき・ぼうぎょを1対1で体験。予算・戦績・疲れ・年齢は変わりません。自社の社員1人を使います。</p><button class="btn blue" type="button" id="tutGo" ${pending||!D.roster.length?"disabled":""}>${D.tutDone?"基本をもう一度練習":"基本の練習をする"}</button>${!D.roster.length?'<p class="muted">基本の練習には社員1人が必要です。下の応用練習はすぐに体験できます。</p>':""}</div>${eventCardsHTML(tc,"practice")}</section>
+    <section class="battle-pane" id="battlePane-friend" data-battle-pane="friend" role="tabpanel" aria-labelledby="battleMode-friend" ${mode!=="friend"?"hidden":""}><div class="panel" id="netPanel"></div><div id="lobby"></div>${ftHTML()}</section></div>`;
+  if(previousNet)$("netPanel").replaceWith(previousNet);else netUI.reset();
+  $("view").querySelectorAll(".pick .card").forEach(b=>b.onclick=()=>{if(!b.isConnected||activeBattle())return;sfx("tap");const id=b.dataset.id,k=D.team.indexOf(id);if(k>=0)D.team.splice(k,1);else if(D.team.length<3)D.team.push(id);else{toast("3人までです。先に誰かを外してください");return;}saveD();vBattle();});
   $("view").querySelectorAll("[data-cpu]").forEach(b=>b.onclick=()=>startCPU(+b.dataset.cpu));
   $("view").querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>{const x=D.cases[+b.dataset.case];if(!x||x.done)return;startCPU(x.lv,+b.dataset.case);});
-  $("battleAutoTeam").onclick=autoTeam;$("battleRestAll").onclick=restAll;const br=$("battleResume");if(br)br.onclick=resumeBusiness;
-  $("view").querySelectorAll("[data-tactic]").forEach(e=>e.onchange=()=>{const c=byId(e.dataset.tactic);if(!c)return;c.tactic=SF.tacticOf(e.value).k;saveD();sfx("select");vBattle();});
-  $("view").querySelectorAll("[data-team-up]").forEach(e=>e.onclick=()=>{const i=+e.dataset.teamUp;if(i<1||i>=D.team.length)return;[D.team[i-1],D.team[i]]=[D.team[i],D.team[i-1]];saveD();sfx("select");vBattle();});
-  $("view").querySelectorAll("[data-team-train]").forEach(e=>e.onclick=()=>{D.sel=e.dataset.teamTrain;go("train");});
-  const tg=$("tutGo");if(tg)tg.onclick=startTutorial;
-  bindEventCards();
-  $("view").querySelectorAll(".fpick .card").forEach(b=>b.onclick=()=>{sfx("tap");const id=b.dataset.id;D.fteam=D.fteam||[];const k=D.fteam.indexOf(id);if(k>=0)D.fteam.splice(k,1);else if(D.fteam.length<3)D.fteam.push(id);else{toast("3人までです。先に誰かを外してください");return;}saveD();vBattle();const d=document.querySelector(".fpick");if(d)d.open=true;});
-  const fc=$("fclear");if(fc)fc.onclick=()=>{D.fteam=[];saveD();vBattle();};
-  netUI.reset();netUI.render();renderLobby();
+  const auto=$("battleAutoTeam"),rest=$("battleRestAll"),br=$("battleResume"),toG=$("toG");if(auto)auto.onclick=autoTeam;if(rest)rest.onclick=restAll;if(br)br.onclick=resumeBusiness;if(toG)toG.onclick=()=>go("gacha");
+  $("view").querySelectorAll("[data-tactic]").forEach(e=>e.onchange=()=>{if(!e.isConnected||activeBattle())return;const c=byId(e.dataset.tactic);if(!c)return;c.tactic=SF.tacticOf(e.value).k;saveD();sfx("select");vBattle();const next=Array.from($("view").querySelectorAll("[data-tactic]")).find(n=>n.dataset.tactic===c.id);if(next)next.focus({preventScroll:true});});
+  $("view").querySelectorAll("[data-team-up]").forEach(e=>e.onclick=()=>{if(!e.isConnected||activeBattle())return;const i=+e.dataset.teamUp;if(i<1||i>=D.team.length)return;[D.team[i-1],D.team[i]]=[D.team[i],D.team[i-1]];saveD();sfx("select");vBattle();});
+  $("view").querySelectorAll("[data-team-train]").forEach(e=>e.onclick=()=>{if(!e.isConnected||activeBattle())return;D.sel=e.dataset.teamTrain;go("train");});
+  const tg=$("tutGo");if(tg)tg.onclick=startTutorial;bindEventCards();
+  $("view").querySelectorAll(".fpick .card").forEach(b=>b.onclick=()=>{if(!b.isConnected||activeBattle())return;sfx("tap");const id=b.dataset.id;D.fteam=D.fteam||[];const k=D.fteam.indexOf(id);if(k>=0)D.fteam.splice(k,1);else if(D.fteam.length<3)D.fteam.push(id);else{toast("3人までです。先に誰かを外してください");return;}saveD();vBattle();});
+  const fc=$("fclear");if(fc)fc.onclick=()=>{if(!fc.isConnected||activeBattle())return;D.fteam=[];saveD();vBattle();};
+  const friendPick=$("view").querySelector(".fpick");if(friendPick)friendPick.open=battleHubUI.friendOpen;
+  bindBattleHub();netUI.render();renderLobby();
 }
 function ftHTML(){const ft=(D.fteam||[]).map(id=>byId(id)||obById(id)).filter(Boolean),set=ft.length>0,shown=friendChars(),ob=D.ob||[];
   return `<div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">フレンド対戦のチーム</h2><span class="muted">OB（退職した社員）も出せる</span></div>
-    <p class="muted" style="margin:6px 0 10px">${set?"フレンド対戦ではこの3人が出ます。":"まだ選んでいないので、上のCPU戦のチームで出ます。"}OBは退職したときの強さのままで、フレンド対戦にだけ出られます。</p>
+    <p class="muted" style="margin:6px 0 10px">${set?"フレンド対戦ではこの3人が出ます。":"まだ選んでいないので、CPU戦と同じチームで出ます。"}OBは退職したときの強さのままで、フレンド対戦にだけ出られます。</p>
     <div class="slots">${[0,1,2].map(i=>shown[i]?`<div class="slot">${avatar(shown[i],44)}<div><b>${i+1}. ${esc(shown[i].name)}${shown[i].ob?' <span class="obtag">OB</span>':""}</b><div class="muted">${esc(SF.title(shown[i]))}・${SF.power(shown[i])}</div>${conditionHTML(shown[i])}</div></div>`:`<div class="slot empty"><b>${i+1}. 空き</b></div>`).join("")}</div>
     <details class="fpick"><summary>メンバーを選ぶ</summary>
       ${ob.length?`<h3 style="margin:12px 0 6px">OB（${ob.length}人）</h3><div class="grid">${ob.map((c,i)=>{const k=(D.fteam||[]).indexOf(c.id);return cardHTML(c,i,false,{on:k>=0,slot:k>=0?String(k+1):"",ob:1});}).join("")}</div>`:`<p class="muted" style="margin:10px 0 0">まだOBはいません。定年や退職をした社員がここに入ります（強い順に${OB_MAX}人まで）。</p>`}
@@ -2388,10 +2547,10 @@ function finishTournamentBattle(){const r=tournamentState().run;if(!B||!B.bt.end
     else B.promo.push(win?"このラウンドの売上は確定しました。次のラウンド前に育成・休養・編成ができます。":"大会はここで終了です。これまでの売上はそのまま残ります。");
     r.results[r.results.length-1].promo=B.promo.slice();r.battle=eventCopy(B);saveD();});}
 function tournamentOpponentsHTML(opponents){return `<ol class="event-rounds">${opponents.map((o,i)=>{const culture=typeof SF.cultureOf==="function"?SF.cultureOf(o.culture).n:({balanced:"標準",bureaucracy:"書類主義",deadline:"短納期",research:"研究開発"}[o.culture]||"標準");return `<li><b>${i+1}回戦 · Lv${o.cpu+1}</b><span class="muted"> ${esc(culture)} / 勝利売上 ${cpuReward(o.cpu)}万</span><details><summary>相手の3人と装備を見る</summary><ul>${o.team.map(c=>`<li>${esc(c.name)} · ${esc(c.dept)} · ${itTxt(c.item)} · 戦力${SF.power(c)}</li>`).join("")}</ul></details></li>`;}).join("")}</ol>`;}
-function eventCardsHTML(tc){const p=D.practice||{},cleared=p.cleared||{},t=tournamentState(),r=t.run,ongoing=tournamentOngoing(r),pending=pendingBusiness(),blocked=teamBlockReason(tc);
+function eventCardsHTML(tc,mode="all"){const p=D.practice||{},cleared=p.cleared||{},t=tournamentState(),r=t.run,ongoing=tournamentOngoing(r),pending=pendingBusiness(),blocked=teamBlockReason(tc);
   const recap=r?`<div class="event-run"><h3>${esc(TOURNAMENTS[r.kind].n)}：${r.status==="won"?"優勝！":r.status==="lost"?"大会終了":r.status==="withdrawn"?"終了":`${Math.min(3,r.round+1)}回戦へ`}</h3>${r.notice?`<p>${esc(r.notice)}</p>`:""}<p>${r.results.length}試合の売上 <b>${r.results.reduce((s,x)=>s+x.reward,0)}万</b> は精算済み。${ongoing?"相手の顔ぶれは参加時のままです。":"確定した売上は戻りません。"}</p>${r.results.length?`<ol>${r.results.map(x=>`<li>${x.round+1}回戦 ${x.result===0?"勝ち":x.result===-1?"引き分け":"負け"} / 売上+${x.reward}万</li>`).join("")}</ol>`:""}${ongoing?`${tournamentOpponentsHTML(r.opponents)}<div class="row"><button class="btn blue" type="button" id="tourContinue">${r.status==="fighting"?"保存した試合を再開":pending?"手続きを終えて続ける":`${r.round+1}回戦を始める`}</button>${r.status==="ready"?'<button class="btn" type="button" id="tourWithdraw">ここで大会を終了</button>':""}</div><p class="muted">ラウンド間は育成・休養・編成を変更できます。決算・人事の手続きがあれば、先に完了してください。</p>`:""}</div>`:"";
-  return `<details class="fold-panel event-practice"><summary>応用練習 · ${Object.keys(PRACTICE).filter(k=>cleared[k]===true).length}/3 修了</summary><div class="panel"><h2>1手で学ぶ応用練習</h2><p class="muted">固定の貸出社員で挑戦。予算・戦績・年齢・体調・育成は変わりません。3問修了で記念章を獲得します。</p><div class="event-options">${Object.entries(PRACTICE).map(([k,v],i)=>`<div><b>${i+1}. ${v.n}${cleared[k]===true?" ✓":""}</b><p>${esc(v.hint)}</p><button class="btn small blue" type="button" data-practice="${k}" ${pending?"disabled":""}>${cleared[k]===true?"もう一度練習":"やってみる"}</button></div>`).join("")}</div></div></details>
-    <details class="fold-panel event-tournaments" ${ongoing||t.notice?"open":""}><summary>企業大会 · 参加無料の3連戦${ongoing?"（続きあり）":""}</summary><div class="panel"><h2>3つの企業大会</h2><p class="muted">1ラウンドを通常のCPU戦1試合として精算します。売上・戦績・疲れ・年齢・決算も進みます。途中敗退でも獲得した売上は残り、優勝すると記念章が増えます。優勝の追加通貨はありません。</p>${t.notice?`<p class="battle-note" role="status">${esc(t.notice)}</p>`:""}${recap}${blocked?`<p class="battle-note">${esc(blocked)}</p>`:""}<div class="event-options">${Object.entries(TOURNAMENTS).map(([k,v])=>{const opponents=ongoing&&r.kind===k?r.opponents:tournamentPreview(k).opponents;return `<details><summary>${v.n}${t.champions[k]?" · 優勝済み":""}</summary><p>${v.d}</p>${tournamentOpponentsHTML(opponents)}<p class="muted">3戦の顔ぶれを固定して参加します。表示売上は現在の相場・経営方針です。</p><button class="btn blue" type="button" data-tournament="${k}" ${ongoing||pending||blocked?"disabled":""}>この大会に参加する（無料）</button></details>`;}).join("")}</div></div></details>`;}
+  const practice=mode==="tournament"?"":`<${mode==="practice"?"section":"details"} class="fold-panel event-practice">${mode==="practice"?"":`<summary>応用練習 · ${Object.keys(PRACTICE).filter(k=>cleared[k]===true).length}/3 修了</summary>`}<div class="panel"><h2>1手で学ぶ応用練習</h2><p class="muted">固定の貸出社員で挑戦。予算・戦績・年齢・体調・育成は変わりません。3問修了で記念章を獲得します。</p><div class="event-options">${Object.entries(PRACTICE).map(([k,v],i)=>`<div><b>${i+1}. ${v.n}${cleared[k]===true?" ✓":""}</b><p>${esc(v.hint)}</p><button class="btn small blue" type="button" data-practice="${k}" ${pending?"disabled":""}>${cleared[k]===true?"もう一度練習":"やってみる"}</button></div>`).join("")}</div></div></${mode==="practice"?"section":"details"}>`;if(mode==="practice")return practice;
+  return practice+`<${mode==="tournament"?"section":"details"} class="fold-panel event-tournaments" ${mode!=="tournament"&&(ongoing||t.notice)?"open":""}>${mode==="tournament"?"":`<summary>企業大会 · 参加無料の3連戦${ongoing?"（続きあり）":""}</summary>`}<div class="panel"><h2>3つの企業大会</h2><p class="muted">1ラウンドを通常のCPU戦1試合として精算します。売上・戦績・疲れ・年齢・決算も進みます。途中敗退でも獲得した売上は残り、優勝すると記念章が増えます。優勝の追加通貨はありません。</p>${t.notice?`<p class="battle-note" role="status">${esc(t.notice)}</p>`:""}${recap}${blocked?`<p class="battle-note">${esc(blocked)}</p>`:""}<div class="event-options">${Object.entries(TOURNAMENTS).map(([k,v])=>{const opponents=ongoing&&r.kind===k?r.opponents:tournamentPreview(k).opponents;return `<details><summary>${v.n}${t.champions[k]?" · 優勝済み":""}</summary><p>${v.d}</p>${tournamentOpponentsHTML(opponents)}<p class="muted">3戦の顔ぶれを固定して参加します。表示売上は現在の相場・経営方針です。</p><button class="btn blue" type="button" data-tournament="${k}" ${ongoing||pending||blocked?"disabled":""}>この大会に参加する（無料）</button></details>`;}).join("")}</div></div></${mode==="tournament"?"section":"details"}>`;}
 function bindEventCards(){$("view").querySelectorAll("[data-practice]").forEach(b=>b.onclick=()=>startPractice(b.dataset.practice));$("view").querySelectorAll("[data-tournament]").forEach(b=>b.onclick=()=>startTournament(b.dataset.tournament));
   const next=$("tourContinue");if(next)next.onclick=()=>startTournamentRound();const stop=$("tourWithdraw");if(stop){let armed=false;stop.onclick=()=>{if(!armed){armed=true;stop.textContent="売上を残して大会を終了する";return;}withdrawTournament();};}}
 function startTutorial(){if(pendingBusiness()){resumeBusiness();return;}if(activeBattle())return;const tc=teamChars().length?teamChars():D.roster.slice(0,1);if(!tc.length)return;sfx("tap");
@@ -2444,6 +2603,7 @@ function battleReviewHTML(bt,me){
 function syncBattleControls(st){
   const active=!!(st&&!st.online&&B&&!B.bt.end&&!B.practice&&!B.paused),allowAuto=active&&(B.tut==null||B.tut>=4);let bar=$("battleControls");
   document.body.classList.toggle("has-battle-controls",active);
+  document.body.classList.toggle("has-live-battle",!!(st&&((B&&!B.bt.end)||(typeof S!=="undefined"&&S&&!S.bt.end))));if(typeof syncNavKeyboard==="function")syncNavKeyboard();
   if(!active){if(bar){bar.hidden=true;bar._battle=null;if(bar._resetSurrender)bar._resetSurrender();}clearTimeout(window.__autoT);return;}
   if(!bar){bar=document.createElement("div");bar.id="battleControls";bar.className="battle-controls";bar.setAttribute("role","group");bar.setAttribute("aria-label","試合の進行操作");
     bar.innerHTML='<button class="btn" type="button" id="autoB"></button><button class="btn" type="button" id="skipB">結果までスキップ</button><button class="btn" type="button" id="giveup">降参する</button>';document.body.appendChild(bar);

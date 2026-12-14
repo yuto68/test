@@ -47,7 +47,7 @@ function game(cap, traits = []) {
   };
   const context = vm.createContext({
     D: { money: 100, roster: [target, partner], sel: 'target', team: ['target', 'partner'], items: {} },
-    lastTrain: null,
+    lastTrain: null, document: { activeElement: null },
     selC: () => target,
     byId: id => context.D.roster.find(c => c.id === id),
     $: node, PER_N: 10, MOVE_TO: 10,
@@ -117,4 +117,21 @@ test('a useful trait can still be inherited when the corresponding stat cap is f
   assert.ok(g.target.traits.includes('怪力'));
   assert.equal(g.target.cap.pow, 130);
   assert.equal(g.context.D.roster.length, 1);
+});
+
+test('new species traits do not hide an available third normal trait in special training', () => {
+  for (const [sp, trait] of [['robot', '予備電源'], ['tsukumogami', '備品の恩返し']]) {
+    const g = game(130, ['怪力']);
+    g.target.sp = sp;
+    g.target.traits = [trait, '動体視力', '根性'];
+    g.context.vTrain();
+    const button = g.button();
+    assert.equal(button.disabled, false);
+    assert.equal(button.dataset.trt, '怪力');
+    button.onclick(); button.onclick();
+    assert.ok(g.target.traits.includes('怪力'));
+    assert.ok(g.target.traits.includes(trait));
+    assert.equal(g.target.traits.length, 4);
+    assert.equal(g.context.D.roster.length, 1);
+  }
 });
