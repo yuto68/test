@@ -133,7 +133,8 @@ function client(id, network, timer, { saved = {}, hash = '' } = {}) {
     toast: text => calls.toasts.push(text), sfx() {}, coName: () => id,
     rankOf: () => '会社', RANKS: [[0, '会社']],
     go: tab => { ctx.tab = tab; }, onlineEnd: () => calls.endings++ });
-  run(section('let NET=null,S=null', 'function act2(') +
+  run(section('function employeeName(', 'function renameEmployee(') +
+      section('let NET=null,S=null', 'function act2(') +
       section('function hostAct(', 'function netLine(') +
       section('function receiveOnline(m)', 'NET=createNet(') +
       section('NET=createNet({', 'const netUI=') +
@@ -330,7 +331,7 @@ test('connection reports show transport progress without identities, room codes 
   pc.emit('icecandidate', { candidate: { type: 'host', address: '203.0.113.15' } });
   pc.iceConnectionState = 'connected'; pc.iceGatheringState = 'complete'; pc.connectionState = 'connected';
   pc.emit('iceconnectionstatechange'); const report = guest.net.connectionReport();
-  assert.equal(report.version, 3); assert.equal(report.channelOpen, true); assert.equal(report.candidates, 1); assert.equal(report.ice, 'connected');
+  assert.equal(report.version, 4); assert.equal(report.channelOpen, true); assert.equal(report.candidates, 1); assert.equal(report.ice, 'connected');
   assert.deepEqual(Object.keys(report).sort(), ['version', 'role', 'stage', 'serverOpen', 'channelOpen', 'ice', 'gathering', 'candidates'].sort());
   assert.ok(!JSON.stringify(report).includes('203.0.113.15'));
   guest.net.leave(); pc.emit('icecandidate', { candidate: { type: 'relay' } });

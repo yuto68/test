@@ -1,0 +1,1515 @@
+{
+  "schema": 1,
+  "date": "2026-12-14",
+  "masterSeed": 20261214,
+  "engineHash": "24234928c87913b704b2766c7c05f5de88c36611d30b0de1d70709411b106047",
+  "method": {
+    "pairsPerProfile": 300,
+    "profiles": [
+      60,
+      90,
+      120
+    ],
+    "seats": [
+      0,
+      1
+    ],
+    "player": "actual cpuPick Lv5 for both sides",
+    "control": "Same basic employees, species traits, departments and tactics; only the listed weapon or level differs.",
+    "confidence": "95% conservative Hoeffding intervals over independent two-seat pairs, not independent games.",
+    "limitations": "Controlled equal-stat auto battles, not observed players. No department advantage, promotion, extra traits or human prediction. Robot timer comparisons also change the weapon price (90 vs 20)."
+  },
+  "totalGames": 45000,
+  "rows": [
+    {
+      "id": "level.pen",
+      "kind": "upgrade",
+      "label": "ボールペン Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "pen",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "pen",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 956,
+      "draws": 0,
+      "losses": 844,
+      "winRate": 0.531111,
+      "drawRate": 0,
+      "scoreRate": 0.531111,
+      "winRate95Conservative": [
+        0.485841,
+        0.576381
+      ],
+      "seatWinRates": [
+        0.531111,
+        0.531111
+      ],
+      "meanTurns": 7.928889,
+      "maxTurns": 20,
+      "timeouts": 8,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.56,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.533333,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.5,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.card",
+      "kind": "upgrade",
+      "label": "名刺ケース Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "card",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "card",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 966,
+      "draws": 0,
+      "losses": 834,
+      "winRate": 0.536667,
+      "drawRate": 0,
+      "scoreRate": 0.536667,
+      "winRate95Conservative": [
+        0.491397,
+        0.581937
+      ],
+      "seatWinRates": [
+        0.536667,
+        0.536667
+      ],
+      "meanTurns": 7.752222,
+      "maxTurns": 20,
+      "timeouts": 6,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.56,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.53,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.52,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.umb",
+      "kind": "upgrade",
+      "label": "ビニール傘 Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "umb",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "umb",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 936,
+      "draws": 0,
+      "losses": 864,
+      "winRate": 0.52,
+      "drawRate": 0,
+      "scoreRate": 0.52,
+      "winRate95Conservative": [
+        0.47473,
+        0.56527
+      ],
+      "seatWinRates": [
+        0.52,
+        0.52
+      ],
+      "meanTurns": 9.563333,
+      "maxTurns": 20,
+      "timeouts": 20,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.523333,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.536667,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.5,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.mop",
+      "kind": "upgrade",
+      "label": "モップ Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "mop",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "mop",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 954,
+      "draws": 0,
+      "losses": 846,
+      "winRate": 0.53,
+      "drawRate": 0,
+      "scoreRate": 0.53,
+      "winRate95Conservative": [
+        0.48473,
+        0.57527
+      ],
+      "seatWinRates": [
+        0.53,
+        0.53
+      ],
+      "meanTurns": 9.83,
+      "maxTurns": 20,
+      "timeouts": 48,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.51,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.54,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.54,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.bag",
+      "kind": "upgrade",
+      "label": "ビジネスバッグ Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "bag",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "bag",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 906,
+      "draws": 0,
+      "losses": 894,
+      "winRate": 0.503333,
+      "drawRate": 0,
+      "scoreRate": 0.503333,
+      "winRate95Conservative": [
+        0.458063,
+        0.548603
+      ],
+      "seatWinRates": [
+        0.503333,
+        0.503333
+      ],
+      "meanTurns": 5.942222,
+      "maxTurns": 20,
+      "timeouts": 4,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.56,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.496667,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.453333,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.file",
+      "kind": "upgrade",
+      "label": "引継ぎファイル Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "file",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "file",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 992,
+      "draws": 0,
+      "losses": 808,
+      "winRate": 0.551111,
+      "drawRate": 0,
+      "scoreRate": 0.551111,
+      "winRate95Conservative": [
+        0.505841,
+        0.596381
+      ],
+      "seatWinRates": [
+        0.551111,
+        0.551111
+      ],
+      "meanTurns": 9.903333,
+      "maxTurns": 20,
+      "timeouts": 36,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.543333,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.546667,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.563333,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.timer",
+      "kind": "upgrade",
+      "label": "充電タイマー Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "timer",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "timer",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 974,
+      "draws": 0,
+      "losses": 826,
+      "winRate": 0.541111,
+      "drawRate": 0,
+      "scoreRate": 0.541111,
+      "winRate95Conservative": [
+        0.495841,
+        0.586381
+      ],
+      "seatWinRates": [
+        0.541111,
+        0.541111
+      ],
+      "meanTurns": 6.632222,
+      "maxTurns": 20,
+      "timeouts": 4,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.536667,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.523333,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.563333,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.pc",
+      "kind": "upgrade",
+      "label": "ノートPC Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "pc",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "pc",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 970,
+      "draws": 0,
+      "losses": 830,
+      "winRate": 0.538889,
+      "drawRate": 0,
+      "scoreRate": 0.538889,
+      "winRate95Conservative": [
+        0.493619,
+        0.584159
+      ],
+      "seatWinRates": [
+        0.538889,
+        0.538889
+      ],
+      "meanTurns": 5.763333,
+      "maxTurns": 20,
+      "timeouts": 2,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.553333,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.523333,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.54,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.chair",
+      "kind": "upgrade",
+      "label": "パイプ椅子 Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "chair",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "chair",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 878,
+      "draws": 0,
+      "losses": 922,
+      "winRate": 0.487778,
+      "drawRate": 0,
+      "scoreRate": 0.487778,
+      "winRate95Conservative": [
+        0.442508,
+        0.533048
+      ],
+      "seatWinRates": [
+        0.487778,
+        0.487778
+      ],
+      "meanTurns": 5.657778,
+      "maxTurns": 20,
+      "timeouts": 2,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.496667,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.463333,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.503333,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.ext",
+      "kind": "upgrade",
+      "label": "消火器 Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "ext",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "ext",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 902,
+      "draws": 0,
+      "losses": 898,
+      "winRate": 0.501111,
+      "drawRate": 0,
+      "scoreRate": 0.501111,
+      "winRate95Conservative": [
+        0.455841,
+        0.546381
+      ],
+      "seatWinRates": [
+        0.501111,
+        0.501111
+      ],
+      "meanTurns": 5.876667,
+      "maxTurns": 18,
+      "timeouts": 0,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.463333,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.496667,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.543333,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.gumb",
+      "kind": "upgrade",
+      "label": "高級傘 Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "gumb",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "gumb",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 976,
+      "draws": 0,
+      "losses": 824,
+      "winRate": 0.542222,
+      "drawRate": 0,
+      "scoreRate": 0.542222,
+      "winRate95Conservative": [
+        0.496952,
+        0.587492
+      ],
+      "seatWinRates": [
+        0.542222,
+        0.542222
+      ],
+      "meanTurns": 9.755556,
+      "maxTurns": 20,
+      "timeouts": 36,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.58,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.543333,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.503333,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.fpen",
+      "kind": "upgrade",
+      "label": "社長の万年筆 Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "fpen",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "fpen",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 954,
+      "draws": 0,
+      "losses": 846,
+      "winRate": 0.53,
+      "drawRate": 0,
+      "scoreRate": 0.53,
+      "winRate95Conservative": [
+        0.48473,
+        0.57527
+      ],
+      "seatWinRates": [
+        0.53,
+        0.53
+      ],
+      "meanTurns": 7.674444,
+      "maxTurns": 20,
+      "timeouts": 4,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.59,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.52,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.48,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.sig_alien",
+      "kind": "upgrade",
+      "label": "共鳴ポインター Lv5対Lv0",
+      "a": [
+        {
+          "sp": "alien",
+          "item": "sig_alien",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "alien",
+          "item": "sig_alien",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 966,
+      "draws": 0,
+      "losses": 834,
+      "winRate": 0.536667,
+      "drawRate": 0,
+      "scoreRate": 0.536667,
+      "winRate95Conservative": [
+        0.491397,
+        0.581937
+      ],
+      "seatWinRates": [
+        0.536667,
+        0.536667
+      ],
+      "meanTurns": 8.955556,
+      "maxTurns": 20,
+      "timeouts": 22,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.526667,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.543333,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.54,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.sig_fish",
+      "kind": "upgrade",
+      "label": "潮流アンブレラ Lv5対Lv0",
+      "a": [
+        {
+          "sp": "fish",
+          "item": "sig_fish",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "fish",
+          "item": "sig_fish",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 942,
+      "draws": 0,
+      "losses": 858,
+      "winRate": 0.523333,
+      "drawRate": 0,
+      "scoreRate": 0.523333,
+      "winRate95Conservative": [
+        0.478063,
+        0.568603
+      ],
+      "seatWinRates": [
+        0.523333,
+        0.523333
+      ],
+      "meanTurns": 10.508889,
+      "maxTurns": 20,
+      "timeouts": 50,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.52,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.54,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.51,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.sig_tanuki",
+      "kind": "upgrade",
+      "label": "変化名刺帖 Lv5対Lv0",
+      "a": [
+        {
+          "sp": "tanuki",
+          "item": "sig_tanuki",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "tanuki",
+          "item": "sig_tanuki",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 970,
+      "draws": 0,
+      "losses": 830,
+      "winRate": 0.538889,
+      "drawRate": 0,
+      "scoreRate": 0.538889,
+      "winRate95Conservative": [
+        0.493619,
+        0.584159
+      ],
+      "seatWinRates": [
+        0.538889,
+        0.538889
+      ],
+      "meanTurns": 9.273333,
+      "maxTurns": 20,
+      "timeouts": 28,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.533333,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.526667,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.556667,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.sig_robot",
+      "kind": "upgrade",
+      "label": "同期バッテリー Lv5対Lv0",
+      "a": [
+        {
+          "sp": "robot",
+          "item": "sig_robot",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "robot",
+          "item": "sig_robot",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 932,
+      "draws": 0,
+      "losses": 868,
+      "winRate": 0.517778,
+      "drawRate": 0,
+      "scoreRate": 0.517778,
+      "winRate95Conservative": [
+        0.472508,
+        0.563048
+      ],
+      "seatWinRates": [
+        0.517778,
+        0.517778
+      ],
+      "meanTurns": 6.155556,
+      "maxTurns": 20,
+      "timeouts": 0,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.5,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.53,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.523333,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "level.sig_tsukumogami",
+      "kind": "upgrade",
+      "label": "百年の綴じ具 Lv5対Lv0",
+      "a": [
+        {
+          "sp": "tsukumogami",
+          "item": "sig_tsukumogami",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "tsukumogami",
+          "item": "sig_tsukumogami",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 952,
+      "draws": 0,
+      "losses": 848,
+      "winRate": 0.528889,
+      "drawRate": 0,
+      "scoreRate": 0.528889,
+      "winRate95Conservative": [
+        0.483619,
+        0.574159
+      ],
+      "seatWinRates": [
+        0.528889,
+        0.528889
+      ],
+      "meanTurns": 9.882222,
+      "maxTurns": 20,
+      "timeouts": 48,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.546667,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.543333,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.496667,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "exclusive.alien",
+      "kind": "exclusive",
+      "label": "共鳴ポインター 対 社長の万年筆",
+      "a": [
+        {
+          "sp": "alien",
+          "item": "sig_alien",
+          "level": 0
+        }
+      ],
+      "b": [
+        {
+          "sp": "alien",
+          "item": "fpen",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 938,
+      "draws": 0,
+      "losses": 862,
+      "winRate": 0.521111,
+      "drawRate": 0,
+      "scoreRate": 0.521111,
+      "winRate95Conservative": [
+        0.475841,
+        0.566381
+      ],
+      "seatWinRates": [
+        0.521111,
+        0.521111
+      ],
+      "meanTurns": 8.943333,
+      "maxTurns": 20,
+      "timeouts": 30,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.51,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.53,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.523333,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "exclusive.fish",
+      "kind": "exclusive",
+      "label": "潮流アンブレラ 対 高級傘",
+      "a": [
+        {
+          "sp": "fish",
+          "item": "sig_fish",
+          "level": 0
+        }
+      ],
+      "b": [
+        {
+          "sp": "fish",
+          "item": "gumb",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 848,
+      "draws": 0,
+      "losses": 952,
+      "winRate": 0.471111,
+      "drawRate": 0,
+      "scoreRate": 0.471111,
+      "winRate95Conservative": [
+        0.425841,
+        0.516381
+      ],
+      "seatWinRates": [
+        0.471111,
+        0.471111
+      ],
+      "meanTurns": 10.56,
+      "maxTurns": 20,
+      "timeouts": 60,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.463333,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.493333,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.456667,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "exclusive.tanuki",
+      "kind": "exclusive",
+      "label": "変化名刺帖 対 社長の万年筆",
+      "a": [
+        {
+          "sp": "tanuki",
+          "item": "sig_tanuki",
+          "level": 0
+        }
+      ],
+      "b": [
+        {
+          "sp": "tanuki",
+          "item": "fpen",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 874,
+      "draws": 0,
+      "losses": 926,
+      "winRate": 0.485556,
+      "drawRate": 0,
+      "scoreRate": 0.485556,
+      "winRate95Conservative": [
+        0.440286,
+        0.530826
+      ],
+      "seatWinRates": [
+        0.485556,
+        0.485556
+      ],
+      "meanTurns": 9.507778,
+      "maxTurns": 20,
+      "timeouts": 72,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.483333,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.496667,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.476667,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "exclusive.robot",
+      "kind": "exclusive",
+      "label": "同期バッテリー 対 充電タイマー",
+      "a": [
+        {
+          "sp": "robot",
+          "item": "sig_robot",
+          "level": 0
+        }
+      ],
+      "b": [
+        {
+          "sp": "robot",
+          "item": "timer",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 1006,
+      "draws": 0,
+      "losses": 794,
+      "winRate": 0.558889,
+      "drawRate": 0,
+      "scoreRate": 0.558889,
+      "winRate95Conservative": [
+        0.513619,
+        0.604159
+      ],
+      "seatWinRates": [
+        0.558889,
+        0.558889
+      ],
+      "meanTurns": 6.247778,
+      "maxTurns": 20,
+      "timeouts": 2,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.51,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.59,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.576667,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "exclusive.tsukumogami",
+      "kind": "exclusive",
+      "label": "百年の綴じ具 対 高級傘",
+      "a": [
+        {
+          "sp": "tsukumogami",
+          "item": "sig_tsukumogami",
+          "level": 0
+        }
+      ],
+      "b": [
+        {
+          "sp": "tsukumogami",
+          "item": "gumb",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 932,
+      "draws": 0,
+      "losses": 868,
+      "winRate": 0.517778,
+      "drawRate": 0,
+      "scoreRate": 0.517778,
+      "winRate95Conservative": [
+        0.472508,
+        0.563048
+      ],
+      "seatWinRates": [
+        0.517778,
+        0.517778
+      ],
+      "meanTurns": 9.728889,
+      "maxTurns": 20,
+      "timeouts": 42,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.536667,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.48,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.536667,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "exclusive.robot-vs-gumb",
+      "kind": "exclusive",
+      "label": "同期バッテリー 対 高級傘",
+      "a": [
+        {
+          "sp": "robot",
+          "item": "sig_robot",
+          "level": 0
+        }
+      ],
+      "b": [
+        {
+          "sp": "robot",
+          "item": "gumb",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 936,
+      "draws": 0,
+      "losses": 864,
+      "winRate": 0.52,
+      "drawRate": 0,
+      "scoreRate": 0.52,
+      "winRate95Conservative": [
+        0.47473,
+        0.56527
+      ],
+      "seatWinRates": [
+        0.52,
+        0.52
+      ],
+      "meanTurns": 6.682222,
+      "maxTurns": 20,
+      "timeouts": 4,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.53,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.49,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.54,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "team.common",
+      "kind": "team-upgrade",
+      "label": "common 3人チーム Lv5対Lv0",
+      "a": [
+        {
+          "sp": "human",
+          "item": "pen",
+          "level": 5
+        },
+        {
+          "sp": "human",
+          "item": "umb",
+          "level": 5
+        },
+        {
+          "sp": "human",
+          "item": "bag",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "human",
+          "item": "pen",
+          "level": 0
+        },
+        {
+          "sp": "human",
+          "item": "umb",
+          "level": 0
+        },
+        {
+          "sp": "human",
+          "item": "bag",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 998,
+      "draws": 0,
+      "losses": 802,
+      "winRate": 0.554444,
+      "drawRate": 0,
+      "scoreRate": 0.554444,
+      "winRate95Conservative": [
+        0.509174,
+        0.599714
+      ],
+      "seatWinRates": [
+        0.554444,
+        0.554444
+      ],
+      "meanTurns": 27.456667,
+      "maxTurns": 49,
+      "timeouts": 228,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.566667,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.516667,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.58,
+          "drawRate": 0
+        }
+      ]
+    },
+    {
+      "id": "team.signature",
+      "kind": "team-upgrade",
+      "label": "signature 3人チーム Lv5対Lv0",
+      "a": [
+        {
+          "sp": "alien",
+          "item": "sig_alien",
+          "level": 5
+        },
+        {
+          "sp": "fish",
+          "item": "sig_fish",
+          "level": 5
+        },
+        {
+          "sp": "robot",
+          "item": "sig_robot",
+          "level": 5
+        }
+      ],
+      "b": [
+        {
+          "sp": "alien",
+          "item": "sig_alien",
+          "level": 0
+        },
+        {
+          "sp": "fish",
+          "item": "sig_fish",
+          "level": 0
+        },
+        {
+          "sp": "robot",
+          "item": "sig_robot",
+          "level": 0
+        }
+      ],
+      "games": 1800,
+      "independentPairs": 900,
+      "wins": 958,
+      "draws": 0,
+      "losses": 842,
+      "winRate": 0.532222,
+      "drawRate": 0,
+      "scoreRate": 0.532222,
+      "winRate95Conservative": [
+        0.486952,
+        0.577492
+      ],
+      "seatWinRates": [
+        0.532222,
+        0.532222
+      ],
+      "meanTurns": 29.614444,
+      "maxTurns": 56,
+      "timeouts": 426,
+      "profiles": [
+        {
+          "stat": 60,
+          "games": 600,
+          "winRate": 0.553333,
+          "drawRate": 0
+        },
+        {
+          "stat": 90,
+          "games": 600,
+          "winRate": 0.513333,
+          "drawRate": 0
+        },
+        {
+          "stat": 120,
+          "games": 600,
+          "winRate": 0.53,
+          "drawRate": 0
+        }
+      ]
+    }
+  ]
+}

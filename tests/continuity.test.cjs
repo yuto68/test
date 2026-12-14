@@ -118,7 +118,9 @@ function appFixture(data = {}, storage = {}) {
     B: null
   });
   const run = code => vm.runInContext(code, ctx);
-  run(section('let saveHold=0;', 'const selC=') +
+  run(section('/* ---------- デイリー・回復アイテム ---------- */', '/* ---------- デイリー・回復アイテム 終わり ---------- */') +
+    section('function employeeName(', 'function renameEmployee(') +
+    section('let saveHold=0;', 'const selC=') +
     section('const byId=', '/* ロック：') +
     section('const RANKS=', 'const KABU=') +
     section('function spend(', 'function hist(') +
@@ -212,6 +214,30 @@ test('CPU draws use defeat pay while preserving draw accounting and single settl
   assert.deepEqual([f.D.per.games, f.D.per.w, f.D.per.l, f.D.tot.d], [1, 0, 0, 1]);
   assert.equal(f.D.roster[0].l, 0);
   assert.equal(f.calls.missions, 1);
+});
+
+test('a CPU daily mission is saved with a settled loss and its reward cannot be claimed again after reload', () => {
+  const f = appFixture({ co: { body: '日課検証' } });
+  f.ctx.S = null;
+  f.run(section('function careerReady()', 'function choosePolicy('));
+  f.ctx.B = { cpu: 0, ids: ['local'], bt: { t: 20, end: { w: 1 }, log: [], teams: [[], []] } };
+  f.run('finishCPU();');
+  assert.equal(f.D.money, 205, 'Finishing a match records the mission but does not automatically pay its reward');
+  assert.equal(f.D.daily.done.cpu, true); assert.equal(f.D.daily.claimed.cpu, false);
+  const result = f.storage['salary-save'];
+  assert.equal(result.daily.done.cpu, true); assert.equal(result.games, 1); assert.equal(result.money, 205);
+  const writes = f.writes.length;
+  f.run('finishCPU();');
+  assert.equal(f.writes.length, writes); assert.equal(f.D.games, 1); assert.equal(f.D.money, 205);
+  assert.equal(f.run('claimDaily("cpu")'), true);
+  assert.equal(f.D.money, 215); assert.equal(f.D.per.bonus, 10);
+  const paid = f.storage['salary-save'];
+  assert.equal(paid.daily.claimed.cpu, true); assert.equal(paid.money, 215); assert.equal(paid.per.bonus, 10);
+  assert.equal(f.writes.length, writes + 1, 'The claimed flag and reward share one save');
+  const restored = appFixture(paid); restored.ctx.S = null;
+  restored.run(section('function careerReady()', 'function choosePolicy('));
+  assert.equal(restored.run('claimDaily("cpu")'), false);
+  assert.equal(restored.D.money, 215); assert.equal(restored.D.games, 1); assert.equal(restored.writes.length, 0);
 });
 
 test('legacy retirement saves are restored without choosing, paying or duplicating modals', () => {
@@ -447,7 +473,7 @@ test('readiness synchronizes only on a meaningful change and permits rematch aft
   host.setState(state); host.run('onlineEnd();');
   guest.receive(state);
   const ready = guest.calls.sends.at(-1);
-  assert.deepEqual(ready, { a: 'ready', ready: true, protocol: 2 });
+  assert.deepEqual(ready, { a: 'ready', ready: true, protocol: 4 });
   guest.receive(state); guest.run('syncBusinessReady();');
   assert.equal(guest.calls.sends.length, 1, 'A state echo does not create a ready/sync loop');
   host.ctx.message = ready; host.run('hostAct("guest",message);');

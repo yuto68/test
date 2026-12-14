@@ -62,6 +62,11 @@ function game(cap, traits = []) {
   vm.runInContext(section('const SF=(()=>{', 'if(typeof module!==') + '\nglobalThis.SF=SF;', context);
   context.SF.setRng(() => 0.5);
   context.STAT_HELP = Object.fromEntries(context.SF.STATS.map(([key, name]) => [key, [name, '能力説明']]));
+  // Render the shipped weapon/recovery controls alongside special training.
+  vm.runInContext([
+    section('function normalizeWeaponProgress(', 'function weaponCardHTML('),
+    section('const RECOVERY_STOCK_MAX=', '/* ---------- デイリー・回復アイテム 終わり ---------- */')
+  ].join('\n'), context);
   vm.runInContext(section('function conditionHTML(', 'function cardHTML('), context);
   vm.runInContext(section('function vTrain()', 'function equip('), context);
   context.vTrain();
