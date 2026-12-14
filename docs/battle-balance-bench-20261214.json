@@ -1,0 +1,677 @@
+{
+  "schema": 1,
+  "complete": true,
+  "generatedAt": "2026-12-14T03:04:21.153Z",
+  "source": {
+    "file": "salary.html",
+    "commit": "142859f51d964a7638bc6bcf228f725cb42aaea4",
+    "sha256": {
+      "source": "9b449d1c0df243f161ce788a444ecb1fa45ea10dfe862f146352fb029da4460f",
+      "engine": "5eb16d4b5b4856bfb24573a8215a09a39837d5a0e198afc5d3170a0aea9bde50",
+      "recruitment": "2142ec027342fe270e89522ab78f6b005cf2a2cfd27ca1bc63c59da3f213e78f"
+    },
+    "scriptSha256": "fdcdfe374dd096ce92b238b4902e91f21a5a4135ec480cd5c803cdd728e9fe7d"
+  },
+  "runtime": {
+    "node": "v24.24.0"
+  },
+  "experiment": {
+    "seed": 20261214,
+    "pairsPerCell": 1000,
+    "groups": [
+      "bench"
+    ],
+    "filter": null,
+    "expectedCells": 6,
+    "expectedGames": 12000,
+    "prng": "Mulberry32, FNV-1a-derived role-specific streams; deterministic clock",
+    "intervals": "Pointwise 95% Hoeffding interval for the average of independent paired outcomes; margin sqrt(log(40)/(2*nPairs)); not simultaneous across cells",
+    "outcome": "winRate counts only wins; score counts a draw as 0.5; neither excludes draws",
+    "teamGeneration": "Each independent pair draws new employees/opponents; seat reversal keeps the exact employees and stream seeds",
+    "actionOrder": "Both policies choose before resolve; independent role-specific RNG; only public state and committed history are available to policies",
+    "training": "Actual SF.recommend/train; neutral facilities/policy; exact paid-training count; free recovery; no promotions/equipment unless a condition says otherwise",
+    "starter": "Actual pull(10), actual guarantee, SF.power top three, join=1; no tutorial money or other rewards used in isolated battles",
+    "limitations": [
+      "Policies are simulated agents, not measured human behavior",
+      "No persistent campaign economy, retirement, injury carryover or adaptation across matches",
+      "Independent rival draws estimate the population; a live player faces a cached team within a period",
+      "Cross-cell shared random numbers improve comparison; cells are not independent evidence",
+      "Pseudo-random sampling and confidence intervals do not cover model/strategy uncertainty"
+    ]
+  },
+  "policies": {
+    "auto4": "実オート（cpuPick Lv5）",
+    "random": "合法手から一様ランダム（交代なし）",
+    "one": "ため1で毎回こうげき",
+    "four": "ため4まで待ってこうげき",
+    "guard": "ぼうぎょだけ",
+    "skill": "専用技を優先、不可ならため（満タン時こうげき）",
+    "cpu0": "cpuPick Lv1",
+    "cpu1": "cpuPick Lv2",
+    "cpu2": "cpuPick Lv3",
+    "cpu3": "cpuPick Lv4",
+    "cpu4": "cpuPick Lv5"
+  },
+  "results": [
+    {
+      "id": "progression.kit_w25_bench1.lv3.era0",
+      "group": "bench",
+      "conditions": {
+        "key": "kit_w25_bench1",
+        "loadout": "kit",
+        "wins": 25,
+        "inheritances": 1,
+        "benchDonors": true,
+        "level": 3,
+        "era": 0,
+        "isolatedProgression": true
+      },
+      "policyA": "auto4",
+      "policyB": "cpu2",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1941,
+      "losses": 59,
+      "draws": 0,
+      "winRate": 0.9705,
+      "winRate95": [
+        0.927553,
+        1
+      ],
+      "drawRate": 0,
+      "score": 0.9705,
+      "score95": [
+        0.927553,
+        1
+      ],
+      "meanTurns": 21.6495,
+      "maxTurns": 46,
+      "timeoutRate": 0.069,
+      "seat0WinRate": 0.969,
+      "seat1WinRate": 0.972,
+      "seat0Score": 0.969,
+      "seat1Score": 0.972,
+      "teamPowerA": {
+        "mean": 1255.366,
+        "min": 1150,
+        "p10": 1205,
+        "p50": 1251,
+        "p90": 1312,
+        "max": 1388
+      },
+      "teamPowerB": {
+        "mean": 693.709,
+        "min": 623,
+        "p10": 667,
+        "p50": 693,
+        "p90": 722,
+        "max": 763
+      },
+      "trainingCostA": {
+        "mean": 118.444,
+        "min": 108,
+        "p10": 114,
+        "p50": 118,
+        "p90": 123,
+        "max": 128
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 90,
+        "min": 90,
+        "p10": 90,
+        "p50": 90,
+        "p90": 90,
+        "max": 90
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "gearCostA": {
+        "mean": 30,
+        "min": 30,
+        "p10": 30,
+        "p50": 30,
+        "p90": 30,
+        "max": 30
+      },
+      "donorTrainingCostA": {
+        "mean": 118.619,
+        "min": 106,
+        "p10": 114,
+        "p50": 119,
+        "p90": 123,
+        "max": 131
+      }
+    },
+    {
+      "id": "progression.kit_w25_bench1.lv3.era2",
+      "group": "bench",
+      "conditions": {
+        "key": "kit_w25_bench1",
+        "loadout": "kit",
+        "wins": 25,
+        "inheritances": 1,
+        "benchDonors": true,
+        "level": 3,
+        "era": 2,
+        "isolatedProgression": true
+      },
+      "policyA": "auto4",
+      "policyB": "cpu2",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1930,
+      "losses": 70,
+      "draws": 0,
+      "winRate": 0.965,
+      "winRate95": [
+        0.922053,
+        1
+      ],
+      "drawRate": 0,
+      "score": 0.965,
+      "score95": [
+        0.922053,
+        1
+      ],
+      "meanTurns": 22.555,
+      "maxTurns": 47,
+      "timeoutRate": 0.0585,
+      "seat0WinRate": 0.965,
+      "seat1WinRate": 0.965,
+      "seat0Score": 0.965,
+      "seat1Score": 0.965,
+      "teamPowerA": {
+        "mean": 1255.366,
+        "min": 1150,
+        "p10": 1205,
+        "p50": 1251,
+        "p90": 1312,
+        "max": 1388
+      },
+      "teamPowerB": {
+        "mean": 736.899,
+        "min": 681,
+        "p10": 711,
+        "p50": 736,
+        "p90": 764,
+        "max": 808
+      },
+      "trainingCostA": {
+        "mean": 118.444,
+        "min": 108,
+        "p10": 114,
+        "p50": 118,
+        "p90": 123,
+        "max": 128
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 90,
+        "min": 90,
+        "p10": 90,
+        "p50": 90,
+        "p90": 90,
+        "max": 90
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "gearCostA": {
+        "mean": 30,
+        "min": 30,
+        "p10": 30,
+        "p50": 30,
+        "p90": 30,
+        "max": 30
+      },
+      "donorTrainingCostA": {
+        "mean": 118.619,
+        "min": 106,
+        "p10": 114,
+        "p50": 119,
+        "p90": 123,
+        "max": 131
+      }
+    },
+    {
+      "id": "progression.kit_w25_bench1.lv4.era0",
+      "group": "bench",
+      "conditions": {
+        "key": "kit_w25_bench1",
+        "loadout": "kit",
+        "wins": 25,
+        "inheritances": 1,
+        "benchDonors": true,
+        "level": 4,
+        "era": 0,
+        "isolatedProgression": true
+      },
+      "policyA": "auto4",
+      "policyB": "cpu3",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 892,
+      "losses": 1108,
+      "draws": 0,
+      "winRate": 0.446,
+      "winRate95": [
+        0.403053,
+        0.488947
+      ],
+      "drawRate": 0,
+      "score": 0.446,
+      "score95": [
+        0.403053,
+        0.488947
+      ],
+      "meanTurns": 27.949,
+      "maxTurns": 53,
+      "timeoutRate": 0.155,
+      "seat0WinRate": 0.444,
+      "seat1WinRate": 0.448,
+      "seat0Score": 0.444,
+      "seat1Score": 0.448,
+      "teamPowerA": {
+        "mean": 1255.366,
+        "min": 1150,
+        "p10": 1205,
+        "p50": 1251,
+        "p90": 1312,
+        "max": 1388
+      },
+      "teamPowerB": {
+        "mean": 1286.865,
+        "min": 1215,
+        "p10": 1257,
+        "p50": 1287,
+        "p90": 1314,
+        "max": 1366
+      },
+      "trainingCostA": {
+        "mean": 118.444,
+        "min": 108,
+        "p10": 114,
+        "p50": 118,
+        "p90": 123,
+        "max": 128
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 90,
+        "min": 90,
+        "p10": 90,
+        "p50": 90,
+        "p90": 90,
+        "max": 90
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "gearCostA": {
+        "mean": 30,
+        "min": 30,
+        "p10": 30,
+        "p50": 30,
+        "p90": 30,
+        "max": 30
+      },
+      "donorTrainingCostA": {
+        "mean": 118.619,
+        "min": 106,
+        "p10": 114,
+        "p50": 119,
+        "p90": 123,
+        "max": 131
+      }
+    },
+    {
+      "id": "progression.kit_w25_bench1.lv4.era2",
+      "group": "bench",
+      "conditions": {
+        "key": "kit_w25_bench1",
+        "loadout": "kit",
+        "wins": 25,
+        "inheritances": 1,
+        "benchDonors": true,
+        "level": 4,
+        "era": 2,
+        "isolatedProgression": true
+      },
+      "policyA": "auto4",
+      "policyB": "cpu3",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 883,
+      "losses": 1117,
+      "draws": 0,
+      "winRate": 0.4415,
+      "winRate95": [
+        0.398553,
+        0.484447
+      ],
+      "drawRate": 0,
+      "score": 0.4415,
+      "score95": [
+        0.398553,
+        0.484447
+      ],
+      "meanTurns": 28.162,
+      "maxTurns": 49,
+      "timeoutRate": 0.167,
+      "seat0WinRate": 0.441,
+      "seat1WinRate": 0.442,
+      "seat0Score": 0.441,
+      "seat1Score": 0.442,
+      "teamPowerA": {
+        "mean": 1255.366,
+        "min": 1150,
+        "p10": 1205,
+        "p50": 1251,
+        "p90": 1312,
+        "max": 1388
+      },
+      "teamPowerB": {
+        "mean": 1329.966,
+        "min": 1264,
+        "p10": 1301,
+        "p50": 1330,
+        "p90": 1360,
+        "max": 1410
+      },
+      "trainingCostA": {
+        "mean": 118.444,
+        "min": 108,
+        "p10": 114,
+        "p50": 118,
+        "p90": 123,
+        "max": 128
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 90,
+        "min": 90,
+        "p10": 90,
+        "p50": 90,
+        "p90": 90,
+        "max": 90
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "gearCostA": {
+        "mean": 30,
+        "min": 30,
+        "p10": 30,
+        "p50": 30,
+        "p90": 30,
+        "max": 30
+      },
+      "donorTrainingCostA": {
+        "mean": 118.619,
+        "min": 106,
+        "p10": 114,
+        "p50": 119,
+        "p90": 123,
+        "max": 131
+      }
+    },
+    {
+      "id": "progression.kit_w25_bench1.lv5.era0",
+      "group": "bench",
+      "conditions": {
+        "key": "kit_w25_bench1",
+        "loadout": "kit",
+        "wins": 25,
+        "inheritances": 1,
+        "benchDonors": true,
+        "level": 5,
+        "era": 0,
+        "isolatedProgression": true
+      },
+      "policyA": "auto4",
+      "policyB": "cpu4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 266,
+      "losses": 1734,
+      "draws": 0,
+      "winRate": 0.133,
+      "winRate95": [
+        0.090053,
+        0.175947
+      ],
+      "drawRate": 0,
+      "score": 0.133,
+      "score95": [
+        0.090053,
+        0.175947
+      ],
+      "meanTurns": 28.305,
+      "maxTurns": 57,
+      "timeoutRate": 0.246,
+      "seat0WinRate": 0.134,
+      "seat1WinRate": 0.132,
+      "seat0Score": 0.134,
+      "seat1Score": 0.132,
+      "teamPowerA": {
+        "mean": 1255.366,
+        "min": 1150,
+        "p10": 1205,
+        "p50": 1251,
+        "p90": 1312,
+        "max": 1388
+      },
+      "teamPowerB": {
+        "mean": 1851.269,
+        "min": 1761,
+        "p10": 1814,
+        "p50": 1850,
+        "p90": 1886,
+        "max": 1962
+      },
+      "trainingCostA": {
+        "mean": 118.444,
+        "min": 108,
+        "p10": 114,
+        "p50": 118,
+        "p90": 123,
+        "max": 128
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 90,
+        "min": 90,
+        "p10": 90,
+        "p50": 90,
+        "p90": 90,
+        "max": 90
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "gearCostA": {
+        "mean": 30,
+        "min": 30,
+        "p10": 30,
+        "p50": 30,
+        "p90": 30,
+        "max": 30
+      },
+      "donorTrainingCostA": {
+        "mean": 118.619,
+        "min": 106,
+        "p10": 114,
+        "p50": 119,
+        "p90": 123,
+        "max": 131
+      }
+    },
+    {
+      "id": "progression.kit_w25_bench1.lv5.era2",
+      "group": "bench",
+      "conditions": {
+        "key": "kit_w25_bench1",
+        "loadout": "kit",
+        "wins": 25,
+        "inheritances": 1,
+        "benchDonors": true,
+        "level": 5,
+        "era": 2,
+        "isolatedProgression": true
+      },
+      "policyA": "auto4",
+      "policyB": "cpu4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 247,
+      "losses": 1753,
+      "draws": 0,
+      "winRate": 0.1235,
+      "winRate95": [
+        0.080553,
+        0.166447
+      ],
+      "drawRate": 0,
+      "score": 0.1235,
+      "score95": [
+        0.080553,
+        0.166447
+      ],
+      "meanTurns": 27.931,
+      "maxTurns": 55,
+      "timeoutRate": 0.234,
+      "seat0WinRate": 0.121,
+      "seat1WinRate": 0.126,
+      "seat0Score": 0.121,
+      "seat1Score": 0.126,
+      "teamPowerA": {
+        "mean": 1255.366,
+        "min": 1150,
+        "p10": 1205,
+        "p50": 1251,
+        "p90": 1312,
+        "max": 1388
+      },
+      "teamPowerB": {
+        "mean": 1893.975,
+        "min": 1790,
+        "p10": 1857,
+        "p50": 1894,
+        "p90": 1931,
+        "max": 1978
+      },
+      "trainingCostA": {
+        "mean": 118.444,
+        "min": 108,
+        "p10": 114,
+        "p50": 118,
+        "p90": 123,
+        "max": 128
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 90,
+        "min": 90,
+        "p10": 90,
+        "p50": 90,
+        "p90": 90,
+        "max": 90
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "gearCostA": {
+        "mean": 30,
+        "min": 30,
+        "p10": 30,
+        "p50": 30,
+        "p90": 30,
+        "max": 30
+      },
+      "donorTrainingCostA": {
+        "mean": 118.619,
+        "min": 106,
+        "p10": 114,
+        "p50": 119,
+        "p90": 123,
+        "max": 131
+      }
+    }
+  ],
+  "elapsedSeconds": 22.593,
+  "resultsSha256": "dc02726ed9d21f6b50e6fff63a7671afb675b34c065f63c5073094931ed8c059"
+}

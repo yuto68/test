@@ -1,0 +1,1712 @@
+{
+  "schema": 1,
+  "complete": true,
+  "generatedAt": "2026-12-14T03:02:29.606Z",
+  "source": {
+    "file": "salary.html",
+    "commit": "142859f51d964a7638bc6bcf228f725cb42aaea4",
+    "sha256": {
+      "source": "15d40a3f46e56cef2240e8c7dc443663db389070ad0f0405990274f083ca11d1",
+      "engine": "5eb16d4b5b4856bfb24573a8215a09a39837d5a0e198afc5d3170a0aea9bde50",
+      "recruitment": "2142ec027342fe270e89522ab78f6b005cf2a2cfd27ca1bc63c59da3f213e78f"
+    },
+    "scriptSha256": "3dd59fe48903fc8513376030c4c55bb42915ca9cb1d38632db5ea26083cb4317"
+  },
+  "runtime": {
+    "node": "v24.24.0"
+  },
+  "experiment": {
+    "seed": 20261214,
+    "pairsPerCell": 6000,
+    "groups": [
+      "tactics",
+      "extremes"
+    ],
+    "filter": "^tactics\\.60\\..*\\.auto$|^extremes\\.pc\\.(skill|one|four|random)-auto4$",
+    "expectedCells": 20,
+    "expectedGames": 240000,
+    "prng": "Mulberry32, FNV-1a-derived role-specific streams; deterministic clock",
+    "intervals": "Pointwise 95% Hoeffding interval for the average of independent paired outcomes; margin sqrt(log(40)/(2*nPairs)); not simultaneous across cells",
+    "outcome": "winRate counts only wins; score counts a draw as 0.5; neither excludes draws",
+    "teamGeneration": "Each independent pair draws new employees/opponents; seat reversal keeps the exact employees and stream seeds",
+    "actionOrder": "Both policies choose before resolve; independent role-specific RNG; only public state and committed history are available to policies",
+    "training": "Actual SF.recommend/train; neutral facilities/policy; exact paid-training count; free recovery; no promotions/equipment unless a condition says otherwise",
+    "starter": "Actual pull(10), actual guarantee, SF.power top three, join=1; no tutorial money or other rewards used in isolated battles",
+    "limitations": [
+      "Policies are simulated agents, not measured human behavior",
+      "No persistent campaign economy, retirement, injury carryover or adaptation across matches",
+      "Independent rival draws estimate the population; a live player faces a cached team within a period",
+      "Cross-cell shared random numbers improve comparison; cells are not independent evidence",
+      "Pseudo-random sampling and confidence intervals do not cover model/strategy uncertainty"
+    ]
+  },
+  "policies": {
+    "auto4": "実オート（cpuPick Lv5）",
+    "random": "合法手から一様ランダム（交代なし）",
+    "one": "ため1で毎回こうげき",
+    "four": "ため4まで待ってこうげき",
+    "guard": "ぼうぎょだけ",
+    "skill": "専用技を優先、不可ならため（満タン時こうげき）",
+    "cpu0": "cpuPick Lv1",
+    "cpu1": "cpuPick Lv2",
+    "cpu2": "cpuPick Lv3",
+    "cpu3": "cpuPick Lv4",
+    "cpu4": "cpuPick Lv5"
+  },
+  "results": [
+    {
+      "id": "tactics.60.fist.balanced-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "fist",
+        "tacticA": "balanced",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 5966,
+      "losses": 6034,
+      "draws": 0,
+      "winRate": 0.497167,
+      "winRate95": [
+        0.479634,
+        0.5147
+      ],
+      "drawRate": 0,
+      "score": 0.497167,
+      "score95": [
+        0.479634,
+        0.5147
+      ],
+      "meanTurns": 7.529833,
+      "maxTurns": 20,
+      "timeoutRate": 0.001,
+      "seat0WinRate": 0.497167,
+      "seat1WinRate": 0.497167,
+      "seat0Score": 0.497167,
+      "seat1Score": 0.497167,
+      "teamPowerA": {
+        "mean": 360,
+        "min": 360,
+        "p10": 360,
+        "p50": 360,
+        "p90": 360,
+        "max": 360
+      },
+      "teamPowerB": {
+        "mean": 360,
+        "min": 360,
+        "p10": 360,
+        "p50": 360,
+        "p90": 360,
+        "max": 360
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.fist.assault-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "fist",
+        "tacticA": "assault",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6246,
+      "losses": 5754,
+      "draws": 0,
+      "winRate": 0.5205,
+      "winRate95": [
+        0.502967,
+        0.538033
+      ],
+      "drawRate": 0,
+      "score": 0.5205,
+      "score95": [
+        0.502967,
+        0.538033
+      ],
+      "meanTurns": 7.258167,
+      "maxTurns": 20,
+      "timeoutRate": 0.000167,
+      "seat0WinRate": 0.5205,
+      "seat1WinRate": 0.5205,
+      "seat0Score": 0.5205,
+      "seat1Score": 0.5205,
+      "teamPowerA": {
+        "mean": 360,
+        "min": 360,
+        "p10": 360,
+        "p50": 360,
+        "p90": 360,
+        "max": 360
+      },
+      "teamPowerB": {
+        "mean": 360,
+        "min": 360,
+        "p10": 360,
+        "p50": 360,
+        "p90": 360,
+        "max": 360
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.fist.guard-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "fist",
+        "tacticA": "guard",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 5914,
+      "losses": 6086,
+      "draws": 0,
+      "winRate": 0.492833,
+      "winRate95": [
+        0.4753,
+        0.510366
+      ],
+      "drawRate": 0,
+      "score": 0.492833,
+      "score95": [
+        0.4753,
+        0.510366
+      ],
+      "meanTurns": 7.515,
+      "maxTurns": 20,
+      "timeoutRate": 0.000167,
+      "seat0WinRate": 0.492833,
+      "seat1WinRate": 0.492833,
+      "seat0Score": 0.492833,
+      "seat1Score": 0.492833,
+      "teamPowerA": {
+        "mean": 360,
+        "min": 360,
+        "p10": 360,
+        "p50": 360,
+        "p90": 360,
+        "max": 360
+      },
+      "teamPowerB": {
+        "mean": 360,
+        "min": 360,
+        "p10": 360,
+        "p50": 360,
+        "p90": 360,
+        "max": 360
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.fist.assault-guard.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "fist",
+        "tacticA": "assault",
+        "tacticB": "guard"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6256,
+      "losses": 5744,
+      "draws": 0,
+      "winRate": 0.521333,
+      "winRate95": [
+        0.5038,
+        0.538866
+      ],
+      "drawRate": 0,
+      "score": 0.521333,
+      "score95": [
+        0.5038,
+        0.538866
+      ],
+      "meanTurns": 7.305833,
+      "maxTurns": 20,
+      "timeoutRate": 0.000167,
+      "seat0WinRate": 0.521333,
+      "seat1WinRate": 0.521333,
+      "seat0Score": 0.521333,
+      "seat1Score": 0.521333,
+      "teamPowerA": {
+        "mean": 360,
+        "min": 360,
+        "p10": 360,
+        "p50": 360,
+        "p90": 360,
+        "max": 360
+      },
+      "teamPowerB": {
+        "mean": 360,
+        "min": 360,
+        "p10": 360,
+        "p50": 360,
+        "p90": 360,
+        "max": 360
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.pen.balanced-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "pen",
+        "tacticA": "balanced",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6058,
+      "losses": 5942,
+      "draws": 0,
+      "winRate": 0.504833,
+      "winRate95": [
+        0.4873,
+        0.522366
+      ],
+      "drawRate": 0,
+      "score": 0.504833,
+      "score95": [
+        0.4873,
+        0.522366
+      ],
+      "meanTurns": 7.2135,
+      "maxTurns": 20,
+      "timeoutRate": 0.000667,
+      "seat0WinRate": 0.504833,
+      "seat1WinRate": 0.504833,
+      "seat0Score": 0.504833,
+      "seat1Score": 0.504833,
+      "teamPowerA": {
+        "mean": 365,
+        "min": 365,
+        "p10": 365,
+        "p50": 365,
+        "p90": 365,
+        "max": 365
+      },
+      "teamPowerB": {
+        "mean": 365,
+        "min": 365,
+        "p10": 365,
+        "p50": 365,
+        "p90": 365,
+        "max": 365
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.pen.assault-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "pen",
+        "tacticA": "assault",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6294,
+      "losses": 5706,
+      "draws": 0,
+      "winRate": 0.5245,
+      "winRate95": [
+        0.506967,
+        0.542033
+      ],
+      "drawRate": 0,
+      "score": 0.5245,
+      "score95": [
+        0.506967,
+        0.542033
+      ],
+      "meanTurns": 6.825667,
+      "maxTurns": 20,
+      "timeoutRate": 0.000333,
+      "seat0WinRate": 0.5245,
+      "seat1WinRate": 0.5245,
+      "seat0Score": 0.5245,
+      "seat1Score": 0.5245,
+      "teamPowerA": {
+        "mean": 365,
+        "min": 365,
+        "p10": 365,
+        "p50": 365,
+        "p90": 365,
+        "max": 365
+      },
+      "teamPowerB": {
+        "mean": 365,
+        "min": 365,
+        "p10": 365,
+        "p50": 365,
+        "p90": 365,
+        "max": 365
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.pen.guard-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "pen",
+        "tacticA": "guard",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6020,
+      "losses": 5980,
+      "draws": 0,
+      "winRate": 0.501667,
+      "winRate95": [
+        0.484134,
+        0.5192
+      ],
+      "drawRate": 0,
+      "score": 0.501667,
+      "score95": [
+        0.484134,
+        0.5192
+      ],
+      "meanTurns": 7.235333,
+      "maxTurns": 20,
+      "timeoutRate": 0.000333,
+      "seat0WinRate": 0.501667,
+      "seat1WinRate": 0.501667,
+      "seat0Score": 0.501667,
+      "seat1Score": 0.501667,
+      "teamPowerA": {
+        "mean": 365,
+        "min": 365,
+        "p10": 365,
+        "p50": 365,
+        "p90": 365,
+        "max": 365
+      },
+      "teamPowerB": {
+        "mean": 365,
+        "min": 365,
+        "p10": 365,
+        "p50": 365,
+        "p90": 365,
+        "max": 365
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.pen.assault-guard.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "pen",
+        "tacticA": "assault",
+        "tacticB": "guard"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6292,
+      "losses": 5708,
+      "draws": 0,
+      "winRate": 0.524333,
+      "winRate95": [
+        0.5068,
+        0.541866
+      ],
+      "drawRate": 0,
+      "score": 0.524333,
+      "score95": [
+        0.5068,
+        0.541866
+      ],
+      "meanTurns": 6.912667,
+      "maxTurns": 20,
+      "timeoutRate": 0.000333,
+      "seat0WinRate": 0.524333,
+      "seat1WinRate": 0.524333,
+      "seat0Score": 0.524333,
+      "seat1Score": 0.524333,
+      "teamPowerA": {
+        "mean": 365,
+        "min": 365,
+        "p10": 365,
+        "p50": 365,
+        "p90": 365,
+        "max": 365
+      },
+      "teamPowerB": {
+        "mean": 365,
+        "min": 365,
+        "p10": 365,
+        "p50": 365,
+        "p90": 365,
+        "max": 365
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.umb.balanced-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "umb",
+        "tacticA": "balanced",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6028,
+      "losses": 5972,
+      "draws": 0,
+      "winRate": 0.502333,
+      "winRate95": [
+        0.4848,
+        0.519866
+      ],
+      "drawRate": 0,
+      "score": 0.502333,
+      "score95": [
+        0.4848,
+        0.519866
+      ],
+      "meanTurns": 8.522667,
+      "maxTurns": 20,
+      "timeoutRate": 0.007333,
+      "seat0WinRate": 0.502333,
+      "seat1WinRate": 0.502333,
+      "seat0Score": 0.502333,
+      "seat1Score": 0.502333,
+      "teamPowerA": {
+        "mean": 371,
+        "min": 371,
+        "p10": 371,
+        "p50": 371,
+        "p90": 371,
+        "max": 371
+      },
+      "teamPowerB": {
+        "mean": 371,
+        "min": 371,
+        "p10": 371,
+        "p50": 371,
+        "p90": 371,
+        "max": 371
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.umb.assault-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "umb",
+        "tacticA": "assault",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6508,
+      "losses": 5492,
+      "draws": 0,
+      "winRate": 0.542333,
+      "winRate95": [
+        0.5248,
+        0.559866
+      ],
+      "drawRate": 0,
+      "score": 0.542333,
+      "score95": [
+        0.5248,
+        0.559866
+      ],
+      "meanTurns": 8.03,
+      "maxTurns": 20,
+      "timeoutRate": 0.003667,
+      "seat0WinRate": 0.542333,
+      "seat1WinRate": 0.542333,
+      "seat0Score": 0.542333,
+      "seat1Score": 0.542333,
+      "teamPowerA": {
+        "mean": 371,
+        "min": 371,
+        "p10": 371,
+        "p50": 371,
+        "p90": 371,
+        "max": 371
+      },
+      "teamPowerB": {
+        "mean": 371,
+        "min": 371,
+        "p10": 371,
+        "p50": 371,
+        "p90": 371,
+        "max": 371
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.umb.guard-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "umb",
+        "tacticA": "guard",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 5952,
+      "losses": 6048,
+      "draws": 0,
+      "winRate": 0.496,
+      "winRate95": [
+        0.478467,
+        0.513533
+      ],
+      "drawRate": 0,
+      "score": 0.496,
+      "score95": [
+        0.478467,
+        0.513533
+      ],
+      "meanTurns": 8.469667,
+      "maxTurns": 20,
+      "timeoutRate": 0.005833,
+      "seat0WinRate": 0.496,
+      "seat1WinRate": 0.496,
+      "seat0Score": 0.496,
+      "seat1Score": 0.496,
+      "teamPowerA": {
+        "mean": 371,
+        "min": 371,
+        "p10": 371,
+        "p50": 371,
+        "p90": 371,
+        "max": 371
+      },
+      "teamPowerB": {
+        "mean": 371,
+        "min": 371,
+        "p10": 371,
+        "p50": 371,
+        "p90": 371,
+        "max": 371
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.umb.assault-guard.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "umb",
+        "tacticA": "assault",
+        "tacticB": "guard"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6576,
+      "losses": 5424,
+      "draws": 0,
+      "winRate": 0.548,
+      "winRate95": [
+        0.530467,
+        0.565533
+      ],
+      "drawRate": 0,
+      "score": 0.548,
+      "score95": [
+        0.530467,
+        0.565533
+      ],
+      "meanTurns": 8.040833,
+      "maxTurns": 20,
+      "timeoutRate": 0.003,
+      "seat0WinRate": 0.548,
+      "seat1WinRate": 0.548,
+      "seat0Score": 0.548,
+      "seat1Score": 0.548,
+      "teamPowerA": {
+        "mean": 371,
+        "min": 371,
+        "p10": 371,
+        "p50": 371,
+        "p90": 371,
+        "max": 371
+      },
+      "teamPowerB": {
+        "mean": 371,
+        "min": 371,
+        "p10": 371,
+        "p50": 371,
+        "p90": 371,
+        "max": 371
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.pc.balanced-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "pc",
+        "tacticA": "balanced",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6002,
+      "losses": 5998,
+      "draws": 0,
+      "winRate": 0.500167,
+      "winRate95": [
+        0.482634,
+        0.5177
+      ],
+      "drawRate": 0,
+      "score": 0.500167,
+      "score95": [
+        0.482634,
+        0.5177
+      ],
+      "meanTurns": 5.1385,
+      "maxTurns": 20,
+      "timeoutRate": 0.000667,
+      "seat0WinRate": 0.500167,
+      "seat1WinRate": 0.500167,
+      "seat0Score": 0.500167,
+      "seat1Score": 0.500167,
+      "teamPowerA": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "teamPowerB": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.pc.assault-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "pc",
+        "tacticA": "assault",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6312,
+      "losses": 5688,
+      "draws": 0,
+      "winRate": 0.526,
+      "winRate95": [
+        0.508467,
+        0.543533
+      ],
+      "drawRate": 0,
+      "score": 0.526,
+      "score95": [
+        0.508467,
+        0.543533
+      ],
+      "meanTurns": 4.850333,
+      "maxTurns": 20,
+      "timeoutRate": 0.000167,
+      "seat0WinRate": 0.526,
+      "seat1WinRate": 0.526,
+      "seat0Score": 0.526,
+      "seat1Score": 0.526,
+      "teamPowerA": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "teamPowerB": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.pc.guard-balanced.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "pc",
+        "tacticA": "guard",
+        "tacticB": "balanced"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 5942,
+      "losses": 6058,
+      "draws": 0,
+      "winRate": 0.495167,
+      "winRate95": [
+        0.477634,
+        0.5127
+      ],
+      "drawRate": 0,
+      "score": 0.495167,
+      "score95": [
+        0.477634,
+        0.5127
+      ],
+      "meanTurns": 5.140667,
+      "maxTurns": 20,
+      "timeoutRate": 0,
+      "seat0WinRate": 0.495167,
+      "seat1WinRate": 0.495167,
+      "seat0Score": 0.495167,
+      "seat1Score": 0.495167,
+      "teamPowerA": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "teamPowerB": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "tactics.60.pc.assault-guard.auto",
+      "group": "tactics",
+      "conditions": {
+        "stat": 60,
+        "item": "pc",
+        "tacticA": "assault",
+        "tacticB": "guard"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 6318,
+      "losses": 5682,
+      "draws": 0,
+      "winRate": 0.5265,
+      "winRate95": [
+        0.508967,
+        0.544033
+      ],
+      "drawRate": 0,
+      "score": 0.5265,
+      "score95": [
+        0.508967,
+        0.544033
+      ],
+      "meanTurns": 4.883333,
+      "maxTurns": 20,
+      "timeoutRate": 0.000167,
+      "seat0WinRate": 0.5265,
+      "seat1WinRate": 0.5265,
+      "seat0Score": 0.5265,
+      "seat1Score": 0.5265,
+      "teamPowerA": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "teamPowerB": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "extremes.pc.random-auto4",
+      "group": "extremes",
+      "conditions": {
+        "stat": 60,
+        "item": "pc"
+      },
+      "policyA": "random",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 3874,
+      "losses": 8126,
+      "draws": 0,
+      "winRate": 0.322833,
+      "winRate95": [
+        0.3053,
+        0.340366
+      ],
+      "drawRate": 0,
+      "score": 0.322833,
+      "score95": [
+        0.3053,
+        0.340366
+      ],
+      "meanTurns": 4.688667,
+      "maxTurns": 20,
+      "timeoutRate": 0.000333,
+      "seat0WinRate": 0.322833,
+      "seat1WinRate": 0.322833,
+      "seat0Score": 0.322833,
+      "seat1Score": 0.322833,
+      "teamPowerA": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "teamPowerB": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "extremes.pc.one-auto4",
+      "group": "extremes",
+      "conditions": {
+        "stat": 60,
+        "item": "pc"
+      },
+      "policyA": "one",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 2642,
+      "losses": 9358,
+      "draws": 0,
+      "winRate": 0.220167,
+      "winRate95": [
+        0.202634,
+        0.2377
+      ],
+      "drawRate": 0,
+      "score": 0.220167,
+      "score95": [
+        0.202634,
+        0.2377
+      ],
+      "meanTurns": 5.621,
+      "maxTurns": 15,
+      "timeoutRate": 0,
+      "seat0WinRate": 0.220167,
+      "seat1WinRate": 0.220167,
+      "seat0Score": 0.220167,
+      "seat1Score": 0.220167,
+      "teamPowerA": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "teamPowerB": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "extremes.pc.four-auto4",
+      "group": "extremes",
+      "conditions": {
+        "stat": 60,
+        "item": "pc"
+      },
+      "policyA": "four",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 1470,
+      "losses": 10530,
+      "draws": 0,
+      "winRate": 0.1225,
+      "winRate95": [
+        0.104967,
+        0.140033
+      ],
+      "drawRate": 0,
+      "score": 0.1225,
+      "score95": [
+        0.104967,
+        0.140033
+      ],
+      "meanTurns": 4.161,
+      "maxTurns": 17,
+      "timeoutRate": 0,
+      "seat0WinRate": 0.1225,
+      "seat1WinRate": 0.1225,
+      "seat0Score": 0.1225,
+      "seat1Score": 0.1225,
+      "teamPowerA": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "teamPowerB": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "extremes.pc.skill-auto4",
+      "group": "extremes",
+      "conditions": {
+        "stat": 60,
+        "item": "pc"
+      },
+      "policyA": "skill",
+      "policyB": "auto4",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 7376,
+      "losses": 4624,
+      "draws": 0,
+      "winRate": 0.614667,
+      "winRate95": [
+        0.597134,
+        0.6322
+      ],
+      "drawRate": 0,
+      "score": 0.614667,
+      "score95": [
+        0.597134,
+        0.6322
+      ],
+      "meanTurns": 3.270167,
+      "maxTurns": 13,
+      "timeoutRate": 0,
+      "seat0WinRate": 0.614667,
+      "seat1WinRate": 0.614667,
+      "seat0Score": 0.614667,
+      "seat1Score": 0.614667,
+      "teamPowerA": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "teamPowerB": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    }
+  ],
+  "elapsedSeconds": 20.218,
+  "resultsSha256": "18840b526cd46831e5c4a3b09793af6370312b3e04e37b10d22c1fc01c7a1989"
+}

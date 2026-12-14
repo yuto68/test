@@ -1,0 +1,305 @@
+{
+  "schema": 1,
+  "complete": true,
+  "generatedAt": "2026-12-14T03:03:16.414Z",
+  "source": {
+    "file": "salary.html",
+    "commit": "142859f51d964a7638bc6bcf228f725cb42aaea4",
+    "sha256": {
+      "source": "15d40a3f46e56cef2240e8c7dc443663db389070ad0f0405990274f083ca11d1",
+      "engine": "5eb16d4b5b4856bfb24573a8215a09a39837d5a0e198afc5d3170a0aea9bde50",
+      "recruitment": "2142ec027342fe270e89522ab78f6b005cf2a2cfd27ca1bc63c59da3f213e78f"
+    },
+    "scriptSha256": "9dd7df0f68dfa52af7e6d785ef708806085383c1669f1fa13c453326eabc55d7"
+  },
+  "runtime": {
+    "node": "v24.24.0"
+  },
+  "experiment": {
+    "seed": 20261214,
+    "pairsPerCell": 6000,
+    "groups": [
+      "counterplay"
+    ],
+    "filter": null,
+    "expectedCells": 3,
+    "expectedGames": 36000,
+    "prng": "Mulberry32, FNV-1a-derived role-specific streams; deterministic clock",
+    "intervals": "Pointwise 95% Hoeffding interval for the average of independent paired outcomes; margin sqrt(log(40)/(2*nPairs)); not simultaneous across cells",
+    "outcome": "winRate counts only wins; score counts a draw as 0.5; neither excludes draws",
+    "teamGeneration": "Each independent pair draws new employees/opponents; seat reversal keeps the exact employees and stream seeds",
+    "actionOrder": "Both policies choose before resolve; independent role-specific RNG; only public state and committed history are available to policies",
+    "training": "Actual SF.recommend/train; neutral facilities/policy; exact paid-training count; free recovery; no promotions/equipment unless a condition says otherwise",
+    "starter": "Actual pull(10), actual guarantee, SF.power top three, join=1; no tutorial money or other rewards used in isolated battles",
+    "limitations": [
+      "Policies are simulated agents, not measured human behavior",
+      "No persistent campaign economy, retirement, injury carryover or adaptation across matches",
+      "Independent rival draws estimate the population; a live player faces a cached team within a period",
+      "Cross-cell shared random numbers improve comparison; cells are not independent evidence",
+      "Pseudo-random sampling and confidence intervals do not cover model/strategy uncertainty"
+    ]
+  },
+  "policies": {
+    "auto4": "実オート（cpuPick Lv5）",
+    "random": "合法手から一様ランダム（交代なし）",
+    "one": "ため1で毎回こうげき",
+    "four": "ため4まで待ってこうげき",
+    "guard": "ぼうぎょだけ",
+    "skill": "専用技を優先、不可ならため（満タン時こうげき）",
+    "cpu0": "cpuPick Lv1",
+    "cpu1": "cpuPick Lv2",
+    "cpu2": "cpuPick Lv3",
+    "cpu3": "cpuPick Lv4",
+    "cpu4": "cpuPick Lv5"
+  },
+  "results": [
+    {
+      "id": "counterplay.pc.one-skill",
+      "group": "counterplay",
+      "conditions": {
+        "stat": 60,
+        "item": "pc",
+        "followupTo": "extremes.pc.skill-auto4"
+      },
+      "policyA": "one",
+      "policyB": "skill",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 10634,
+      "losses": 1366,
+      "draws": 0,
+      "winRate": 0.886167,
+      "winRate95": [
+        0.868634,
+        0.9037
+      ],
+      "drawRate": 0,
+      "score": 0.886167,
+      "score95": [
+        0.868634,
+        0.9037
+      ],
+      "meanTurns": 3.590333,
+      "maxTurns": 10,
+      "timeoutRate": 0,
+      "seat0WinRate": 0.886167,
+      "seat1WinRate": 0.886167,
+      "seat0Score": 0.886167,
+      "seat1Score": 0.886167,
+      "teamPowerA": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "teamPowerB": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "counterplay.pc.four-skill",
+      "group": "counterplay",
+      "conditions": {
+        "stat": 60,
+        "item": "pc",
+        "followupTo": "extremes.pc.skill-auto4"
+      },
+      "policyA": "four",
+      "policyB": "skill",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 0,
+      "losses": 12000,
+      "draws": 0,
+      "winRate": 0,
+      "winRate95": [
+        0,
+        0.017533
+      ],
+      "drawRate": 0,
+      "score": 0,
+      "score95": [
+        0,
+        0.017533
+      ],
+      "meanTurns": 3.3615,
+      "maxTurns": 15,
+      "timeoutRate": 0,
+      "seat0WinRate": 0,
+      "seat1WinRate": 0,
+      "seat0Score": 0,
+      "seat1Score": 0,
+      "teamPowerA": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "teamPowerB": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "counterplay.pc.guard-skill",
+      "group": "counterplay",
+      "conditions": {
+        "stat": 60,
+        "item": "pc",
+        "followupTo": "extremes.pc.skill-auto4"
+      },
+      "policyA": "guard",
+      "policyB": "skill",
+      "independentPairs": 6000,
+      "games": 12000,
+      "wins": 0,
+      "losses": 12000,
+      "draws": 0,
+      "winRate": 0,
+      "winRate95": [
+        0,
+        0.017533
+      ],
+      "drawRate": 0,
+      "score": 0,
+      "score95": [
+        0,
+        0.017533
+      ],
+      "meanTurns": 3.3295,
+      "maxTurns": 12,
+      "timeoutRate": 0,
+      "seat0WinRate": 0,
+      "seat1WinRate": 0,
+      "seat0Score": 0,
+      "seat1Score": 0,
+      "teamPowerA": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "teamPowerB": {
+        "mean": 376,
+        "min": 376,
+        "p10": 376,
+        "p50": 376,
+        "p90": 376,
+        "max": 376
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    }
+  ],
+  "elapsedSeconds": 1.075,
+  "resultsSha256": "ab54bad373df37ed584461a0fc48b762489f8cdf1de83c2b143d1aa7edf084a1"
+}
