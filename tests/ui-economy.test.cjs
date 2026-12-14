@@ -33,12 +33,14 @@ function game() {
     D: {money: 100, per: {n: 1, ev: 'none', games: 0, bonus: 0}, fac: {}, roster: [],
       team: [], fteam: [], cleared: {}, hist: [], mis: [], cap: 50, tutDone: true},
     SF: {DEPT: ['営業部', '総務部'], power: c => c.pw || 100,
+      STATS: ['pow', 'spd', 'sta', 'tec', 'ref', 'tgh'].map(k => [k, k]), STAT_CAP: 130,
       titleIdx: () => 0, title: () => '平社員', age: c => c.age0 || 30,
       retAge: () => 65, severance: () => 1, aff: () => 1,
       TACTICS: tactics,
       tacticOf: value => tactics[typeof value === 'string' ? value : value.tactic] || tactics.balanced,
+      cultureOf: value => ({k: value || 'balanced', n: '標準', d: '社風の説明'}),
       cpuTeam: (level, era) => Array.from({length: 3}, (_, i) =>
-        employee(`cpu-${level}-${era}-${i}`, '総務部', {st: {}, cap: {}}))},
+        employee(`cpu-${level}-${era}-${i}`, '総務部', {traits: [], st: Object.fromEntries(['pow', 'spd', 'sta', 'tec', 'ref', 'tgh'].map(k => [k, 30])), cap: Object.fromEntries(['pow', 'spd', 'sta', 'tec', 'ref', 'tgh'].map(k => [k, 100]))}))},
     $: node,
     esc: value => String(value).replace(/[&<>"']/g, c =>
       ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
