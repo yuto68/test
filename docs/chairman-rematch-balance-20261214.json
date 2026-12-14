@@ -1,0 +1,629 @@
+{
+  "sourceSHA256": "d5e6912de730b7eebf0a76c65004edecb7fa692ca1fee72e707c46d150d588a3",
+  "seed": 20261214,
+  "normalOpponentSeed": 91837,
+  "attemptsPerCondition": 400,
+  "totalBattles": 4800,
+  "method": "実装のSF.newBattle / cpuPick(level4) / resolveで双方オートの単戦比較。通常Lv5は同一採用乱数から期成長0と30の固定例。再戦は実装の固定敵。自社は合成編成で、取得/育成期間やあらゆる通常Lv5の組み合わせ、手動操作を評価しない。",
+  "profiles": [
+    {
+      "id": "developing",
+      "name": "SR/SSR・能力100・装備Lv2の3人",
+      "stats": 100,
+      "rarity": [
+        "SR",
+        "SSR",
+        "SR"
+      ],
+      "wins": 25,
+      "weapon": 2,
+      "counters": false
+    },
+    {
+      "id": "mature_ssr",
+      "name": "SSR・能力145・装備Lv5の3人",
+      "stats": 145,
+      "rarity": [
+        "SSR",
+        "SSR",
+        "SSR"
+      ],
+      "wins": 85,
+      "weapon": 5,
+      "counters": false
+    },
+    {
+      "id": "max_ur",
+      "name": "最大UR170・専用装備Lv5・共通編成",
+      "stats": 170,
+      "rarity": [
+        "UR",
+        "UR",
+        "UR"
+      ],
+      "wins": 150,
+      "weapon": 5,
+      "counters": false
+    },
+    {
+      "id": "max_ur_counter",
+      "name": "最大UR170・部署/装備/作戦を相手に合わせた編成",
+      "stats": 170,
+      "rarity": [
+        "UR",
+        "UR",
+        "UR"
+      ],
+      "wins": 150,
+      "weapon": 5,
+      "counters": true
+    }
+  ],
+  "opponents": [
+    {
+      "id": "normal_era0",
+      "name": "通常Lv5・期成長なしの固定例",
+      "team": [
+        {
+          "id": "mxmopuo915dm",
+          "name": "のりしろさん",
+          "rar": "UR",
+          "sp": "tsukumogami",
+          "gen": "f",
+          "dept": "人事部",
+          "bg": "文化部",
+          "body": "標準",
+          "seed": 824903940,
+          "age0": 28,
+          "yr": 0,
+          "bt": 0,
+          "tr": 20,
+          "nomiCount": 0,
+          "cap": {
+            "pow": 79,
+            "spd": 77,
+            "sta": 94,
+            "tec": 110,
+            "ref": 114,
+            "tgh": 108
+          },
+          "st": {
+            "pow": 76.6,
+            "spd": 77,
+            "sta": 94,
+            "tec": 110,
+            "ref": 114,
+            "tgh": 81.3
+          },
+          "item": "ext",
+          "traits": [
+            "備品の恩返し",
+            "土壇場の集中",
+            "動体視力",
+            "ケガしにくい"
+          ],
+          "fat": 0,
+          "inj": 0,
+          "w": 60,
+          "l": 0,
+          "culture": "research"
+        },
+        {
+          "id": "mxmopuodfkz4",
+          "name": "清水 京子",
+          "rar": "SSR",
+          "sp": "human",
+          "gen": "f",
+          "dept": "人事部",
+          "bg": "元ヤン",
+          "body": "標準",
+          "seed": 94963479,
+          "age0": 23,
+          "yr": 0,
+          "bt": 0,
+          "tr": 21,
+          "nomiCount": 0,
+          "cap": {
+            "pow": 91,
+            "spd": 87,
+            "sta": 78,
+            "tec": 93,
+            "ref": 87,
+            "tgh": 85
+          },
+          "st": {
+            "pow": 91,
+            "spd": 86.7,
+            "sta": 78,
+            "tec": 85.6,
+            "ref": 83.8,
+            "tgh": 79.4
+          },
+          "item": "gumb",
+          "traits": [
+            "怪力",
+            "先手必勝",
+            "動体視力"
+          ],
+          "fat": 0,
+          "inj": 0,
+          "w": 60,
+          "l": 0,
+          "culture": "research"
+        },
+        {
+          "id": "mxmopuoh8fv5",
+          "name": "林 健太",
+          "rar": "SSR",
+          "sp": "human",
+          "gen": "m",
+          "dept": "人事部",
+          "bg": "御曹司",
+          "body": "大柄",
+          "seed": 129575421,
+          "age0": 23,
+          "yr": 0,
+          "bt": 0,
+          "tr": 20,
+          "nomiCount": 0,
+          "cap": {
+            "pow": 100,
+            "spd": 88,
+            "sta": 93,
+            "tec": 95,
+            "ref": 102,
+            "tgh": 91
+          },
+          "st": {
+            "pow": 100,
+            "spd": 85.2,
+            "sta": 93,
+            "tec": 92.6,
+            "ref": 96.2,
+            "tgh": 73
+          },
+          "item": "fpen",
+          "traits": [
+            "器用",
+            "晩成",
+            "代打の切り札"
+          ],
+          "fat": 0,
+          "inj": 0,
+          "w": 60,
+          "l": 0,
+          "culture": "research"
+        }
+      ]
+    },
+    {
+      "id": "normal_era30",
+      "name": "通常Lv5・期成長最大の固定例",
+      "team": [
+        {
+          "id": "mxmopuol15dm",
+          "name": "のりしろさん",
+          "rar": "UR",
+          "sp": "tsukumogami",
+          "gen": "f",
+          "dept": "人事部",
+          "bg": "文化部",
+          "body": "標準",
+          "seed": 824903940,
+          "age0": 28,
+          "yr": 0,
+          "bt": 0,
+          "tr": 20,
+          "nomiCount": 0,
+          "cap": {
+            "pow": 79,
+            "spd": 77,
+            "sta": 94,
+            "tec": 110,
+            "ref": 114,
+            "tgh": 108
+          },
+          "st": {
+            "pow": 112.6,
+            "spd": 113,
+            "sta": 130,
+            "tec": 140,
+            "ref": 140,
+            "tgh": 117.3
+          },
+          "item": "ext",
+          "traits": [
+            "備品の恩返し",
+            "土壇場の集中",
+            "動体視力",
+            "ケガしにくい"
+          ],
+          "fat": 0,
+          "inj": 0,
+          "w": 60,
+          "l": 0,
+          "culture": "research"
+        },
+        {
+          "id": "mxmopuopfkz4",
+          "name": "清水 京子",
+          "rar": "SSR",
+          "sp": "human",
+          "gen": "f",
+          "dept": "人事部",
+          "bg": "元ヤン",
+          "body": "標準",
+          "seed": 94963479,
+          "age0": 23,
+          "yr": 0,
+          "bt": 0,
+          "tr": 21,
+          "nomiCount": 0,
+          "cap": {
+            "pow": 91,
+            "spd": 87,
+            "sta": 78,
+            "tec": 93,
+            "ref": 87,
+            "tgh": 85
+          },
+          "st": {
+            "pow": 127,
+            "spd": 122.7,
+            "sta": 114,
+            "tec": 121.6,
+            "ref": 119.8,
+            "tgh": 115.4
+          },
+          "item": "gumb",
+          "traits": [
+            "怪力",
+            "先手必勝",
+            "動体視力"
+          ],
+          "fat": 0,
+          "inj": 0,
+          "w": 60,
+          "l": 0,
+          "culture": "research"
+        },
+        {
+          "id": "mxmopuot8fv5",
+          "name": "林 健太",
+          "rar": "SSR",
+          "sp": "human",
+          "gen": "m",
+          "dept": "人事部",
+          "bg": "御曹司",
+          "body": "大柄",
+          "seed": 129575421,
+          "age0": 23,
+          "yr": 0,
+          "bt": 0,
+          "tr": 20,
+          "nomiCount": 0,
+          "cap": {
+            "pow": 100,
+            "spd": 88,
+            "sta": 93,
+            "tec": 95,
+            "ref": 102,
+            "tgh": 91
+          },
+          "st": {
+            "pow": 136,
+            "spd": 121.2,
+            "sta": 129,
+            "tec": 128.6,
+            "ref": 132.2,
+            "tgh": 109
+          },
+          "item": "fpen",
+          "traits": [
+            "器用",
+            "晩成",
+            "代打の切り札"
+          ],
+          "fat": 0,
+          "inj": 0,
+          "w": 60,
+          "l": 0,
+          "culture": "research"
+        }
+      ]
+    },
+    {
+      "id": "chairman_rematch",
+      "name": "会長室・再戦",
+      "team": [
+        {
+          "id": "chairman-rematch-0",
+          "name": "特別秘書・ピポ",
+          "seed": 99710,
+          "rar": "UR",
+          "sp": "alien",
+          "gen": "f",
+          "dept": "営業部",
+          "age0": 35,
+          "yr": 0,
+          "w": 150,
+          "l": 0,
+          "tr": 30,
+          "bt": 0,
+          "st": {
+            "pow": 165,
+            "spd": 170,
+            "sta": 160,
+            "tec": 170,
+            "ref": 165,
+            "tgh": 160
+          },
+          "cap": {
+            "pow": 170,
+            "spd": 170,
+            "sta": 170,
+            "tec": 170,
+            "ref": 170,
+            "tgh": 170
+          },
+          "traits": [
+            "読心",
+            "先手必勝",
+            "根性"
+          ],
+          "item": "sig_alien",
+          "weaponLv": 5,
+          "tactic": "assault",
+          "culture": "deadline",
+          "fat": 0,
+          "inj": 0,
+          "sick": 0
+        },
+        {
+          "id": "chairman-rematch-1",
+          "name": "近衛役員・ウオ蔵",
+          "seed": 99711,
+          "rar": "UR",
+          "sp": "fish",
+          "gen": "m",
+          "dept": "総務部",
+          "age0": 35,
+          "yr": 0,
+          "w": 150,
+          "l": 0,
+          "tr": 30,
+          "bt": 0,
+          "st": {
+            "pow": 160,
+            "spd": 165,
+            "sta": 170,
+            "tec": 160,
+            "ref": 170,
+            "tgh": 170
+          },
+          "cap": {
+            "pow": 170,
+            "spd": 170,
+            "sta": 170,
+            "tec": 170,
+            "ref": 170,
+            "tgh": 170
+          },
+          "traits": [
+            "ぬめり",
+            "動体視力",
+            "根性"
+          ],
+          "item": "sig_fish",
+          "weaponLv": 5,
+          "tactic": "guard",
+          "culture": "bureaucracy",
+          "fat": 0,
+          "inj": 0,
+          "sick": 0
+        },
+        {
+          "id": "chairman-rematch-2",
+          "name": "会長・つづり翁",
+          "seed": 99712,
+          "rar": "UR",
+          "sp": "tsukumogami",
+          "gen": "m",
+          "dept": "開発部",
+          "age0": 35,
+          "yr": 0,
+          "w": 150,
+          "l": 0,
+          "tr": 30,
+          "bt": 0,
+          "st": {
+            "pow": 170,
+            "spd": 170,
+            "sta": 165,
+            "tec": 160,
+            "ref": 170,
+            "tgh": 170
+          },
+          "cap": {
+            "pow": 170,
+            "spd": 170,
+            "sta": 170,
+            "tec": 170,
+            "ref": 170,
+            "tgh": 170
+          },
+          "traits": [
+            "備品の恩返し",
+            "怪力",
+            "気合"
+          ],
+          "item": "sig_tsukumogami",
+          "weaponLv": 5,
+          "tactic": "balanced",
+          "culture": "research",
+          "fat": 0,
+          "inj": 0,
+          "sick": 0
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "profile": "developing",
+      "name": "SR/SSR・能力100・装備Lv2の3人",
+      "opponent": "normal_era0",
+      "attempts": 400,
+      "wins": 244,
+      "losses": 156,
+      "draws": 0,
+      "winRate": 0.61,
+      "averageTurns": 30.06,
+      "playerAveragePower": 665,
+      "opponentAveragePower": 613
+    },
+    {
+      "profile": "developing",
+      "name": "SR/SSR・能力100・装備Lv2の3人",
+      "opponent": "normal_era30",
+      "attempts": 400,
+      "wins": 106,
+      "losses": 294,
+      "draws": 0,
+      "winRate": 0.265,
+      "averageTurns": 32.06,
+      "playerAveragePower": 665,
+      "opponentAveragePower": 823
+    },
+    {
+      "profile": "developing",
+      "name": "SR/SSR・能力100・装備Lv2の3人",
+      "opponent": "chairman_rematch",
+      "attempts": 400,
+      "wins": 6,
+      "losses": 394,
+      "draws": 0,
+      "winRate": 0.015,
+      "averageTurns": 27.74,
+      "playerAveragePower": 665,
+      "opponentAveragePower": 1119
+    },
+    {
+      "profile": "mature_ssr",
+      "name": "SSR・能力145・装備Lv5の3人",
+      "opponent": "normal_era0",
+      "attempts": 400,
+      "wins": 368,
+      "losses": 32,
+      "draws": 0,
+      "winRate": 0.92,
+      "averageTurns": 24.94,
+      "playerAveragePower": 969,
+      "opponentAveragePower": 613
+    },
+    {
+      "profile": "mature_ssr",
+      "name": "SSR・能力145・装備Lv5の3人",
+      "opponent": "normal_era30",
+      "attempts": 400,
+      "wins": 298,
+      "losses": 102,
+      "draws": 0,
+      "winRate": 0.745,
+      "averageTurns": 31.51,
+      "playerAveragePower": 969,
+      "opponentAveragePower": 823
+    },
+    {
+      "profile": "mature_ssr",
+      "name": "SSR・能力145・装備Lv5の3人",
+      "opponent": "chairman_rematch",
+      "attempts": 400,
+      "wins": 87,
+      "losses": 313,
+      "draws": 0,
+      "winRate": 0.2175,
+      "averageTurns": 36.19,
+      "playerAveragePower": 969,
+      "opponentAveragePower": 1119
+    },
+    {
+      "profile": "max_ur",
+      "name": "最大UR170・専用装備Lv5・共通編成",
+      "opponent": "normal_era0",
+      "attempts": 400,
+      "wins": 395,
+      "losses": 5,
+      "draws": 0,
+      "winRate": 0.9875,
+      "averageTurns": 21.54,
+      "playerAveragePower": 1139,
+      "opponentAveragePower": 613
+    },
+    {
+      "profile": "max_ur",
+      "name": "最大UR170・専用装備Lv5・共通編成",
+      "opponent": "normal_era30",
+      "attempts": 400,
+      "wins": 366,
+      "losses": 34,
+      "draws": 0,
+      "winRate": 0.915,
+      "averageTurns": 27.5,
+      "playerAveragePower": 1139,
+      "opponentAveragePower": 823
+    },
+    {
+      "profile": "max_ur",
+      "name": "最大UR170・専用装備Lv5・共通編成",
+      "opponent": "chairman_rematch",
+      "attempts": 400,
+      "wins": 197,
+      "losses": 202,
+      "draws": 1,
+      "winRate": 0.4925,
+      "averageTurns": 39.98,
+      "playerAveragePower": 1139,
+      "opponentAveragePower": 1119
+    },
+    {
+      "profile": "max_ur_counter",
+      "name": "最大UR170・部署/装備/作戦を相手に合わせた編成",
+      "opponent": "normal_era0",
+      "attempts": 400,
+      "wins": 399,
+      "losses": 1,
+      "draws": 0,
+      "winRate": 0.9975,
+      "averageTurns": 18.71,
+      "playerAveragePower": 1137,
+      "opponentAveragePower": 613
+    },
+    {
+      "profile": "max_ur_counter",
+      "name": "最大UR170・部署/装備/作戦を相手に合わせた編成",
+      "opponent": "normal_era30",
+      "attempts": 400,
+      "wins": 394,
+      "losses": 6,
+      "draws": 0,
+      "winRate": 0.985,
+      "averageTurns": 23.78,
+      "playerAveragePower": 1137,
+      "opponentAveragePower": 823
+    },
+    {
+      "profile": "max_ur_counter",
+      "name": "最大UR170・部署/装備/作戦を相手に合わせた編成",
+      "opponent": "chairman_rematch",
+      "attempts": 400,
+      "wins": 271,
+      "losses": 129,
+      "draws": 0,
+      "winRate": 0.6775,
+      "averageTurns": 39.8,
+      "playerAveragePower": 1137,
+      "opponentAveragePower": 1119
+    }
+  ]
+}

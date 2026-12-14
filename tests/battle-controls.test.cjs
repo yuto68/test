@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'salary.html'), 'utf8');
 
 function controls() {
   const nodes = new Map(), timers = [], cleared = [], classes = new Set();
-  const calls = {created: 0, saved: 0, finished: 0};
+  const calls = {created: 0, saved: 0, finished: 0, stoppedSounds: 0, results: [], soundOrder: []};
   function node() {
     return {hidden: false, textContent: '', attributes: {},
       setAttribute(k, v) {this.attributes[k] = v;},
@@ -24,6 +24,8 @@ function controls() {
     window: {__autoT: 73}, document: {body, createElement: node}, $: id => nodes.get(id),
     clearTimeout: id => cleared.push(id), setTimeout: cb => timers.push(cb),
     saveD() {calls.saved++;}, sfx() {}, finishCPU() {calls.finished++;},
+    stopSfx() {calls.stoppedSounds++; calls.soundOrder.push('stop');},
+    battleResultSfx(bt, me) {calls.results.push({bt, me}); calls.soundOrder.push('result');},
     fightState: () => ({online: false}),
     vFight: () => context.syncBattleControls({online: false})
   });
@@ -84,6 +86,26 @@ test('tutorial keeps automatic actions unavailable until the guided four turns f
   assert.equal(g.nodes.get('autoB').hidden, false);
 });
 
+test('skipping cancels old effects and sends a draw through the shared result sound exactly once', () => {
+  const g = controls();
+  g.context.B.bt.t = 0;
+  g.context.SF = {
+    cpuPick: () => 'T',
+    resolve: bt => { bt.t++; bt.end = {w: -1}; }
+  };
+  g.sync({online: false});
+  g.nodes.get('skipB').onclick();
+  assert.equal(g.calls.finished, 1);
+  assert.equal(g.calls.stoppedSounds, 1);
+  assert.deepEqual(g.calls.soundOrder, ['stop', 'result']);
+  assert.equal(g.calls.results.length, 1);
+  assert.equal(g.calls.results[0].bt, g.context.B.bt);
+  assert.equal(g.calls.results[0].bt.end.w, -1, 'The shared helper receives the actual draw result');
+  assert.equal(g.calls.results[0].me, 0);
+  g.nodes.get('skipB').onclick();
+  assert.equal(g.calls.results.length, 1, 'A stale skip button cannot announce the completed game again');
+});
+
 test('surrender pauses auto before confirmation and does not carry confirmation into another match', () => {
   const g = controls();
   g.sync({online: false});
@@ -91,6 +113,7 @@ test('surrender pauses auto before confirmation and does not carry confirmation 
   surrender.onclick();
   assert.equal(g.context.B.auto, false);
   assert.equal(g.context.B.bt.end, null);
+  assert.equal(g.calls.results.length, 0, 'Asking for confirmation does not announce a loss');
   g.sync({online: false});
   assert.equal(surrender.textContent, '本当に降参する？');
   g.context.B = {bt: {end: null}, auto: false};
@@ -101,9 +124,16 @@ test('surrender pauses auto before confirmation and does not carry confirmation 
   surrender.onclick();
   assert.equal(g.context.B.bt.end.w, 1);
   assert.equal(g.calls.finished, 1);
+  assert.equal(g.calls.stoppedSounds, 1);
+  assert.deepEqual(g.calls.soundOrder, ['stop', 'result']);
+  assert.equal(g.calls.results.length, 1, 'Surrender announces its result even without a new turn');
+  assert.equal(g.calls.results[0].bt, g.context.B.bt);
+  assert.equal(g.calls.results[0].bt.end.w, 1);
+  assert.equal(g.calls.results[0].me, 0);
   assert.equal(surrender.textContent, '降参する', 'Ending a match clears the confirmation label');
   surrender.onclick();
   assert.equal(g.calls.finished, 1);
+  assert.equal(g.calls.results.length, 1);
 });
 
 test('tournament turns retain the fixed auto control and checkpoint a user stopping it', () => {
@@ -121,8 +151,8 @@ test('tournament turns retain the fixed auto control and checkpoint a user stopp
   assert.equal(g.calls.created, 1);
 });
 
-test('practice and paused tournament or league matches hide controls and reject stale automatic or surrender callbacks', () => {
-  for (const state of [{practice: 'pc'}, {tournamentId: 'cup-1', paused: true}, {leagueId: 'league-1', paused: true}]) {
+test('practice and paused event matches hide controls and reject stale automatic or surrender callbacks', () => {
+  for (const state of [{practice: 'pc'}, {tournamentId: 'cup-1', paused: true}, {leagueId: 'league-1', paused: true}, {chairmanRematchId: 'rematch-1', paused: true}]) {
     const g = controls(); g.sync({online: false});
     const buttons = ['autoB', 'skipB', 'giveup'].map(id => g.nodes.get(id));
     Object.assign(g.context.B, state, {auto: false});
@@ -145,4 +175,15 @@ test('stopping league auto and confirming surrender checkpoint only the league a
   const surrender = g.nodes.get('giveup'); surrender.onclick(); assert.equal(checkpoints, 2);
   assert.equal(g.context.B.bt.end, null); surrender.onclick(); assert.equal(g.calls.finished, 1);
   assert.equal(g.calls.saved, 0, 'The league checkpoint owns persistence during an active league match');
+});
+
+test('the chairman rematch retains the fixed stop button and checkpoints before surrender or stopping auto', () => {
+  const g = controls(); let checkpoints = 0;
+  g.context.B.chairmanRematchId = 'rematch-1'; g.context.checkpointChairmanRematch = () => { checkpoints++; };
+  g.sync({online: false}); const stop = g.nodes.get('autoB');
+  for (let turn = 1; turn <= 12; turn++) { g.context.B.bt.t = turn; g.sync({online: false}); assert.equal(g.nodes.get('autoB'), stop); }
+  stop.onclick(); assert.equal(g.context.B.auto, false); assert.equal(checkpoints, 1);
+  const surrender = g.nodes.get('giveup'); surrender.onclick(); assert.equal(checkpoints, 2);
+  assert.equal(g.context.B.bt.end, null); surrender.onclick(); assert.equal(g.calls.finished, 1);
+  assert.equal(g.calls.saved, 0);
 });

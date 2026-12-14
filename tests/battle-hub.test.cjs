@@ -239,3 +239,28 @@ test('league selectors reject a duplicate employee, preserve normal teams and ke
   const stale = next; g.ctx.B = { bt: { end: null }, leagueId: 'active' }; stale.value = before[1][0]; stale.onchange();
   assert.equal(g.D.league.formations[1][0], '');
 });
+
+test('the ordinary Lv5 room stays available while the optional rematch unlocks only after its first clear', () => {
+  const g = fixture();
+  const ordinary = () => g.view.querySelectorAll('[data-cpu]').find(b => b.dataset.cpu === '4');
+  assert.equal(ordinary().disabled, false);
+  assert.equal(g.get('chairmanRematchStart').disabled, true);
+  assert.match(g.view.innerHTML, /通常のCPU Lv5・会長室に勝つと開放/);
+  g.D.cleared[4] = true; g.ctx.vBattle();
+  const button = g.get('chairmanRematchStart'); assert.equal(button.disabled, false);
+  assert.equal(ordinary().disabled, false, 'Unlocking the challenge never replaces normal Lv5');
+  const normalOpponents = copy(g.D.rivals.teams[4]), money = g.D.money, lineup = copy(g.D.team);
+  button.onclick(); assert.ok(g.ctx.B.chairmanRematchId); assert.equal(g.ctx.B.cpu, 4);
+  assert.deepEqual(copy(g.D.rivals.teams[4]), normalOpponents); assert.deepEqual(copy(g.D.team), lineup); assert.equal(g.D.money, money);
+  const id = g.ctx.B.chairmanRematchId; button.onclick(); assert.equal(g.ctx.B.chairmanRematchId, id);
+});
+
+test('a detached rematch button cannot start a challenge and current unhealthy or pending teams remain blocked', () => {
+  const g = fixture(); g.D.cleared[4] = true; g.ctx.vBattle();
+  const stale = g.get('chairmanRematchStart'); g.ctx.vBattle();
+  assert.equal(stale.isConnected, false); stale.onclick(); assert.equal(g.ctx.B, null);
+  g.D.roster[0].sick = 2; g.ctx.vBattle();
+  assert.equal(g.get('chairmanRematchStart').disabled, true); g.get('chairmanRematchStart').onclick(); assert.equal(g.ctx.B, null);
+  g.D.roster[0].sick = 0; g.D.lastKessan = { n: 1 }; g.ctx.vBattle();
+  assert.equal(g.get('chairmanRematchStart').disabled, true);
+});

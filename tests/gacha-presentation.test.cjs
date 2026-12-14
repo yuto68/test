@@ -262,7 +262,7 @@ test('sound and vibration preferences are respected, and skipping does not play 
   quiet.context.pull(1); quiet.click('[data-hire-all]');
   assert.deepEqual(quiet.sounds, []); assert.deepEqual(quiet.vibrations, []);
   const loud = game({ rarities: ['UR'] }); loud.context.pull(1); loud.click('[data-hire-all]');
-  assert.deepEqual(loud.sounds, ['ur']); assert.equal(loud.vibrations.length, 1);
+  assert.deepEqual(loud.sounds, ['hireUR']); assert.equal(loud.vibrations.length, 1);
   const skip = game({ rarities: ['UR'] }); skip.context.pull(1); skip.click('[data-hire-skip]');
   assert.deepEqual(skip.sounds, []); assert.deepEqual(skip.vibrations, []);
 });
