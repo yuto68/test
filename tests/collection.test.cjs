@@ -188,13 +188,15 @@ test('corrupt appearance IDs fall back safely and imported company/episode text 
   assert.match(html, /&lt;script&gt;bad/); assert.match(html, /&lt;img/);
 });
 
-test('new and unknown species have local SVG portraits without requests for nonexistent PNG assets', () => {
+test('new species use PNG portraits with SVG fallback and unknown species stay drawn', () => {
   const g = game(); const c = g.employee();
-  for (const sp of ['robot', 'tsukumogami', 'future-species']) {
+  for (const sp of ['robot', 'tsukumogami']) {
     c.sp = sp; c.name = '<new employee>';
     const markup = g.ctx.avatar(c,80);
-    assert.match(markup, /^<svg/); assert.doesNotMatch(markup, /<img|src=/);
+    assert.match(markup, new RegExp('src="img/' + sp + '_[12]\\.png"')); assert.match(markup, /<svg hidden /);
     assert.match(markup, /aria-label="&lt;new employee&gt;の顔"/);
   }
+  c.sp = 'future-species';
+  assert.match(g.ctx.avatar(c,80), /^<svg/); assert.doesNotMatch(g.ctx.avatar(c,80), /<img|src=/);
   c.sp = 'human'; assert.match(g.ctx.avatar(c,80), /<img/);
 });

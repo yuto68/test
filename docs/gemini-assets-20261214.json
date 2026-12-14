@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-14",
+  "processing": "Resize, strip metadata, PNG lossless encoding for transparent portraits and items; JPG quality 86 for opaque backgrounds. Original compositions, aspect ratios and transparency retained.",
+  "duplicates": {
+    "image(20261214-060816).png": "image(20261214-060814).png"
+  },
+  "assets": [
+    {
+      "source": "image(20261214-060814).png",
+      "path": "img/robot_1.png",
+      "dimensions": "512x512",
+      "sourceBytes": 3381620,
+      "bytes": 164597,
+      "sourceSha256": "b74f85de9716db7084287837574095a90feb24c71318f6f79b9299ed40192650",
+      "sha256": "7511feb4e6c9ff04b03b1c28979ea9598a9b0f46250e345e7d13c53d07b3f1d9"
+    },
+    {
+      "source": "image(20261214-061329).png",
+      "path": "img/robot_2.png",
+      "dimensions": "512x512",
+      "sourceBytes": 3399920,
+      "bytes": 165444,
+      "sourceSha256": "abe8ff6ea0a1d321529ff4cd5709544a6e96bacd8749cceac88cf73ede7c07b5",
+      "sha256": "0d436772fd48571fd3623ceeb0e26542166a77fd832eae7fa8ee1b59e8b635d3"
+    },
+    {
+      "source": "image(20261214-060813).png",
+      "path": "img/tsukumogami_1.png",
+      "dimensions": "512x512",
+      "sourceBytes": 3702176,
+      "bytes": 176885,
+      "sourceSha256": "63a8bcd19c2e8f7cf1874f440b89ec025c092d816e79287c27a653444b87d9d9",
+      "sha256": "66032cb3e4e763885842c32f9278a17da627b470e6462fe13afa715aff19be73"
+    },
+    {
+      "source": "image(20261214-060802).png",
+      "path": "img/tsukumogami_2.png",
+      "dimensions": "512x512",
+      "sourceBytes": 3659338,
+      "bytes": 171000,
+      "sourceSha256": "85892b8b982522930d1a23ef488d52fa3819d3169f3773a117a44e7ffe0f11cd",
+      "sha256": "59b22d7d9aafa0ca2683b59e3bfa25fe24448330f71e0927505059e563991d81"
+    },
+    {
+      "source": "image(20261214-060744).png",
+      "path": "img/item_file.png",
+      "dimensions": "256x256",
+      "sourceBytes": 3037396,
+      "bytes": 51321,
+      "sourceSha256": "e8c41488a48b61e30f6f5f132ff24314c611136ab8f297956d72ec6828dd1676",
+      "sha256": "6d64eb14060461a24eddacf7fa1890573aaefff493546c9d20b758d6d0aff2ad"
+    },
+    {
+      "source": "image(20261214-060718).png",
+      "path": "img/item_timer.png",
+      "dimensions": "256x256",
+      "sourceBytes": 2679310,
+      "bytes": 53394,
+      "sourceSha256": "7274fd6ed52b7cb8ea5cb7db446a463121bfe0d3d4aeb85bf979365c13047ad4",
+      "sha256": "756fad39006c1b570b44fb148c536e98721a88f3a85586669fbbc5c2312adc98"
+    },
+    {
+      "source": "image(20261214-060758).png",
+      "path": "img/hire_bg_robot.jpg",
+      "dimensions": "800x800",
+      "sourceBytes": 6432095,
+      "bytes": 93606,
+      "sourceSha256": "0e11872493fb3644cd79a04b98d7a851f6c11af5cc1a3519939d16e193a5b006",
+      "sha256": "ba1188a5b641f01dd42b90da552a758d66a3527527077a86fb462c1027e20d50"
+    },
+    {
+      "source": "image(20261214-060711).png",
+      "path": "img/hire_bg_tsukumogami.jpg",
+      "dimensions": "800x800",
+      "sourceBytes": 8243694,
+      "bytes": 132414,
+      "sourceSha256": "3893d55cb770bd3a3da53c0c2942a8a1318a7328d227e095730536f5758c59ff",
+      "sha256": "79d013cde309be119d30976ac84688bb1160621aad8c77fb28332abebfc926cd"
+    }
+  ]
+}

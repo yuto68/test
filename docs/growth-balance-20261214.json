@@ -1,0 +1,2132 @@
+{
+  "complete": true,
+  "date": "2026-12-14",
+  "options": {
+    "seed": 20261214,
+    "pairs": 1000,
+    "samples": 256,
+    "attempts": 10000,
+    "baseline": "76623b20a8050ff8730464cce54f47d1839b895f",
+    "out": "docs/growth-balance-20261214.json"
+  },
+  "baselineCommit": "76623b20a8050ff8730464cce54f47d1839b895f",
+  "hashes": {
+    "baseline": {
+      "source": "70aca0bbef4fa580b3e9e9660a9e7ae5bf8576a8fb88ad26c9cc629573d27bc7",
+      "engine": "367fbd7e981444dd238006374cac84e5e07e3f7667aa2b83844c1758b230b942"
+    },
+    "current": {
+      "source": "5dee34f02f45c047d4cbe7a78ad253ceca9824b1f0410768bc258b9d2e2be9a7",
+      "engine": "aadbb8b7b8acb54acf33b0ac598b7a26b78ff007a1432bd2b028325a04580337"
+    },
+    "script": "fcac97d5fdc52d860549db53141ae9c400db1a9a855dc27fad39b1a11faff462"
+  },
+  "rarityCeilings": {
+    "N": 130,
+    "R": 130,
+    "SR": 140,
+    "SSR": 155,
+    "UR": 170
+  },
+  "assumptions": [
+    "Each combat pair reuses its teams and role-specific RNG streams with seats reversed.",
+    "95% intervals use independent pairs, not twice as many independent games.",
+    "Full-cap fixtures isolate ability ceilings, with equal human species, PC equipment, traits, and titles.",
+    "Full-cap fixtures do not estimate recruitment spending, donor availability, career duration, or player win rates.",
+    "Candidate rows are synthetic stat ceilings, not released growth rules."
+  ],
+  "results": [
+    {
+      "id": "ceiling.SR-N.size1",
+      "group": "ceiling",
+      "conditions": {
+        "rarityA": "SR",
+        "rarityB": "N",
+        "size": 1,
+        "item": "pc",
+        "wins": 60,
+        "species": "Human for both (isolates stat caps); three identical human traits"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1164,
+      "losses": 836,
+      "draws": 0,
+      "winRate": 0.582,
+      "winRate95": [
+        0.539053,
+        0.624947
+      ],
+      "drawRate": 0,
+      "score": 0.582,
+      "score95": [
+        0.539053,
+        0.624947
+      ],
+      "meanTurns": 10.123,
+      "maxTurns": 20,
+      "timeoutRate": 0.016,
+      "seat0WinRate": 0.582,
+      "seat1WinRate": 0.582,
+      "seat0Score": 0.582,
+      "seat1Score": 0.582,
+      "teamPowerA": {
+        "mean": 910,
+        "min": 910,
+        "p10": 910,
+        "p50": 910,
+        "p90": 910,
+        "max": 910
+      },
+      "teamPowerB": {
+        "mean": 850,
+        "min": 850,
+        "p10": 850,
+        "p50": 850,
+        "p90": 850,
+        "max": 850
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "ceiling.SSR-SR.size1",
+      "group": "ceiling",
+      "conditions": {
+        "rarityA": "SSR",
+        "rarityB": "SR",
+        "size": 1,
+        "item": "pc",
+        "wins": 60,
+        "species": "Human for both (isolates stat caps); three identical human traits"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1210,
+      "losses": 790,
+      "draws": 0,
+      "winRate": 0.605,
+      "winRate95": [
+        0.562053,
+        0.647947
+      ],
+      "drawRate": 0,
+      "score": 0.605,
+      "score95": [
+        0.562053,
+        0.647947
+      ],
+      "meanTurns": 10.278,
+      "maxTurns": 20,
+      "timeoutRate": 0.015,
+      "seat0WinRate": 0.605,
+      "seat1WinRate": 0.605,
+      "seat0Score": 0.605,
+      "seat1Score": 0.605,
+      "teamPowerA": {
+        "mean": 1000,
+        "min": 1000,
+        "p10": 1000,
+        "p50": 1000,
+        "p90": 1000,
+        "max": 1000
+      },
+      "teamPowerB": {
+        "mean": 910,
+        "min": 910,
+        "p10": 910,
+        "p50": 910,
+        "p90": 910,
+        "max": 910
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "ceiling.UR-SSR.size1",
+      "group": "ceiling",
+      "conditions": {
+        "rarityA": "UR",
+        "rarityB": "SSR",
+        "size": 1,
+        "item": "pc",
+        "wins": 60,
+        "species": "Human for both (isolates stat caps); three identical human traits"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1206,
+      "losses": 794,
+      "draws": 0,
+      "winRate": 0.603,
+      "winRate95": [
+        0.560053,
+        0.645947
+      ],
+      "drawRate": 0,
+      "score": 0.603,
+      "score95": [
+        0.560053,
+        0.645947
+      ],
+      "meanTurns": 10.398,
+      "maxTurns": 20,
+      "timeoutRate": 0.016,
+      "seat0WinRate": 0.603,
+      "seat1WinRate": 0.603,
+      "seat0Score": 0.603,
+      "seat1Score": 0.603,
+      "teamPowerA": {
+        "mean": 1090,
+        "min": 1090,
+        "p10": 1090,
+        "p50": 1090,
+        "p90": 1090,
+        "max": 1090
+      },
+      "teamPowerB": {
+        "mean": 1000,
+        "min": 1000,
+        "p10": 1000,
+        "p50": 1000,
+        "p90": 1000,
+        "max": 1000
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "ceiling.UR-N.size1",
+      "group": "ceiling",
+      "conditions": {
+        "rarityA": "UR",
+        "rarityB": "N",
+        "size": 1,
+        "item": "pc",
+        "wins": 60,
+        "species": "Human for both (isolates stat caps); three identical human traits"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1382,
+      "losses": 618,
+      "draws": 0,
+      "winRate": 0.691,
+      "winRate95": [
+        0.648053,
+        0.733947
+      ],
+      "drawRate": 0,
+      "score": 0.691,
+      "score95": [
+        0.648053,
+        0.733947
+      ],
+      "meanTurns": 9.898,
+      "maxTurns": 20,
+      "timeoutRate": 0.014,
+      "seat0WinRate": 0.691,
+      "seat1WinRate": 0.691,
+      "seat0Score": 0.691,
+      "seat1Score": 0.691,
+      "teamPowerA": {
+        "mean": 1090,
+        "min": 1090,
+        "p10": 1090,
+        "p50": 1090,
+        "p90": 1090,
+        "max": 1090
+      },
+      "teamPowerB": {
+        "mean": 850,
+        "min": 850,
+        "p10": 850,
+        "p50": 850,
+        "p90": 850,
+        "max": 850
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "ceiling.SSR-N.size1",
+      "group": "ceiling",
+      "conditions": {
+        "rarityA": "SSR",
+        "rarityB": "N",
+        "size": 1,
+        "item": "pc",
+        "wins": 60,
+        "species": "Human for both (isolates stat caps); three identical human traits"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1278,
+      "losses": 722,
+      "draws": 0,
+      "winRate": 0.639,
+      "winRate95": [
+        0.596053,
+        0.681947
+      ],
+      "drawRate": 0,
+      "score": 0.639,
+      "score95": [
+        0.596053,
+        0.681947
+      ],
+      "meanTurns": 10.175,
+      "maxTurns": 20,
+      "timeoutRate": 0.016,
+      "seat0WinRate": 0.639,
+      "seat1WinRate": 0.639,
+      "seat0Score": 0.639,
+      "seat1Score": 0.639,
+      "teamPowerA": {
+        "mean": 1000,
+        "min": 1000,
+        "p10": 1000,
+        "p50": 1000,
+        "p90": 1000,
+        "max": 1000
+      },
+      "teamPowerB": {
+        "mean": 850,
+        "min": 850,
+        "p10": 850,
+        "p50": 850,
+        "p90": 850,
+        "max": 850
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "ceiling.SR-N.size3",
+      "group": "ceiling",
+      "conditions": {
+        "rarityA": "SR",
+        "rarityB": "N",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "species": "Human for both (isolates stat caps); three identical human traits"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1140,
+      "losses": 860,
+      "draws": 0,
+      "winRate": 0.57,
+      "winRate95": [
+        0.527053,
+        0.612947
+      ],
+      "drawRate": 0,
+      "score": 0.57,
+      "score95": [
+        0.527053,
+        0.612947
+      ],
+      "meanTurns": 34.958,
+      "maxTurns": 59,
+      "timeoutRate": 0.767,
+      "seat0WinRate": 0.57,
+      "seat1WinRate": 0.57,
+      "seat0Score": 0.57,
+      "seat1Score": 0.57,
+      "teamPowerA": {
+        "mean": 2730,
+        "min": 2730,
+        "p10": 2730,
+        "p50": 2730,
+        "p90": 2730,
+        "max": 2730
+      },
+      "teamPowerB": {
+        "mean": 2550,
+        "min": 2550,
+        "p10": 2550,
+        "p50": 2550,
+        "p90": 2550,
+        "max": 2550
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "ceiling.SSR-SR.size3",
+      "group": "ceiling",
+      "conditions": {
+        "rarityA": "SSR",
+        "rarityB": "SR",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "species": "Human for both (isolates stat caps); three identical human traits"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1206,
+      "losses": 794,
+      "draws": 0,
+      "winRate": 0.603,
+      "winRate95": [
+        0.560053,
+        0.645947
+      ],
+      "drawRate": 0,
+      "score": 0.603,
+      "score95": [
+        0.560053,
+        0.645947
+      ],
+      "meanTurns": 34.648,
+      "maxTurns": 60,
+      "timeoutRate": 0.764,
+      "seat0WinRate": 0.603,
+      "seat1WinRate": 0.603,
+      "seat0Score": 0.603,
+      "seat1Score": 0.603,
+      "teamPowerA": {
+        "mean": 3000,
+        "min": 3000,
+        "p10": 3000,
+        "p50": 3000,
+        "p90": 3000,
+        "max": 3000
+      },
+      "teamPowerB": {
+        "mean": 2730,
+        "min": 2730,
+        "p10": 2730,
+        "p50": 2730,
+        "p90": 2730,
+        "max": 2730
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "ceiling.UR-SSR.size3",
+      "group": "ceiling",
+      "conditions": {
+        "rarityA": "UR",
+        "rarityB": "SSR",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "species": "Human for both (isolates stat caps); three identical human traits"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1220,
+      "losses": 780,
+      "draws": 0,
+      "winRate": 0.61,
+      "winRate95": [
+        0.567053,
+        0.652947
+      ],
+      "drawRate": 0,
+      "score": 0.61,
+      "score95": [
+        0.567053,
+        0.652947
+      ],
+      "meanTurns": 35.317,
+      "maxTurns": 60,
+      "timeoutRate": 0.797,
+      "seat0WinRate": 0.61,
+      "seat1WinRate": 0.61,
+      "seat0Score": 0.61,
+      "seat1Score": 0.61,
+      "teamPowerA": {
+        "mean": 3270,
+        "min": 3270,
+        "p10": 3270,
+        "p50": 3270,
+        "p90": 3270,
+        "max": 3270
+      },
+      "teamPowerB": {
+        "mean": 3000,
+        "min": 3000,
+        "p10": 3000,
+        "p50": 3000,
+        "p90": 3000,
+        "max": 3000
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "ceiling.UR-N.size3",
+      "group": "ceiling",
+      "conditions": {
+        "rarityA": "UR",
+        "rarityB": "N",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "species": "Human for both (isolates stat caps); three identical human traits"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1534,
+      "losses": 466,
+      "draws": 0,
+      "winRate": 0.767,
+      "winRate95": [
+        0.724053,
+        0.809947
+      ],
+      "drawRate": 0,
+      "score": 0.767,
+      "score95": [
+        0.724053,
+        0.809947
+      ],
+      "meanTurns": 33.445,
+      "maxTurns": 60,
+      "timeoutRate": 0.714,
+      "seat0WinRate": 0.767,
+      "seat1WinRate": 0.767,
+      "seat0Score": 0.767,
+      "seat1Score": 0.767,
+      "teamPowerA": {
+        "mean": 3270,
+        "min": 3270,
+        "p10": 3270,
+        "p50": 3270,
+        "p90": 3270,
+        "max": 3270
+      },
+      "teamPowerB": {
+        "mean": 2550,
+        "min": 2550,
+        "p10": 2550,
+        "p50": 2550,
+        "p90": 2550,
+        "max": 2550
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "ceiling.SSR-N.size3",
+      "group": "ceiling",
+      "conditions": {
+        "rarityA": "SSR",
+        "rarityB": "N",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "species": "Human for both (isolates stat caps); three identical human traits"
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1352,
+      "losses": 648,
+      "draws": 0,
+      "winRate": 0.676,
+      "winRate95": [
+        0.633053,
+        0.718947
+      ],
+      "drawRate": 0,
+      "score": 0.676,
+      "score95": [
+        0.633053,
+        0.718947
+      ],
+      "meanTurns": 34.309,
+      "maxTurns": 71,
+      "timeoutRate": 0.738,
+      "seat0WinRate": 0.676,
+      "seat1WinRate": 0.676,
+      "seat0Score": 0.676,
+      "seat1Score": 0.676,
+      "teamPowerA": {
+        "mean": 3000,
+        "min": 3000,
+        "p10": 3000,
+        "p50": 3000,
+        "p90": 3000,
+        "max": 3000
+      },
+      "teamPowerB": {
+        "mean": 2550,
+        "min": 2550,
+        "p10": 2550,
+        "p50": 2550,
+        "p90": 2550,
+        "max": 2550
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "candidate.150-140.size3",
+      "group": "candidate",
+      "conditions": {
+        "capA": 150,
+        "capB": 140,
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "counterfactual": true
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1148,
+      "losses": 852,
+      "draws": 0,
+      "winRate": 0.574,
+      "winRate95": [
+        0.531053,
+        0.616947
+      ],
+      "drawRate": 0,
+      "score": 0.574,
+      "score95": [
+        0.531053,
+        0.616947
+      ],
+      "meanTurns": 35.28,
+      "maxTurns": 59,
+      "timeoutRate": 0.789,
+      "seat0WinRate": 0.574,
+      "seat1WinRate": 0.574,
+      "seat0Score": 0.574,
+      "seat1Score": 0.574,
+      "teamPowerA": {
+        "mean": 2910,
+        "min": 2910,
+        "p10": 2910,
+        "p50": 2910,
+        "p90": 2910,
+        "max": 2910
+      },
+      "teamPowerB": {
+        "mean": 2730,
+        "min": 2730,
+        "p10": 2730,
+        "p50": 2730,
+        "p90": 2730,
+        "max": 2730
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "candidate.160-150.size3",
+      "group": "candidate",
+      "conditions": {
+        "capA": 160,
+        "capB": 150,
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "counterfactual": true
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1132,
+      "losses": 868,
+      "draws": 0,
+      "winRate": 0.566,
+      "winRate95": [
+        0.523053,
+        0.608947
+      ],
+      "drawRate": 0,
+      "score": 0.566,
+      "score95": [
+        0.523053,
+        0.608947
+      ],
+      "meanTurns": 35.481,
+      "maxTurns": 59,
+      "timeoutRate": 0.798,
+      "seat0WinRate": 0.566,
+      "seat1WinRate": 0.566,
+      "seat0Score": 0.566,
+      "seat1Score": 0.566,
+      "teamPowerA": {
+        "mean": 3090,
+        "min": 3090,
+        "p10": 3090,
+        "p50": 3090,
+        "p90": 3090,
+        "max": 3090
+      },
+      "teamPowerB": {
+        "mean": 2910,
+        "min": 2910,
+        "p10": 2910,
+        "p50": 2910,
+        "p90": 2910,
+        "max": 2910
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "candidate.180-160.size3",
+      "group": "candidate",
+      "conditions": {
+        "capA": 180,
+        "capB": 160,
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "counterfactual": true
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1274,
+      "losses": 726,
+      "draws": 0,
+      "winRate": 0.637,
+      "winRate95": [
+        0.594053,
+        0.679947
+      ],
+      "drawRate": 0,
+      "score": 0.637,
+      "score95": [
+        0.594053,
+        0.679947
+      ],
+      "meanTurns": 35.44,
+      "maxTurns": 71,
+      "timeoutRate": 0.796,
+      "seat0WinRate": 0.637,
+      "seat1WinRate": 0.637,
+      "seat0Score": 0.637,
+      "seat1Score": 0.637,
+      "teamPowerA": {
+        "mean": 3450,
+        "min": 3450,
+        "p10": 3450,
+        "p50": 3450,
+        "p90": 3450,
+        "max": 3450
+      },
+      "teamPowerB": {
+        "mean": 3090,
+        "min": 3090,
+        "p10": 3090,
+        "p50": 3090,
+        "p90": 3090,
+        "max": 3090
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "cpu.max-N.lv5.era0",
+      "group": "cpu",
+      "conditions": {
+        "playerRarity": "N",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "playerSpecies": "Human; three identical human traits",
+        "level": 5,
+        "era": 0
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1688,
+      "losses": 312,
+      "draws": 0,
+      "winRate": 0.844,
+      "winRate95": [
+        0.801053,
+        0.886947
+      ],
+      "drawRate": 0,
+      "score": 0.844,
+      "score95": [
+        0.801053,
+        0.886947
+      ],
+      "meanTurns": 28.179,
+      "maxTurns": 51,
+      "timeoutRate": 0.321,
+      "seat0WinRate": 0.844,
+      "seat1WinRate": 0.844,
+      "seat0Score": 0.844,
+      "seat1Score": 0.844,
+      "teamPowerA": {
+        "mean": 2550,
+        "min": 2550,
+        "p10": 2550,
+        "p50": 2550,
+        "p90": 2550,
+        "max": 2550
+      },
+      "teamPowerB": {
+        "mean": 1848.707,
+        "min": 1757,
+        "p10": 1814,
+        "p50": 1848,
+        "p90": 1885,
+        "max": 1929
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "cpu.max-N.lv5.era30",
+      "group": "cpu",
+      "conditions": {
+        "playerRarity": "N",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "playerSpecies": "Human; three identical human traits",
+        "level": 5,
+        "era": 30
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1262,
+      "losses": 738,
+      "draws": 0,
+      "winRate": 0.631,
+      "winRate95": [
+        0.588053,
+        0.673947
+      ],
+      "drawRate": 0,
+      "score": 0.631,
+      "score95": [
+        0.588053,
+        0.673947
+      ],
+      "meanTurns": 32.526,
+      "maxTurns": 61,
+      "timeoutRate": 0.478,
+      "seat0WinRate": 0.631,
+      "seat1WinRate": 0.631,
+      "seat0Score": 0.631,
+      "seat1Score": 0.631,
+      "teamPowerA": {
+        "mean": 2550,
+        "min": 2550,
+        "p10": 2550,
+        "p50": 2550,
+        "p90": 2550,
+        "max": 2550
+      },
+      "teamPowerB": {
+        "mean": 2491.618,
+        "min": 2414,
+        "p10": 2454,
+        "p50": 2490,
+        "p90": 2529,
+        "max": 2581
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "cpu.max-SR.lv5.era0",
+      "group": "cpu",
+      "conditions": {
+        "playerRarity": "SR",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "playerSpecies": "Human; three identical human traits",
+        "level": 5,
+        "era": 0
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1748,
+      "losses": 252,
+      "draws": 0,
+      "winRate": 0.874,
+      "winRate95": [
+        0.831053,
+        0.916947
+      ],
+      "drawRate": 0,
+      "score": 0.874,
+      "score95": [
+        0.831053,
+        0.916947
+      ],
+      "meanTurns": 27.761,
+      "maxTurns": 58,
+      "timeoutRate": 0.292,
+      "seat0WinRate": 0.874,
+      "seat1WinRate": 0.874,
+      "seat0Score": 0.874,
+      "seat1Score": 0.874,
+      "teamPowerA": {
+        "mean": 2730,
+        "min": 2730,
+        "p10": 2730,
+        "p50": 2730,
+        "p90": 2730,
+        "max": 2730
+      },
+      "teamPowerB": {
+        "mean": 1848.707,
+        "min": 1757,
+        "p10": 1814,
+        "p50": 1848,
+        "p90": 1885,
+        "max": 1929
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "cpu.max-SR.lv5.era30",
+      "group": "cpu",
+      "conditions": {
+        "playerRarity": "SR",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "playerSpecies": "Human; three identical human traits",
+        "level": 5,
+        "era": 30
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1390,
+      "losses": 610,
+      "draws": 0,
+      "winRate": 0.695,
+      "winRate95": [
+        0.652053,
+        0.737947
+      ],
+      "drawRate": 0,
+      "score": 0.695,
+      "score95": [
+        0.652053,
+        0.737947
+      ],
+      "meanTurns": 32.24,
+      "maxTurns": 60,
+      "timeoutRate": 0.461,
+      "seat0WinRate": 0.695,
+      "seat1WinRate": 0.695,
+      "seat0Score": 0.695,
+      "seat1Score": 0.695,
+      "teamPowerA": {
+        "mean": 2730,
+        "min": 2730,
+        "p10": 2730,
+        "p50": 2730,
+        "p90": 2730,
+        "max": 2730
+      },
+      "teamPowerB": {
+        "mean": 2491.618,
+        "min": 2414,
+        "p10": 2454,
+        "p50": 2490,
+        "p90": 2529,
+        "max": 2581
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "cpu.max-SSR.lv5.era0",
+      "group": "cpu",
+      "conditions": {
+        "playerRarity": "SSR",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "playerSpecies": "Human; three identical human traits",
+        "level": 5,
+        "era": 0
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1846,
+      "losses": 154,
+      "draws": 0,
+      "winRate": 0.923,
+      "winRate95": [
+        0.880053,
+        0.965947
+      ],
+      "drawRate": 0,
+      "score": 0.923,
+      "score95": [
+        0.880053,
+        0.965947
+      ],
+      "meanTurns": 26.34,
+      "maxTurns": 55,
+      "timeoutRate": 0.267,
+      "seat0WinRate": 0.923,
+      "seat1WinRate": 0.923,
+      "seat0Score": 0.923,
+      "seat1Score": 0.923,
+      "teamPowerA": {
+        "mean": 3000,
+        "min": 3000,
+        "p10": 3000,
+        "p50": 3000,
+        "p90": 3000,
+        "max": 3000
+      },
+      "teamPowerB": {
+        "mean": 1848.707,
+        "min": 1757,
+        "p10": 1814,
+        "p50": 1848,
+        "p90": 1885,
+        "max": 1929
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "cpu.max-SSR.lv5.era30",
+      "group": "cpu",
+      "conditions": {
+        "playerRarity": "SSR",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "playerSpecies": "Human; three identical human traits",
+        "level": 5,
+        "era": 30
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1552,
+      "losses": 448,
+      "draws": 0,
+      "winRate": 0.776,
+      "winRate95": [
+        0.733053,
+        0.818947
+      ],
+      "drawRate": 0,
+      "score": 0.776,
+      "score95": [
+        0.733053,
+        0.818947
+      ],
+      "meanTurns": 31.091,
+      "maxTurns": 61,
+      "timeoutRate": 0.438,
+      "seat0WinRate": 0.776,
+      "seat1WinRate": 0.776,
+      "seat0Score": 0.776,
+      "seat1Score": 0.776,
+      "teamPowerA": {
+        "mean": 3000,
+        "min": 3000,
+        "p10": 3000,
+        "p50": 3000,
+        "p90": 3000,
+        "max": 3000
+      },
+      "teamPowerB": {
+        "mean": 2491.618,
+        "min": 2414,
+        "p10": 2454,
+        "p50": 2490,
+        "p90": 2529,
+        "max": 2581
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "cpu.max-UR.lv5.era0",
+      "group": "cpu",
+      "conditions": {
+        "playerRarity": "UR",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "playerSpecies": "Human; three identical human traits",
+        "level": 5,
+        "era": 0
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1858,
+      "losses": 142,
+      "draws": 0,
+      "winRate": 0.929,
+      "winRate95": [
+        0.886053,
+        0.971947
+      ],
+      "drawRate": 0,
+      "score": 0.929,
+      "score95": [
+        0.886053,
+        0.971947
+      ],
+      "meanTurns": 25.859,
+      "maxTurns": 56,
+      "timeoutRate": 0.243,
+      "seat0WinRate": 0.929,
+      "seat1WinRate": 0.929,
+      "seat0Score": 0.929,
+      "seat1Score": 0.929,
+      "teamPowerA": {
+        "mean": 3270,
+        "min": 3270,
+        "p10": 3270,
+        "p50": 3270,
+        "p90": 3270,
+        "max": 3270
+      },
+      "teamPowerB": {
+        "mean": 1848.707,
+        "min": 1757,
+        "p10": 1814,
+        "p50": 1848,
+        "p90": 1885,
+        "max": 1929
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "cpu.max-UR.lv5.era30",
+      "group": "cpu",
+      "conditions": {
+        "playerRarity": "UR",
+        "size": 3,
+        "item": "pc",
+        "wins": 60,
+        "playerSpecies": "Human; three identical human traits",
+        "level": 5,
+        "era": 30
+      },
+      "policyA": "auto4",
+      "policyB": "auto4",
+      "independentPairs": 1000,
+      "games": 2000,
+      "wins": 1658,
+      "losses": 342,
+      "draws": 0,
+      "winRate": 0.829,
+      "winRate95": [
+        0.786053,
+        0.871947
+      ],
+      "drawRate": 0,
+      "score": 0.829,
+      "score95": [
+        0.786053,
+        0.871947
+      ],
+      "meanTurns": 30,
+      "maxTurns": 60,
+      "timeoutRate": 0.397,
+      "seat0WinRate": 0.829,
+      "seat1WinRate": 0.829,
+      "seat0Score": 0.829,
+      "seat1Score": 0.829,
+      "teamPowerA": {
+        "mean": 3270,
+        "min": 3270,
+        "p10": 3270,
+        "p50": 3270,
+        "p90": 3270,
+        "max": 3270
+      },
+      "teamPowerB": {
+        "mean": 2491.618,
+        "min": 2414,
+        "p10": 2454,
+        "p50": 2490,
+        "p90": 2529,
+        "max": 2581
+      },
+      "trainingCostA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingCostB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsA": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "trainingsB": {
+        "mean": 0,
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0
+      }
+    }
+  ],
+  "earlyParity": {
+    "recruitsCompared": 1280,
+    "paidTrainingsCompared": 38400,
+    "cpuTeamsCompared": 2560,
+    "equal": true,
+    "byRarity": [
+      {
+        "rarity": "N",
+        "employees": 256,
+        "trainedStatTotal": {
+          "min": 215.60000000000002,
+          "median": 246.40000000000003,
+          "p90": 261.6,
+          "max": 282.1,
+          "mean": 245.675391
+        },
+        "trainingCost": {
+          "min": 34,
+          "median": 40,
+          "p90": 42,
+          "max": 46,
+          "mean": 39.695313
+        },
+        "initialMeanStatCap": {
+          "min": 43,
+          "median": 53.5,
+          "p90": 58,
+          "max": 63.833333333333336,
+          "mean": 53.677083
+        }
+      },
+      {
+        "rarity": "R",
+        "employees": 256,
+        "trainedStatTotal": {
+          "min": 244,
+          "median": 277.5,
+          "p90": 292.79999999999995,
+          "max": 309.8,
+          "mean": 277.390234
+        },
+        "trainingCost": {
+          "min": 35,
+          "median": 39,
+          "p90": 42,
+          "max": 44,
+          "mean": 39.484375
+        },
+        "initialMeanStatCap": {
+          "min": 56.333333333333336,
+          "median": 63.833333333333336,
+          "p90": 68.16666666666667,
+          "max": 72.33333333333333,
+          "mean": 63.876953
+        }
+      },
+      {
+        "rarity": "SR",
+        "employees": 256,
+        "trainedStatTotal": {
+          "min": 273.4,
+          "median": 306.8,
+          "p90": 321,
+          "max": 338,
+          "mean": 306.630859
+        },
+        "trainingCost": {
+          "min": 34,
+          "median": 40,
+          "p90": 42,
+          "max": 43,
+          "mean": 39.449219
+        },
+        "initialMeanStatCap": {
+          "min": 64.33333333333333,
+          "median": 74,
+          "p90": 78.16666666666667,
+          "max": 83,
+          "mean": 73.934245
+        }
+      },
+      {
+        "rarity": "SSR",
+        "employees": 256,
+        "trainedStatTotal": {
+          "min": 304.6,
+          "median": 334.5,
+          "p90": 348.5,
+          "max": 367.8,
+          "mean": 334.872656
+        },
+        "trainingCost": {
+          "min": 35,
+          "median": 39,
+          "p90": 42,
+          "max": 44,
+          "mean": 39.289063
+        },
+        "initialMeanStatCap": {
+          "min": 74.83333333333333,
+          "median": 83.83333333333333,
+          "p90": 88.5,
+          "max": 93.83333333333333,
+          "mean": 83.689453
+        }
+      },
+      {
+        "rarity": "UR",
+        "employees": 256,
+        "trainedStatTotal": {
+          "min": 320.9,
+          "median": 350.6,
+          "p90": 367.30000000000007,
+          "max": 387.1,
+          "mean": 351.194922
+        },
+        "trainingCost": {
+          "min": 32,
+          "median": 41,
+          "p90": 44,
+          "max": 48,
+          "mean": 40.726563
+        },
+        "initialMeanStatCap": {
+          "min": 80,
+          "median": 89.66666666666667,
+          "p90": 94.16666666666667,
+          "max": 100.66666666666667,
+          "mean": 89.51888
+        }
+      }
+    ]
+  },
+  "drinking": {
+    "employeesPerVersion": 256,
+    "attemptsPerEmployee": 10000,
+    "conditions": "Start with 50/100 in all stats, no traits, full health, no facilities or policy. No spending gate, to isolate the SF.train exploit.",
+    "caveat": "Application item drops are not executed; only successful-action opportunities and their 1.5% expected count are recorded. Currency affordability is not a campaign forecast.",
+    "baseline": {
+      "attempts": {
+        "min": 10000,
+        "median": 10000,
+        "p90": 10000,
+        "max": 10000,
+        "mean": 10000
+      },
+      "accepted": {
+        "min": 10000,
+        "median": 10000,
+        "p90": 10000,
+        "max": 10000,
+        "mean": 10000
+      },
+      "rejected": {
+        "min": 0,
+        "median": 0,
+        "p90": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "trainingSlotsUsed": {
+        "min": 0,
+        "median": 0,
+        "p90": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "grossMoney": {
+        "min": 15019,
+        "median": 16052,
+        "p90": 16463,
+        "max": 16778,
+        "mean": 16029.828125
+      },
+      "spent": {
+        "min": 20000,
+        "median": 20000,
+        "p90": 20000,
+        "max": 20000,
+        "mean": 20000
+      },
+      "netMoney": {
+        "min": -4981,
+        "median": -3948,
+        "p90": -3537,
+        "max": -3222,
+        "mean": -3970.171875
+      },
+      "statGain": {
+        "min": 300,
+        "median": 300,
+        "p90": 300,
+        "max": 300,
+        "mean": 300
+      },
+      "traitsAdded": {
+        "min": 3,
+        "median": 3,
+        "p90": 3,
+        "max": 3,
+        "mean": 3
+      },
+      "appItemRollOpportunities": {
+        "min": 10000,
+        "median": 10000,
+        "p90": 10000,
+        "max": 10000,
+        "mean": 10000
+      },
+      "expectedAppItemDrops": {
+        "min": 150,
+        "median": 150,
+        "p90": 150,
+        "max": 150,
+        "mean": 150
+      }
+    },
+    "current": {
+      "attempts": {
+        "min": 10000,
+        "median": 10000,
+        "p90": 10000,
+        "max": 10000,
+        "mean": 10000
+      },
+      "accepted": {
+        "min": 3,
+        "median": 3,
+        "p90": 3,
+        "max": 3,
+        "mean": 3
+      },
+      "rejected": {
+        "min": 9997,
+        "median": 9997,
+        "p90": 9997,
+        "max": 9997,
+        "mean": 9997
+      },
+      "trainingSlotsUsed": {
+        "min": 3,
+        "median": 3,
+        "p90": 3,
+        "max": 3,
+        "mean": 3
+      },
+      "grossMoney": {
+        "min": 0,
+        "median": 0,
+        "p90": 11,
+        "max": 27,
+        "mean": 2.605469
+      },
+      "spent": {
+        "min": 6,
+        "median": 6,
+        "p90": 6,
+        "max": 6,
+        "mean": 6
+      },
+      "netMoney": {
+        "min": -6,
+        "median": -6,
+        "p90": 5,
+        "max": 21,
+        "mean": -3.394531
+      },
+      "statGain": {
+        "min": 0,
+        "median": 3,
+        "p90": 6,
+        "max": 9,
+        "mean": 2.449219
+      },
+      "traitsAdded": {
+        "min": 0,
+        "median": 0,
+        "p90": 1,
+        "max": 1,
+        "mean": 0.148438
+      },
+      "appItemRollOpportunities": {
+        "min": 3,
+        "median": 3,
+        "p90": 3,
+        "max": 3,
+        "mean": 3
+      },
+      "expectedAppItemDrops": {
+        "min": 0.045,
+        "median": 0.045,
+        "p90": 0.045,
+        "max": 0.045,
+        "mean": 0.045
+      }
+    }
+  },
+  "games": 42000,
+  "resultsSha256": "6e74aa34200e6a69b908ed8893058079eb5d0839f67a88b05f8e4884f7dfc577"
+}

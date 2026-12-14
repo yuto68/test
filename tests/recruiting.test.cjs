@@ -57,6 +57,7 @@ function game() {
   run(section('const SF=(()=>{', 'if(typeof module!==') + '\nglobalThis.SF=SF;');
   context.SF.setRng(() => 0.5);
   run([
+    section('/* ---------- デイリー・回復アイテム ---------- */', '/* ---------- デイリー・回復アイテム 終わり ---------- */'),
     section('const byId=', '\n'),
     section('const stamp=', '\n'),
     section('const autoLock=', '\n'),

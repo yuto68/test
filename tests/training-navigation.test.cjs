@@ -16,6 +16,7 @@ function game() {
   const nodes = new Map(), calls = { saves: [], missions: [], locks: 0, empty: 0, focuses: [], timers: [] };
   let markup = '', elements = [], context;
   const document = { activeElement: null };
+  const camel = key => key.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
   const makeNode = attributes => {
     const attrs = Object.fromEntries([...attributes.matchAll(/([^\s=]+)(?:="([^"]*)")?/g)].map(m => [m[1], m[2] || '']));
     const node = {
@@ -23,7 +24,7 @@ function game() {
       disabled: Object.hasOwn(attrs, 'disabled'), hidden: Object.hasOwn(attrs, 'hidden'), open: Object.hasOwn(attrs, 'open'),
       focus(options) { document.activeElement = node; calls.focuses.push({ id: node.id, options }); }
     };
-    for (const [key, value] of Object.entries(attrs)) if (key.startsWith('data-')) node.dataset[key.slice(5)] = value;
+    for (const [key, value] of Object.entries(attrs)) if (key.startsWith('data-')) node.dataset[camel(key.slice(5))] = value;
     if (node.id) nodes.set(node.id, node);
     elements.push(node);
     return node;
@@ -44,23 +45,23 @@ function game() {
         });
         node.value = (node.options.find(option => option.selected) || node.options[0] || {}).value || '';
       }
-      for (const m of html.matchAll(/<(?:section|details)\b([^>]*)>/g)) makeNode(m[1]);
+      for (const m of html.matchAll(/<(?:section|details|input|form)\b([^>]*)>/g)) makeNode(m[1]);
     },
     contains: node => elements.includes(node) && node.isConnected,
     querySelectorAll: selector => {
       const attr = /^\[data-([^\]]+)\]$/.exec(selector);
-      return attr ? elements.filter(element => Object.hasOwn(element.dataset, attr[1])) : [];
+      return attr ? elements.filter(element => Object.hasOwn(element.dataset, camel(attr[1]))) : [];
     }
   };
   context = vm.createContext({
-    D: { money: 20, roster: [], sel: 'healthy', team: [], items: {}, per: { n: 1, spend: 0 },
+    D: { money: 20, co: {body:'検証',boss:'社長'}, roster: [], sel: 'healthy', team: [], items: {}, per: { n: 1, spend: 0 },
       rf: { d: '開発部', h: 'ready', q: '健康' } },
     lastTrain: null, allowed: true, document,
     $: id => id === 'view' ? view : nodes.get(id) || null,
     esc: value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
     avatar: () => '', rarB: r => '<span>' + r + '</span>', icoImg: () => '', itStats: () => '',
     weakTo: () => [], kenCost: () => 10, PER_N: 10, MOVE_TO: 10,
-    trainMsg: result => result.ev || '',
+    dropItem: () => null,
     careerReady: () => context.allowed,
     lockPolicy: () => { calls.locks++; },
     spend: n => { context.D.money -= n; context.D.per.spend += n; },
@@ -80,12 +81,16 @@ function game() {
   context.D.roster[3].fat = 80;
   context.STAT_HELP = Object.fromEntries(context.SF.STATS.map(([key, name]) => [key, [name, '能力説明']]));
   run([
+    section('/* ---------- デイリー・回復アイテム ---------- */', '/* ---------- デイリー・回復アイテム 終わり ---------- */'),
     section('const selC=', '\n'), section('const byId=', '\n'),
     section('function conditionHTML(', 'function cardHTML('),
+    section('function normalizeWeaponProgress(', 'function facHTML('),
     section('function trainingFocusHTML(', 'function equip('),
-    section('function equip(', 'function trainMsg('),
+    section('function equip(', 'function doTrain('),
     section('function doTrain(', 'function autoTrain(')
   ].join('\n'));
+  context.D.recovery = context.normalizeRecoveryData(context.D.recovery);
+  context.normalizeWeaponProgress(context.D);
   context.vTrain();
   return {
     context, calls, view, nodes, document,
@@ -270,4 +275,55 @@ test('an expired confirmation for a previous employee cannot relabel the current
   oldTimeout();
   assert.match(fire.textContent, /本当にsickさん/);
   assert.equal(g.context.D.roster.length, 4);
+});
+
+
+test('the rename form preserves the selected employee, open pane, focus and stable team references', () => {
+  const g=game(),c=g.context.D.roster[0];g.context.D.team=[c.id];c.lock=true;
+  g.nodes.get('trainingTab-details').onclick();
+  const input=g.nodes.get('employeeNewName'),form=g.nodes.get('renameEmployeeForm'),before=g.context.D.money;
+  input.value='<新係長>';input.focus();let prevented=false;
+  form.onsubmit({preventDefault(){prevented=true;}});
+  assert.equal(prevented,true);assert.equal(c.name,'<新係長>');assert.equal(g.context.D.sel,c.id);
+  assert.deepEqual(g.context.D.team,[c.id]);assert.equal(g.context.D.money,before);assert.equal(c.lock,true);
+  assert.equal(g.nodes.get('trainingPane-details').hidden,false);
+  assert.equal(g.document.activeElement,g.nodes.get('employeeNewName'));
+  assert.match(g.view.innerHTML,/&lt;新係長&gt;/);assert.doesNotMatch(g.view.innerHTML,/<新係長>/);
+  const saves=g.calls.saves.length;g.choose('sick');form.onsubmit({preventDefault(){}});
+  assert.equal(c.name,'<新係長>');assert.equal(g.calls.saves.length,saves+1);
+});
+
+test('drinking is limited in the screen as well as the engine and the fourth request cannot change money or the employee', () => {
+  const g=game(),c=g.context.D.roster[0];c.nomiCount=2;g.context.vTrain();
+  assert.equal(g.nodes.get('train-menu-nomi').disabled,false);assert.match(g.view.innerHTML,/今期あと1回/);
+  g.nodes.get('train-menu-nomi').onclick();assert.equal(c.nomiCount,3);assert.equal(c.tr,1);
+  assert.equal(g.context.D.per.training,1);assert.equal(g.nodes.get('train-menu-nomi').disabled,true);
+  const before=JSON.stringify(g.context.D),saves=g.calls.saves.length;
+  g.nodes.get('train-menu-nomi').onclick();g.context.doTrain(c,'nomi');
+  assert.equal(JSON.stringify(g.context.D),before);assert.equal(g.calls.saves.length,saves);
+  assert.match(g.view.innerHTML,/今期あと0回/);
+});
+
+test('the actual training report formats a fractional HP gain once without exposing binary precision', () => {
+  const g=game();g.context.lastTrain={id:'healthy',out:{gain:{sta:2.099999999999943},ev:null}};g.context.vTrain();
+  assert.match(g.view.innerHTML,/HP\+2\.1/);assert.doesNotMatch(g.view.innerHTML,/099999|999943/);
+});
+
+test('the health shortcut reaches recovery items and consumes one item only for the currently selected injured employee', () => {
+  const g=game();g.context.D.recovery={aid:1,care:0};g.choose('injured');
+  g.nodes.get('trainRecoveryNow').onclick();assert.equal(g.nodes.get('trainingPane-items').hidden,false);
+  const c=g.context.D.roster.find(x=>x.id==='injured'),fat=c.fat,tr=c.tr;
+  const use=g.view.querySelectorAll('[data-recovery-use]').find(x=>x.dataset.recoveryUse==='aid');assert.equal(use.disabled,false);
+  use.onclick();assert.equal(c.inj,0);assert.equal(c.fat,fat);assert.equal(c.tr,tr);assert.equal(g.context.D.recovery.aid,0);
+  assert.equal(g.nodes.get('trainingPane-items').hidden,false);
+  const saves=g.calls.saves.length;use.onclick();assert.equal(g.calls.saves.length,saves);
+});
+
+test('weapon strengthening from the training pane requires confirmation and updates the visible effective level', () => {
+  const g=game(),c=g.context.D.roster[0];c.item='pen';c.weaponLv=0;g.context.D.money=100;g.context.vTrain();
+  g.nodes.get('trainingTab-items').onclick();
+  const upgrade=g.view.querySelectorAll('[data-weapon-upgrade]')[0];upgrade.onclick();assert.equal(g.context.D.money,100);
+  upgrade.onclick();assert.equal(c.weaponLv,1);assert.equal(g.context.D.weaponLevels.pen,1);assert.equal(g.context.D.money,94);
+  assert.equal(g.nodes.get('trainingPane-items').hidden,false);assert.match(g.view.innerHTML,/Lv1\/5/);
+  const before=g.context.D.money;upgrade.onclick();assert.equal(g.context.D.money,before);
 });

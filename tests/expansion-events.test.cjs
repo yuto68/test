@@ -18,6 +18,7 @@ function section(start, end) {
 // promotion, OJT and fiscal closing. Only browser presentation is substituted.
 function fixture(saved) {
   const g = createGame(20261214, { neutralEvents: true, noAchievements: true, noMissions: true, noGoals: true, noLogin: true });
+  if (typeof g.ctx.dailyProgress !== 'function') g.run(section('/* ---------- デイリー・回復アイテム ---------- */', '/* ---------- デイリー・回復アイテム 終わり ---------- */'));
   if (saved) {
     for (const key of Object.keys(g.D)) delete g.D[key];
     Object.assign(g.D, copy(saved));
@@ -76,6 +77,31 @@ function businessUI(g) {
   g.run(section('function restoreBusiness()', '/* ロック：'));
   return { doc, click(id) { const node = g.ctx.$(id); assert.ok(node && node.onclick, 'Actual business callback: ' + id); node.onclick(); } };
 }
+
+test('individual and bulk free rest save daily progress even without ordinary missions and permit one reward after reload', () => {
+  const g = fixture(), c = g.D.roster[0], money = g.D.money;
+  assert.equal(g.D.mis.length, 0, 'The daily hook must run outside the ordinary mission loop');
+  Object.assign(c, { fat: 80, inj: 2, sick: 2 });
+  const beforeWrites = g.writes.length;
+  g.ctx.doTrain(c, 'rest');
+  assert.equal(g.D.daily.done.rest, true); assert.equal(g.D.daily.claimed.rest, false);
+  assert.equal(g.D.money, money); assert.equal(g.D.per.spend, 0);
+  assert.equal(g.writes.length, beforeWrites + 1);
+  const rested = g.storage['salary-save'];
+  assert.equal(rested.daily.done.rest, true);
+  assert.equal(rested.roster.find(x => x.id === c.id).sick, 1);
+  assert.equal(rested.roster.find(x => x.id === c.id).inj, 1);
+  assert.equal(g.ctx.restAll(), 1);
+  assert.equal(c.sick, 0); assert.equal(c.inj, 0); assert.equal(g.D.money, money);
+  const restored = fixture(g.storage['salary-save']);
+  assert.equal(restored.ctx.claimDaily('rest'), true);
+  assert.equal(restored.D.money, money + 5); assert.equal(restored.D.per.bonus, 5);
+  const paid = restored.storage['salary-save'];
+  assert.equal(paid.daily.claimed.rest, true); assert.equal(paid.money, money + 5); assert.equal(paid.per.bonus, 5);
+  const replay = fixture(paid);
+  assert.equal(replay.ctx.claimDaily('rest'), false); assert.equal(replay.ctx.restAll(), 0);
+  assert.equal(replay.D.money, money + 5); assert.equal(replay.writes.length, 0);
+});
 
 test('the three loaned lessons resolve real actions without changing company money, health, age or records', () => {
   const g = fixture(), initial = company(g.D);

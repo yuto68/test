@@ -22,7 +22,8 @@ function loadEngine() {
   const context = vm.createContext({ Math: math });
   vm.runInContext(
     section('const SF=(()=>{', 'if(typeof module!==') +
-      '\nglobalThis.SF = SF;',
+      '\nglobalThis.SF = SF;\n' +
+      section('function employeeName(', 'function renameEmployee('),
     context
   );
   return context;
@@ -39,9 +40,10 @@ function character(id, cap = 100, stat = 90) {
   };
 }
 
-test('inheritance preserves promoted caps and adds at most the shared maximum', () => {
+test('inheritance preserves promoted caps and keeps the original N rarity maximum', () => {
   const { SF } = loadEngine();
-  assert.equal(SF.STAT_CAP, 130);
+  assert.equal(SF.STAT_CAP, 170, 'Communication supports the highest rarity ceiling');
+  assert.equal(SF.capLimit('N'), 130);
   for (const [before, after] of [[98, 101], [125, 128], [129, 130], [130, 130]]) {
     const heir = character('heir', before, before - 1);
     SF.inherit(character('mentor'), heir);
@@ -82,7 +84,7 @@ test('promotion uses the same maximum as inheritance and special training', () =
   }
 });
 
-test('online snapshots retain legal stats and caps above 120', () => {
+test('online snapshots retain trained stats and support the new highest rarity ceiling', () => {
   const context = loadEngine();
   vm.runInContext(section('function snap(c)', 'const LT='), context);
   const employee = character('guest', 130, 126.5);
@@ -91,11 +93,17 @@ test('online snapshots retain legal stats and caps above 120', () => {
     assert.equal(transferred.st[key], 126.5);
     assert.equal(transferred.cap[key], 130);
   }
-  employee.st.pow = 150;
-  employee.cap.pow = 150;
+  employee.rar = 'UR';
+  employee.st.pow = 166.5;
+  employee.cap.pow = 170;
+  const ur = context.clean(context.snap(employee));
+  assert.equal(ur.st.pow, 166.5);
+  assert.equal(ur.cap.pow, 170);
+  employee.st.pow = 200;
+  employee.cap.pow = 200;
   const bounded = context.clean(context.snap(employee));
-  assert.equal(bounded.st.pow, 130);
-  assert.equal(bounded.cap.pow, 130);
+  assert.equal(bounded.st.pow, 170);
+  assert.equal(bounded.cap.pow, 170);
 });
 
 function accountingFixture({ games = 9, winner = 0, caseKind = 'fist', turns = 3 } = {}) {
@@ -136,6 +144,7 @@ function accountingFixture({ games = 9, winner = 0, caseKind = 'fist', turns = 3
     sfx: () => {}
   });
   vm.runInContext(
+    section('const DAILY_MISSIONS=', 'function claimDaily(') +
     section('const RANKS=', 'const KABU=') +
     section('const CASES=', 'function newCases(') +
     section('const GOALS=', 'function newGoal(') +
