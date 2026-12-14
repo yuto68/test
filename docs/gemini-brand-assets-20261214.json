@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-14",
+  "batch": "brand-equipment-recovery",
+  "processing": "Provided art preserved. Same 1920x360 canvas crop for all three logos, then resized to 960x180. Item canvases resized intact to 256x256. PNG alpha retained; metadata removed; PNG compressed. Source files are unmodified. No illustration or lettering redraw.",
+  "assets": [
+    {
+      "source": "image(20261214-065917).png",
+      "path": "img/salary_fight_logo_light.png",
+      "title": "明るい背景用ロゴ",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "crop": {
+        "x": 64,
+        "y": 846,
+        "width": 1920,
+        "height": 360
+      },
+      "dimensions": [
+        960,
+        180
+      ],
+      "alpha": true,
+      "sourceBytes": 907013,
+      "bytes": 189114,
+      "sourceSha256": "fc1c4b81c1c3ad11cdec3e7e9414566c6a7cdb360933c4d50b02be524e42db4f",
+      "sha256": "47a3df1578959d8b8e1fea49ebeb56f61abf13c507a212b64e386b94eda0064e"
+    },
+    {
+      "source": "image(20261214-070556).png",
+      "path": "img/salary_fight_logo_dark.png",
+      "title": "暗い背景用ロゴ",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "crop": {
+        "x": 64,
+        "y": 846,
+        "width": 1920,
+        "height": 360
+      },
+      "dimensions": [
+        960,
+        180
+      ],
+      "alpha": true,
+      "sourceBytes": 718160,
+      "bytes": 169350,
+      "sourceSha256": "2fab683582787548d9ec6d86537a29482a7852825a157c3966baabc2c3c1fa73",
+      "sha256": "531b6169d50aba1cb6785f1645330f11c70f6b4b53659945746126a77e0d12aa"
+    },
+    {
+      "source": "image(20261214-070632).png",
+      "path": "img/salary_fight_logo_mono.png",
+      "title": "単色ロゴ",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "crop": {
+        "x": 64,
+        "y": 846,
+        "width": 1920,
+        "height": 360
+      },
+      "dimensions": [
+        960,
+        180
+      ],
+      "alpha": true,
+      "sourceBytes": 352780,
+      "bytes": 76462,
+      "sourceSha256": "9723afce782b2a0b8bcfe4d2d4441819a5707dcc4dc3eb1a854fb74102f0ddc5",
+      "sha256": "3e8f61135094d018ac2d9f8aded64c73f36c0248859fc1249c05f1127c190137"
+    },
+    {
+      "source": "image(20261214-070019).png",
+      "path": "img/item_sig_alien.png",
+      "title": "共鳴ポインター",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "crop": null,
+      "dimensions": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "sourceBytes": 1683694,
+      "bytes": 48292,
+      "sourceSha256": "7cc2b895e07b27ee19428f3572be8b4ee2bbc03d54eb07d8b091af26a45acbea",
+      "sha256": "761802aa6533fcb83d5ed1c598043e65c7651e98136cde14c38bd6b1a7281e9b"
+    },
+    {
+      "source": "image(20261214-070043).png",
+      "path": "img/item_sig_fish.png",
+      "title": "潮流アンブレラ",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "crop": null,
+      "dimensions": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "sourceBytes": 2300788,
+      "bytes": 60381,
+      "sourceSha256": "c10cdb0d804a956f5676fc089998464286a9cdcde279e8eab2380663a7bf1717",
+      "sha256": "7b8fae41fddf93395878341566c702eaae696b7c00537f860a7603bd2b5e87c8"
+    },
+    {
+      "source": "image(20261214-070101).png",
+      "path": "img/item_sig_tanuki.png",
+      "title": "変化名刺帖",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "crop": null,
+      "dimensions": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "sourceBytes": 3241888,
+      "bytes": 65089,
+      "sourceSha256": "61d30089a3f5c3168a03b8923a7cc4ecba9f9b063777f868166c56393478db1a",
+      "sha256": "668b7ddb71d88e88c6ae600896defb69d99f0c25e8a59188ae5b7028e8fcdf16"
+    },
+    {
+      "source": "image(20261214-070154).png",
+      "path": "img/item_sig_robot.png",
+      "title": "同期バッテリー",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "crop": null,
+      "dimensions": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "sourceBytes": 3722723,
+      "bytes": 70696,
+      "sourceSha256": "6e53a456e760c79b83bb0484d758c69dd1603409068e4d4630c48e93766586e4",
+      "sha256": "60a9d24b99c9c813328c5e66fa288f8b96631afc5cfc7bb78f278dcef35a5272"
+    },
+    {
+      "source": "image(20261214-070217).png",
+      "path": "img/item_sig_tsukumogami.png",
+      "title": "百年の綴じ具",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "crop": null,
+      "dimensions": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "sourceBytes": 3325215,
+      "bytes": 63833,
+      "sourceSha256": "68a6a381fb224e7435f1ae8b5a1d725f903c9b9646f2541d6a475b4f419d72de",
+      "sha256": "a8c696968a01f58d3aaf4f32a454a220809a5d1bd9171fdf8ab908c3d5983815"
+    },
+    {
+      "source": "image(20261214-070309).png",
+      "path": "img/recovery_aid.png",
+      "title": "救急セット",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "crop": null,
+      "dimensions": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "sourceBytes": 3007143,
+      "bytes": 59617,
+      "sourceSha256": "7c2b80af114d08f797402da9dc838c9cfacf2adf63f44c9f6eb9c491f97c9295",
+      "sha256": "13f3e1b38348b1c68f65dc625afbbbc9b503a2ab49dce9d4dbe416b5285cb194"
+    },
+    {
+      "source": "image(20261214-070348).png",
+      "path": "img/recovery_care.png",
+      "title": "体調ケア",
+      "sourceDimensions": [
+        2048,
+        2048
+      ],
+      "crop": null,
+      "dimensions": [
+        256,
+        256
+      ],
+      "alpha": true,
+      "sourceBytes": 2861823,
+      "bytes": 54680,
+      "sourceSha256": "7a1c4d6c646988288bcb386b09d685f9083466437f9f6316ed73a35dd298dd27",
+      "sha256": "ac88693d19daba5d06c3d4773dc9b7eb4965d8c2759ac2df25977488353d85ec"
+    }
+  ],
+  "sourceBytes": 22121227,
+  "bytes": 857514
+}

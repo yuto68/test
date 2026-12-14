@@ -64,7 +64,8 @@ function fixture(saved, at = '2026-12-14T03:00:00Z') {
       else { view.innerHTML = ctx.dailyHTML(); ctx.bindDaily(); }
     }
   });
-  vm.runInContext(section('function careerReady()', 'function choosePolicy(') + '\n' +
+  vm.runInContext(section('const IMGD=', 'const rankNo=') + '\n' +
+    section('function careerReady()', 'function choosePolicy(') + '\n' +
     section('/* ---------- デイリー・回復アイテム ---------- */', '/* ---------- デイリー・回復アイテム 終わり ---------- */'), ctx);
   return {
     ctx, calls, view,
@@ -238,9 +239,13 @@ test('daily controls reject old render, old company and wrong page and keep clea
 test('recovery display escapes employee names and explains stock, symptom, effect and the free alternative', () => {
   const { ctx } = fixture(), c = ctx.D.roster[0]; c.name = '<img src=x onerror=alert(1)>'; c.inj = 0; ctx.D.recovery.care = 0;
   const html = ctx.recoveryEmployeeHTML(c);
-  assert.doesNotMatch(html, /<img/); assert.match(html, /&lt;img/); assert.match(html, /回復の必要なし/); assert.match(html, /在庫なし/);
+  assert.doesNotMatch(html, /<img src=x/); assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/); assert.match(html, /回復の必要なし/); assert.match(html, /在庫なし/);
   assert.match(html, /「休養」は無料/); assert.match(html, /体調不良あり/); assert.match(html, /ケガなし/); assert.match(html, /購買・設備/);
   assert.match(ctx.recoveryShopHTML(), /所持 2 \/ 99個/); assert.match(ctx.recoveryShopHTML(), /1個購入 · 5万/);
+  for (const markup of [html, ctx.recoveryShopHTML()]) {
+    const sources = [...markup.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(sources, ['img/recovery_aid.png', 'img/recovery_care.png']);
+  }
 });
 
 test('home integration persists daily rollover and the compact panel has touch-friendly responsive controls', () => {

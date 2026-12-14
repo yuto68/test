@@ -95,20 +95,74 @@ test('a failed portrait hides only its image, reveals the SVG attribute and keep
   }
 });
 
-test('file and timer icons use PNGs with the existing emoji fallback and no change to other item mappings', () => {
+test('file and timer icons retain their PNG paths and reveal an escaped emoji if loading fails', () => {
   const {ctx} = fixture();
   for (const [id, emoji] of [['file', '📁'], ['timer', '⏲️'], ['pen', '🖊️']]) {
     const html = ctx.icoImg({id, e: emoji}, 'itemico');
     assert.ok(html.includes(`src="img/item_${id}.png"`));
     assert.ok(fs.existsSync(path.join(ROOT, `img/item_${id}.png`)));
-    let replacement;
-    const node = {replaceWith(value) {replacement = value;}};
+    const fallback = {hidden: true};
+    const node = {hidden: false, nextElementSibling: fallback};
     vm.runInNewContext(`(function(){${errorHandler(/<img\b[^>]*>/.exec(html)[0])}}).call(node);`, {node});
-    assert.equal(replacement, emoji);
+    assert.equal(node.hidden, true);
+    assert.equal(fallback.hidden, false);
+    assert.ok(html.includes(`<span hidden>${emoji}</span>`));
     assert.match(html, /^<span class="itemico" aria-hidden="true">/);
   }
   assert.doesNotMatch(ctx.icoImg({id: 'fist', e: '✊'}, 'wi'), /<img/);
-  assert.doesNotMatch(ctx.icoImg({id: 'sig_robot', e: '🔋', exclusive: 'robot'}, 'wi'), /<img/);
+  const unknown = ctx.icoImg({id: 'future-signature', e: '<unknown>', exclusive: 'robot'}, 'wi');
+  assert.doesNotMatch(unknown, /<img|<unknown>/);
+  assert.match(unknown, /&lt;unknown&gt;/);
+});
+
+test('five signature weapons and both recovery items use real PNG assets and keep readable fallbacks', () => {
+  const {ctx} = fixture();
+  for (const [id, emoji, file, cls] of [
+    ['sig_alien', '📡', 'item_sig_alien.png', 'itemico'],
+    ['sig_fish', '☂️', 'item_sig_fish.png', 'wi'],
+    ['sig_tanuki', '🍃', 'item_sig_tanuki.png', 'itemico'],
+    ['sig_robot', '🔋', 'item_sig_robot.png', 'wi'],
+    ['sig_tsukumogami', '📜', 'item_sig_tsukumogami.png', 'itemico'],
+    ['recovery_aid', '🩹', 'recovery_aid.png', 'recovery-ico'],
+    ['recovery_care', '🍵', 'recovery_care.png', 'recovery-ico']
+  ]) {
+    const html = ctx.icoImg({id, e: emoji, exclusive: id.startsWith('sig_') ? id.slice(4) : undefined}, cls);
+    assert.ok(html.includes(`src="img/${file}"`));
+    const png = fs.readFileSync(path.join(ROOT, 'img', file));
+    assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+    assert.equal(png.readUInt32BE(16), 256);
+    assert.equal(png.readUInt32BE(20), 256);
+    assert.ok(html.includes(`<span hidden>${emoji}</span>`));
+    const fallback = {hidden: true}, node = {hidden: false, nextElementSibling: fallback};
+    vm.runInNewContext(`(function(){${errorHandler(/<img\b[^>]*>/.exec(html)[0])}}).call(node);`, {node});
+    assert.equal(node.hidden, true);
+    assert.equal(fallback.hidden, false);
+  }
+});
+
+test('each title variant keeps the accessible game name, correct image geometry and independent text fallback', () => {
+  const heading = section('<h1 class="brand-title"', '</h1>');
+  assert.match(heading, /aria-label="サラリーファイト"/);
+  const tags = [...heading.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
+  assert.equal(tags.length, 3);
+  const nodes = tags.map(() => ({hidden: false, nextElementSibling: {hidden: true}}));
+  for (const [i, variant] of ['light', 'dark', 'mono'].entries()) {
+    const file = `img/salary_fight_logo_${variant}.png`, png = fs.readFileSync(path.join(ROOT, file));
+    assert.ok(tags[i].includes(`src="${file}"`));
+    assert.match(tags[i], /alt=""/);
+    assert.equal(png.readUInt32BE(16), 960);
+    assert.equal(png.readUInt32BE(20), 180);
+    assert.match(tags[i], /width="960" height="180"/);
+    assert.ok(heading.includes(`class="brand-variant brand-${variant}" aria-hidden="true"`));
+    vm.runInNewContext(`(function(){${errorHandler(tags[i])}}).call(node);`, {node: nodes[i]});
+    assert.equal(nodes[i].hidden, true);
+    assert.equal(nodes[i].nextElementSibling.hidden, false);
+    for (let remaining = i + 1; remaining < nodes.length; remaining++) {
+      assert.equal(nodes[remaining].hidden, false, 'Another theme keeps its own loading state');
+      assert.equal(nodes[remaining].nextElementSibling.hidden, true);
+    }
+  }
+  assert.equal((heading.match(/class="brand-fallback" hidden>サラリー<span>ファイト<\/span>/g) || []).length, 3);
 });
 
 test('new hire backgrounds cover the scene above a retained SVG, and an image failure removes only the overlay', () => {
