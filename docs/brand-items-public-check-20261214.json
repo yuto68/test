@@ -1,0 +1,82 @@
+{
+  "commit": "900cf67aa18842762d65b6e0c0756ef6268b26ba",
+  "files": [
+    {
+      "path": "salary.html",
+      "status": 200,
+      "bytes": 740040,
+      "sha256": "c99aeff93d89a88c9cd2739a6750dfda5646b644bcb45edc4d8985e4013e780a",
+      "matches": true
+    },
+    {
+      "path": "img/salary_fight_logo_light.png",
+      "status": 200,
+      "bytes": 189114,
+      "sha256": "47a3df1578959d8b8e1fea49ebeb56f61abf13c507a212b64e386b94eda0064e",
+      "matches": true
+    },
+    {
+      "path": "img/salary_fight_logo_dark.png",
+      "status": 200,
+      "bytes": 169350,
+      "sha256": "531b6169d50aba1cb6785f1645330f11c70f6b4b53659945746126a77e0d12aa",
+      "matches": true
+    },
+    {
+      "path": "img/salary_fight_logo_mono.png",
+      "status": 200,
+      "bytes": 76462,
+      "sha256": "3e8f61135094d018ac2d9f8aded64c73f36c0248859fc1249c05f1127c190137",
+      "matches": true
+    },
+    {
+      "path": "img/item_sig_alien.png",
+      "status": 200,
+      "bytes": 48292,
+      "sha256": "761802aa6533fcb83d5ed1c598043e65c7651e98136cde14c38bd6b1a7281e9b",
+      "matches": true
+    },
+    {
+      "path": "img/item_sig_fish.png",
+      "status": 200,
+      "bytes": 60381,
+      "sha256": "7b8fae41fddf93395878341566c702eaae696b7c00537f860a7603bd2b5e87c8",
+      "matches": true
+    },
+    {
+      "path": "img/item_sig_tanuki.png",
+      "status": 200,
+      "bytes": 65089,
+      "sha256": "668b7ddb71d88e88c6ae600896defb69d99f0c25e8a59188ae5b7028e8fcdf16",
+      "matches": true
+    },
+    {
+      "path": "img/item_sig_robot.png",
+      "status": 200,
+      "bytes": 70696,
+      "sha256": "60a9d24b99c9c813328c5e66fa288f8b96631afc5cfc7bb78f278dcef35a5272",
+      "matches": true
+    },
+    {
+      "path": "img/item_sig_tsukumogami.png",
+      "status": 200,
+      "bytes": 63833,
+      "sha256": "a8c696968a01f58d3aaf4f32a454a220809a5d1bd9171fdf8ab908c3d5983815",
+      "matches": true
+    },
+    {
+      "path": "img/recovery_aid.png",
+      "status": 200,
+      "bytes": 59617,
+      "sha256": "13f3e1b38348b1c68f65dc625afbbbc9b503a2ab49dce9d4dbe416b5285cb194",
+      "matches": true
+    },
+    {
+      "path": "img/recovery_care.png",
+      "status": 200,
+      "bytes": 54680,
+      "sha256": "ac88693d19daba5d06c3d4773dc9b7eb4965d8c2759ac2df25977488353d85ec",
+      "matches": true
+    }
+  ]
+}
