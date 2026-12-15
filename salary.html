@@ -608,6 +608,9 @@ body.has-battle-controls{padding-bottom:110px;overflow-anchor:none}.has-battle-c
 @media(max-width:380px){.branch-card .branch-actions{grid-template-columns:1fr}.branch-goal .section-head{gap:8px}.branch-modal{padding:8px}.branch-modal-shell{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}.branch-modal-head,.branch-modal-scroll{padding:12px}.branch-modal-scroll .branch-scene{height:140px}.branch-modal-actions{padding-inline:12px}.branch-modal-head h2{font-size:16px}.branch-modal-actions .btn{flex-basis:100%}.kpi b.branch-money{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.branch-celebration .branch-scene,.branch-celebration .branch-opening-title{animation:none}}
 </style>
+<style id="sf-onboarding-settings">
+.sf-guide{border:2px solid var(--blue);background:var(--paper);color:var(--ink);padding:12px;margin-bottom:12px}.sf-guide p{margin:6px 0 10px}.sf-guide-target{outline:3px solid var(--gold)!important;outline-offset:4px;scroll-margin:90px}.sf-guide .row{flex-wrap:wrap}#sfFeedback{display:grid;gap:8px}#sfFeedback textarea{width:100%;box-sizing:border-box;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;resize:vertical}#sfThemeSelect{max-width:65%}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1948,17 +1951,18 @@ function loginBonus(){if(!D.co)return;const d=new Date(),today=`${d.getFullYear(
   D.login={d:today,n:streak};D.money+=pay;D.lgd=(D.lgd||0)+1;if(D.lgd>=3&&!D.sdDone){D.sdDone=1;setTimeout(()=>giftChar("SSR","スタートダッシュボーナス（ログイン3日目）"),1800);}hist(`ログインボーナス：予算+${pay}万（${streak}日連続）`);saveD();
   setTimeout(()=>{toast(`ログインボーナス！ 予算+${pay}万（${streak}日連続${streak<6?`・明日は+${Math.min(10,5+streak)}万`:""}）`);sfx("coin");},700);}
 function render(){
+  sfApplyTheme();
   if(tab!=="battle"||!B||B.bt.end)syncBattleControls(null);
   const tb=document.querySelector(".tabs");if(tb)tb.hidden=!D.co;const shell=$("navigationShell");if(shell)shell.hidden=!D.co;
   try{BGM.play(bgmScene());}catch(e){}
-  if(!D.co){vSetup();sndIcon();return;}
+  if(!D.co){vSetup();sfGuide();sndIcon();return;}
   loginBonus();flushGifts();if(!D.cases)D.cases=newCases();if(!D.goal)D.goal=newGoal();
   $("money").innerHTML=moneyHTML();
   const views={home:vHome,roster:vRoster,train:vTrain,gacha:vGacha,shop:vShop,battle:vBattle,friends:vFriends,help:vHelp,set:vSettings,ach:vAch};if(!views[tab])tab="home";
   document.querySelectorAll(".tabs [data-tab]").forEach(b=>{const on=b.dataset.tab===tab;b.id="tab-"+b.dataset.tab;b.setAttribute("aria-selected",String(on));b.setAttribute("aria-controls","view");b.tabIndex=on?0:-1;});
   syncNavKeyboard();const more=$("navMore");if(more){const extra=["shop","friends","ach","help","set"].includes(tab),label=({shop:"購買・設備",friends:"フレンド",ach:"実績",help:"遊び方",set:"設定"})[tab];more.dataset.current=String(extra);more.setAttribute("aria-label",extra?`その他：${label}を表示中`:"その他のメニュー");$("moreNavigation").querySelectorAll("[data-more-tab]").forEach(b=>{if(b.dataset.moreTab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});setMoreMenu(false);}
   $("view").setAttribute("aria-labelledby","tab-"+tab);views[tab]();
-  setTimeout(achCheck,300);sndIcon();}
+  setTimeout(achCheck,300);sfGuide();sndIcon();}
 /* ---------- フレンド ---------- */
 function vFriends(){
   $("view").innerHTML=`<div class="panel friend-menu"><span class="chip">会社を越えて遊ぶ</span><h2>フレンド</h2><p class="muted">フレンドコードで登録すると、オンラインの相手を対戦に招待できます。</p><p class="friend-code-label">あなたのフレンドコード<strong>${esc(FR.id)}</strong></p><div class="friend-menu-actions"><span id="friendMenuAnchor" hidden></span><button class="btn blue" type="button" id="friendBattleGo">部屋を作る・部屋に入る</button></div><p class="muted">「フレンド」ボタンから登録・一覧・招待を開けます。部屋コードで対戦するときは、フレンド登録なしでも参加できます。</p></div>`;
@@ -2112,8 +2116,39 @@ function vAch(){if(collectionScan())saveD();const X=D.dex,A=D.ach||{};const cell
       ${D.ended?`<button class="btn small" type="button" id="endAgain" style="margin-top:10px">エンディングをもう一度見る</button>`:""}</div>`;
   const ea=$("endAgain");if(ea)ea.onclick=showEnding;bindCompanyCollection();}
 /* ---------- 設定 ---------- */
+function sfTheme(){try{const v=localStorage.getItem("salary-theme");return ["light","dark","auto"].includes(v)?v:"auto";}catch(e){return "auto";}}
+function sfApplyTheme(){const v=sfTheme();if(v==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",v);}
+function sfGuide(){
+  document.querySelectorAll(".sf-guide-target").forEach(e=>e.classList.remove("sf-guide-target"));
+  const old=$("sfGuide");if(old)old.remove();
+  if(D.guideSkip||activeBattle()||pendingBusiness())return;
+  let step;
+  if(!D.co)step=[1,"会社名と社長名を入力して「設立する」を押そう。","#setupGo",null];
+  else if(!D.roster.length&&D.free10)step=[2,"無料で10人採用しよう。採用結果も確認してね。",tab==="gacha"?"#p10":null,"gacha"];
+  else if(!D.roster.length)return;
+  else if(!D.guideRoster&&!(D.games||0))step=[3,"社員一覧で仲間を確認しよう。",null,"roster"];
+  else if(teamChars().length<Math.min(3,healthyEmployees().length))step=[4,"元気な社員をおまかせ編成しよう。",tab==="home"?"#homeAuto":null,"home"];
+  else if(!D.roster.some(c=>(c.tr||0)>0)&&!(D.games||0))step=[5,"育成メニューを1回選んで社員を強くしよう。",tab==="train"?"[data-tr]:not([data-tr=rest]):not([disabled])":null,"train"];
+  else if(!D.tutDone)step=[6,"練習試合で4手の基本を覚えよう。",tab==="home"?"#homeHero":null,"home"];
+  else if(!(D.games||0))step=[7,"Lv1のライバル企業に挑戦しよう。",tab==="battle"?'[data-cpu="0"]:not([disabled])':null,"battle"];
+  else if(!D.guideDone&&D.guideRoster)step=[8,"初戦おつかれさま！ ホームで報酬とミッションを確認しよう。",null,"home"];
+  else return;
+  if(step[0]===3&&tab==="roster"){D.guideRoster=true;saveD();step=[3,"社員の能力・部署・特性を確認したら、ホームへ進もう。",null,"home"];}
+  const p=document.createElement("section");p.id="sfGuide";p.className="panel sf-guide";
+  const title=document.createElement("strong");title.textContent="はじめてガイド "+step[0]+" / 8";p.append(title);
+  const note=document.createElement("p");note.textContent=step[1];p.append(note);
+  const row=document.createElement("div");row.className="row";p.append(row);
+  const action=document.createElement("button");action.className="btn blue";action.type="button";
+  const target=step[2]&&document.querySelector(step[2]);
+  if(target&&!target.disabled&&target.getClientRects().length){target.classList.add("sf-guide-target");action.textContent="押す場所を表示";action.onclick=()=>{target.scrollIntoView({block:"center",behavior:"auto"});target.focus({preventScroll:true});};row.append(action);}
+  else if(step[3]){action.textContent=step[0]===8?"ホームで確認して完了":"次の画面へ";action.onclick=()=>{if(step[0]===8){D.guideDone=true;saveD();}go(step[3]);if(step[0]===7&&tab==="battle")setBattleMode("cpu");};row.append(action);}
+  const skip=document.createElement("button");skip.type="button";skip.className="btn small";skip.textContent="ガイドを閉じる";skip.onclick=()=>{D.guideSkip=true;saveD();p.remove();document.querySelectorAll(".sf-guide-target").forEach(e=>e.classList.remove("sf-guide-target"));};row.append(skip);
+  $("view").prepend(p);
+}
 function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.round((D.bgmVol==null?.5:D.bgmVol)*100),tracks={home:"ホーム",battle:"通常バトル",league:"企業対抗リーグ",chairman:"会長室・再戦"},cues={hireSR:"SR採用",hireSSR:"SSR採用",hireUR:"UR採用",weaponUp:"装備強化",leagueStart:"リーグ開幕",leagueClear:"リーグ制覇",branchOpen:"支社開設",chairmanWin:"会長室・再戦突破"};
-  $("view").innerHTML=`<div class="panel"><h2>音と振動</h2><p class="muted" style="margin:-4px 0 4px;font-size:12px">BGMは画面のどこかを一度タップすると流れ始めます。</p>
+  $("view").innerHTML=`<div class="panel"><h2>表示設定</h2><div class="setrow"><label for="sfThemeSelect">画面テーマ</label><select id="sfThemeSelect" class="hhs"><option value="auto">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div><button class="btn" type="button" id="sfGuideReset">はじめてガイドを再表示</button></div>
+    <div class="panel"><h2>ご意見・不具合報告</h2><p class="muted">入力後、メールアプリで内容を確認して送信してください。セーブデータは自動送信しません。</p><form id="sfFeedback"><label for="sfFeedbackKind">種類</label><select class="hhs" id="sfFeedbackKind"><option>不具合報告</option><option>新機能の要望</option><option>ゲームバランス</option><option>UI・操作性</option><option>その他</option></select><label for="sfFeedbackText">内容（必須）</label><textarea id="sfFeedbackText" required maxlength="1500" rows="5" placeholder="困ったことや改善してほしいこと"></textarea><button class="btn blue" type="submit">メールを作成する</button></form></div>
+    <div class="panel"><h2>音と振動</h2><p class="muted" style="margin:-4px 0 4px;font-size:12px">BGMは画面のどこかを一度タップすると流れ始めます。</p>
       <div class="setrow"><span>効果音</span><button class="sw" type="button" id="sSound" role="switch" aria-checked="${!!D.sound}">${D.sound?"ON":"OFF"}</button></div>
       <div class="setrow"><label for="sVol">音量</label><input type="range" id="sVol" min="0" max="100" step="5" value="${vol}" ${D.sound?"":"disabled"}><b id="sVolV">${vol}</b></div>
       <div class="setrow"><span>BGM</span><button class="sw" type="button" id="sBgm" role="switch" aria-checked="${D.bgm!==false}">${D.bgm!==false?"ON":"OFF"}</button></div>
@@ -2127,6 +2162,9 @@ function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.
     ${transferHTML().replace('<details class="panel more">','<details class="panel more" open>')}
     <div class="panel"><h2>最初から始める</h2><p class="muted" style="margin:0 0 10px">社員・お金・会社・OB・社史・実績がすべて消え、会社設立と無料10人採用からやり直せます。音の設定は残ります。</p>
       <button class="btn" type="button" id="resetAll" style="width:100%;border-color:var(--red);color:var(--red)">最初から始める</button></div>`;
+  $("sfThemeSelect").value=sfTheme();$("sfThemeSelect").onchange=e=>{try{localStorage.setItem("salary-theme",e.target.value);}catch(err){toast("設定を保存できませんでした");return;}sfApplyTheme();};
+  $("sfGuideReset").onclick=()=>{D.guideSkip=false;D.guideDone=false;D.guideRoster=false;saveD();go("home");toast("現在の進行状況に合わせてガイドを再表示します");};
+  $("sfFeedback").onsubmit=e=>{e.preventDefault();const body=$("sfFeedbackText").value.trim();if(!body){toast("内容を入力してください");return;}location.href="mailto:utoi0608@gmail.com?subject="+encodeURIComponent("サラリーファイト："+$("sfFeedbackKind").value)+"&body="+encodeURIComponent(body);};
   $("sSound").onclick=()=>{D.sound=!D.sound;if(!D.sound)stopSfx();saveD();sfx("tap");vSettings();};
   $("sBgm").onclick=()=>{D.bgm=D.bgm===false;saveD();BGM.setVol();if(D.bgm!==false)BGM.play(bgmScene());vSettings();};
   const bv=$("sBgmV");bv.oninput=()=>{D.bgmVol=+bv.value/100;$("sBgmVV").textContent=bv.value;BGM.setVol();};bv.onchange=()=>saveD();
