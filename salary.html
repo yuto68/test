@@ -2121,17 +2121,17 @@ function sfApplyTheme(){const v=sfTheme();if(v==="auto")document.documentElement
 function sfGuide(){
   document.querySelectorAll(".sf-guide-target").forEach(e=>e.classList.remove("sf-guide-target"));
   const old=$("sfGuide");if(old)old.remove();
-  if(D.guideSkip||activeBattle()||pendingBusiness())return;
+  if(D.guideSkip||D.guideDone||activeBattle()||pendingBusiness()||tab==="set")return;
   let step;
   if(!D.co)step=[1,"会社名と社長名を入力して「設立する」を押そう。","#setupGo",null];
   else if(!D.roster.length&&D.free10)step=[2,"無料で10人採用しよう。採用結果も確認してね。",tab==="gacha"?"#p10":null,"gacha"];
   else if(!D.roster.length)return;
   else if(!D.guideRoster&&!(D.games||0))step=[3,"社員一覧で仲間を確認しよう。",null,"roster"];
-  else if(teamChars().length<Math.min(3,healthyEmployees().length))step=[4,"元気な社員をおまかせ編成しよう。",tab==="home"?"#homeAuto":null,"home"];
+  else if(!(D.games||0)&&teamChars().length<Math.min(3,healthyEmployees().length))step=[4,"元気な社員をおまかせ編成しよう。",tab==="home"?"#homeAuto":null,"home"];
   else if(!D.roster.some(c=>(c.tr||0)>0)&&!(D.games||0))step=[5,"育成メニューを1回選んで社員を強くしよう。",tab==="train"?"[data-tr]:not([data-tr=rest]):not([disabled])":null,"train"];
-  else if(!D.tutDone)step=[6,"練習試合で4手の基本を覚えよう。",tab==="home"?"#homeHero":null,"home"];
+  else if(!D.tutDone&&!(D.games||0))step=[6,"練習試合で4手の基本を覚えよう。",tab==="battle"?"#tutGo":null,"battle"];
   else if(!(D.games||0))step=[7,"Lv1のライバル企業に挑戦しよう。",tab==="battle"?'[data-cpu="0"]:not([disabled])':null,"battle"];
-  else if(!D.guideDone&&D.guideRoster)step=[8,"初戦おつかれさま！ ホームで報酬とミッションを確認しよう。",null,"home"];
+  else if(D.guideRoster)step=[8,"初戦おつかれさま！ ホームで報酬とミッションを確認しよう。",null,"home"];
   else return;
   if(step[0]===3&&tab==="roster"){D.guideRoster=true;saveD();step=[3,"社員の能力・部署・特性を確認したら、ホームへ進もう。",null,"home"];}
   const p=document.createElement("section");p.id="sfGuide";p.className="panel sf-guide";
@@ -2141,7 +2141,7 @@ function sfGuide(){
   const action=document.createElement("button");action.className="btn blue";action.type="button";
   const target=step[2]&&document.querySelector(step[2]);
   if(target&&!target.disabled&&target.getClientRects().length){target.classList.add("sf-guide-target");action.textContent="押す場所を表示";action.onclick=()=>{target.scrollIntoView({block:"center",behavior:"auto"});target.focus({preventScroll:true});};row.append(action);}
-  else if(step[3]){action.textContent=step[0]===8?"ホームで確認して完了":"次の画面へ";action.onclick=()=>{if(step[0]===8){D.guideDone=true;saveD();}go(step[3]);if(step[0]===7&&tab==="battle")setBattleMode("cpu");};row.append(action);}
+  else if(step[3]){action.textContent=step[0]===8?"ホームで確認して完了":"次の画面へ";action.onclick=()=>{if(step[0]===8){D.guideDone=true;saveD();}go(step[3]);if(tab==="battle"&&(step[0]===6||step[0]===7)){setBattleMode(step[0]===6?"practice":"cpu");sfGuide();}};row.append(action);}
   const skip=document.createElement("button");skip.type="button";skip.className="btn small";skip.textContent="ガイドを閉じる";skip.onclick=()=>{D.guideSkip=true;saveD();p.remove();document.querySelectorAll(".sf-guide-target").forEach(e=>e.classList.remove("sf-guide-target"));};row.append(skip);
   $("view").prepend(p);
 }
@@ -2163,7 +2163,7 @@ function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.
     <div class="panel"><h2>最初から始める</h2><p class="muted" style="margin:0 0 10px">社員・お金・会社・OB・社史・実績がすべて消え、会社設立と無料10人採用からやり直せます。音の設定は残ります。</p>
       <button class="btn" type="button" id="resetAll" style="width:100%;border-color:var(--red);color:var(--red)">最初から始める</button></div>`;
   $("sfThemeSelect").value=sfTheme();$("sfThemeSelect").onchange=e=>{try{localStorage.setItem("salary-theme",e.target.value);}catch(err){toast("設定を保存できませんでした");return;}sfApplyTheme();};
-  $("sfGuideReset").onclick=()=>{D.guideSkip=false;D.guideDone=false;D.guideRoster=false;saveD();go("home");toast("現在の進行状況に合わせてガイドを再表示します");};
+  $("sfGuideReset").onclick=()=>{D.guideSkip=false;D.guideDone=false;D.guideRoster=!!D.guideRoster;saveD();if(D.games>0){go("help");toast("初戦を終えているため遊び方を表示します");}else{go("home");toast("現在の進行状況に合わせてガイドを再表示します");}};
   $("sfFeedback").onsubmit=e=>{e.preventDefault();const body=$("sfFeedbackText").value.trim();if(!body){toast("内容を入力してください");return;}location.href="mailto:utoi0608@gmail.com?subject="+encodeURIComponent("サラリーファイト："+$("sfFeedbackKind").value)+"&body="+encodeURIComponent(body);};
   $("sSound").onclick=()=>{D.sound=!D.sound;if(!D.sound)stopSfx();saveD();sfx("tap");vSettings();};
   $("sBgm").onclick=()=>{D.bgm=D.bgm===false;saveD();BGM.setVol();if(D.bgm!==false)BGM.play(bgmScene());vSettings();};
