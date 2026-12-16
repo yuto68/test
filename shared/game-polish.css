@@ -98,3 +98,11 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{max-width:100%}
   :root[data-gp-game="jirai"] .tile{min-height:44px}
 }
 @media(max-height:500px) and (orientation:landscape){.gp-dialog{max-height:calc(100dvh - 16px)}.wrap{padding-top:8px}.head,.apphead{padding-block:6px}}
+
+/* Keep selection confirmation accessible while scrolling a long mine board. */
+:root[data-gp-game="jirai"] #playArea[data-phase="mine"]{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);padding:8px 6px;border-radius:12px;border:1px solid var(--gp-border);margin:8px 0}
+:root[data-gp-game="jirai"] #playArea[data-phase="mine"] .act{margin:0!important}
+:root[data-gp-game="jirai"] #placeBtn,:root[data-gp-game="bappai"] #act[data-phase="trap"] #go,:root[data-gp-game="bappai"] #act[data-phase="pick"] #go{min-height:48px;width:min(100%,320px)}
+:root[data-gp-game="bappai"] .tag[aria-pressed="true"],:root[data-gp-game="jirai"] button.tile[aria-pressed="true"]{outline:3px solid #fff;outline-offset:-5px}
+:root[data-gp-game="maxi"] .cardbtn:focus-visible .tile{outline:3px solid var(--gp-accent)}
+@media(max-width:370px){:root[data-gp-game="maxi"] .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}:root[data-gp-game="maxi"] .pool{grid-template-columns:repeat(4,minmax(0,1fr))}:root[data-gp-game="jirai"] #playArea[data-phase="mine"] p{font-size:14px}}

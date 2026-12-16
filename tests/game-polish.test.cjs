@@ -41,7 +41,7 @@ test("audio begins on gesture, only one BGM timer exists, background stops it, s
 test("all game HTMLs integrate shared CSS, audio UI, progress and presets without changing communication namespaces",()=>{
  for(const [file,prefix] of [["bappai.html","yuto68-bappai-"],["jirai.html","yuto68-jirai-"],["index.html","maxikoroshi-v3-"]]){
   const h=fs.readFileSync(path.join(__dirname,"..",file),"utf8");
-  for(const x of ["shared/game-polish.css?v=5","shared/game-polish.js?v=5",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
+  for(const x of ["shared/game-polish.css?v=6","shared/game-polish.js?v=5",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
   for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1])new vm.Script(m[1]);
  }
 });

@@ -376,6 +376,9 @@ html.frlock,html.frlock body{overflow:hidden}
  input:not([type=checkbox]):not([type=range]):not([type=radio]),select,textarea{max-width:100%;font-size:16px}
 }
 @media(max-height:500px) and (orientation:landscape){.tabs{position:static}.wrap{padding-top:8px}.battle-controls{bottom:calc(5px + env(safe-area-inset-bottom,0px))}}
+/* Battle action legibility without adding a modal or covering the board. */
+.battle-action-status{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:900;background:var(--blue2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}.battle-action-status .tmr{margin:0;white-space:nowrap}.acts button[aria-pressed="true"],.swb[aria-pressed="true"]{outline:3px solid var(--blue);outline-offset:-3px}
+@media(max-width:420px){.acts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.acts button{min-height:62px}.acts button small{line-height:1.25}.swrow{grid-template-columns:repeat(2,minmax(0,1fr))}.swb{min-height:56px}.arena .lines{max-height:105px;overflow:auto}}
 </style>
 <style id="salary-refresh">
 :root{--canvas:#edf1f7;--shadow:0 8px 28px rgba(19,40,75,.06)}
@@ -648,6 +651,7 @@ body.has-battle-controls{padding-bottom:110px;overflow-anchor:none}.has-battle-c
   <main id="view" role="tabpanel" tabindex="-1"></main>
 </div>
 <script src="shared/save-guard.js?v=1"></script>
+<script src="shared/game-interaction.js?v=1"></script>
 <script>
 /* Shared loader: a stalled CDN request can be retried without duplicating PeerJS. */
 function loadPeerLibrary(){
@@ -3236,7 +3240,7 @@ function syncBattleControls(st){
   if(bar._battle!==B){bar._resetSurrender();bar._battle=B;}bar.hidden=false;const ab=$("autoB"),sk=$("skipB");ab.hidden=sk.hidden=!allowAuto;ab.textContent=B.auto?"オート停止":"オートで進める";ab.className="btn "+(B.auto?"red":"blue");ab.setAttribute("aria-pressed",String(!!B.auto));
 }
 function vFight(){
-  const keepScroll=!!document.querySelector(".arena"),scrollY=window.scrollY||0,scrollX=window.scrollX||0;
+  const focus=GameInteraction.captureFocus($("view"));const keepScroll=!!document.querySelector(".arena"),scrollY=window.scrollY||0,scrollX=window.scrollX||0;
   try{BGM.play(bgmScene());if(B&&B.paused)stopSfx();}catch(e){}
   $("money").innerHTML=moneyHTML();
   const st=fightState(),bt=st.bt,me=st.me,op=1-me,lesson=!st.online&&B.practice?PRACTICE[B.practice]:null,tour=!st.online&&B.tournamentId?tournamentState().run:null,league=!st.online&&B.leagueId?leagueState().run:null,rematch=!st.online&&B.chairmanRematchId?chairmanRematchState().run:null;
@@ -3249,13 +3253,13 @@ function vFight(){
   if(bt.end){const w=bt.end.w,res=w===-1?"引き分け":w===me?"勝ち！":"負け…";
     act=`<div class="result"><b class="${w===me||w===-1?"":"lose"}">${res}</b><p class="muted" style="font-weight:700">${st.reward?`予算+${st.reward}万`:""}${(st.promo||[]).map(p=>`<br>${esc(p)}`).join("")}</p></div>${battleReviewHTML(bt,me)}
       <div class="panel review-actions"><div class="row" style="justify-content:center"><button class="btn blue" type="button" id="again">${st.online?"もう一戦":"もう一度"}</button><button class="btn" type="button" id="back">${st.online?(GUEST()?"部屋を出る":"ロビーへ"):"戻る"}</button></div>${st.online?"":`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" type="button" id="reviewTrain" ${D.roster.length?"":"disabled"}>育成する</button><button class="btn" type="button" id="reviewTeam">編成を見直す</button></div>`}</div>`;}
-  else{const can=st.picked==null,F=SF.cur(bt,me),O=SF.cur(bt,op),ok=SF.valid(F),sk=SF.skillOf(F);
+  else{const pending=st.online?onlinePending():null,connected=!st.online||NET.status==="ok",can=st.picked==null&&!pending&&connected,F=SF.cur(bt,me),O=SF.cur(bt,op),ok=SF.valid(F),sk=SF.skillOf(F);
     const lab={T:["ためる",F.ch>=F.cmax?"もう満タン":`ため+1（最大${F.cmax}）`],A:["こうげき",F.ch?`威力×${[0,1,2.3,3.8,5.5][F.ch]}${F.ch>=3?"（大技）":""}`:"ためが必要"],
       G:["ぼうぎょ",F.gc>=1?`${F.gc+1}連続目は効きが落ちる`:"こうげきを止めて反撃"],X:[sk.n,sk.s+(sk.focus?`（土壇場の集中：ため${sk.cost}・この試合1回）`:"")]};
     const tu=B&&B.tut!=null?TUT[Math.min(B.tut,4)]:null;
-    act=(tu?`<div class="tutor"><b>練習試合</b>${esc(tu.h)}</div>`:"")+`<div class="acts" role="group" aria-label="手を選ぶ">${["T","A","G","X"].map(k=>`<button type="button" data-a="${k}" class="${k==="A"&&F.ch>=3?"sp":""} ${tu&&tu.rec===k?"rec":""}" ${!can||!ok.includes(k)?"disabled":""} aria-pressed="${st.picked===k}">${lab[k][0]}<small>${esc(lab[k][1])}</small></button>`).join("")}</div>
-      ${(()=>{const sw=SF.swaps(bt,me);if(!sw.length)return"";return `<div class="swrow" role="group" aria-label="交代">${sw.map(k=>{const X=bt.teams[me][+k.slice(1)];return `<button type="button" class="swb" data-a="${k}" ${!can?"disabled":""} aria-pressed="${st.picked===k}">${avatar(X,34)}<span><b>${esc(X.name)}に交代</b><small>${esc(X.dept)} ${affMark(X.dept,O.dept)}・HP${X.hp}/${X.hpMax}・ため${X.ch}</small></span></button>`;}).join("")}</div>`;})()}
-      <p class="rule3">${st.online?`<b id="tmr" class="tmr"></b>`:""}${!can?(st.online?"相手が選ぶのを待っています…":""):st.online&&st.opPicked?"相手はもう選びました":readHint(F,O)}</p>
+    act=(tu?`<div class="tutor"><b>練習試合</b>${esc(tu.h)}</div>`:"")+`<div class="battle-action-status"><span role="status">${!connected?"再接続中…":pending?"操作を送信中…":!can?"相手の選択を待っています…":B?.auto?"オート対戦中":st.online&&st.opPicked?"相手は選択済み · あなたの番":"行動を選んでください"}</span>${st.online?`<b id="tmr" class="tmr" aria-live="off"></b>`:""}</div><div class="acts" role="group" aria-label="手を選ぶ">${["T","A","G","X"].map(k=>`<button type="button" data-a="${k}" class="${k==="A"&&F.ch>=3?"sp":""} ${tu&&tu.rec===k?"rec":""}" ${!can||!ok.includes(k)?"disabled":""} aria-pressed="${st.picked===k||pending?.value===k}">${lab[k][0]}<small>${esc(lab[k][1])}</small></button>`).join("")}</div>
+      ${(()=>{const sw=SF.swaps(bt,me);if(!sw.length)return"";return `<div class="swrow" role="group" aria-label="交代">${sw.map(k=>{const X=bt.teams[me][+k.slice(1)];return `<button type="button" class="swb" data-a="${k}" ${!can?"disabled":""} aria-pressed="${st.picked===k||pending?.value===k}">${avatar(X,34)}<span><b>${esc(X.name)}に交代</b><small>${esc(X.dept)} ${affMark(X.dept,O.dept)}・HP${X.hp}/${X.hpMax}・ため${X.ch}</small></span></button>`;}).join("")}</div>`;})()}
+      <p class="rule3">${can?readHint(F,O):""}</p>
       <details class="rules"><summary>ルール</summary><ul>
         <li>毎ターン、両者が同時に1つ選ぶ。</li><li><b>ためる</b>：ためを1つ増やす。ため中に殴られると、ためが1つ崩れる。</li>
         <li><b>こうげき</b>：ためを全部使う。ため1〜4で威力1・2.3・3.8・5.5倍。撃ち合いは強い方が押し勝つ。</li>
@@ -3278,8 +3282,9 @@ function vFight(){
     for(const e of last.ev){if(e.k==="hit"){const mine=bt.teams[me].some(x=>x.id===e.to);const el=$(mine?"fMe":"fOp");if(el){el.classList.add("shake");const d=document.createElement("span");d.className="dmg";d.textContent="-"+e.d;el.appendChild(d);}}}
     if(!B||!B.paused){const duration=battleSfx(last,bt,me),turn=bt.t,owner=D,epoch=SE_EPOCH;
       if(bt.end)setTimeout(()=>{if(battleSoundCurrent(bt,turn,owner,epoch))battleResultSfx(bt,me);},Math.max(200,duration));}}
-  $("view").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>choose(b.dataset.a));
-  const ag=$("again");if(ag){if(rematch)ag.textContent="会長室に再挑戦";if(tour)ag.textContent=tour.status==="ready"?"次のラウンドへ":"大会一覧へ";ag.onclick=()=>{sfx("tap");if(st.online)act2({a:"again"});else if(B.practice){const k=B.practice;B=null;startPractice(k);}else if(B.tournamentId){B=null;if(tour&&tour.status==="ready")startTournamentRound();if(!B)render();}else if(B.leagueId){B=null;battleHubUI.mode="league";if(league&&league.status==="ready")startLeagueRound();if(!B)render();}else if(B.chairmanRematchId){B=null;startChairmanRematch();}else{const i=B.cpu,t=B.tut!=null;B=null;t?startTutorial():startCPU(i);}};}
+  const activeTurn=bt.t;
+  $("view").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(!b.isConnected||b.disabled||bt.t!==activeTurn||fightState().bt!==bt||Date.now()-lastManualMove<230)return;lastManualMove=Date.now();choose(b.dataset.a);});
+  const ag=$("again");if(ag){if(st.online&&(onlinePending()||NET.status!=="ok")){ag.disabled=true;ag.textContent=onlinePending()?"送信中…":"再接続中…";}if(rematch)ag.textContent="会長室に再挑戦";if(tour)ag.textContent=tour.status==="ready"?"次のラウンドへ":"大会一覧へ";ag.onclick=()=>{sfx("tap");if(st.online)act2({a:"again"});else if(B.practice){const k=B.practice;B=null;startPractice(k);}else if(B.tournamentId){B=null;if(tour&&tour.status==="ready")startTournamentRound();if(!B)render();}else if(B.leagueId){B=null;battleHubUI.mode="league";if(league&&league.status==="ready")startLeagueRound();if(!B)render();}else if(B.chairmanRematchId){B=null;startChairmanRematch();}else{const i=B.cpu,t=B.tut!=null;B=null;t?startTutorial():startCPU(i);}};}
   const bk=$("back");if(bk&&rematch)bk.textContent="CPU戦の一覧へ";if(bk)bk.onclick=()=>{sfx("tap");shownT=-1;if(st.online){if(HOST()){S=null;saveHost();NET.sync();}else{NET.leave();S=null;L=null;sv("salary-guest",null);}}else B=null;render();};
   const rt=$("reviewTrain");if(rt)rt.onclick=()=>{if(!B||!B.bt.end)return;const c=(B.ids||[]).map(byId).find(Boolean)||D.roster[0];if(!c)return;D.sel=c.id;lastTrain=null;clearTimeout(window.__autoT);B=null;shownT=-1;sfx("tap");go("train");};
   const rc=$("reviewTeam");if(rc)rc.onclick=()=>{if(!B||!B.bt.end)return;clearTimeout(window.__autoT);B=null;shownT=-1;sfx("tap");go("battle");const pick=document.querySelector(".pick");if(pick)pick.open=true;};
@@ -3288,8 +3293,8 @@ function vFight(){
   const lp=$("leaguePause"),lr=$("leagueResume"),lh=$("leaguePauseHome");if(lp)lp.onclick=pauseLeague;if(lr)lr.onclick=resumeLeague;if(lh)lh.onclick=leavePausedLeague;if(league)bindLeague();
   const cp=$("chairmanRematchPause"),cr=$("chairmanRematchResume"),ch=$("chairmanRematchHome");if(cp)cp.onclick=pauseChairmanRematch;if(cr)cr.onclick=resumeChairmanRematch;if(ch)ch.onclick=leavePausedChairmanRematch;
   syncBattleControls(st);
-  clearTimeout(window.__autoT);if(B&&B.auto&&!bt.end&&!B.practice&&!B.paused)window.__autoT=setTimeout(()=>{if(B&&B.auto&&!B.bt.end&&!B.practice&&!B.paused&&tab==="battle")choose(SF.cpuPick(B.bt,0,4));},700);
-  if(keepScroll&&!bt.end)window.scrollTo(scrollX,scrollY);
+  clearTimeout(window.__autoT);if(B&&B.auto&&!bt.end&&!B.practice&&!B.paused)window.__autoT=setTimeout(()=>{if(B&&B.bt===bt&&bt.t===activeTurn&&B.auto&&!B.bt.end&&!B.practice&&!B.paused&&tab==="battle")choose(SF.cpuPick(B.bt,0,4));},700);
+  GameInteraction.restoreFocus($("view"),focus);if(keepScroll&&!bt.end)window.scrollTo(scrollX,scrollY);
 }
 const TUT=[{h:"まずは「ためる」。ためた数だけ、あとで撃つこうげきが強くなります。",rec:"T",cpu:"T"},
   {h:"相手もためています。もう1回「ためる」で、こちらもため2つにしよう。",rec:"T",cpu:"T"},
@@ -3357,6 +3362,10 @@ function poachAsk(c){if(!byId(c.id))return;if(document.querySelector(".modal")){
   m.querySelector("#pcNo").onclick=()=>{if(Math.random()<.7){c.fat=Math.max(0,c.fat-20);fin(`${c.name}さんは「この会社が好きなので」と断ってくれた（疲れ-20）`);}else{c.fat=Math.min(100,c.fat+30);fin(`${c.name}さんは残ったものの、しばらく上の空…（疲れ+30）`);}};}
 /* ---------- online 3v3 ---------- */
 let NET=null,S=null,L=null,pendingCode=null,onReward=0,onPromo=[],rewarded=null;
+const onlineActionGate=GameInteraction.createGate({changed:()=>{if(S&&GUEST()&&tab==="battle")vFight();}});
+const onlineActionKey=()=>S?JSON.stringify([matchKey(S),S.bt.t,S.picked?.[myI()]??null,!!S.bt.end]):"";
+const onlinePending=()=>GUEST()?onlineActionGate.current(onlineActionKey()):null;
+let lastManualMove=0;
 const ONLINE_PROTOCOL=5;
 const HOST=()=>!!NET&&NET.role==="host",GUEST=()=>!!NET&&NET.role==="guest",ON=()=>!!NET&&!!NET.role;
 const myI=()=>S&&NET?S.ids.indexOf(NET.me):-1;
@@ -3379,7 +3388,7 @@ function clean(x){if(!x||typeof x!=="object"||Array.isArray(x)||typeof x.id!=="s
 const LT={},LC={},LR={},LP={};/* host: teams, companies, ready state and protocol */
 const myCo=()=>({n:coName(),r:rankOf(D.score||0)});
 const cleanCo=x=>x&&typeof x==="object"&&typeof x.n==="string"?{n:x.n.slice(0,24),r:RANKS.some(r=>r[1]===x.r)?x.r:""}:null;
-function act2(m){if(!S)return;m=Object.assign({},m,{matchId:matchKey(S),turn:S.bt.t});if(HOST())hostAct(NET.me,m);else if(GUEST()&&!NET.send(m))toast("接続が切れています。再接続中…");}
+function act2(m){if(!S)return;m=Object.assign({},m,{matchId:matchKey(S),turn:S.bt.t});if(HOST())hostAct(NET.me,m);else if(GUEST()){if(onlinePending())return;if(onlineActionGate.submit(onlineActionKey(),m.v||m.a,()=>NET.send(m)))vFight();else toast("接続が切れています。再接続中…");}}
 function hostAct(id,m){
   if(!m||typeof m!=="object")return;
   if(m.a==="team"||m.a==="ready"){if(!NET.members.some(x=>x.id===id))return;

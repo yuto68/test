@@ -231,8 +231,9 @@ html.frlock,html.frlock body{overflow:hidden}
 @media (max-width:560px){.tags{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wall{padding:20px 10px 12px}}
 @media (prefers-reduced-motion:reduce){.tag,.lantern div,.tag.hit{animation:none;transition:none}}
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=5">
+<link rel="stylesheet" href="shared/game-polish.css?v=6">
 <script src="shared/save-guard.js?v=1"></script>
+<script src="shared/game-interaction.js?v=1"></script>
 <script src="shared/game-polish.js?v=5"></script>
 </head>
 <body>
@@ -722,6 +723,10 @@ const UX=GamePolish.create({game:"bappai",anchor:"snd",home:"setup",getSound:()=
 conf.turns=Math.min(11,Math.max(3,conf.turns));
 let S=load("bappai-state",null);
 let NET=null,L=null,TSEL=[],PSEL=null,pendingCode=null,lanT=null;
+const actionGate=GameInteraction.createGate({changed:()=>{if(S&&GUEST())render();}});
+const actionKey=()=>S?JSON.stringify([S.uid,S.round,S.phase,!!S.busy,!!S.end,S.picks?.[myI()]??null]):"";
+const sending=()=>GUEST()&&!!actionGate.current(actionKey());
+const unavailable=()=>GUEST()&&NET.status!=="ok";
 const HOST=()=>!!NET&&NET.role==="host",GUEST=()=>!!NET&&NET.role==="guest";
 const saveState=()=>{if(GUEST())return;save("bappai-state",S);if(HOST())NET.sync();};
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200);}
@@ -853,10 +858,10 @@ function view(s,id){const v=JSON.parse(JSON.stringify(s)),me=v.players.findIndex
 function memberOn(id){if(HOST())return NET.isOn(id);if(GUEST()&&L){const m=L.members.find(x=>x.id===id);return !m||m.on!==false;}return true;}
 function renderBar(){const b=$("netbar");if(!S||!S.online||!NET.role){b.hidden=true;return;}b.hidden=false;const ok=NET.status==="ok";b.classList.toggle("bad",!ok);
   b.innerHTML=`<span>部屋 ${esc(NET.room)}・${HOST()?"ホスト":"参加者"}</span><span>${ok?"● 接続OK":"○ "+esc(NET.status||"接続中…")}</span>${!ok&&GUEST()?'<button type="button" class="btn small" id="activeReconnect">この試合に再接続</button>':""}`;const r=$("activeReconnect");if(r){r.onclick=()=>{r.disabled=true;NET.reconnect();};}}
-function render(){if(!S)return;if(HOST()&&S.online){const real=S;S=view(real,NET.me);try{renderG();}finally{S=real;}NET.sync();}else renderG();renderBar();}
+function render(){if(!S)return;const focus=GameInteraction.captureFocus($("game"));if(HOST()&&S.online){const real=S;S=view(real,NET.me);try{renderG();}finally{S=real;}NET.sync();}else renderG();renderBar();GameInteraction.restoreFocus($("game"),focus);}
 function renderG(){
   const stage=S.end?"決着":S.busy?"結果を公開中":S.phase==="trap"?"仕掛け":S.phase==="pick"?"札の選択":S.phase==="open"?"答え合わせ":S.phase==="result"?"ラウンド結果":"準備";
-  const progress=$("gpProgress");progress.max=Math.max(1,S.maxR||1);progress.value=S.end?progress.max:Math.max(0,S.round-1);$("gpState").textContent=stage+" · "+(S.end?"全ラウンド終了":S.round+" / "+S.maxR+" ラウンド");
+  const progress=$("gpProgress");progress.max=Math.max(1,S.maxR||1);progress.value=S.end?progress.max:Math.max(0,S.round-1);GameInteraction.text($("gpState"),unavailable()?"再接続中…":sending()?"操作を送信中…":stage+" · "+(S.end?"全ラウンド終了":S.round+" / "+S.maxR+" ラウンド"));
   UX.setScene(S.end?"end":S.busy||S.phase==="open"||S.players.some(p=>p.x>=S.outN-1||p.pt>=S.goal*.8)?"danger":"play");
   if(S.end&&S.uid){const me=myI(),w=S.end.w;UX.record({id:S.uid,mode:S.online?"online":"local",result:S.online?(me>=0&&w.includes(me)?"勝利":"対戦完了"):"対戦完了",detail:S.players.length+"人 · "+S.round+"ラウンド · 最高"+Math.max(...S.players.map(p=>p.pt))+"点",win:S.online&&me>=0&&w.includes(me),special:S.log.some(l=>l.hits===0),replay:S.log.map(l=>l.r+"R "+S.players[l.s].n+"：ハズレ "+l.trap.join("・")+" / "+l.items.map(x=>S.players[x.c].n+" "+x.v+(x.hit?"（ハズレ）":"（セーフ）")).join("、"))});}
   const ph=S.phase,on=!!S.online,me=myI();
@@ -871,23 +876,24 @@ function renderG(){
     <div class="pt">${p.pt}<small> / ${S.goal}点</small></div>
     <div class="gauge"><i style="width:${Math.min(100,p.pt/S.goal*100)}%;background:${p.c}"></i></div>
     <div class="meta"><span>${p.out?"脱落・":""}${p.cups}杯${!S.end&&(ph==="pick"||ph==="pickwait"||ph==="allwait")&&picked.has(i)?"・選択済":""}</span><span class="strikes" aria-label="ハズレ${p.x}回">ハズレ${Array.from({length:S.outN},(_,k)=>`<span class="${k<p.x?"on":""}"></span>`).join("")}</span></div></div>`).join("");
-  const selectable=on?(ph==="trap"&&me===S.setter)||(ph==="pick"&&isCh&&myPick==null):(ph==="trap"||ph==="pick");
+  const roleSelectable=on?(ph==="trap"&&me===S.setter)||(ph==="pick"&&isCh&&myPick==null):(ph==="trap"||ph==="pick"),selectable=roleSelectable&&!sending()&&!unavailable();
   const picker=on?me:(ph==="pick"?curChooser():-1),selK=on?(ph==="pick"?(myPick!=null?myPick:PSEL):null):S.sel,trapSel=on?TSEL:S.traps;
   const showPicks=ph==="open"||ph==="result";
   const res=ph==="result"&&S.result;
   $("tags").innerHTML=S.tags.map((t,k)=>{
     const who=showPicks?Object.keys(S.picks).map(Number).filter(i=>S.picks[i]===k):[];
-    const mine=ph==="pick"&&selectable&&S.mode==="personal"&&picker>=0&&P(picker).used.includes(k),dead=t.used||mine;
-    const isTrap=res&&S.traps.includes(k),hitHere=isTrap&&who.length>0,armed=ph==="trap"&&selectable&&trapSel.includes(k);
+    const mine=ph==="pick"&&roleSelectable&&S.mode==="personal"&&picker>=0&&P(picker).used.includes(k),dead=t.used||mine;
+    const isTrap=res&&S.traps.includes(k),hitHere=isTrap&&who.length>0,armed=ph==="trap"&&(selectable||sending())&&trapSel.includes(k);
     const cls=dead?"gone":isTrap?"trap"+(hitHere?" hit":""):res&&who.length?"safe":"";
-    const canPick=ph==="trap"&&selectable&&S.mode==="personal"?S.choosers.filter(c=>!P(c).used.includes(k)):null;
+    const canPick=ph==="trap"&&roleSelectable&&S.mode==="personal"?S.choosers.filter(c=>!P(c).used.includes(k)):null;
     const canHTML=canPick?`<span class="who">${canPick.length===S.choosers.length?'<span class="all">全員</span>':canPick.length?canPick.map(c=>`<span style="background:${P(c).c}">${esc(P(c).n.slice(0,2))}</span>`).join(""):''}</span>`:"";
     if(canPick&&!canPick.length)return `<button class="tag ghost" type="button" tabindex="-1" aria-hidden="true" aria-disabled="true" data-k="${k}"></button>`;
-    return `<button class="tag ${cls} ${selK===k||armed?"sel":""}" type="button" data-k="${k}" aria-disabled="${dead||!selectable}" aria-label="${t.v}${dead?"（使用済み）":""}">${t.v}${dead?`<small>${mine?"選択済み":"使用済み"}</small>`:""}${who.length?`<span class="who">${who.map(chip).join("")}</span>`:canHTML}</button>`;}).join("");
+    return `<button class="tag ${cls} ${selK===k||armed?"sel":""}" type="button" data-k="${k}" aria-disabled="${dead||!selectable}" tabindex="${dead||!selectable?-1:0}" aria-pressed="${selK===k||armed}" aria-label="${t.v}${dead?"（使用済み）":""}">${t.v}${dead?`<small>${mine?"選択済み":"使用済み"}</small>`:""}${who.length?`<span class="who">${who.map(chip).join("")}</span>`:canHTML}</button>`;}).join("");
   const rem=ph==="result"?N()-(S.round%N()):N()-((S.round-1)%N());
-  const act=$("act"),note=(S.notice&&!S.end?`<span class="notice">${esc(S.notice)}</span><br>`:"")+(S.reach!=null&&!S.end?`<span class="notice">${esc(P(S.reach).n)}さんが${S.goal}点到達！あと${rem}ラウンドで決着</span><br>`:"");
+  const act=$("act");act.dataset.phase=ph;const note=(S.notice&&!S.end?`<span class="notice">${esc(S.notice)}</span><br>`:"")+(S.reach!=null&&!S.end?`<span class="notice">${esc(P(S.reach).n)}さんが${S.goal}点到達！あと${rem}ラウンドで決着</span><br>`:"");
   const waitCh=S.choosers.filter(i=>S.picks[i]==null).map(i=>esc(P(i).n)).join("・");
   if(S.end){act.innerHTML=endHTML();$("again").onclick=()=>{sfx("tap");if(on)doAct({a:"again"});else newGame((S.start||0)+1);};if(GUEST())$("toSetup").hidden=true;else $("toSetup").onclick=quit;}
+  else if(sending()||unavailable())act.innerHTML=`<p role="status">${unavailable()?"再接続中です。":"選択を送信中です…"}</p><p class="muted">確認後に次の操作ができます。</p>`;
   else if(ph==="trap"&&on&&me!==S.setter)act.innerHTML=`${note}<p>${esc(P(S.setter).n)}さんがハズレを仕込んでいます</p><p class="muted" style="font-weight:700;margin:0">仕込み終わったら、全員のスマホで札を選べます</p>`;
   else if(ph==="trap")act.innerHTML=`${note}<p>${on?"あなた":esc(P(S.setter).n)+"さん"}：ハズレを${S.trapN}枚仕込んでください（${trapSel.length}/${S.trapN}）</p>${S.mode==="personal"?'<p class="muted" style="font-size:13px;font-weight:700;margin-top:-4px">札の名前＝その数字をまだ選べる人</p>':""}<button class="btn red" type="button" id="go" ${trapSel.length<S.trapN?"disabled":""}>この${S.trapN>1?S.trapN+"枚":"札"}に仕込む</button>`;
   else if(ph==="pick"&&on&&!selectable)act.innerHTML=`${note}<p>${myPick!=null?`あなたは「${S.tags[myPick].v}」を選びました。`:""}${waitCh}さんが選んでいます</p>`;
@@ -895,7 +901,7 @@ function renderG(){
   else if(ph==="open")act.innerHTML=note+(S.busy?`<p>運命の瞬間…</p>`:`<p>ハズレ${S.trapN>1?"("+S.trapN+"枚)":""}はどれだ？</p><button class="btn red" type="button" id="judge">答え合わせ！</button>${on?'<p class="muted" style="font-weight:700;margin:8px 0 0">誰が押してもOK</p>':""}`);
   else if(ph==="result")act.innerHTML=note+resultHTML()+(S.busy?"":`<button class="btn red" type="button" id="next">次のラウンドへ</button>`);
   else act.innerHTML=note;
-  const go=$("go");if(go)go.onclick=confirmSel;const jg=$("judge");if(jg)jg.onclick=()=>{if(on){sfx("tap");doAct({a:"judge"});}else judge();};const nx=$("next");if(nx)nx.onclick=()=>{if(on){sfx("tap");doAct({a:"next"});}else nextRound();};
+  if(sending()||unavailable())act.querySelectorAll("button").forEach(b=>b.disabled=true);const go=$("go");if(go)go.onclick=confirmSel;const jg=$("judge");if(jg)jg.onclick=()=>{if(on){sfx("tap");doAct({a:"judge"});}else judge();};const nx=$("next");if(nx)nx.onclick=()=>{if(on){sfx("tap");doAct({a:"next"});}else nextRound();};
   renderBoard();
 }
 function renderBoard(){
@@ -914,9 +920,9 @@ function deadWarn(){if(S.mode!=="personal")return"";const dead=S.traps.filter(k=
   return dead.length?`<p class="warn">${dead.map(k=>S.tags[k].v).join("・")}は誰も選べない札です。ここに仕込んでも、誰もハズレを引きません。</p>`:"";}
 function resultHTML(){const r=S.result;if(!r)return"";
   return `<ul class="results">${r.items.map(it=>`<li><span>${nameHTML(it.c)}：${it.v}</span><b class="${it.hit?"hit":"ok"}">${it.hit?`ハズレ！1杯・点数リセット${P(it.c).out?"・脱落":""}`:`セーフ +${it.v}点`}</b></li>`).join("")}${r.steal?`<li><span>${nameHTML(S.setter)}（仕掛け役）</span><b class="ok">+${r.steal}点</b></li>`:""}${r.sd?`<li><span>${nameHTML(S.setter)}（仕掛け役）</span><b class="hit">${r.sd}杯</b></li>`:""}</ul>`;}
-$("tags").addEventListener("click",e=>{const b=e.target.closest(".tag");if(!b||b.getAttribute("aria-disabled")==="true"||S.busy)return;sfx("tap");const k=+b.dataset.k;
-  if(S.phase==="trap"){const A=S.online?TSEL:S.traps,i=A.indexOf(k);if(i>=0)A.splice(i,1);else{if(A.length>=S.trapN)A.shift();A.push(k);}}else if(S.online)PSEL=k;else S.sel=k;render();});
-function doAct(m){if(!S)return;m=Object.assign({},m,{matchId:S.uid,round:S.round,phase:S.phase});if(HOST())hostAct(NET.me,m);else if(GUEST()&&!NET.send(m))toast("接続が切れています。再接続中…");}
+$("tags").addEventListener("click",e=>{const b=e.target.closest(".tag");if(!S||!b||b.getAttribute("aria-disabled")==="true"||S.busy||sending()||unavailable())return;sfx("tap");const k=+b.dataset.k;
+  if(S.phase==="trap"){const A=S.online?TSEL:S.traps;if(!GameInteraction.toggleLimited(A,k,S.trapN)){toast("選んだ札をもう一度押すと解除できます");return;}}else if(S.online)PSEL=PSEL===k?null:k;else S.sel=S.sel===k?null:k;render();});
+function doAct(m){if(!S)return;m=Object.assign({},m,{matchId:S.uid,round:S.round,phase:S.phase});if(HOST())hostAct(NET.me,m);else if(GUEST()){if(sending())return;if(actionGate.submit(actionKey(),m.a,()=>NET.send(m)))render();else toast("接続が切れています。再接続中…");}}
 function hostAct(id,m){if(!S||!S.online||!m)return;if(m.matchId!==S.uid||m.phase!==S.phase||m.round!==S.round)return;const i=S.players.findIndex(p=>p.id===id);if(i<0)return;
   const okTag=k=>Number.isInteger(k)&&k>=0&&k<S.tags.length&&!S.tags[k].used;
   if(m.a==="traps"){if(S.end||S.phase!=="trap"||i!==S.setter)return;if(!Array.isArray(m.v)||m.v.length!==S.trapN||new Set(m.v).size!==m.v.length||!m.v.every(okTag))return;const v=m.v.slice();
@@ -953,7 +959,7 @@ function judge(){if(!S||S.busy||S.phase!=="open")return;const match=S;sfx("tap")
     const hn=items.filter(i=>i.hit).map(i=>P(i.c).n).join("・");
     fxAll(Object.assign(hits?{s:"hit",b:[150,80,300]}:{s:"safe",b:40},{l:hits?{c:"var(--red)",t:"罰杯！",s:`${hn}さんが1杯＆点数リセット`}:{c:"var(--safe)",t:"全員セーフ",s:sd+as?`仕掛け役の${st.n}さんが${sd+as}杯`:"仕掛け役の負け！"}}));
     if(S.end)setTimeout(()=>{if(S!==match)return;fxAll({s:"win",l:null});render();},1800);
-  },1300);
+  },typeof GameInteraction==="undefined"?1300:GameInteraction.delay(1300,180,UX.prefs?.motion));
 }
 function lantern(o){const el=$("lantern");if(!o){el.classList.remove("show");el.innerHTML="";return;}
   el.innerHTML='<div><b></b><small></small></div>';el.firstElementChild.style.setProperty("--c",typeof o.c==="string"&&/^(#[0-9a-f]{3,8}|var\(--[a-z-]+\))$/i.test(o.c)?o.c:"var(--red)");el.querySelector("b").textContent=o.t;el.querySelector("small").textContent=o.s;

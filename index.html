@@ -245,8 +245,9 @@ html.frlock,html.frlock body{overflow:hidden}
 .frinv .btn:not(.frgo){background:#fff;color:#000;border-color:#fff}
 
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=5">
+<link rel="stylesheet" href="shared/game-polish.css?v=6">
 <script src="shared/save-guard.js?v=1"></script>
+<script src="shared/game-interaction.js?v=1"></script>
 <script src="shared/game-polish.js?v=5"></script>
 </head>
 <body>
@@ -862,14 +863,14 @@ function draftPick(id){
   const d=G.draft,who=ORDER[d.k];if(!d.pool.includes(id))return;
   d.pool=d.pool.filter(x=>x!==id);G.deck[who].push(id);d.k++;sfx("flip");
   if(d.k===10){const match=G;G.busy=true;render();setTimeout(()=>{if(G!==match)return;G.busy=false;G.left={A:G.deck.A.slice(),B:G.deck.B.slice()};G.stage="pick";
-      if(G.opp==="local")coverFor("A");else render();},900);return;}
+      if(G.opp==="local")coverFor("A");else render();},GameInteraction.delay(900,150,UX.prefs?.motion));return;}
   render();
   if(G.opp==="cpu"&&ORDER[d.k]!==G.you)cpuDraftTurn();
 }
 function dcodes(s){return G.deck[s].map(id=>codeOf(id,G.rule)).sort();}
 function cpuDraftTurn(){const match=G;G.busy=true;render();setTimeout(()=>{if(G!==match||G.stage!=="draft")return;const d=G.draft;
   const c=ENG.cpuDraft(G.lv,d.k,dcodes("A"),dcodes("B"),d.pool.map(i=>codeOf(i,G.rule)).sort(),ORDER);
-  const ids=d.pool.filter(i=>codeOf(i,G.rule)===c);G.busy=false;draftPick(ids[Math.floor(Math.random()*ids.length)]);},700);}
+  const ids=d.pool.filter(i=>codeOf(i,G.rule)===c);G.busy=false;draftPick(ids[Math.floor(Math.random()*ids.length)]);},GameInteraction.delay(700,180,UX.prefs?.motion));}
 $("pool").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||b.getAttribute("aria-disabled")==="true")return;
   const id=b.dataset.id;if(!G||maxiPaused()||G.stage!=="draft"||G.busy||!G.draft.pool.includes(id)||G.opp!=="local"&&ORDER[G.draft.k]!==G.you)return;if(G.opp==="online"){send({t:"pick",k:G.draft.k,id});}draftPick(id);});
 
@@ -911,7 +912,7 @@ function endEffect(){
 function countFx(f){if(!f||f.k==="tie")return;if(G.opp!=="local"&&f.b!=="both"&&f.b!==G.you)return;stats.fx[f.k]=(stats.fx[f.k]||0)+1;}
 
 function resolve(a,b){
-  const match=G;const end=endKind(),ca=codes("A"),cb=codes("B"),w=G.w,l=G.l;
+  const match=G,revealTurn=G.hist.length+1;const end=endKind(),ca=codes("A"),cb=codes("B"),w=G.w,l=G.l;
   const vBefore=ENG.V(ca,cb,w,l,end),xa=codeOf(a,G.rule),xb=codeOf(b,G.rule);
   const altA=[...new Set(G.left.A)].filter((id,i,arr)=>arr.findIndex(z=>codeOf(z,G.rule)===codeOf(id,G.rule))===i).map(id=>({id,v:ENG.childV(ca,cb,w,l,end,codeOf(id,G.rule),xb)}));
   const altB=G.left.B.filter((id,i,arr)=>arr.findIndex(z=>codeOf(z,G.rule)===codeOf(id,G.rule))===i).map(id=>({id,v:ENG.childV(ca,cb,w,l,end,xa,codeOf(id,G.rule))}));
@@ -931,10 +932,10 @@ function resolve(a,b){
   sfx("flip");
   const mine=G.you?(r==="D"?"draw":(r===G.you||r==="K"+G.you)?"win":"lose"):"draw";
   if(f&&f.k==="kill"){sfx("kill");buzz([120,60,240]);}else{if(f)sfx("fx");sfx(mine);if(f)buzz(40);}
-  setTimeout(()=>{if(G!==match)return;G.busy=false;G.anim=false;
+  setTimeout(()=>{if(G!==match||G.hist.length!==revealTurn)return;G.busy=false;G.anim=false;
     if(G.winner){const e=endEffect();if(e){showFx(e);}sfx(G.you?(G.winner===G.you?"end":G.winner==="D"?"draw":"lose"):"end");G.newTitles=checkTitles();}
     else{checkTitles();if(G.opp!=="local")G.stage="pick";}
-    render();},f&&f.k==="kill"?1500:f?1300:800);
+    render();},typeof GameInteraction==="undefined"?(f&&f.k==="kill"?1500:f?1300:800):GameInteraction.delay(f&&f.k==="kill"?1500:f?1300:800,180,UX.prefs?.motion));
 }
 function finishGame(){
   const W=G.winner,me=G.you;countFx(endEffect());
@@ -961,9 +962,9 @@ function tileHTML(id,cls,hint,owner){const c=codeOf(id,G?G.rule:cfg.rule);
 function slot(el,id){if(!id){el.className="slotcard";el.textContent=G.stage==="draft"?"":"未公開";return;}
   el.className="slotcard filled"+(G.anim?" flip":"");el.innerHTML=`<img src="${imgOf(id)}" decoding="async" alt="${nm(id)}">`;}
 function render(){
-  if(!G)return;maxiStatus();
+  if(!G)return;const focus=GameInteraction.captureFocus($("game"));maxiStatus();
   const pr=$("gpProgress");pr.max=G.stage==="draft"?10:5;pr.value=G.stage==="draft"?G.draft.k:G.winner?5:G.hist.length;
-  $("gpState").textContent=G.winner?"決着":G.stage==="draft"?"ドラフト "+G.draft.k+" / 10":G.opp==="online"&&G.locks[G.you]?"相手の選択を待っています":G.busy?"カード公開中":"カードを選択";
+  GameInteraction.text($("gpState"),maxiPaused()?"再接続中…":G.winner?"決着":G.stage==="draft"?"ドラフト "+G.draft.k+" / 10":G.opp==="online"&&G.locks[G.you]?"相手の選択を待っています":G.busy?"カード公開中":"カードを選択");
   UX.setScene(G.winner?"end":G.w>=2||G.l>=2||G.hist.length>=3?"danger":"play");
   const hint=settings.hint,pvp=G.opp==="local",draftStage=G.stage==="draft";
   $("hintT").checked=hint;
@@ -986,7 +987,7 @@ function render(){
     let hv={};if(mine&&hint){const opts=ENG.draftOptions(d.k,dcodes("A"),dcodes("B"),d.pool.map(i=>codeOf(i,G.rule)).sort(),ORDER);opts.forEach(o=>hv[o.c]=who==="A"?o.v:1-o.v);}
     $("pool").innerHTML=POOL.map(id=>{const tk=!d.pool.includes(id),own=tk?(G.deck.A.includes(id)?"A":"B"):null;
       const h=!tk&&mine&&hint?`取ると ${pct(hv[codeOf(id,G.rule)])}`:"";
-      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${tk||!mine}" aria-label="${nm(id)}${tk?"（取られました）":""}">${tileHTML(id,tk?"taken":"",h,own)}</button>`;}).join("");
+      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${tk||!mine}" tabindex="${tk||!mine?-1:0}" aria-label="${nm(id)}${tk?"（取られました）":""}">${tileHTML(id,tk?"taken":"",h,own)}</button>`;}).join("");
     $("dAname").textContent=G.opp==="local"?"先手のデッキ":`${G.you==="A"?"あなた":"相手"}（先手）のデッキ`;
     $("dBname").textContent=G.opp==="local"?"後手のデッキ":`${G.you==="B"?"あなた":"相手"}（後手）のデッキ`;
     $("dA").innerHTML=G.deck.A.map(id=>`<span>${lab(id,G.rule)}</span>`).join("")||`<span class="muted" style="background:none;border:0">まだありません</span>`;
@@ -1007,13 +1008,13 @@ function render(){
     $("hand").innerHTML=G.deck[hs].map(id=>{const live=G.left[hs].includes(id),c=codeOf(id,G.rule);
       const p=g&&live?Math.round((hs==="A"?g.pa:g.pb)[c]/cnt[c]*100):null;
       const sel=G.sel===id||(waiting&&G.myCard===id);
-      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${!live||lock}" aria-label="${lab(id,G.rule)}${live?"":"（使用済み）"}">${tileHTML(id,(live?"":"gone")+(sel?" sel":""),p!==null?`推奨 ${p}%`:"")}</button>`;}).join("");
-    $("setbar").hidden=!(G.opp!=="cpu"&&G.stage==="pick"&&!G.winner&&!waiting);$("setBtn").disabled=!G.sel||maxiPaused();
+      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${!live||lock}" tabindex="${!live||lock?-1:0}" aria-pressed="${sel}" aria-label="${lab(id,G.rule)}${live?"":"（使用済み）"}">${tileHTML(id,(live?"":"gone")+(sel?" sel":""),p!==null?`推奨 ${p}%`:"")}</button>`;}).join("");
+    $("setbar").hidden=!(G.opp!=="cpu"&&G.stage==="pick"&&!G.winner&&!waiting);$("setBtn").disabled=!G.sel||maxiPaused()||G.busy;
     const os=other(hs);$("oppTitle").textContent=`${pvp?sideName(os):"相手"}のデッキ（使ったカードは線で消えます）`;
     $("opp").innerHTML=G.deck[os].map(id=>`<span class="${G.left[os].includes(id)?"":"used"}">${lab(id,G.rule)}</span>`).join("");}
   $("nextbar").hidden=!(pvp&&G.stage==="reveal"&&!G.busy&&!G.winner);
   $("hist").innerHTML=G.hist.length?G.hist.map((x,k)=>`<li><span>${k+1}. ${lab(x.a,G.rule)} 対 ${lab(x.b,G.rule)}</span><span>${x.fx?`<em>${x.fx}</em> / `:""}${x.res}</span></li>`).join(""):`<li class="muted">まだ対戦していません。</li>`;
-  renderEnd();renderReplay();
+  renderEnd();renderReplay();GameInteraction.restoreFocus($("game"),focus);
 }
 function renderEnd(){
   const box=$("endbox");
