@@ -190,6 +190,8 @@ html.frlock,html.frlock body{overflow:hidden}
 @media (max-width:520px){.tiles{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}.tile{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.tile.tick,.lantern div{animation:none}}
 </style>
+<link rel="stylesheet" href="shared/game-polish.css?v=1">
+<script src="shared/game-polish.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -205,6 +207,7 @@ html.frlock,html.frlock body{overflow:hidden}
     </div>
     <div class="panel" id="oPanel">
       <h2>ルール設定</h2>
+      <div class="gp-presets" id="gpPresets"><button class="btn small" type="button" data-preset="quick">短時間</button><button class="btn small" type="button" data-preset="normal">おすすめ</button><button class="btn small" type="button" data-preset="challenge">読み合い重視</button></div>
       <div class="opts">
         <div class="num"><label for="oEnd">言ったら負けの数字</label><input id="oEnd" type="number" min="20" max="120" inputmode="numeric"></div>
         <div class="num"><label for="oMines">1人あたりの地雷の数</label><input id="oMines" type="number" min="1" max="6" inputmode="numeric"></div>
@@ -223,6 +226,7 @@ html.frlock,html.frlock body{overflow:hidden}
 
   <section id="game" hidden>
     <div class="netbar" id="netbar" hidden></div>
+    <p id="gpState" class="gp-state" role="status"></p><progress class="gp-progress" id="gpProgress" aria-label="ゲーム進行状況" max="100" value="0"></progress>
     <div class="scores" id="scores"></div>
     <div class="now" id="now"><div class="cur" id="cur"></div><div class="who" id="who"></div></div>
     <div id="playArea"></div>
@@ -631,6 +635,7 @@ const rec=n=>({end:Math.max(30,n*10),mines:n===2?3:2});
 let conf=Object.assign({names:["1人目","2人目"],random:false,ownSafe:true,showOwner:false,sound:true},load("jirai-conf",{}));
 if(!conf.end){Object.assign(conf,rec(conf.names.length));}
 const saveConf=()=>save("jirai-conf",conf);
+const UX=GamePolish.create({game:"jirai",anchor:"snd",home:"setup",getSound:()=>conf.sound,setSound:v=>{conf.sound=v;saveConf();sndIcon();}});
 if(!conf.v2){conf.v2=true;conf.random=false;saveConf();}
 let S=load("jirai-state",null);
 if(S&&S.v!==1)S=null;
@@ -641,19 +646,16 @@ const saveState=()=>{if(GUEST())return;save("jirai-state",S);if(HOST())NET.sync(
 function toast(t){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200);}
 
 /* sound */
-let AC=null;
-function tone(f,t0,d,type,g,f2){if(!conf.sound)return;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
-  const t=AC.currentTime+t0,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
-  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+d+.03);}catch(e){}}
+function tone(...args){UX.tone(...args);}
 const SFX={tap:()=>tone(700,0,.05,"triangle",.06),tick:()=>tone(520,0,.07,"triangle",.09),
  safe:()=>[523,659,784].forEach((f,i)=>tone(f,i*.07,.18,"triangle",.11)),
  boom:()=>{tone(180,0,.8,"sawtooth",.18,40);[880,660,440].forEach((f,i)=>tone(f,.1+i*.12,.2,"square",.06));},
  end:()=>[784,659,523,392].forEach((f,i)=>tone(f,i*.12,.28,"triangle",.12))};
-const sfx=n=>{try{SFX[n]();}catch(e){}};
-const buzz=p=>{try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}};
-function sndIcon(){const b=$("snd");b.setAttribute("aria-label",conf.sound?"音あり（押すと音なし）":"音なし（押すと音あり）");
+const sfx=n=>{try{SFX[n]();if(n==="hit"||n==="boom"||n==="end")UX.noise();}catch(e){}};
+const buzz=p=>UX.buzz(p);
+function sndIcon(){const b=$("snd");b.setAttribute("aria-label",conf.sound?"効果音あり（押すと効果音なし）":"効果音なし（押すと効果音あり）");
   b.innerHTML=`<svg viewBox="0 0 32 24" width="30" height="22" aria-hidden="true"><path d="M3 8h5l7-6v20l-7-6H3z" fill="currentColor"/>${conf.sound?'<path d="M19 8.5a5 5 0 0 1 0 7M22.5 5.5a9.5 9.5 0 0 1 0 13M26 2.5a14 14 0 0 1 0 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M20 7l9 10M29 7l-9 10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`;}
-$("snd").onclick=()=>{conf.sound=!conf.sound;saveConf();sndIcon();sfx("tap");};
+$("snd").onclick=()=>{conf.sound=!conf.sound;saveConf();sndIcon();UX.sync();sfx("tap");};
 
 /* setup */
 function renderRules(c=conf){
@@ -707,14 +709,14 @@ const curP=()=>S.order[S.moves%N()];
 const nameHTML=i=>`<span style="font-weight:900;white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${P(i).c};margin-right:4px;vertical-align:1px"></i>${esc(P(i).n)}</span>`;
 function newGame(start){
   const on=HOST(),roster=on?NET.members.map(m=>({n:m.n,id:m.id,f:m.f||(m.id===NET.me?FR.id:"")})):conf.names.map((n,i)=>({n:n.trim()||`${i+1}人目`}));
-  S={v:1,online:on,players:roster.map((r,i)=>({n:r.n,id:r.id,f:r.f,c:COLORS[i%COLORS.length],mines:[],dobon:0,cups:0,ready:false})),end:conf.end,M:Math.min(conf.mines,Math.floor((conf.end-2)/roster.length)),
+  S={uid:UX.uid(),v:1,online:on,players:roster.map((r,i)=>({n:r.n,id:r.id,f:r.f,c:COLORS[i%COLORS.length],mines:[],dobon:0,cups:0,ready:false})),end:conf.end,M:Math.min(conf.mines,Math.floor((conf.end-2)/roster.length)),
     ownSafe:conf.ownSafe,showOwner:conf.showOwner,start:start||0,order:[],moves:0,cur:0,saidBy:{},revealed:{},log:[],phase:on?"mine":"minewait",mi:0,sel:[],end_:null,busy:false};SEL=[];
   S.random=!!conf.random;const base=S.players.map((p,i)=>(i+S.start)%N());
   if(S.random)for(let i=base.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[base[i],base[j]]=[base[j],base[i]];}
   S.order=base;
   saveState();show();
 }
-function show(){$("setup").hidden=!!S;$("game").hidden=!S;$("cover").hidden=true;if(S){if(S.busy&&!GUEST())S.busy=false;render();resume();}else renderSetup();resetQuit();window.scrollTo(0,0);}
+function show(){if(!S)UX.setScene("home");$("setup").hidden=!!S;$("game").hidden=!S;$("cover").hidden=true;if(S){if(S.busy&&!GUEST())S.busy=false;render();resume();}else renderSetup();resetQuit();window.scrollTo(0,0);}
 function resume(){if(S.end_||S.online)return;if(S.phase==="minewait")coverMine();else if(S.phase==="startwait")coverStart();}
 function cover(t,p,btn,fn,extra){$("coverT").textContent=t;$("coverP").textContent=p;$("coverX").innerHTML=extra||"";$("coverBtn").textContent=btn;$("cover").hidden=false;
   $("coverBtn").onclick=()=>{sfx("tap");$("cover").hidden=true;fn();saveState();render();};}
@@ -731,6 +733,9 @@ function renderBar(){const b=$("netbar");if(!S||!S.online||!NET.role){b.hidden=t
   b.innerHTML=`<span>部屋 ${esc(NET.room)}・${HOST()?"ホスト":"参加者"}</span><span>${ok?"● 接続OK":"○ "+esc(NET.status||"接続中…")}</span>`;}
 function render(){if(!S)return;if(HOST()&&S.online){const real=S;S=view(real,NET.me);try{renderG();}finally{S=real;}NET.sync();}else renderG();renderBar();}
 function renderG(){
+  const progress=$("gpProgress");progress.max=Math.max(1,S.end);progress.value=S.cur;$("gpState").textContent=S.end_?"決着":S.phase==="mine"||S.phase==="minewait"?"地雷の準備":S.busy?"進行中":"残り "+(S.end-S.cur)+" マス";
+  UX.setScene(S.end_?"end":S.cur>=S.end*.7?"danger":"play");
+  if(S.end_&&S.uid){const me=myI(),min=Math.min(...S.players.map(p=>p.cups));UX.record({id:S.uid,mode:S.online?"online":"local",result:S.online&&me>=0?(S.players[me].cups===min?"最少失点":"対戦完了"):"対戦完了",detail:S.players.length+"人 · "+S.end+"マス · 最少 "+min+"杯",win:S.online&&me>=0&&S.players[me].cups===min,special:S.players.some(p=>p.dobon===0)});}
   const ph=S.phase,cp=curP(),on=!!S.online,me=myI();
   const picking=ph==="mine"&&(!on||(me>=0&&!P(me).ready)),selA=on?SEL:S.sel;
   $("scores").hidden=ph==="mine"&&!on;$("now").hidden=ph==="mine"&&!on;
@@ -756,7 +761,7 @@ function renderG(){
   if(S.end_){A.innerHTML=endHTML();$("again").onclick=()=>{sfx("tap");if(on)act({a:"again"});else newGame((S.start+1)%N());};if(GUEST())$("toSetup").hidden=true;else $("toSetup").onclick=quit;}
   else if(ph==="mine"&&!picking){A.innerHTML=`<div class="act" style="margin:0 0 14px"><p>あなたの地雷：${P(me).mines.join("・")}</p><p class="muted" style="font-weight:700;margin:0">全員そろったらスタートします</p></div>`;}
   else if(ph==="mine"){const n=selA.length;
-    A.innerHTML=`<div class="act" style="margin:0 0 14px"><p>${nameHTML(S.mi)}さん：地雷を${S.M}個えらんでください（${n}/${S.M}）</p><button class="btn red" type="button" id="placeBtn" ${n<S.M?"disabled":""}>この${S.M}個に置く</button></div>`;
+    A.innerHTML=`<div class="act" style="margin:0 0 14px"><p>${on?"あなた":nameHTML(S.mi)+"さん"}：地雷を${S.M}個えらんでください（${n}/${S.M}）</p><button class="btn red" type="button" id="placeBtn" ${n<S.M?"disabled":""}>この${S.M}個に置く</button></div>`;
     $("placeBtn").onclick=placeMines;}
   else if(ph==="play"){const can=!on||cp===me;
     A.innerHTML=`<div class="steps">${[1,2,3].map(s=>{const to=S.cur+s,ok=to<=S.end;
@@ -784,11 +789,11 @@ function lantern(o){const el=$("lantern");if(!o){el.classList.remove("show");el.
   el.innerHTML=`<div style="--c:${o.c}"><b></b><small></small></div>`;el.querySelector("b").textContent=o.t;el.querySelector("small").textContent=o.s;
   el.classList.remove("show");void el.offsetWidth;el.classList.add("show");}
 function advance(s){
-  if(S.busy||S.phase!=="play"||S.end_)return;const p=curP(),from=S.cur,to=Math.min(S.end,from+s);
+  if(S.busy||S.phase!=="play"||S.end_)return;const p=curP(),from=S.cur,to=Math.min(S.end,from+s),match=S;
   S.busy=true;fxAll({l:null});render();let k=from;
-  const step=()=>{k++;S.cur=k;S.saidBy[k]=p;fxAll({s:"tick"});render();const t=document.querySelector(`.tile[data-k="${k}"]`);if(t)t.classList.add("tick");
+  const step=()=>{if(S!==match)return;k++;S.cur=k;S.saidBy[k]=p;fxAll({s:"tick"});render();const t=document.querySelector(`.tile[data-k="${k}"]`);if(t)t.classList.add("tick");
     if(k<to){setTimeout(step,380);return;}
-    setTimeout(()=>finish(p,from,to),450);};
+    setTimeout(()=>{if(S===match)finish(p,from,to);},450);};
   setTimeout(step,120);
 }
 function finish(p,from,to){
@@ -811,7 +816,7 @@ function endHTML(){
    <div class="row" style="justify-content:center"><button class="btn red" type="button" id="again">同じメンバーでもう一度</button><button class="btn" type="button" id="toSetup">${S.online?"ロビーに戻る":"設定に戻る"}</button></div>
    <p class="muted" style="text-align:center;margin:8px 0 0">${S.random?"もう一度遊ぶと、順番もまたランダムに決まります。":"もう一度遊ぶと、スタートの人が1人ずつずれます。"}</p>`;
 }
-function quit(){if(GUEST()){NET.leave();S=null;L=null;}else{S=null;save("jirai-state",null);}$("cover").hidden=true;lantern(null);show();}
+function quit(){clearTimeout(lanT);if(GUEST()){NET.leave();S=null;L=null;}else{S=null;save("jirai-state",null);}$("cover").hidden=true;lantern(null);show();}
 let quitArmed=false,quitT=null;
 const qLabel=()=>GUEST()?"部屋を出る":S&&S.online?"ロビーに戻る":"設定に戻る";
 function resetQuit(){quitArmed=false;clearTimeout(quitT);$("quit").textContent=qLabel();}
@@ -845,6 +850,7 @@ function frRoom(){if(GUEST())return Promise.reject("ほかの部屋に参加中�
   if(HOST()){if(S)return Promise.reject("ゲーム中は招待できません。ロビーに戻ってから招待してください");return FR.waitFor(()=>NET.status==="ok"&&NET.room,15000);}
   conf.net="online";const n=myName();conf.myName=n;S=null;save("jirai-state",null);NET.host(n);countChanged();saveConf();show();return FR.waitFor(()=>NET.status==="ok"&&NET.room,15000);}
 createFriends({game:"jirai",room:frRoom,join:frJoin}).mount($("snd"));
+UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b||GUEST())return;countChanged();if(b.dataset.preset==="quick"){conf.end=Math.max(20,Math.ceil(conf.end*.75));conf.mines=Math.min(conf.mines,Math.max(1,Math.floor((conf.end-2)/names().length)));}else if(b.dataset.preset==="challenge"){conf.mines=Math.min(6,Math.floor((conf.end-2)/names().length),conf.mines+1);conf.random=true;}saveConf();renderSetup();toast("ルール設定を反映しました");};
 {const hm=/^#r-([A-Za-z0-9]{4})$/.exec(location.hash||""),jm=/^#j-([A-Za-z0-9]{4})$/.exec(location.hash||"");
  if(jm)try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
  if(NET.restore()){conf.net="online";if(GUEST())S=null;if(jm&&!HOST()&&NET.room!==jm[1].toUpperCase())frJoin(jm[1].toUpperCase());}

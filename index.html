@@ -245,6 +245,8 @@ html.frlock,html.frlock body{overflow:hidden}
 .frinv .btn:not(.frgo){background:#fff;color:#000;border-color:#fff}
 
 </style>
+<link rel="stylesheet" href="shared/game-polish.css?v=1">
+<script src="shared/game-polish.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -255,6 +257,7 @@ html.frlock,html.frlock body{overflow:hidden}
     <div class="panel">
       <div class="seg tabs" id="kindSeg"><button type="button" data-v="classic">元祖マキシ殺し</button><button type="button" data-v="draft">ドラフトマキシ</button><button type="button" data-v="study">早見表</button></div>
       <div id="playOpts">
+        <div class="gp-presets" id="gpPresets"><button class="btn small" type="button" data-preset="practice">練習</button><button class="btn small" type="button" data-preset="normal">王道勝負</button><button class="btn small" type="button" data-preset="challenge">上級チャレンジ</button></div>
         <h3>対戦相手</h3>
         <div class="seg" id="oppSeg"><button type="button" data-v="cpu">CPU</button><button type="button" data-v="local">2人（1台）</button><button type="button" data-v="online">オンライン（別々のスマホ）</button></div>
         <div id="sideBox"><h3 id="sideTitle">あなたのデッキ</h3><div class="seg" id="sideSeg"><button type="button" data-v="A"></button><button type="button" data-v="B"></button></div></div>
@@ -297,6 +300,7 @@ html.frlock,html.frlock body{overflow:hidden}
   </section>
 
   <section id="game" hidden>
+    <p id="gpState" class="gp-state" role="status"></p><progress class="gp-progress" id="gpProgress" aria-label="ゲーム進行状況" max="5" value="0"></progress>
     <div class="topbar">
       <label class="toggle"><input type="checkbox" id="hintT">ヒント（勝率と最適な出し方）</label>
       <button class="btn" type="button" id="quit">メニューに戻る</button>
@@ -688,6 +692,7 @@ let stats=merge(blank(),load("maxi-stats-v2",{}));
 const saveStats=()=>save("maxi-stats-v2",stats);
 let settings=Object.assign({sound:true,vib:true,hint:false},load("maxi-settings",{}));
 const saveSettings=()=>save("maxi-settings",settings);
+const UX=GamePolish.create({game:"maxi",anchor:"soundQuick",home:"home",getSound:()=>settings.sound,setSound:v=>{settings.sound=v;saveSettings();syncSound();},getVib:()=>settings.vib,setVib:v=>{settings.vib=v;saveSettings();syncSound();}});
 let cfg=Object.assign({kind:"classic",opp:"cpu",side:"A",lv:"mid",rule:"std",match:"1",skin:"native"},load("maxi-cfg",{}));
 const saveCfg=()=>save("maxi-cfg",cfg);
 
@@ -701,18 +706,15 @@ const lab=(id,rule)=>id==="maxi"?nm(id):nm(id)+" "+badge(codeOf(id,rule));
 const NK=()=>pika?"ピカチュウ":"ネイティ";
 
 /* ---------- sound & vibration ---------- */
-let AC=null;
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}if(AC&&AC.state==="suspended")AC.resume().catch(()=>{});return AC;}
-function tone(f,t0,d,type,g,f2){const c=ac();if(!c)return;const t=c.currentTime+t0,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
-  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.01);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(c.destination);o.start(t);o.stop(t+d+.03);}
+function tone(...args){UX.tone(...args);}
 const SFX={tap:()=>tone(700,0,.05,"triangle",.06),flip:()=>tone(280,0,.12,"triangle",.1,620),
  win:()=>[523,659,784].forEach((f,i)=>tone(f,.12+i*.08,.18,"triangle",.13)),lose:()=>[392,311].forEach((f,i)=>tone(f,.12+i*.13,.24,"sine",.12)),
  draw:()=>tone(440,.12,.16,"sine",.09),fx:()=>[784,1047,1319].forEach((f,i)=>tone(f,.15+i*.06,.14,"square",.05)),
  kill:()=>{tone(130,.05,.6,"sawtooth",.18,45);[880,1175,1568,2093].forEach((f,i)=>tone(f,.25+i*.07,.28,"square",.06));},
  title:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.24,"triangle",.11)),
  end:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.11))};
-function sfx(n){if(!settings.sound)return;try{SFX[n]();}catch(e){}}
-function buzz(p){if(!settings.vib)return;try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+function sfx(n){if(!settings.sound)return;try{SFX[n]();if(n==="kill")UX.noise();}catch(e){}}
+function buzz(p){if(settings.vib)UX.buzz(p);}
 
 /* ---------- titles ---------- */
 const fxc=k=>stats.fx[k]||0;
@@ -819,7 +821,7 @@ function renderStats(){
   $("ttlCount2").textContent=`${EXTRA.filter(x=>stats.titles[x.id]).length} / ${EXTRA.length}`;
   $("secretNote").textContent=stats.secret?"裏カード：ピカチュウデッキ 解放済み":"裏カード：？？？（「マキシ殺しの殿堂」で解放）";
 }
-function showHome(){G=null;showFx(null);$("cover").hidden=true;$("game").hidden=true;$("study").hidden=true;$("home").hidden=false;syncHome();renderStats();window.scrollTo(0,0);}
+function showHome(){UX.setScene("home");G=null;showFx(null);$("cover").hidden=true;$("game").hidden=true;$("study").hidden=true;$("home").hidden=false;syncHome();renderStats();window.scrollTo(0,0);}
 
 /* ---------- game ---------- */
 let G=null;
@@ -832,7 +834,7 @@ function whoName(s){if(G.opp==="local")return sideName(s);const me=s===G.you;
 function newGame(o){
   pika=o.skin==="pika"&&!!stats.secret;
   G=Object.assign({kind:"classic",opp:"cpu",rule:"std",lv:"mid",you:"A",matchK:1,matchA:0},o,{
-    deck:{A:[],B:[]},left:{A:[],B:[]},w:0,l:0,hist:[],winner:null,endBy:null,stage:"pick",chooser:"A",sel:null,pend:{},
+    uid:UX.uid(),deck:{A:[],B:[]},left:{A:[],B:[]},w:0,l:0,hist:[],winner:null,endBy:null,stage:"pick",chooser:"A",sel:null,pend:{},
     anim:false,busy:false,last:null,locks:{},cards:{},sent:false,myCard:null,turn:0,draft:null,matchOver:null,newTitles:null,waitAgain:false});
   if(G.opp==="local")G.you=null;
   if(G.kind==="classic"){G.deck={A:CLASSIC.A.slice(),B:CLASSIC.B.slice()};G.left={A:CLASSIC.A.slice(),B:CLASSIC.B.slice()};}
@@ -857,13 +859,13 @@ function coverFor(s,after){G.stage="cover";G.chooser=s;render();
 function draftPick(id){
   const d=G.draft,who=ORDER[d.k];if(!d.pool.includes(id))return;
   d.pool=d.pool.filter(x=>x!==id);G.deck[who].push(id);d.k++;sfx("flip");
-  if(d.k===10){G.busy=true;render();setTimeout(()=>{G.busy=false;G.left={A:G.deck.A.slice(),B:G.deck.B.slice()};G.stage="pick";
+  if(d.k===10){const match=G;G.busy=true;render();setTimeout(()=>{if(G!==match)return;G.busy=false;G.left={A:G.deck.A.slice(),B:G.deck.B.slice()};G.stage="pick";
       if(G.opp==="local")coverFor("A");else render();},900);return;}
   render();
   if(G.opp==="cpu"&&ORDER[d.k]!==G.you)cpuDraftTurn();
 }
 function dcodes(s){return G.deck[s].map(id=>codeOf(id,G.rule)).sort();}
-function cpuDraftTurn(){G.busy=true;render();setTimeout(()=>{if(!G||G.stage!=="draft")return;const d=G.draft;
+function cpuDraftTurn(){const match=G;G.busy=true;render();setTimeout(()=>{if(G!==match||G.stage!=="draft")return;const d=G.draft;
   const c=ENG.cpuDraft(G.lv,d.k,dcodes("A"),dcodes("B"),d.pool.map(i=>codeOf(i,G.rule)).sort(),ORDER);
   const ids=d.pool.filter(i=>codeOf(i,G.rule)===c);G.busy=false;draftPick(ids[Math.floor(Math.random()*ids.length)]);},700);}
 $("pool").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||b.getAttribute("aria-disabled")==="true")return;
@@ -907,7 +909,7 @@ function endEffect(){
 function countFx(f){if(!f||f.k==="tie")return;if(G.opp!=="local"&&f.b!=="both"&&f.b!==G.you)return;stats.fx[f.k]=(stats.fx[f.k]||0)+1;}
 
 function resolve(a,b){
-  const end=endKind(),ca=codes("A"),cb=codes("B"),w=G.w,l=G.l;
+  const match=G;const end=endKind(),ca=codes("A"),cb=codes("B"),w=G.w,l=G.l;
   const vBefore=ENG.V(ca,cb,w,l,end),xa=codeOf(a,G.rule),xb=codeOf(b,G.rule);
   const altA=[...new Set(G.left.A)].filter((id,i,arr)=>arr.findIndex(z=>codeOf(z,G.rule)===codeOf(id,G.rule))===i).map(id=>({id,v:ENG.childV(ca,cb,w,l,end,codeOf(id,G.rule),xb)}));
   const altB=G.left.B.filter((id,i,arr)=>arr.findIndex(z=>codeOf(z,G.rule)===codeOf(id,G.rule))===i).map(id=>({id,v:ENG.childV(ca,cb,w,l,end,xa,codeOf(id,G.rule))}));
@@ -927,13 +929,14 @@ function resolve(a,b){
   sfx("flip");
   const mine=G.you?(r==="D"?"draw":(r===G.you||r==="K"+G.you)?"win":"lose"):"draw";
   if(f&&f.k==="kill"){sfx("kill");buzz([120,60,240]);}else{if(f)sfx("fx");sfx(mine);if(f)buzz(40);}
-  setTimeout(()=>{if(!G)return;G.busy=false;G.anim=false;
+  setTimeout(()=>{if(G!==match)return;G.busy=false;G.anim=false;
     if(G.winner){const e=endEffect();if(e){showFx(e);}sfx(G.you?(G.winner===G.you?"end":G.winner==="D"?"draw":"lose"):"end");G.newTitles=checkTitles();}
     else{checkTitles();if(G.opp!=="local")G.stage="pick";}
     render();},f&&f.k==="kill"?1500:f?1300:800);
 }
 function finishGame(){
   const W=G.winner,me=G.you;countFx(endEffect());
+  UX.record({id:G.uid,mode:G.opp,result:W==="D"?"引き分け":me?(W===me?"勝利":"敗北"):"対戦完了",detail:(G.kind==="draft"?"ドラフト":"元祖")+" · "+G.w+" − "+G.l+" · "+G.hist.length+"ターン",win:!!me&&W===me,special:G.endBy==="kill"||G.endBy==="escape"});
   if(G.opp==="cpu"){const win=W===me;
     if(G.kind==="classic")stats.cpu[G.lv][me==="A"?"M":"N"][win?"w":"l"]++;else stats.draftCpu[G.lv][W==="D"?"d":win?"w":"l"]++;
     if(G.lv==="hard"||G.lv==="master"){if(W!=="D")stats.streak=win?stats.streak+1:0;if(win&&G.rule==="even")stats.evenHard++;if(win&&G.kind==="draft")stats.draftHard++;}}
@@ -956,6 +959,9 @@ function slot(el,id){if(!id){el.className="slotcard";el.textContent=G.stage==="d
   el.className="slotcard filled"+(G.anim?" flip":"");el.innerHTML=`<img src="${imgOf(id)}" alt="${nm(id)}">`;}
 function render(){
   if(!G)return;
+  const pr=$("gpProgress");pr.max=G.stage==="draft"?10:5;pr.value=G.stage==="draft"?G.draft.k:G.winner?5:G.hist.length;
+  $("gpState").textContent=G.winner?"決着":G.stage==="draft"?"ドラフト "+G.draft.k+" / 10":G.opp==="online"&&G.locks[G.you]?"相手の選択を待っています":G.busy?"カード公開中":"カードを選択";
+  UX.setScene(G.winner?"end":G.w>=2||G.l>=2||G.hist.length>=3?"danger":"play");
   const hint=settings.hint,pvp=G.opp==="local",draftStage=G.stage==="draft";
   $("hintT").checked=hint;
   $("lname").textContent=whoName("A");$("rname").textContent=whoName("B");
@@ -1205,7 +1211,7 @@ $("joinForm").addEventListener("submit",e=>{e.preventDefault();sfx("tap");joinRo
 
 /* ---------- study (早見表) ---------- */
 let S=null;
-function openStudy(){S={rule:cfg.rule,left:{A:CLASSIC.A.slice(),B:CLASSIC.B.slice()},w:0,l:0,hist:[],end:null};
+function openStudy(){UX.setScene("home");S={rule:cfg.rule,left:{A:CLASSIC.A.slice(),B:CLASSIC.B.slice()},w:0,l:0,hist:[],end:null};
   $("home").hidden=true;$("game").hidden=true;$("study").hidden=false;window.scrollTo(0,0);renderStudy();}
 const scodes=s=>S.left[s].map(id=>codeOf(id,S.rule)).sort();
 function sval(){if(S.end)return S.end==="A"?1:0;return ENG.V(scodes("A"),scodes("B"),S.w,S.l,"classic");}
@@ -1250,9 +1256,9 @@ $("startBtn").onclick=startFromCfg;
 $("quit").onclick=()=>{if(G&&G.opp==="online"){send({t:"bye"});netClose();$("netStatus").hidden=true;}showHome();};
 $("hintT").onchange=()=>{settings.hint=$("hintT").checked;saveSettings();render();};
 function syncSound(){$("soundQuick").textContent=settings.sound?"音あり":"音なし";$("soundQuick").setAttribute("aria-pressed",String(settings.sound));$("optSound").checked=settings.sound;$("optVib").checked=settings.vib;}
-$("soundQuick").onclick=()=>{settings.sound=!settings.sound;saveSettings();syncSound();sfx("tap");};
-$("optSound").onchange=()=>{settings.sound=$("optSound").checked;saveSettings();syncSound();};
-$("optVib").onchange=()=>{settings.vib=$("optVib").checked;saveSettings();buzz(30);};
+$("soundQuick").onclick=()=>{settings.sound=!settings.sound;saveSettings();syncSound();UX.sync();sfx("tap");};
+$("optSound").onchange=()=>{settings.sound=$("optSound").checked;saveSettings();syncSound();UX.sync();};
+$("optVib").onchange=()=>{settings.vib=$("optVib").checked;UX.prefs.vib=settings.vib;saveSettings();buzz(30);};
 let installEvt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("installBtn").hidden=false;});
 $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;$("installBtn").hidden=true;};
@@ -1269,6 +1275,7 @@ function frRoom(){if(G&&G.opp==="online")return Promise.reject("対戦中は招�
   if(G)showHome();cfg.opp="online";if(cfg.kind==="study")cfg.kind="classic";syncHome();hostRoom();
   return FR.waitFor(()=>NET.host&&NET.peer&&NET.peer.open&&NET.code,15000);}
 createFriends({game:"maxi",room:frRoom,join:frJoin}).mount($("soundQuick"));
+UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b)return;if(NET.code){netClose();$("netStatus").hidden=true;}cfg.opp="cpu";cfg.kind="classic";cfg.match=b.dataset.preset==="challenge"?"2":"1";cfg.lv=b.dataset.preset==="challenge"?"hard":b.dataset.preset==="practice"?"easy":"mid";cfg.rule=b.dataset.preset==="practice"?"even":"std";settings.hint=b.dataset.preset==="practice";saveSettings();saveCfg();syncHome();};
 syncSound();syncHome();renderStats();routeHash();FR.boot();
 }
 

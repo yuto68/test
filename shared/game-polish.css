@@ -1,0 +1,43 @@
+/* All games keep their existing palette and game rules. */
+:root{--gp-accent:var(--red,#376bb0);--gp-surface:var(--panel,var(--surface,#fff));--gp-border:var(--line,#cbd5e1);--gp-ink:var(--ink,#12161e)}
+:root[data-gp-game="maxi"]{--gp-accent:var(--maxi,#1f5fbf)}
+body{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--gp-accent) 10%,transparent),transparent 420px),var(--bg);min-height:100dvh}
+.wrap{max-width:1000px;padding-top:clamp(12px,3vw,30px)}
+.head,.apphead{flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:7px;padding:14px 0 16px;border-bottom:1px solid var(--gp-border)}
+.head h1,.apphead h1{margin-right:auto;white-space:normal;flex:1 1 250px;min-width:0;line-height:1.12;overflow-wrap:anywhere}
+.gp-settings,.head .btn,.apphead .btn{min-height:44px;min-width:44px}
+.panel{border:1px solid var(--gp-border);border-radius:20px;box-shadow:0 5px 14px #00000009}
+.btn,button[data-v],button[data-m],.gp-tabs button{touch-action:manipulation}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gp-accent);outline-offset:3px}
+.btn:not(:disabled):active,.step:not(:disabled):active,.cardbtn[aria-disabled="false"]:active,.tag[aria-disabled="false"]:active{transform:scale(.975)}
+.btn.small{min-height:40px}
+.gp-summary{margin-top:16px}.gp-kicker{font-weight:800;font-size:13px;color:var(--muted);margin-bottom:5px}.gp-summary-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}.gp-summary-row b{font-size:18px}
+.gp-dialog{background:var(--bg);color:var(--ink);border:1px solid var(--gp-border);border-radius:22px;width:min(92vw,680px);max-height:85dvh;padding:18px;box-shadow:0 20px 80px #0006;overflow:auto}
+.gp-dialog::backdrop{background:#0b1120b5}
+.gp-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.gp-dialog-head h2{font-size:20px;margin:0}
+.gp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}.gp-tabs button[aria-pressed="true"]{background:var(--gp-accent);color:white;border-color:var(--gp-accent)}
+.gp-content{display:grid;gap:12px}.gp-content h3{font-size:16px;margin:8px 0 0}.gp-control,.gp-range{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--gp-border);border-radius:12px;background:var(--gp-surface);font-weight:700;min-height:48px}.gp-control input{width:20px;height:20px;accent-color:var(--gp-accent)}.gp-range{display:grid;gap:8px}.gp-range>span{display:flex;justify-content:space-between}.gp-range input{width:100%;accent-color:var(--gp-accent)}
+.gp-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.gp-metrics div{border:1px solid var(--gp-border);border-radius:12px;padding:10px;text-align:center}.gp-metrics b{display:block;font-size:25px;color:var(--gp-accent)}.gp-metrics span{font-size:12px;color:var(--muted)}
+.gp-goals,.gp-history{display:grid;gap:8px}.gp-goal,.gp-history>div{display:grid;gap:5px;padding:12px;border:1px solid var(--gp-border);border-radius:12px;background:var(--gp-surface)}.gp-goal[data-done="true"]{border-color:var(--gp-accent)}.gp-goal small,.gp-history small{color:var(--muted)}.gp-goal span{font-size:12px}.gp-goal progress{width:100%;height:8px;accent-color:var(--gp-accent)}.gp-history>div>span{font-size:14px;overflow-wrap:anywhere}
+.gp-toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:99;background:var(--gp-accent);color:white;border-radius:12px;padding:12px 20px;font-weight:800;text-align:center;max-width:90vw}
+.gp-presets{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gp-presets button{flex:1;min-width:90px}
+#netbar{border-radius:12px;padding:10px;font-weight:800}.netbar.bad{border:2px solid var(--gp-accent)}
+[aria-disabled="true"]{cursor:default}
+#game .board-top,.now,.score{border:1px solid var(--gp-border);border-radius:16px;padding:12px;background:var(--gp-surface)}
+#game .sc.setter,#game .sc.active{box-shadow:0 0 0 2px color-mix(in srgb,var(--gp-accent) 28%,transparent)}
+.gp-progress{height:10px;width:100%;border-radius:8px;accent-color:var(--gp-accent);margin:5px 0 12px;display:block}
+.gp-state{font-size:14px;font-weight:800;color:var(--muted);margin:5px 0 10px;min-height:1.2em}
+:root[data-gp-game="bappai"] .wall{box-shadow:0 8px 20px #2c170b30;border:1px solid #a98050}
+:root[data-gp-game="bappai"] .tag{min-height:55px}
+:root[data-gp-game="jirai"] .road{border:1px solid var(--gp-border);border-radius:18px;box-shadow:0 5px 18px #0002}
+:root[data-gp-game="jirai"] .step{min-height:70px}
+:root[data-gp-game="maxi"] .arena{border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--maxi) 12%,transparent),color-mix(in srgb,var(--native) 12%,transparent));padding:12px}
+:root[data-gp-game="maxi"] .cardbtn .tile.sel{outline-offset:3px}
+:root[data-gp-scene="danger"] #game .board-top,:root[data-gp-scene="danger"] #game .now{border-color:var(--gp-accent)}
+@media(min-width:800px){.gp-goals{grid-template-columns:repeat(2,minmax(0,1fr))}#setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}#setup>.panel,#setup>#start,#setup>#waitMsg,#setup>.gp-summary{margin:0}#setup>#netPanel,#setup>#start,#setup>#waitMsg,#setup>.gp-summary{grid-column:1/-1}#setup[hidden]{display:none!important}#setup>.panel:first-child{grid-column:1/-1}.scores{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+@media(max-width:480px){.wrap{padding-inline:max(12px,env(safe-area-inset-left,0px))}.head h1,.apphead h1{flex-basis:100%;font-size:clamp(24px,8vw,38px)}.panel{padding:12px;border-radius:15px}.gp-dialog{padding:12px}.gp-tabs button{font-size:14px;padding:8px}.gp-metrics b{font-size:22px}.gp-summary-row .btn{width:100%}.gp-dialog-head h2{font-size:17px}}
+@media(max-width:370px){.tags{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.gp-metrics span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.gp-reduce *, .gp-reduce *::before,.gp-reduce *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+@media(max-width:700px){#setup{display:flex;flex-direction:column}#setup[hidden]{display:none!important}#setup>#netPanel{order:-2}#setup>#pPanel{order:-1}}
