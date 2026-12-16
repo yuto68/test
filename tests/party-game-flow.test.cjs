@@ -19,7 +19,7 @@ function act(c,i,x,extra={}){const S=c.S;c.hostAct(String(i),{matchId:S.uid,phas
 test('bappai exhaustive room/rule combinations complete without deadlock and preserve score/trap invariants',()=>{
  let runs=0;
  for(let n=2;n<=11;n++)for(const mode of ['personal','shared','reuse'])for(const tags of [5,8,12])for(const traps of [1,Math.min(4,tags-1)])for(const instant of [false,true]){
-  const c=world('bappai.html',n);Object.assign(c.conf,{mode,tags,traps,goal:50,out:9,laps:4,instant,allSafe:true,steal:true,best:true});c.newGame();
+  const c=world('bappai.html',n);Object.assign(c.conf,{mode,tags,traps,goal:50,out:9,laps:4,instant,allSafe:true,steal:true,best:true});c.newGame(0);
   while(!c.S.end){let S=c.S;assert.ok(S.round<=S.maxR&&S.maxR>0);const available=S.tags.map((t,i)=>t.used?-1:i).filter(i=>i>=0);
    act(c,S.setter,{a:'traps',v:available.slice(0,S.trapN)});assert.equal(S.phase,'pick');
    for(const i of S.choosers){const opts=available.filter(k=>mode!=='personal'||!S.players[i].used.includes(k));assert.ok(opts.length);act(c,i,{a:'pick',k:opts[(i+S.round)%opts.length]});}
@@ -30,9 +30,9 @@ test('bappai exhaustive room/rule combinations complete without deadlock and pre
  }assert.equal(runs,360);
 });
 test('bappai stale match/round/phase, duplicate judge, and hidden traps / picks are handled',()=>{
- const c=world('bappai.html',3);Object.assign(c.conf,{mode:'reuse',tags:6,traps:1,goal:100,out:5,laps:2});c.newGame();const S=c.S;
+ const c=world('bappai.html',3);Object.assign(c.conf,{mode:'reuse',tags:6,traps:1,goal:100,out:5,laps:2});c.newGame(0);const S=c.S;
  act(c,0,{a:'traps',v:[0]},{matchId:'old'});assert.equal(S.phase,'trap');act(c,0,{a:'traps',v:[0]});assert.deepEqual(plain(c.view(S,'1').traps),[]);act(c,1,{a:'pick',k:1});assert.equal(c.view(S,'2').picks[1],-1);act(c,2,{a:'pick',k:2});act(c,0,{a:'judge'},{round:0});assert.equal(S.busy,undefined);act(c,0,{a:'judge'});act(c,0,{a:'judge'});c.flush();assert.equal(S.log.length,1);act(c,0,{a:'next'});act(c,1,{a:'traps',v:[3]},{round:1});assert.equal(S.phase,'trap');});
-test('bappai result escapes untrusted player names in end reason',()=>{const c=world('bappai.html');Object.assign(c.conf,{mode:'reuse',tags:5,traps:1,goal:100,out:1,laps:2});c.NET.members[1].n='<b>evil';c.newGame();act(c,0,{a:'traps',v:[0]});act(c,1,{a:'pick',k:0});act(c,0,{a:'judge'});c.flush();assert.ok(c.endHTML().includes('&lt;b&gt;evil'));assert.ok(!c.endHTML().includes('<b>evil'));});
+test('bappai result escapes untrusted player names in end reason',()=>{const c=world('bappai.html');Object.assign(c.conf,{mode:'reuse',tags:5,traps:1,goal:100,out:1,laps:2});c.NET.members[1].n='<b>evil';c.newGame(0);act(c,0,{a:'traps',v:[0]});act(c,1,{a:'pick',k:0});act(c,0,{a:'judge'});c.flush();assert.ok(c.endHTML().includes('&lt;b&gt;evil'));assert.ok(!c.endHTML().includes('<b>evil'));});
 test('jirai complete multiplayer games for 2–11 players, both owner rules and random order',()=>{
  let runs=0;for(let n=2;n<=11;n++)for(const end of [20,35,60])for(const ownSafe of [false,true])for(const random of [false,true]){
  const c=world('jirai.html',n);Object.assign(c.conf,{end,mines:Math.max(1,Math.min(3,Math.floor((end-2)/n))),ownSafe,random,showOwner:false});c.newGame(0);const S=c.S;
@@ -60,7 +60,7 @@ test('jirai chain mine local rule counts crossed and stopped mines exactly once,
  const c=world('jirai.html',3);Object.assign(c.conf,{end:20,mines:2,ownSafe:true,chain:true});c.newGame(0);const S=c.S;assert.equal(S.chain,false,'online still uses legacy rule');S.online=false;S.chain=true;S.players[0].mines=[18,19];S.players[1].mines=[18,19];S.players[2].mines=[19];S.phase='play';S.cur=17;c.advance(3);c.flush();assert.equal(S.cur,20);assert.equal(S.players[0].cups,4);assert.equal(S.players[0].dobon,2);assert.equal(S.log[0].boom,3);assert.deepEqual(plain(S.log[0].tiles),[18,19]);assert.equal(S.log[0].end,true);
 });
 test('party actions require exact match/round and uncoerced integer selections',()=>{
- const a=world('bappai.html');Object.assign(a.conf,{mode:'reuse',tags:5,traps:1,goal:100,out:5,laps:2});a.newGame();
+ const a=world('bappai.html');Object.assign(a.conf,{mode:'reuse',tags:5,traps:1,goal:100,out:5,laps:2});a.newGame(0);
  a.hostAct('0',{a:'traps',v:[0]});assert.equal(a.S.phase,'trap');
  for(const v of [['0'],[0,0],[0,999],[null]])act(a,0,{a:'traps',v});assert.equal(a.S.phase,'trap');
  act(a,0,{a:'traps',v:[0]});act(a,1,{a:'pick',k:'1'});assert.equal(a.S.picks[1],undefined);
@@ -86,4 +86,24 @@ test('salary sanitizes remote teams and rejects missing/stale/illegal picks, val
  for(const m of [{a:'pick',v:'G'},{a:'pick',v:'G',matchId:'old',turn:0},{a:'pick',v:'G',matchId:'match',turn:1},{a:'pick',v:'bad',matchId:'match',turn:0}])c.hostAct('guest',m);
  assert.equal(c.S.picked[1],null);c.hostAct('guest',{a:'pick',v:'G',matchId:'match',turn:0});assert.equal(c.S.picked[1],'G');
  const m={L:{room:'ABCD',members:c.NET.members,teams:{host:[],guest:[]},cos:{}},S:c.S};assert.equal(c.acceptRoomState(m),true);m.S.bt.act=[9,0];assert.equal(c.acceptRoomState(m),false);
+});
+
+test('bappai starting setter rotates once per rematch while round order and legacy fallback remain valid',()=>{
+ const c=world('bappai.html',4);Object.assign(c.conf,{mode:'reuse',tags:5,traps:1,goal:100,out:5,laps:2});c.newGame(0);
+ const seats=[];for(let j=0;j<4;j++){seats.push(c.S.setter);c.S.end={w:[0]};act(c,0,{a:'again'});}
+ assert.deepEqual(seats,[0,1,2,3]);assert.equal(c.S.setter,0);
+ c.newGame(2);act(c,2,{a:'traps',v:[0]});for(const i of c.S.choosers)act(c,i,{a:'pick',k:1});act(c,0,{a:'judge'});c.flush();act(c,0,{a:'next'});assert.equal(c.S.setter,3);
+ delete c.S.start;c.S.round=1;c.setupRound();assert.equal(c.S.setter,0);
+});
+test('jirai rankings and winner set agree when cups tie; exact ties remain shared',()=>{
+ const c=world('jirai.html',4);Object.assign(c.conf,{end:20,mines:1,ownSafe:true});c.newGame(0);
+ const scores=[[1,1],[1,0],[1,0],[2,0]];c.S.players.forEach((p,i)=>{p.cups=scores[i][0];p.dobon=scores[i][1];});c.S.end_={loser:0};
+ assert.deepEqual(plain(c.leaders(c.S)),[1,2]);const html=c.endHTML();assert.equal((html.match(/>1位<\/span>/g)||[]).length,2);
+ c.S.players[0].cups=0;assert.deepEqual(plain(c.leaders(c.S)),[0]);
+});
+test('salary CPU habit counters record each sample once even when no previous move exists',()=>{
+ const h=read('salary.html'),c={};vm.createContext(c);vm.runInContext(slice(h,'const SF=','if(typeof module')+'\nthis.SF=SF;',c);
+ const a=c.SF.newChar('N'),b=c.SF.newChar('N'),bt=c.SF.newBattle([a],[b]);
+ c.SF.resolve(bt,'G','G');for(const side of [0,1])assert.equal(bt.hab[side]['0'].n,1);
+ c.SF.resolve(bt,'G','G');for(const side of [0,1]){assert.equal(bt.hab[side]['0'].n,2);assert.equal(bt.hab[side]['0G'].n,1);}
 });

@@ -1327,7 +1327,7 @@ function resolve(bt,k0,k1){
   bt.t++;bt.ex++;bt.cur=[];
   bt.swapCount=bt.swapCount||[0,1].map(i=>(bt.log||[]).filter(row=>row.k&&String(row.k[i]).startsWith("S")).length);
   for(const team of bt.teams)for(const X of team){X.timerBroken=false;X.pinchCrit=X.pinchUntil>=bt.t?20:0;}
-  bt.hab=bt.hab||[{},{}];bt.lastK=bt.lastK||["",""];for(const i of [0,1])if(K[i][0]!=="S"){const b=Math.min(3,F[i].ch);for(const key of [b,b+bt.lastK[i]]){const H=bt.hab[i][key]=bt.hab[i][key]||{T:0,A:0,G:0,X:0,n:0};H[K[i]]++;H.n++;}bt.lastK[i]=K[i];}else bt.lastK[i]="";
+  bt.hab=bt.hab||[{},{}];bt.lastK=bt.lastK||["",""];for(const i of [0,1])if(K[i][0]!=="S"){const b=Math.min(3,F[i].ch);for(const key of new Set([String(b),b+bt.lastK[i]])){const H=bt.hab[i][key]=bt.hab[i][key]||{T:0,A:0,G:0,X:0,n:0};H[K[i]]++;H.n++;}bt.lastK[i]=K[i];}else bt.lastK[i]="";
   /* 交代は先に行われ、出てきた社員が相手の手を受ける */
   const SW=[null,null];
   for(const i of [0,1])if(K[i][0]==="S"){const old=F[i];old.gc=0;cancelTimer(bt,old,"timer-swap");bt.act[i]=+K[i].slice(1);SW[i]=cur(bt,i);SW[i].gc=0;bt.swapCount[i]++;

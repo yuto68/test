@@ -763,7 +763,7 @@ function fixConf(){
 fixConf();saveConf();
 function renderMembers(ms,ctl){
   $("plist").innerHTML=ms.length?ms.map((m,i)=>`<div class="mrow" style="${ctl?"":"grid-template-columns:auto 1fr"}"><b style="background:${COLORS[i%COLORS.length]}">${i+1}</b><span class="mn">${esc(m.n)}${m.id===NET.me?'<span class="you">あなた</span>':""}${m.on===false?'<span class="offl">通信切れ</span>':""}</span>${ctl?`<button class="btn small mv" type="button" data-mup="${i}" aria-label="${esc(m.n)}を上へ" ${i===0?"disabled":""}>↑</button><button class="btn small mv" type="button" data-mdn="${i}" aria-label="${esc(m.n)}を下へ" ${i===ms.length-1?"disabled":""}>↓</button><button class="btn small" type="button" data-kick="${esc(m.id)}" ${m.id===NET.me?"disabled":""}>外す</button>`:""}</div>`).join(""):`<p class="muted" style="margin:0">接続を待っています…</p>`;
-  $("pcount").textContent=`${ms.length}人（2〜11人）${ctl?"。この並びで仕掛け役が回ります":""}`;$("addP").hidden=true;
+  $("pcount").textContent=`${ms.length}人（2〜11人）${ctl?"。初回の仕掛け役はランダム、この並びで交代":""}`;$("addP").hidden=true;
 }
 function renderSetup(){
   const online=conf.net==="online";
@@ -786,7 +786,7 @@ function renderSetup(){
 function renderRules(c=conf){
   const n=c.n||pn(),on=c.online||conf.net==="online";
   const rnd=plannedRounds(n,c.laps,c.tags,c.traps,c.mode);
-  const items=[`仕掛け役が${c.tags}枚の札のうち${c.traps}枚に、${on?"自分のスマホで":""}こっそりハズレを仕込む（仕掛け役は毎ラウンド交代）。`,
+  const items=[`仕掛け役が${c.tags}枚の札のうち${c.traps}枚に、${on?"自分のスマホで":""}こっそりハズレを仕込む（初回はランダム、毎ラウンド交代）。`,
    (on?"残りの全員が、自分のスマホでこっそり1枚ずつ選ぶ。":"残りの全員が、こっそり1枚ずつ選ぶ。")+(c.mode==="personal"?"自分が一度選んだ数字はもう選べない。":c.mode==="shared"?"誰かが選んだ札は全員もう選べない。":""),
    `一斉に答え合わせ。セーフなら数字が得点、ハズレなら1杯飲んで点数リセット。ハズレ${c.out}回で脱落し、その時点でゲーム終了。`,
    (c.instant?`${c.goal}点で勝ち`:`${c.goal}点に届いた周の終わりに、最高得点の人が勝ち`)+`（届かなければ${rnd}ラウンドで終了）。`,
@@ -819,16 +819,16 @@ const N=()=>S.players.length;
 const P=i=>S.players[i];
 const alive=()=>S.players.map((p,i)=>i).filter(i=>!S.players[i].out);
 function setupRound(){
-  S.setter=(S.round-1)%N();
+  S.setter=((S.start||0)+S.round-1)%N();
   S.choosers=alive().filter(i=>i!==S.setter);
   S.picks={};S.pi=0;S.traps=[];S.sel=null;S.result=null;
   if(S.tags.filter(t=>!t.used).length<=S.trapN){S.tags=freshTags();S.notice=`札が${S.tagsN}枚に戻りました`;}
   S.phase=S.online?"trap":"set";TSEL=[];PSEL=null;
 }
-function newGame(){
+function newGame(start=null){
   const on=HOST(),roster=on?NET.members.map(m=>({n:m.n,id:m.id,f:m.f||(m.id===NET.me?FR.id:"")})):conf.names.map((n,i)=>({n:n.trim()||`${i+1}人目`}));
   S={uid:UX.uid(),v:8,online:on,players:roster.map((r,i)=>({n:r.n,id:r.id,f:r.f,c:COLORS[i%COLORS.length],pt:0,x:0,cups:0,out:false,used:[]})),mode:conf.mode||"personal",trapN:Math.min(conf.traps||1,conf.tags-1),notice:"",goal:conf.goal,outN:conf.out,losers:conf.losers,
-    laps:conf.laps,steal:conf.steal,setDrink:false,allSafe:!!conf.allSafe,bestBonus:conf.best!==false,instant:!!conf.instant,reach:null,tagsN:conf.tags,tags:[],round:1,log:[],end:null};
+    laps:conf.laps,steal:conf.steal,setDrink:false,allSafe:!!conf.allSafe,bestBonus:conf.best!==false,instant:!!conf.instant,reach:null,start:Number.isInteger(start)?((start%roster.length)+roster.length)%roster.length:Math.floor(Math.random()*roster.length),tagsN:conf.tags,tags:[],round:1,log:[],end:null};
   S.maxR=plannedRounds(N(),S.laps,S.tagsN,S.trapN,S.mode);S.tags=freshTags();setupRound();saveState();show();
 }
 const chip=i=>`<span style="background:${P(i).c}">${esc(P(i).n)}</span>`;
@@ -887,7 +887,7 @@ function renderG(){
   const rem=ph==="result"?N()-(S.round%N()):N()-((S.round-1)%N());
   const act=$("act"),note=(S.notice&&!S.end?`<span class="notice">${esc(S.notice)}</span><br>`:"")+(S.reach!=null&&!S.end?`<span class="notice">${esc(P(S.reach).n)}さんが${S.goal}点到達！あと${rem}ラウンドで決着</span><br>`:"");
   const waitCh=S.choosers.filter(i=>S.picks[i]==null).map(i=>esc(P(i).n)).join("・");
-  if(S.end){act.innerHTML=endHTML();$("again").onclick=()=>{sfx("tap");if(on)doAct({a:"again"});else newGame();};if(GUEST())$("toSetup").hidden=true;else $("toSetup").onclick=quit;}
+  if(S.end){act.innerHTML=endHTML();$("again").onclick=()=>{sfx("tap");if(on)doAct({a:"again"});else newGame((S.start||0)+1);};if(GUEST())$("toSetup").hidden=true;else $("toSetup").onclick=quit;}
   else if(ph==="trap"&&on&&me!==S.setter)act.innerHTML=`${note}<p>${esc(P(S.setter).n)}さんがハズレを仕込んでいます</p><p class="muted" style="font-weight:700;margin:0">仕込み終わったら、全員のスマホで札を選べます</p>`;
   else if(ph==="trap")act.innerHTML=`${note}<p>${on?"あなた":esc(P(S.setter).n)+"さん"}：ハズレを${S.trapN}枚仕込んでください（${trapSel.length}/${S.trapN}）</p>${S.mode==="personal"?'<p class="muted" style="font-size:13px;font-weight:700;margin-top:-4px">札の名前＝その数字をまだ選べる人</p>':""}<button class="btn red" type="button" id="go" ${trapSel.length<S.trapN?"disabled":""}>この${S.trapN>1?S.trapN+"枚":"札"}に仕込む</button>`;
   else if(ph==="pick"&&on&&!selectable)act.innerHTML=`${note}<p>${myPick!=null?`あなたは「${S.tags[myPick].v}」を選びました。`:""}${waitCh}さんが選んでいます</p>`;
@@ -925,7 +925,7 @@ function hostAct(id,m){if(!S||!S.online||!m)return;if(m.matchId!==S.uid||m.phase
     S.picks[i]=k;if(id===NET.me)PSEL=null;if(S.choosers.every(c=>S.picks[c]!=null)){S.phase="open";fxAll({s:"safe"});}saveState();render();}
   else if(m.a==="judge"){if(!S.end&&S.phase==="open"&&!S.busy)judge();}
   else if(m.a==="next"){if(!S.end&&S.phase==="result"&&!S.busy)nextRound();}
-  else if(m.a==="again"){if(S.end)newGame();}}
+  else if(m.a==="again"){if(S.end)newGame((S.start||0)+1);}}
 function fxAll(m){playFx(m);if(HOST())NET.fx(m);}
 function playFx(m){if(m.s)sfx(m.s);if(m.b)buzz(m.b);if("l" in m){clearTimeout(lanT);lantern(m.l);}if(m.lc){clearTimeout(lanT);lanT=setTimeout(()=>lantern(null),m.lc);}}
 function confirmSel(){
@@ -994,7 +994,7 @@ function endHTML(){
   return `${S.result?resultHTML():""}<div class="panel winner"><span class="muted">${esc(S.end.why)}</span><b>${names}${w.length>1?" 引き分け":" の勝ち"}</b>${bottom.length?`<p style="margin:8px 0 0;font-weight:900;color:var(--red)">最下位の${bn}さんは罰杯！</p>`:""}${best.length?`<p style="margin:6px 0 0;font-weight:900">仕掛けで一番多く罰杯にした${best.map(i=>esc(P(i).n)).join("・")}さん（${topTH}人）は杯数−1</p>`:""}${S.losers?`<p class="muted" style="margin:6px 0 0">勝者以外は1杯！</p>`:""}</div>
    <div class="panel" style="text-align:left;overflow-x:auto"><h2>最終ランキング</h2><table class="rank"><thead><tr><th>順位</th><th>名前</th><th>得点</th><th>ハズレ</th><th>仕掛け的中</th><th>杯数</th></tr></thead><tbody>
    ${rows.map(({i,rank})=>`<tr class="${w.includes(i)?"win":""}${bottom.includes(i)?" last":""}"><td>${rank}位</td><td>${nameHTML(i)}${P(i).out?"（脱落）":""}${w.includes(i)?' <span class="badge2 w">勝ち</span>':""}${bottom.includes(i)?' <span class="badge2 l">罰杯</span>':""}${best.includes(i)?' <span class="badge2 k">−1杯</span>':""}</td><td>${P(i).pt}</td><td>${P(i).x}</td><td>${P(i).trapHits||0}人</td><td>${P(i).cups}</td></tr>`).join("")}</tbody></table></div>
-   <div class="row" style="justify-content:center"><button class="btn red" type="button" id="again">同じメンバーでもう一度</button><button class="btn" type="button" id="toSetup">${S.online?"ロビーに戻る":"設定に戻る"}</button></div>`;
+   <div class="row" style="justify-content:center"><button class="btn red" type="button" id="again">同じメンバーでもう一度</button><button class="btn" type="button" id="toSetup">${S.online?"ロビーに戻る":"設定に戻る"}</button></div><p class="muted" style="text-align:center;margin:8px 0 0">再戦すると最初の仕掛け役が1人ずつ交代します。</p>`;
 }
 function quit(){clearTimeout(lanT);if(GUEST()){NET.leave();S=null;L=null;}else{S=null;save("bappai-state",null);}$("cover").hidden=true;lantern(null);show();}
 let quitArmed=false,quitT=null;
@@ -1017,7 +1017,7 @@ function acceptRoomState(m){
   const idx=i=>Number.isInteger(i)&&i>=0&&i<s.players.length;
   return ["trap","pick","open","result"].includes(s.phase)&&idx(s.setter)&&s.choosers.every(idx)&&s.tags.every(t=>t&&Number.isFinite(t.v)&&typeof t.used==="boolean")&&(s.end===null||s.end&&Array.isArray(s.end.w)&&s.end.w.every(idx));
 }
-NET=createNet({prefix:"yuto68-bappai-",key:"bappai",protocol:1,
+NET=createNet({prefix:"yuto68-bappai-",key:"bappai",protocol:2,
   started:()=>!!S,
   joined:()=>{applyRec();saveConf();},left:()=>{applyRec();saveConf();},
   onChange:()=>{if(S)render();else renderSetup();},
