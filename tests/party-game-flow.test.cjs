@@ -59,3 +59,31 @@ test('maxi actual solver and resolution: both rules, classic and draft, legal ca
 test('jirai chain mine local rule counts crossed and stopped mines exactly once, honors own-safe, and stacks finish penalty',()=>{
  const c=world('jirai.html',3);Object.assign(c.conf,{end:20,mines:2,ownSafe:true,chain:true});c.newGame(0);const S=c.S;assert.equal(S.chain,false,'online still uses legacy rule');S.online=false;S.chain=true;S.players[0].mines=[18,19];S.players[1].mines=[18,19];S.players[2].mines=[19];S.phase='play';S.cur=17;c.advance(3);c.flush();assert.equal(S.cur,20);assert.equal(S.players[0].cups,4);assert.equal(S.players[0].dobon,2);assert.equal(S.log[0].boom,3);assert.deepEqual(plain(S.log[0].tiles),[18,19]);assert.equal(S.log[0].end,true);
 });
+test('party actions require exact match/round and uncoerced integer selections',()=>{
+ const a=world('bappai.html');Object.assign(a.conf,{mode:'reuse',tags:5,traps:1,goal:100,out:5,laps:2});a.newGame();
+ a.hostAct('0',{a:'traps',v:[0]});assert.equal(a.S.phase,'trap');
+ for(const v of [['0'],[0,0],[0,999],[null]])act(a,0,{a:'traps',v});assert.equal(a.S.phase,'trap');
+ act(a,0,{a:'traps',v:[0]});act(a,1,{a:'pick',k:'1'});assert.equal(a.S.picks[1],undefined);
+ const b=world('jirai.html');Object.assign(b.conf,{end:20,mines:1,ownSafe:false});b.newGame(0);
+ b.hostAct('0',{a:'mines',v:[2]});assert.equal(b.S.players[0].ready,false);
+ for(const v of [['2'],[2,2],[2,99],[null]])act(b,0,{a:'mines',v});assert.equal(b.S.players[0].ready,false);
+ act(b,0,{a:'mines',v:[2]});assert.equal(b.S.players[0].ready,true);
+});
+test('party real host snapshots pass guest validator, malformed colors and unknown members fail',()=>{
+ for(const file of ['bappai.html','jirai.html']){
+  const c=world(file);Object.assign(c.conf,{mode:'reuse',tags:5,traps:1,goal:100,out:5,laps:2,end:20,mines:1});c.newGame(0);c.NET.room='ABCD';c.NET.me='1';
+  vm.runInContext(read('shared/save-guard.js')+slice(read(file),'function acceptRoomState(m)','NET=createNet({prefix:'),c);
+  const m={L:{room:'ABCD',members:c.NET.members,conf:{}},S:c.view(c.S,'1')};
+  assert.equal(c.acceptRoomState(m),true,file);m.S.players[0].c='invalid';assert.equal(c.acceptRoomState(m),false);
+ }
+});
+test('salary sanitizes remote teams and rejects missing/stale/illegal picks, valid real snapshot passes',()=>{
+ const h=read('salary.html'),c={employeeName:s=>s,NET:{me:'guest',room:'ABCD',members:[{id:'host',n:'H'},{id:'guest',n:'G'}],sync(){}},S:null,tab:'battle',saveHost(){},renderLobby(){},vFight(){},hostResolve(){c.resolved++},resolved:0,RANKS:[],matchKey:s=>s.matchId,coName:()=>'',rankOf:()=>'',D:{},startOnline(){}};
+ vm.createContext(c);vm.runInContext(slice(h,'const SF=','if(typeof module')+'\nthis.SF=SF;'+slice(h,'function snap(c)','/* 1手15秒')+slice(h,'function acceptRoomState(m)','NET=createNet({prefix:'),c);
+ const SF=c.SF,a=SF.newChar('SSR'),b=SF.newChar('SR');const clean=c.clean(c.snap(a));assert.equal(clean.id,a.id);assert.ok(SF.DEPT.includes(clean.dept));assert.ok(Number.isFinite(SF.fighter(clean).atk));
+ const malformed=c.clean({...c.snap(a),rar:'constructor',sp:'__proto__',dept:'invalid',traits:['constructor','怪力','怪力'],st:{pow:Infinity},weaponLv:{}});assert.equal(malformed.rar,'N');assert.equal(malformed.sp,'human');assert.deepEqual(plain(malformed.traits),['怪力']);assert.ok(Number.isFinite(SF.fighter(malformed).atk));
+ c.S={matchId:'match',ids:['host','guest'],bt:SF.newBattle([a],[b]),picked:[null,null]};
+ for(const m of [{a:'pick',v:'G'},{a:'pick',v:'G',matchId:'old',turn:0},{a:'pick',v:'G',matchId:'match',turn:1},{a:'pick',v:'bad',matchId:'match',turn:0}])c.hostAct('guest',m);
+ assert.equal(c.S.picked[1],null);c.hostAct('guest',{a:'pick',v:'G',matchId:'match',turn:0});assert.equal(c.S.picked[1],'G');
+ const m={L:{room:'ABCD',members:c.NET.members,teams:{host:[],guest:[]},cos:{}},S:c.S};assert.equal(c.acceptRoomState(m),true);m.S.bt.act=[9,0];assert.equal(c.acceptRoomState(m),false);
+});

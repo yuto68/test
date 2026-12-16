@@ -265,7 +265,31 @@ function createNet(o){
   let nid=ld("net-id",null);if(!nid){nid=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);sv("net-id",nid);}
   const N={role:null,room:null,name:"",me:nid,members:[],status:"",peer:null};
   const SK=o.key+"-net";
-  const persist=()=>sv(SK,N.role?{role:N.role,room:N.room,name:N.name,members:N.members}:null);
+  const tokenOK=v=>typeof v==="string"&&/^[a-zA-Z0-9-]{16,80}$/.test(v);
+  const idOK=v=>typeof v==="string"&&/^[a-zA-Z0-9_-]{1,24}$/.test(v)&&!["__proto__","constructor","prototype"].includes(v);
+  let token="",tokenRoom="";
+  function guestToken(){
+    if(tokenRoom===N.room&&tokenOK(token))return token;
+    const key=o.key+"-room-auth-v1",saved=ld(key,[]),a=Array.isArray(saved)?saved.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&tokenOK(x[1])):[];
+    tokenRoom=N.room;token=a.find(x=>x[0]===N.room)?.[1]||window.crypto?.randomUUID?.()||Array.from({length:5},()=>Math.random().toString(36).slice(2)).join("").slice(0,64);
+    sv(key,[[N.room,token],...a.filter(x=>x[0]!==N.room)].slice(0,16));return token;
+  }
+  const auth=new Map();
+  // Bound message complexity before callbacks, coercions or rendering.
+  function validPacket(m,large=false){
+    if(!m||typeof m!=="object"||Array.isArray(m)||typeof m.t!=="string")return false;
+    let budget=large?100000:1200;
+    function walk(v,d){
+      if(--budget<0||d>20)return false;
+      if(v==null||typeof v==="boolean")return true;
+      if(typeof v==="number")return Number.isFinite(v);
+      if(typeof v==="string")return v.length<=(large?4096:512);
+      if(typeof v!=="object"||Object.prototype.toString.call(v)!==(Array.isArray(v)?"[object Array]":"[object Object]"))return false;
+      return Object.keys(v).every(k=>k.length<=128&&!["__proto__","constructor","prototype"].includes(k)&&walk(v[k],d+1));
+    }
+    return walk(m,0);
+  }
+  const persist=()=>sv(SK,N.role?{role:N.role,room:N.room,name:N.name,members:N.members,auth:Object.fromEntries(auth)}:null);
   const conns=new Map();
   let hc=null,last=0,retryT=null,syncQ=false,guestPending=false,guestAt=0,guestSeq=0,hostSeq=0,dialAt=0,joined=false;
   const CONNECT_WAIT=25000;
@@ -306,11 +330,13 @@ function createNet(o){
   }
   function mark(id,on){const m=N.members.find(x=>x.id===id);if(m&&m.on!==on){m.on=on;persist();o.onChange();}}
   function hostData(cn,m){
-    if(!m||typeof m!=="object")return;
+    if(!validPacket(m)||!["hi","pg","act","bye"].includes(m.t))return;
     if(m.t==="hi"){
       if(cn.nid&&conns.get(cn.nid)!==cn)return;
       if(o.protocol&&m.v!==o.protocol){cn.send({t:"no",why:versionMessage});setTimeout(()=>{try{cn.close();}catch(e){}},500);return;}
-      const id=String(m.id||"").slice(0,24),n=String(m.n||"").trim().slice(0,10)||"ゲスト";if(!id)return;
+      if(!idOK(m.id)||typeof m.n!=="string"||cn.nid&&cn.nid!==m.id)return;
+      const id=m.id,n=m.n.trim().slice(0,10)||"ゲスト";
+      if(o.protocol&&(!tokenOK(m.auth)||auth.has(id)&&auth.get(id)!==m.auth)){try{cn.send({t:"no",why:"参加者の認証が一致しません。元の端末で再接続してください。"});cn.close();}catch(e){}return;}
       if(id===nid){cn.send({t:"no",why:"同じブラウザの別タブからは参加できません。相手は別の端末か別のブラウザで開いてください。"});setTimeout(()=>{try{cn.close();}catch(e){}},500);return;}
       let mb=N.members.find(x=>x.id===id);
       if(!mb){
@@ -319,19 +345,19 @@ function createNet(o){
         mb={id,n,on:true};N.members.push(mb);o.joined&&o.joined();
       }else if(!o.started())mb.n=n;
       const old=conns.get(id);if(old&&old!==cn){conns.delete(id);try{old.close();}catch(e){}}
-      mb.f=String(m.f||"").slice(0,6);conns.set(id,cn);cn.nid=id;mb.on=true;mb.t=Date.now();persist();o.onChange();sendTo(id);return;}
+      if(o.protocol)auth.set(id,m.auth);mb.f=typeof m.f==="string"&&/^[A-Z0-9]{6}$/.test(m.f)?m.f:"";conns.set(id,cn);cn.nid=id;mb.on=true;mb.t=Date.now();persist();o.onChange();sendTo(id);return;}
     const id=cn.nid;if(!id||conns.get(id)!==cn)return;
     const mb=N.members.find(x=>x.id===id);
     if(!mb){try{cn.send({t:"no",why:"部屋から外されました"});}catch(e){}return;}
     mb.t=Date.now();if(!mb.on)mark(id,true);
-    if(m.t==="act")o.onAction(id,m);
-    else if(m.t==="bye"){conns.delete(id);if(!o.started()){N.members=N.members.filter(x=>x.id!==id);persist();o.left&&o.left();o.onChange();}else mark(id,false);}
+    if(m.t==="act"){const now=Date.now();if(!cn.rate||now-cn.rate.at>=1000)cn.rate={at:now,n:0};if(++cn.rate.n<=30)o.onAction(id,m);}
+    else if(m.t==="bye"){conns.delete(id);if(!o.started()){N.members=N.members.filter(x=>x.id!==id);auth.delete(id);persist();o.left&&o.left();o.onChange();}else mark(id,false);}
   }
   function sendTo(id){const cn=conns.get(id);if(!cn||!cn.open)return;try{cn.send(Object.assign({t:"st",v:o.protocol||0},o.payload(id)));}catch(e){}}
   N.sync=()=>{if(N.role!=="host"||syncQ)return;syncQ=true;Promise.resolve().then(()=>{syncQ=false;for(const id of conns.keys())sendTo(id);});};
   N.fx=m=>{if(N.role!=="host")return;for(const cn of conns.values()){if(cn.open)try{cn.send(Object.assign({t:"fx"},m));}catch(e){}}};
   N.kick=id=>{if(id===nid)return;const cn=conns.get(id);if(cn){try{cn.send({t:"no",why:"ホストが参加者から外しました"});}catch(e){}setTimeout(()=>{try{cn.close();}catch(e){}},500);conns.delete(id);}
-    N.members=N.members.filter(x=>x.id!==id);persist();o.left&&o.left();o.onChange();};
+    N.members=N.members.filter(x=>x.id!==id);auth.delete(id);persist();o.left&&o.left();o.onChange();};
   N.move=(i,j)=>{const a=N.members;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];persist();o.onChange();};
   N.isOn=id=>{const m=N.members.find(x=>x.id===id);return !m||m.on!==false;};
   /* ---------- guest ---------- */
@@ -366,13 +392,14 @@ function createNet(o){
     else setStatus("相手と接続中…");
     dialAt=last=now;joined=false;
     let c;try{c=p.connect(o.prefix+N.room,{reliable:true});}catch(e){setStatus("接続開始に失敗しました。再試行中…");retry(guestPeer,2000);return;}if(!c){retry(guestPeer,2000);return;}hc=c;
-    const hello=()=>{if(c!==hc||!c.open||joined)return;try{c.send({t:"hi",v:o.protocol||0,id:nid,n:N.name,f:(window.FR&&window.FR.id)||""});}catch(e){}};
+    const hello=()=>{if(c!==hc||!c.open||joined)return;try{c.send({t:"hi",v:o.protocol||0,id:nid,n:N.name,auth:guestToken(),f:(window.FR&&window.FR.id)||""});}catch(e){}};
     c.on("open",()=>{if(c!==hc)return;last=Date.now();hello();});
     watchChannel(c);
-    c.on("data",m=>{if(c!==hc||!m)return;last=Date.now();
-      if(m.t==="st"){if(o.protocol&&m.v!==o.protocol){N.leave(true);o.onKicked(versionMessage);return;}joined=true;clearTimeout(retryT);retryT=null;setStatus("ok");o.onState(m);}
-      else if(m.t==="fx")o.onFx(m);
-      else if(m.t==="no"){const w=m.why;N.leave(true);o.onKicked(w);}});
+    c.on("data",m=>{if(c!==hc||!validPacket(m,true)||!["st","pg","fx","no"].includes(m.t))return;
+      if(m.t==="st"){if(o.protocol&&m.v!==o.protocol){N.leave(true);o.onKicked(versionMessage);return;}if(o.acceptState&&!o.acceptState(m))return;last=Date.now();joined=true;clearTimeout(retryT);retryT=null;setStatus("ok");o.onState(m);}
+      else if(m.t==="pg"&&joined)last=Date.now();
+      else if(m.t==="fx"&&joined){last=Date.now();o.onFx(m);}
+      else if(m.t==="no"){if(typeof m.why!=="string")return;const w=m.why.slice(0,200);N.leave(true);o.onKicked(w);}});
     c.on("close",()=>{if(c===hc&&N.role==="guest"){hc=null;joined=false;setStatus("相手との接続が途切れました。再接続中…");retry(connectHost,1500);}});
     c.on("error",()=>{if(c!==hc||N.role!=="guest")return;dropHost();setStatus("相手との通信でエラーが起きました。再試行中…");retry(connectHost,3000);});
     if(c.open)hello();
@@ -382,12 +409,12 @@ function createNet(o){
   N.leave=silent=>{
     if(N.role==="guest"&&hc&&hc.open&&!silent){try{hc.send({t:"bye"});}catch(e){}}
     if(N.role==="host"){for(const cn of conns.values()){try{cn.send({t:"no",why:"ホストが部屋を閉じました"});}catch(e){}}}
-    const p=N.peer;N.peer=null;hc=null;joined=false;guestPending=false;++guestSeq;++hostSeq;conns.clear();clearTimeout(retryT);retryT=null;
+    const p=N.peer;N.peer=null;hc=null;joined=false;guestPending=false;++guestSeq;++hostSeq;conns.clear();auth.clear();clearTimeout(retryT);retryT=null;
     setTimeout(()=>{try{p&&p.destroy();}catch(e){}},400);
     N.role=null;N.room=null;N.members=[];N.status="";channelInfo=null;persist();o.onChange();};
   N.restore=(connect=true)=>{const s=ld(SK,null);if(!s||!["host","guest"].includes(s.role)||!/^[A-Z0-9]{4}$/.test(s.room||""))return false;
-    N.name=s.name||"";N.room=s.room;
-    if(s.role==="host"){N.role="host";hostReady=true;N.members=(s.members||[]).map(m=>Object.assign({},m,{on:m.id===nid}));if(!N.members.length)N.members=[{id:nid,n:N.name,on:true}];if(connect)hostPeer(s.room,false);}
+    N.name=typeof s.name==="string"?s.name.slice(0,10):"";N.room=s.room;auth.clear();if(s.auth&&typeof s.auth==="object")for(const [id,k]of Object.entries(s.auth))if(idOK(id)&&tokenOK(k))auth.set(id,k);
+    if(s.role==="host"){N.role="host";hostReady=true;N.members=(Array.isArray(s.members)?s.members:[]).filter(m=>m&&idOK(m.id)&&typeof m.n==="string").slice(0,o.max||11).map(m=>({id:m.id,n:m.n.slice(0,10),f:typeof m.f==="string"?m.f:"",on:m.id===nid}));if(!N.members.length)N.members=[{id:nid,n:N.name,on:true}];if(connect)hostPeer(s.room,false);}
     else{N.role="guest";if(connect)guestPeer();}
     return true;};
   /* heartbeat & wake-up */
@@ -396,7 +423,7 @@ function createNet(o){
       if((!N.peer||!N.peer.open)&&now-hostAt>=CONNECT_WAIT){hostPeer(N.room,!hostReady);return;}
       for(const[id,cn]of conns){if(cn.open)try{cn.send({t:"pg"});}catch(e){}}
       for(const m of N.members){if(m.id!==nid&&m.on&&now-(m.t||0)>12000)mark(m.id,false);}}
-    else if(N.role==="guest"){if(hc&&hc.open)try{hc.send(joined?{t:"pg"}:{t:"hi",v:o.protocol||0,id:nid,n:N.name,f:(window.FR&&window.FR.id)||""});}catch(e){}
+    else if(N.role==="guest"){if(hc&&hc.open)try{hc.send(joined?{t:"pg"}:{t:"hi",v:o.protocol||0,id:nid,n:N.name,auth:guestToken(),f:(window.FR&&window.FR.id)||""});}catch(e){}
       if(!retryT&&(!joined||Date.now()-last>12000))connectHost();}
   },3000);
   const wakeNet=()=>{if(document.visibilityState!=="visible")return;
@@ -501,7 +528,7 @@ function createFriends(o){
   function hello(add){return{t:"hi",f:fid,n:F.name()||"名前なし",g:o.game,add:!!add};}
   function dial(f,add){
     if(!peer||!open)return false;
-    let c;try{c=peer.connect(PFX+f,{reliable:true});}catch(e){return false;}if(!c)return false;
+    let c;try{c=peer.connect(PFX+f,{reliable:true});}catch(e){return false;}if(!c)return false;c.expectedF=f;
     c.on("open",()=>{try{c.send(hello(add));}catch(e){}});
     c.on("data",m=>onData(c,m));c.on("close",()=>closed(c));c.on("error",()=>{});
     return true;
@@ -509,8 +536,8 @@ function createFriends(o){
   function setOn(f,on,g){const s=st.get(f)||{};const ch=s.on!==on||(g&&s.g!==g);s.on=on;if(g)s.g=g;s.t=Date.now();st.set(f,s);if(ch)paint();}
   function closed(c){if(c.ff&&conns.get(c.ff)===c){conns.delete(c.ff);setOn(c.ff,false);}}
   function onData(c,m){
-    if(!m||typeof m!=="object")return;
-    const f=String(m.f||c.ff||"").slice(0,6);if(!/^[A-Z0-9]{6}$/.test(f)||f===fid)return;
+    if(!m||typeof m!=="object"||Array.isArray(m)||!["hi","pg","inv","no","ok"].includes(m.t)||m.f!=null&&typeof m.f!=="string"||m.n!=null&&typeof m.n!=="string"||m.g!=null&&(typeof m.g!=="string"||!Object.hasOwn(GAMES,m.g)))return;
+    const f=m.f||c.ff||"";if(c.ff&&c.ff!==f||c.expectedF&&c.expectedF!==f)return;if(!/^[A-Z0-9]{6}$/.test(f)||f===fid)return;
     if(m.t==="hi"){
       reload();let fr=find(f);
       const pd=pending.get(f);
@@ -521,7 +548,7 @@ function createFriends(o){
       if(!c.greeted){c.greeted=true;if(!m.re)try{c.send(Object.assign(hello(false),{re:true}));}catch(e){}}
       if(pd){pending.delete(f);pd.cb&&pd.cb(true);}
       paint();return;}
-    if(!find(f))return;
+    if(c.ff!==f||conns.get(f)!==c||!find(f))return;
     const s=st.get(f);if(s){s.t=Date.now();}
     if(m.t==="pg"){if(m.g)setOn(f,true,m.g);}
     else if(m.t==="inv")invited(f,m);
@@ -543,7 +570,7 @@ function createFriends(o){
     try{c.send({t:"inv",f:fid,g:o.game,r:String(code),n:F.name()});F.close();toast(`${fr.n}さんを招待しました。参加を待っています`);}catch(e){toast("送れませんでした");}
   }
   function invited(f,m){
-    const g=GAMES[m.g]?m.g:null,r=String(m.r||"").toUpperCase();if(!g||!/^[A-Z0-9]{4}$/.test(r))return;
+    const g=typeof m.g==="string"&&Object.hasOwn(GAMES,m.g)?m.g:null,r=typeof m.r==="string"?m.r.toUpperCase():"";if(!g||!/^[A-Z0-9]{4}$/.test(r))return;
     const fr=find(f),box=document.createElement("div");box.className="frinv";box.setAttribute("role","dialog");box.setAttribute("aria-label","招待");
     box.innerHTML=`<div><b>${esc(fr.n)}さんから「${GAMES[g].t}」に招待されました</b><div class="frrow"><button class="btn frgo" type="button">参加する</button><button class="btn" type="button">あとで</button></div></div>`;
     document.body.appendChild(box);
@@ -778,8 +805,8 @@ function renderG(){
 $("tiles").addEventListener("click",e=>{if(!S||S.phase!=="mine")return;const b=e.target.closest(".tile.pick");if(!b)return;sfx("tap");const A=S.online?SEL:S.sel,k=+b.dataset.k,i=A.indexOf(k);
   if(i>=0)A.splice(i,1);else{if(A.length>=S.M)A.shift();A.push(k);}render();});
 function act(m){if(!S)return;m=Object.assign({},m,{matchId:S.uid,moves:S.moves,phase:S.phase});if(HOST())hostAct(NET.me,m);else if(GUEST()&&!NET.send(m))toast("接続が切れています。再接続中…");}
-function hostAct(id,m){if(!S||!S.online||!m)return;if(m.matchId!=null&&m.matchId!==S.uid)return;if(m.phase!=null&&m.phase!==S.phase)return;if(m.moves!=null&&m.moves!==S.moves)return;const i=S.players.findIndex(p=>p.id===id);if(i<0)return;
-  if(m.a==="mines"){if(S.phase!=="mine"||P(i).ready)return;const v=[...new Set((Array.isArray(m.v)?m.v:[]).map(Number))].filter(k=>Number.isInteger(k)&&k>=2&&k<S.end);if(v.length!==S.M)return;
+function hostAct(id,m){if(!S||!S.online||!m)return;if(m.matchId!==S.uid||m.phase!==S.phase||m.moves!==S.moves)return;const i=S.players.findIndex(p=>p.id===id);if(i<0)return;
+  if(m.a==="mines"){if(S.phase!=="mine"||P(i).ready)return;if(!Array.isArray(m.v)||m.v.length!==S.M||new Set(m.v).size!==m.v.length||!m.v.every(k=>Number.isInteger(k)&&k>=2&&k<S.end))return;const v=m.v.slice();
     P(i).mines=v.sort((a,b)=>a-b);P(i).ready=true;if(id===NET.me)SEL=[];
     if(S.players.every(p=>p.ready)){S.phase="play";fxAll({s:"safe",l:{c:"var(--safe)",t:"スタート",s:"順番："+S.order.map(j=>P(j).n).join(" → ")},lc:2400});}
     saveState();render();}
@@ -835,10 +862,20 @@ function guestState(m){const prev=S;S=m.S||null;L=m.L||null;if(prev&&S&&!prev.en
   if(S){const me=myI();if(!prev||prev.uid!==S.uid||prev.phase!=="mine"&&S.phase==="mine")SEL=[];if(me>=0&&P(me).ready)SEL=[];}
   if(!!prev!==!!S||(prev&&S&&(prev.uid!==S.uid||prev.phase!=="mine"&&S.phase==="mine")))show();else if(S)render();else renderSetup();
   if(prev&&S&&S.cur>prev.cur){const t=document.querySelector(`.tile[data-k="${S.cur}"]`);if(t)t.classList.add("tick");}}
-NET=createNet({prefix:"yuto68-jirai-",key:"jirai",
+function acceptRoomState(m){
+  const l=m.L,s=m.S,room=NET.room;
+  if(!l||l.room!==room||!Array.isArray(l.members)||!l.members.length||l.members.length>11||!l.members.every(p=>p&&typeof p.id==="string"&&typeof p.n==="string")||new Set(l.members.map(p=>p.id)).size!==l.members.length||!l.members.some(p=>p.id===NET.me))return false;
+  if(!l.conf||typeof l.conf!=="object")return false;
+  if(s===null)return true;
+  if(!GameSave.valid("jirai-state",s)||!s.online||typeof s.uid!=="string"||s.players.length>11||!s.players.every(p=>typeof p.id==="string"&&COLORS.includes(p.c))||!s.players.some(p=>p.id===NET.me))return false;
+  const idx=i=>Number.isInteger(i)&&i>=0&&i<s.players.length;
+  return ["mine","play"].includes(s.phase)&&s.order.length===s.players.length&&s.order.every(idx)&&Number.isInteger(s.moves)&&s.moves>=0&&Number.isInteger(s.cur)&&s.cur>=0&&s.cur<=s.end&&(s.end_===null||s.end_&&idx(s.end_.loser));
+}
+NET=createNet({prefix:"yuto68-jirai-",key:"jirai",protocol:1,
   started:()=>!!S,
   joined:()=>{countChanged();saveConf();},left:()=>{countChanged();saveConf();},
   onChange:()=>{if(S)render();else renderSetup();},
+  acceptState:acceptRoomState,
   payload:id=>({S:S?view(S,id):null,L:lobby()}),
   onAction:(id,m)=>hostAct(id,m),onState:guestState,onFx:playFx,
   onKicked:w=>{S=null;L=null;show();toast(w);}});

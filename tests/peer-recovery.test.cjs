@@ -23,7 +23,7 @@ function environment(file,mode){
   const document={addEventListener(){},createElement(){return {}},visibilityState:'visible'};
   const c={Peer,URLSearchParams,document,$,location:{search:'',protocol:'https:',origin:'https://example.com',pathname:'/test/'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},FR:{id:'ABCDEF'},UX:{uid:()=>String(next++)},RTCPeerConnection:function(){},Date:class extends Date{static now(){return now}},setTimeout:(fn,ms)=>{let id=next++;timers.set(id,{fn,due:now+ms});return id;},clearTimeout:id=>timers.delete(id),setInterval:fn=>intervals.push(fn),Promise,console,cfg:{kind:'classic',rule:'std',side:'A',match:1,skin:'native'},G:null,gameStarts:0,showHome(){c.G=null;},syncHome(){},newGame(o){c.G=o;c.gameStarts++;},other:s=>s==='A'?'B':'A'};
   c.window=c;vm.createContext(c);
-  const html=read(file);const loader=html.slice(html.indexOf('/* PeerJS loader'),html.indexOf(mode==='multi'?'/* NETKIT':'/* FRIENDS'));
+  const html=read(file);const loader=html.slice(html.indexOf(file==='salary.html'?'/* Shared loader:':'/* PeerJS loader'),html.indexOf(mode==='multi'?(file==='salary.html'?'function createNet(o)':'/* NETKIT'):'/* FRIENDS'));
   const section=mode==='multi'?html.slice(html.indexOf('function createNet(o)'),html.indexOf('/* lobby panel')):html.slice(html.indexOf('const NET={peer:null,conn:null'),html.indexOf('$("hostBtn").onclick'));
   vm.runInContext(loader+section+(mode==='multi'?'\nthis.make=createNet;':'\nthis.net=NET;'),c);
   const step=ms=>{now+=ms;for(const[id,t]of [...timers])if(t.due<=now&&timers.delete(id))t.fn();for(const fn of intervals)fn();};
@@ -179,4 +179,24 @@ test('maxi checkpoint rejects expired, malformed and new-tab navigation; explici
 test('maxi finishes final draft animation on reload without replaying a move',()=>{
   const {e,configure}=reloadFixture();const c=e.c;c.G.kind='draft';c.G.stage='draft';c.G.draft={k:10,pool:[]};c.G.left={A:[],B:[]};c.G.locks={};c.G.myCard=null;c.G.busy=true;c.maxiCheckpoint();
   const x=environment('index.html','maxi').c;configure(x);assert.equal(x.maxiRestore(),true);assert.equal(x.G.busy,false);assert.equal(x.G.stage,'pick');assert.equal(x.G.left.A.length,5);assert.equal(x.G.turn,0);
+});
+
+for(const file of ['bappai.html','jirai.html','salary.html'])test(file+' rejects forged room identity, malformed packets and action flood while genuine reconnect succeeds',async()=>{
+  const {c,peers,flush}=environment(file,'multi');let actions=0;
+  const n=c.make({key:'auth-test',prefix:'p-',protocol:5,onChange(){},onAction(){actions++},payload:()=>({S:null}),started:()=>false,max:3});
+  n.host('host');await flush();const p=peers[0];p.opened();
+  const add=()=>{const ch=new Channel();p.emit('connection',ch);ch.opened();return ch;};
+  const hi={t:'hi',v:5,id:'guest',n:'G',auth:'a-valid-token-12345678'};
+  const g=add();g.emit('data',hi);assert.equal(n.members.length,2);
+  const fake=add();fake.emit('data',{...hi,auth:'other-token-123456789'});assert.equal(fake.sent.at(-1).t,'no');assert.equal(fake.open,false);
+  g.emit('data',{...hi,id:'another'});assert.equal(n.members.length,2);
+  g.emit('data',{t:'act',value:Infinity});g.emit('data',JSON.parse('{"t":"act","__proto__":{"x":1}}'));g.emit('data',{t:'act',v:'x'.repeat(513)});assert.equal(actions,0);
+  for(let i=0;i<40;i++)g.emit('data',{t:'act',a:'pick'});assert.equal(actions,30);
+  const again=add();again.emit('data',hi);assert.equal(g.open,false);again.emit('data',{t:'act',a:'pick'});assert.equal(actions,31);assert.equal(n.members.length,2);
+});
+test('maxi malformed start and action values cannot enter the state machine',async()=>{
+ const {c,peers,flush}=environment('index.html','maxi');await c.joinRoom('1234');await flush();peers[0].opened();const ch=peers[0].dials[0];ch.opened();
+ const m={t:'start',initial:true,g:{kind:'classic',rule:'std',hostSide:'A',matchK:1,mid:'match'}};
+ for(const g of [{...m.g,matchK:Infinity},{...m.g,hostSide:{}},{...m.g,rule:'invalid'}])ch.emit('data',{...m,g});
+ assert.equal(c.gameStarts,0);ch.emit('data',m);assert.equal(c.gameStarts,1);assert.equal(c.maxiPacket({t:'rp',n:1,m:{t:'card',turn:0,id:{}}}),false);
 });
