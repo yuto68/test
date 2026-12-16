@@ -655,12 +655,12 @@ function createNet(o){
   const persist=()=>sv(SK,N.role?{role:N.role,room:N.room,name:N.name,members:N.members}:null);
   const conns=new Map();
   let hc=null,last=0,retryT=null,syncQ=false,guestPending=false,guestAt=0,guestSeq=0,hostSeq=0,dialAt=0,joined=false;
-  const CONNECT_WAIT=45000;
+  const CONNECT_WAIT=25000;
   const CH="ACDEFHJKMNPRTWXY34679";
   let channelInfo=null;
   function watchChannel(c){const info={ice:"new",gathering:"new",connection:"new",candidates:0};channelInfo=info;
     const pc=c.peerConnection;if(!pc||typeof pc.addEventListener!=="function")return;
-    const update=()=>{if(channelInfo!==info)return;info.ice=pc.iceConnectionState||"new";info.gathering=pc.iceGatheringState||"new";info.connection=pc.connectionState||"new";};
+    const update=()=>{if(channelInfo!==info)return;info.ice=pc.iceConnectionState||"new";info.gathering=pc.iceGatheringState||"new";info.connection=pc.connectionState||"new";if(N.role==="guest"&&hc===c&&(info.ice==="failed"||info.connection==="failed")){dropHost();setStatus("端末間の通信に失敗しました。別の回線もお試しください（再試行中）");retry(connectHost,2000);}};
     update();for(const e of ["iceconnectionstatechange","icegatheringstatechange","connectionstatechange"])pc.addEventListener(e,update);
     pc.addEventListener("icecandidate",e=>{if(channelInfo===info&&e.candidate)info.candidates++;});
   }
@@ -671,7 +671,7 @@ function createNet(o){
   const setStatus=s=>{if(N.status===s)return;N.status=s;o.onChange();};
   function lib(){return window.Peer?Promise.resolve():loadPeerLibrary();}
   function popts(){let q;try{q=new URLSearchParams(location.search);}catch(e){q=new URLSearchParams();}
-    const h=q.get("peerhost");return h?{host:h,port:+q.get("peerport")||9000,path:"/",secure:false,debug:0}:{debug:0};}
+    const h=q.get("peerhost");const config={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"},{urls:"stun:stun1.l.google.com:19302"}]};return h?{host:h,port:+q.get("peerport")||9000,path:"/",secure:location.protocol==="https:",debug:0,config}:{debug:0,config};}
   /* ---------- host ---------- */
   N.host=name=>{N.role="host";N.name=name;N.members=[{id:nid,n:name,on:true}];hostPeer(code(),true);};
   async function hostPeer(c,fresh){
@@ -705,7 +705,7 @@ function createNet(o){
         if(N.members.length>=(o.max||11)){cn.send({t:"no",why:`満員です（${o.max||11}人まで）`});setTimeout(()=>{try{cn.close();}catch(e){}},500);return;}
         mb={id,n,on:true};N.members.push(mb);o.joined&&o.joined();
       }else if(!o.started())mb.n=n;
-      const old=conns.get(id);if(old&&old!==cn){try{old.close();}catch(e){}}
+      const old=conns.get(id);if(old&&old!==cn){conns.delete(id);try{old.close();}catch(e){}}
       mb.f=String(m.f||"").slice(0,6);conns.set(id,cn);cn.nid=id;mb.on=true;mb.t=Date.now();persist();o.onChange();sendTo(id);return;}
     const id=cn.nid;if(!id)return;
     const mb=N.members.find(x=>x.id===id);
@@ -752,8 +752,10 @@ function createNet(o){
     if(hc){setStatus(joined?"相手との接続が途切れました。再接続中…":"相手との接続に時間がかかっています。再試行中…");dropHost();}
     else setStatus("相手と接続中…");
     dialAt=last=now;joined=false;
-    const c=p.connect(o.prefix+N.room,{reliable:true});hc=c;watchChannel(c);
-    c.on("open",()=>{if(c!==hc)return;last=Date.now();c.send({t:"hi",v:o.protocol||0,id:nid,n:N.name,f:(window.FR&&window.FR.id)||""});});
+    let c;try{c=p.connect(o.prefix+N.room,{reliable:true});}catch(e){setStatus("接続開始に失敗しました。再試行中…");retry(guestPeer,2000);return;}if(!c){retry(guestPeer,2000);return;}hc=c;
+    const hello=()=>{if(c!==hc||!c.open||joined)return;try{c.send({t:"hi",v:o.protocol||0,id:nid,n:N.name,f:(window.FR&&window.FR.id)||""});}catch(e){}};
+    c.on("open",()=>{if(c!==hc)return;last=Date.now();hello();});
+    watchChannel(c);if(c.open)hello();
     c.on("data",m=>{if(c!==hc||!m)return;last=Date.now();
       if(m.t==="st"){if(o.protocol&&m.v!==o.protocol){N.leave(true);o.onKicked(versionMessage);return;}joined=true;clearTimeout(retryT);setStatus("ok");o.onState(m);}
       else if(m.t==="fx")o.onFx(m);
@@ -779,7 +781,7 @@ function createNet(o){
     if(N.role==="host"){const now=Date.now();
       for(const[id,cn]of conns){if(cn.open)try{cn.send({t:"pg"});}catch(e){}}
       for(const m of N.members){if(m.id!==nid&&m.on&&now-(m.t||0)>12000)mark(m.id,false);}}
-    else if(N.role==="guest"){if(hc&&hc.open)try{hc.send({t:"pg"});}catch(e){}
+    else if(N.role==="guest"){if(hc&&hc.open)try{hc.send(joined?{t:"pg"}:{t:"hi",v:o.protocol||0,id:nid,n:N.name,f:(window.FR&&window.FR.id)||""});}catch(e){}
       if(!joined||Date.now()-last>12000)connectHost();}
   },3000);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;
