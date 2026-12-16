@@ -1,4 +1,4 @@
-const C="maxi-v10";
+const C="maxi-v11";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./bappai.html","./jirai.html","./shared/game-polish.css?v=4","./shared/game-polish.js?v=4","./assets/party/bappai-board.webp","./assets/party/bappai-burst.webp","./assets/party/jirai-board.webp","./assets/party/jirai-burst.webp","./assets/party/maxi-board.webp","./assets/party/maxi-burst.webp","./audio/party/bappai.mp3","./audio/party/boom.mp3","./audio/party/drum.mp3","./audio/party/flip.mp3","./audio/party/hit.mp3","./audio/party/jirai.mp3","./audio/party/lose.mp3","./audio/party/maxi.mp3","./audio/party/safe.mp3","./audio/party/special.mp3","./audio/party/tap.mp3","./audio/party/tick.mp3","./audio/se/league-start.mp3","./audio/se/league-clear.mp3","./bgm/league.mp3"];
 // Install core resources atomically. Missing optional assets must not invalidate core offline access.
 const CORE=[...FILES.slice(0,10),"./games.html","./shared/game-portal.js?v=2","./shared/game-portal.css","./shared/party-transfer.js"],OPTIONAL=FILES.slice(10);

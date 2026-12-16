@@ -83,3 +83,69 @@ test('maxi paired clients reject stale match messages, synchronize locks/cards, 
   a.G=make('A');a.G.stage='draft';a.G.draft={k:10};a.onNet({t:'lock',mid:'match-2',turn:0});assert.equal(a.G.locks.B,true);
 });
 for(const file of ['bappai.html','jirai.html'])test(file+' guest manual reconnect during active game restores same room and participant without resetting host',async()=>{const {c,peers,flush}=environment(file,'multi');let state=0;const n=c.make({key:'test',prefix:'p-',onChange(){},onState(){state++},started:()=>true});n.join('ABCD','guest');await flush();const p=peers[0];p.opened();const ch=p.dials[0];ch.opened();ch.emit('data',{t:'st'});assert.equal(state,1);const id=n.me;assert.equal(n.reconnect(),true);await flush();const ch2=p.dials[1];ch2.opened();assert.equal(ch2.sent.at(-1).id,id);assert.equal(n.room,'ABCD');ch2.emit('data',{t:'st'});assert.equal(state,2);assert.equal(n.status,'ok');});
+
+async function maxiPair(){
+  const host=environment('index.html','maxi'),guest=environment('index.html','maxi');
+  for(const e of [host,guest]){
+    e.c.crypto={randomUUID:require('node:crypto').randomUUID};
+    e.c.render=()=>{};e.c.resolve=(a,b)=>{e.c.G.resolutions.push([a,b]);};
+    e.c.newGame=o=>{e.c.gameStarts++;e.c.G={...o,turn:0,stage:'pick',left:{A:['maxi','dojo'],B:['nati','mimi']},locks:{},cards:{},sent:false,myCard:null,winner:null,resolutions:[]};};
+  }
+  await host.c.hostRoom();await guest.c.joinRoom(host.c.net.code);await host.flush();await guest.flush();
+  const hp=host.peers[0],gp=guest.peers[0];hp.opened();gp.opened();
+  function attach(gc=gp.dials.at(-1)){
+    const hc=new Channel();hp.emit('connection',hc);hc.opened();gc.opened();
+    function drain(filter=()=>true){
+      let limit=200;
+      while((hc.sent.length||gc.sent.length)&&limit--){
+        for(const m of hc.sent.splice(0))if(filter(m,'host'))gc.emit('data',m);
+        for(const m of gc.sent.splice(0))if(filter(m,'guest'))hc.emit('data',m);
+      }
+      assert.ok(limit>0,'no infinite message exchange');
+    }
+    return {hc,gc,drain};
+  }
+  const first=attach();first.drain();
+  assert.equal(host.c.net.resume,true);assert.equal(guest.c.net.resume,true);
+  assert.equal(host.c.net.awaitAck,false);assert.equal(host.c.gameStarts,1);assert.equal(guest.c.gameStarts,1);
+  return {host,guest,hp,gp,first,attach};
+}
+test('maxi resume replays unacknowledged locks/cards without repeating a resolution',async()=>{
+  const {host:h,guest:g,first:f,attach}=await maxiPair(),a=h.c,b=g.c;
+  const initial=a.G.netMatch;
+  a.G.locks.A=true;a.G.myCard='maxi';a.send({t:'lock',turn:0});f.drain();
+  b.G.locks.B=true;b.G.myCard='nati';b.send({t:'lock',turn:0});b.maybeSendCard();
+  // Host receives guest lock/card and resolves, but host card and ACK are dropped.
+  f.drain((m,side)=>side==='guest');assert.equal(a.G.turn,1);assert.equal(b.G.turn,0);
+  f.hc.close();f.gc.close();assert.equal(a.maxiPaused(),true);assert.equal(b.maxiPaused(),true);
+  assert.equal(a.G.netMatch,initial);assert.equal(b.G.netMatch,initial);
+  h.step(1000);g.step(1000);await h.flush();await g.flush();
+  const second=attach();second.drain();
+  assert.equal(a.maxiPaused(),false);assert.equal(b.maxiPaused(),false);
+  assert.equal(a.G.turn,1);assert.equal(b.G.turn,1);
+  assert.deepEqual(a.G.resolutions,[['maxi','nati']]);assert.deepEqual(b.G.resolutions,[['maxi','nati']]);
+  assert.equal(a.net.out.length,0);assert.equal(b.net.out.length,0);
+  // Duplicate and stale channel packets cannot resolve a second time.
+  second.gc.emit('data',{t:'rp',n:1,m:{t:'card',turn:0,mid:initial,id:'maxi'}});
+  f.gc.emit('data',{t:'rp',n:99,m:{t:'bye'}});assert.equal(b.G.turn,1);
+  a.G.winner='A';b.G.winner='A';a.startOnline({kind:'classic',rule:'std',you:'A',matchK:1,matchA:0});
+  second.drain((m,side)=>side==='guest');assert.equal(a.gameStarts,2);assert.equal(b.gameStarts,1);
+  second.hc.close();second.gc.close();h.step(1000);g.step(1000);const third=attach();third.drain();
+  assert.equal(b.gameStarts,2);assert.equal(a.G.netMatch,b.G.netMatch);assert.equal(a.gameStarts,2);
+});
+test('maxi resume rejects stranger and wrong host session; expires without awarding a win',async()=>{
+  const {host:h,guest:g,hp,first:f,attach}=await maxiPair(),a=h.c,b=g.c;
+  f.hc.close();f.gc.close();const stranger=new Channel();hp.emit('connection',stranger);stranger.opened();
+  stranger.emit('data',{t:'fid',ready:1,f:'OTHER1',resume:'stranger-token-12345'});
+  assert.equal(a.net.conn,null);assert.equal(a.gameStarts,1);assert.equal(a.maxiPaused(),true);
+  h.step(1000);g.step(1000);const next=attach();
+  next.gc.emit('data',{t:'resume',key:b.net.key,session:'different-session-12345',a:0,f:'OTHER1'});
+  assert.equal(b.maxiPaused(),true);
+  next.drain();assert.equal(a.maxiPaused(),false);assert.equal(b.maxiPaused(),false);
+  next.hc.close();next.gc.close();h.step(181000);g.step(181000);assert.equal(a.net.code,null);assert.equal(b.net.code,null);assert.equal(a.G,null);assert.equal(b.G,null);
+});
+test('maxi resume waits for lost initial ACK and retransmits exactly one initial match',async()=>{
+  const {host:h,guest:g,first:f}=await maxiPair(),a=h.c,b=g.c;
+  // Simulate an initial ACK lost immediately after the guest sees the start.
+  a.net.awaitAck=true;h.step(3000);f.drain();assert.equal(a.net.awaitAck,false);assert.equal(a.gameStarts,1);assert.equal(b.gameStarts,1);
+});

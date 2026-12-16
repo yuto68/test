@@ -453,9 +453,10 @@ function createNet(o){
     else if(N.role==="guest"){if(hc&&hc.open)try{hc.send(joined?{t:"pg"}:{t:"hi",v:o.protocol||0,id:nid,n:N.name,f:(window.FR&&window.FR.id)||""});}catch(e){}
       if(!retryT&&(!joined||Date.now()-last>12000))connectHost();}
   },3000);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;
+  const wakeNet=()=>{if(document.visibilityState!=="visible")return;
     if(N.role==="host"){const p=N.peer;if(!p||p.destroyed)hostPeer(N.room,false);else if(p.disconnected){try{p.reconnect();}catch(e){hostPeer(N.room,false);}}}
-    else if(N.role==="guest"){if(!hc||!hc.open||Date.now()-last>6000)connectHost();}});
+    else if(N.role==="guest"){if(!hc||!hc.open||Date.now()-last>6000)connectHost();}};
+  document.addEventListener("visibilitychange",wakeNet);window.addEventListener?.("online",wakeNet);window.addEventListener?.("pageshow",wakeNet);
   return N;
 }
 /* lobby panel shared by both games */

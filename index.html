@@ -300,6 +300,7 @@ html.frlock,html.frlock body{overflow:hidden}
   </section>
 
   <section id="game" hidden>
+    <div class="netstatus" id="maxiLive" hidden><span id="maxiLiveText" role="status"></span> <button class="btn" type="button" id="maxiLiveRetry" hidden>再接続する</button></div>
     <p id="gpState" class="gp-state" role="status"></p><progress class="gp-progress" id="gpProgress" aria-label="ゲーム進行状況" max="5" value="0"></progress>
     <div class="topbar">
       <label class="toggle"><input type="checkbox" id="hintT">ヒント（勝率と最適な出し方）</label>
@@ -869,11 +870,11 @@ function cpuDraftTurn(){const match=G;G.busy=true;render();setTimeout(()=>{if(G!
   const c=ENG.cpuDraft(G.lv,d.k,dcodes("A"),dcodes("B"),d.pool.map(i=>codeOf(i,G.rule)).sort(),ORDER);
   const ids=d.pool.filter(i=>codeOf(i,G.rule)===c);G.busy=false;draftPick(ids[Math.floor(Math.random()*ids.length)]);},700);}
 $("pool").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||b.getAttribute("aria-disabled")==="true")return;
-  const id=b.dataset.id;if(!G||G.stage!=="draft"||G.busy||!G.draft.pool.includes(id)||G.opp!=="local"&&ORDER[G.draft.k]!==G.you)return;if(G.opp==="online"){send({t:"pick",k:G.draft.k,id});}draftPick(id);});
+  const id=b.dataset.id;if(!G||maxiPaused()||G.stage!=="draft"||G.busy||!G.draft.pool.includes(id)||G.opp!=="local"&&ORDER[G.draft.k]!==G.you)return;if(G.opp==="online"){send({t:"pick",k:G.draft.k,id});}draftPick(id);});
 
 /* battle */
 function choose(id){
-  if(!G||G.busy||G.winner||G.stage!=="pick"||!G.left[G.opp==="local"?G.chooser:G.you].includes(id))return;
+  if(!G||maxiPaused()||G.busy||G.winner||G.stage!=="pick"||!G.left[G.opp==="local"?G.chooser:G.you].includes(id))return;
   if(G.opp==="cpu"){const cs=other(G.you),c=ENG.cpuCode(G.lv,cs,codes("A"),codes("B"),G.w,G.l,endKind(),codeOf(id,G.rule));
     const ids=G.left[cs].filter(i=>codeOf(i,G.rule)===c),cid=ids[Math.floor(Math.random()*ids.length)];
     sfx("tap");return G.you==="A"?resolve(id,cid):resolve(cid,id);}
@@ -881,7 +882,7 @@ function choose(id){
   sfx("tap");G.sel=id;render();
 }
 $("hand").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||b.getAttribute("aria-disabled")==="true")return;choose(b.dataset.id);});
-$("setBtn").onclick=()=>{if(!G||!G.sel||G.busy||G.winner||G.stage!=="pick"||G.opp==="online"&&G.locks[G.you])return;sfx("tap");
+$("setBtn").onclick=()=>{if(!G||maxiPaused()||!G.sel||G.busy||G.winner||G.stage!=="pick"||G.opp==="online"&&G.locks[G.you])return;sfx("tap");
   if(G.opp==="online"){G.locks[G.you]=true;G.myCard=G.sel;send({t:"lock",turn:G.turn});maybeSendCard();render();return;}
   G.pend[G.chooser]=G.sel;G.sel=null;
   if(G.chooser==="A")coverFor("B");else{const a=G.pend.A,b=G.pend.B;G.pend={};resolve(a,b);}};
@@ -947,6 +948,7 @@ function finishGame(){
   saveStats();
 }
 function nextGame(swap){
+  if(maxiPaused())return;
   const o={kind:G.kind,opp:G.opp,rule:G.rule,lv:G.lv,you:swap?other(G.you):G.you,matchK:G.matchK,matchA:G.matchOver?0:G.matchA,skin:cfg.skin};
   if(G.opp==="online"){if(NET.host){o.matchA=G.matchOver?0:G.matchA;startOnline(o);}else{send({t:"again",swap:!!swap,cont:!G.matchOver});G.waitAgain=true;render();}return;}
   newGame(o);
@@ -958,7 +960,7 @@ function tileHTML(id,cls,hint,owner){const c=codeOf(id,G?G.rule:cfg.rule);
 function slot(el,id){if(!id){el.className="slotcard";el.textContent=G.stage==="draft"?"":"未公開";return;}
   el.className="slotcard filled"+(G.anim?" flip":"");el.innerHTML=`<img src="${imgOf(id)}" alt="${nm(id)}">`;}
 function render(){
-  if(!G)return;
+  if(!G)return;maxiStatus();
   const pr=$("gpProgress");pr.max=G.stage==="draft"?10:5;pr.value=G.stage==="draft"?G.draft.k:G.winner?5:G.hist.length;
   $("gpState").textContent=G.winner?"決着":G.stage==="draft"?"ドラフト "+G.draft.k+" / 10":G.opp==="online"&&G.locks[G.you]?"相手の選択を待っています":G.busy?"カード公開中":"カードを選択";
   UX.setScene(G.winner?"end":G.w>=2||G.l>=2||G.hist.length>=3?"danger":"play");
@@ -978,7 +980,7 @@ function render(){
   $("draftPanel").hidden=!draftStage;
   if(draftStage){const d=G.draft,who=ORDER[d.k]||"A";
     $("order").innerHTML=[...ORDER].map((s,k)=>`<span class="${k<d.k?"done":""} ${k===d.k?"now":""}">${k+1} ${s==="A"?"先手":"後手"}${G.you===s?"（あなた）":""}</span>`).join("");
-    const mine=d.k<10&&!G.busy&&(pvp||who===G.you);
+    const mine=d.k<10&&!maxiPaused()&&!G.busy&&(pvp||who===G.you);
     $("dstatus").textContent=d.k>=10?"ドラフト終了。対戦に進みます…":pvp?`${sideName(who)}の番です。取るカードを選んでください。`:mine?"あなたの番です。取るカードを選んでください。":G.opp==="cpu"?"CPUが選んでいます…":"相手が選んでいます…";
     let hv={};if(mine&&hint){const opts=ENG.draftOptions(d.k,dcodes("A"),dcodes("B"),d.pool.map(i=>codeOf(i,G.rule)).sort(),ORDER);opts.forEach(o=>hv[o.c]=who==="A"?o.v:1-o.v);}
     $("pool").innerHTML=POOL.map(id=>{const tk=!d.pool.includes(id),own=tk?(G.deck.A.includes(id)?"A":"B"):null;
@@ -998,14 +1000,14 @@ function render(){
     $("handTitle").textContent=pvp?`${sideName(hs)}の手札`:"あなたの手札";
     const waiting=!!(G.opp==="online"&&G.locks[G.you]);
     $("handnote").textContent=G.winner?"対戦は終了しました。":waiting?"セットしました。相手のセットを待っています…":G.opp==="cpu"?"出すカードを選ぶと、CPUと同時に公開されます。":"出すカードを選んで「セット」を押してください。"+(G.opp==="online"&&G.locks[other(G.you)]?"相手はセット済みです。":"");
-    const lock=G.busy||!!G.winner||G.stage!=="pick"||waiting;
+    const lock=maxiPaused()||G.busy||!!G.winner||G.stage!=="pick"||waiting;
     const g=!G.winner&&hint&&G.stage==="pick"?ENG.G(codes("A"),codes("B"),G.w,G.l,endKind()):null;
     const cnt={};G.left[hs].forEach(id=>{const c=codeOf(id,G.rule);cnt[c]=(cnt[c]||0)+1;});
     $("hand").innerHTML=G.deck[hs].map(id=>{const live=G.left[hs].includes(id),c=codeOf(id,G.rule);
       const p=g&&live?Math.round((hs==="A"?g.pa:g.pb)[c]/cnt[c]*100):null;
       const sel=G.sel===id||(waiting&&G.myCard===id);
       return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${!live||lock}" aria-label="${lab(id,G.rule)}${live?"":"（使用済み）"}">${tileHTML(id,(live?"":"gone")+(sel?" sel":""),p!==null?`推奨 ${p}%`:"")}</button>`;}).join("");
-    $("setbar").hidden=!(G.opp!=="cpu"&&G.stage==="pick"&&!G.winner&&!waiting);$("setBtn").disabled=!G.sel;
+    $("setbar").hidden=!(G.opp!=="cpu"&&G.stage==="pick"&&!G.winner&&!waiting);$("setBtn").disabled=!G.sel||maxiPaused();
     const os=other(hs);$("oppTitle").textContent=`${pvp?sideName(os):"相手"}のデッキ（使ったカードは線で消えます）`;
     $("opp").innerHTML=G.deck[os].map(id=>`<span class="${G.left[os].includes(id)?"":"used"}">${lab(id,G.rule)}</span>`).join("");}
   $("nextbar").hidden=!(pvp&&G.stage==="reveal"&&!G.busy&&!G.winner);
@@ -1023,7 +1025,8 @@ function renderEnd(){
   const nt=G.newTitles&&G.newTitles.length?`<div class="newttl">${G.newTitles.filter(x=>!x.secret).map(x=>"「"+x.n+"」").join("")}${G.newTitles.some(x=>!x.secret)?"を獲得":""}${G.newTitles.some(x=>x.secret)?"<br>裏カード解放！メニューからピカチュウデッキが選べます":""}</div>`:"";
   const cont=G.kind==="classic"&&G.matchK>1&&!G.matchOver;
   let btns="";
-  if(G.waitAgain)btns=`<p class="muted">ルームを作った側の開始を待っています…</p>`;
+  if(maxiPaused())btns='<p class="muted">再接続後に次の試合へ進めます。</p>';
+  else if(G.waitAgain)btns=`<p class="muted">ルームを作った側の開始を待っています…</p>`;
   else if(cont)btns=`<button class="btn primary" type="button" data-act="next">次のゲームへ</button>`;
   else btns=`<button class="btn primary" type="button" data-act="again">もう一度</button>${G.opp!=="local"?`<button class="btn" type="button" data-act="swap">${G.kind==="classic"?"デッキを交代":"手番を交代"}</button>`:""}`;
   btns+=`<button class="btn" type="button" data-act="image">結果を画像で保存</button>`;
@@ -1101,8 +1104,8 @@ async function makeImage(){
 $("modalClose").onclick=()=>{$("modal").hidden=true;};
 
 /* ---------- online ---------- */
-const NET={peer:null,conn:null,host:false,code:null,peerF:"",seq:0,retry:null,pending:false,at:0,ready:false,started:false,info:null,last:0,modern:false,initialGame:null,awaitAck:false};
-const MAXI_WAIT=25000,MAXI_ACTIVE_WAIT=60000,MAXI_PREFIX="maxikoroshi-v3-";
+const NET={peer:null,conn:null,host:false,code:null,peerF:"",seq:0,retry:null,pending:false,at:0,ready:false,started:false,info:null,last:0,modern:false,initialGame:null,awaitAck:false,key:"",session:"",resume:false,paused:0,tx:0,rx:0,acked:0,out:[],auth:false};
+const MAXI_WAIT=25000,MAXI_ACTIVE_WAIT=60000,MAXI_RESUME_WAIT=180000,MAXI_STALE=25000,MAXI_PREFIX="maxikoroshi-v3-";
 function netStatus(html){const el=$("netStatus");el.hidden=false;el.innerHTML=html;}
 function netReport(){return {serverOpen:!!NET.peer?.open,channelOpen:!!NET.conn?.open,ice:NET.info?.ice||"none",gathering:NET.info?.gathering||"none",candidates:NET.info?.candidates||0};}
 function netLobby(message){
@@ -1111,9 +1114,22 @@ function netLobby(message){
   $("maxiCancel").onclick=()=>{netClose();$("netStatus").hidden=true;};
   $("maxiCheck").onclick=()=>{const d=$("maxiReport");d.hidden=false;d.textContent=JSON.stringify(netReport(),null,2);};
 }
-function dropMaxiConn(){const c=NET.conn;NET.conn=null;NET.info=null;NET.peerF="";NET.ready=false;NET.modern=false;NET.initialGame=null;NET.awaitAck=false;try{c?.close();}catch(e){}}
-function netClose(){++NET.seq;clearTimeout(NET.retry);NET.retry=null;const p=NET.peer;NET.peer=null;NET.pending=false;NET.started=false;dropMaxiConn();try{p?.destroy();}catch(e){}NET.code=null;NET.host=false;}
-function retryMaxi(fn,ms=2000){clearTimeout(NET.retry);const seq=NET.seq;NET.retry=setTimeout(()=>{NET.retry=null;if(NET.seq===seq&&NET.code&&!NET.started)fn();},ms);}
+function dropMaxiConn(){const c=NET.conn;NET.conn=null;NET.info=null;NET.auth=false;NET.ready=false;try{c?.close();}catch(e){}}
+function maxiPaused(){return !!(G?.opp==="online"&&NET.resume&&(!NET.auth||NET.awaitAck||NET.paused));}
+function maxiStatus(){const el=$("maxiLive");el.hidden=!G||G.opp!=="online";if(el.hidden)return;
+  const paused=maxiPaused();$("maxiLiveText").textContent=paused?"通信を復旧中… 試合を保持しています（最大3分）。":NET.resume?"接続中 · 自動再接続対応":"接続中 · 旧バージョンとの対戦";
+  $("maxiLiveRetry").hidden=!paused;}
+function maxiRefresh(){maxiStatus();if(G?.opp==="online"&&typeof render==="function")render();}
+function maxiRaw(m){try{if(NET.conn?.open){NET.conn.send(m);return true;}}catch(e){}return false;}
+function maxiAck(n){if(!Number.isSafeInteger(n)||n<NET.acked||n>NET.tx)return false;NET.acked=n;NET.out=NET.out.filter(p=>p.n>n);return true;}
+function maxiFlush(){if(!NET.auth||NET.awaitAck)return;for(const p of NET.out){if(!maxiRaw(p))break;}}
+function maxiRecovered(){NET.auth=true;NET.paused=0;NET.last=Date.now();maxiRefresh();maxiFlush();}
+function maxiPause(){if(!NET.paused)NET.paused=Date.now();dropMaxiConn();maxiRefresh();retryMaxi(maxiReconnect,1000);}
+function maxiReconnect(){if(!NET.code||NET.conn)return;if(NET.peer?.open){if(!NET.host)dialMaxi();}else if(NET.peer?.disconnected&&!NET.peer.destroyed){try{NET.peer.reconnect();NET.pending=true;NET.at=Date.now();}catch(e){openMaxiPeer();}}else openMaxiPeer();}
+function maxiHello(){maxiRaw({t:"fid",f:FR.id,ready:1,resume:NET.key||undefined});}
+function maxiKey(v){return typeof v==="string"&&/^[a-zA-Z0-9-]{16,80}$/.test(v);}
+function netClose(){++NET.seq;clearTimeout(NET.retry);NET.retry=null;const p=NET.peer;NET.peer=null;NET.pending=false;NET.started=false;dropMaxiConn();try{p?.destroy();}catch(e){}NET.code=null;NET.host=false;NET.peerF="";NET.modern=false;NET.initialGame=null;NET.awaitAck=false;NET.key="";NET.session="";NET.resume=false;NET.paused=0;NET.tx=NET.rx=NET.acked=0;NET.out=[];}
+function retryMaxi(fn,ms=2000){clearTimeout(NET.retry);const seq=NET.seq;NET.retry=setTimeout(()=>{NET.retry=null;if(NET.seq===seq&&NET.code)fn();},ms);}
 function roomWaiting(){const code=NET.code,link=location.origin+location.pathname+location.search+"#room-"+code;
   netLobby(`<span class="code">${code}</span>このコードを相手に伝えて「ルームに入る」から参加してください。<br>相手が入ると自動で始まります。`);const a=document.createElement("a");a.href=link;a.textContent="招待リンク";$("netStatus").appendChild(a);}
 function netErr(e){return e?.type==="peer-unavailable"?"部屋が見つかりません。コードとホストの画面を確認してください（再試行中）":"通信に失敗しました。回線をご確認ください（再試行中）";}
@@ -1122,23 +1138,23 @@ function joinRoom(code){if(!/^\d{4}$/.test(code)){netStatus("4桁の数字を入
 async function beginRoom(host,code){
   netClose();
   if(typeof RTCPeerConnection==="undefined"){netStatus("この画面ではオンライン対戦が使えません。GitHub版のURLをブラウザで開いて遊んでください。");return;}
-  NET.host=host;NET.code=code;NET.registered=false;NET.pending=true;NET.at=Date.now();const seq=NET.seq;
+  NET.host=host;NET.code=code;NET.key=!host&&window.crypto?.randomUUID?window.crypto.randomUUID():"";NET.registered=false;NET.pending=true;NET.at=Date.now();const seq=NET.seq;
   netLobby("通信の準備中…");
   try{await loadPeerLibrary();}catch(e){if(seq!==NET.seq)return;NET.pending=false;netLobby("通信の部品を読み込めませんでした（再試行中）");retryMaxi(openMaxiPeer,4000);return;}
   if(seq!==NET.seq)return;openMaxiPeer();
 }
 async function openMaxiPeer(){
-  if(!NET.code||NET.started)return;const seq=NET.seq;NET.pending=true;NET.at=Date.now();
+  if(!NET.code||NET.conn?.open)return;const seq=NET.seq;NET.pending=true;NET.at=Date.now();
   try{await loadPeerLibrary();}catch(e){if(seq!==NET.seq)return;NET.pending=false;netLobby("通信の部品を読み込めませんでした（再試行中）");retryMaxi(openMaxiPeer,4000);return;}
   if(seq!==NET.seq)return;
   const old=NET.peer;NET.peer=null;dropMaxiConn();try{old?.destroy();}catch(e){}
   let p;try{p=NET.host?new Peer(MAXI_PREFIX+NET.code,gamePeerOptions()):new Peer(gamePeerOptions());}catch(e){NET.pending=false;netLobby(netErr(e));retryMaxi(openMaxiPeer);return;}NET.peer=p;
   const current=()=>NET.peer===p&&NET.seq===seq;
-  netLobby("通信サーバーへ接続中…");
-  p.on("open",()=>{if(!current())return;NET.pending=false;clearTimeout(NET.retry);NET.retry=null;if(NET.started)return;if(NET.host){NET.registered=true;if(!NET.conn)roomWaiting();}else dialMaxi();});
-  p.on("connection",c=>{if(!current()||!NET.host||NET.conn||NET.started){try{c.close();}catch(e){}return;}bind(c);});
-  p.on("disconnected",()=>{if(!current())return;if(!NET.started&&!NET.conn){netLobby("通信サーバーへ再接続中…");retryMaxi(()=>{if(!current())return;try{p.reconnect();}catch(e){openMaxiPeer();}});}});
-  p.on("error",e=>{if(!current())return;NET.pending=false;if(NET.started){if(!NET.conn?.open)netLost("通信が切れました。再度ルームを作って対戦してください。");return;}
+  if(!NET.started)netLobby("通信サーバーへ接続中…");
+  p.on("open",()=>{if(!current())return;NET.pending=false;clearTimeout(NET.retry);NET.retry=null;if(NET.host){NET.registered=true;if(!NET.conn&&!NET.started)roomWaiting();}else dialMaxi();});
+  p.on("connection",c=>{if(!current()||!NET.host||NET.conn||NET.started&&!NET.resume){try{c.close();}catch(e){}return;}bind(c);});
+  p.on("disconnected",()=>{if(!current())return;if(!NET.conn?.open){if(!NET.started)netLobby("通信サーバーへ再接続中…");retryMaxi(maxiReconnect);}});
+  p.on("error",e=>{if(!current())return;NET.pending=false;if(NET.started){if(NET.conn?.open)return;if(NET.resume){maxiPause();}else netLost("通信が切れました。再度ルームを作って対戦してください。");return;}
     if(e.type==="unavailable-id"&&NET.host&&!NET.registered){hostRoom();return;}
     if(e.type==="browser-incompatible"){netClose();netStatus("このブラウザはオンライン対戦に対応していません。");return;}
     if(e.type==="peer-unavailable"&&!NET.host){dropMaxiConn();netLobby(netErr(e));retryMaxi(dialMaxi,3000);return;}
@@ -1146,50 +1162,94 @@ async function openMaxiPeer(){
   });
 }
 function dialMaxi(){
-  if(NET.host||!NET.code||NET.started||NET.conn)return;const p=NET.peer;if(!p?.open){openMaxiPeer();return;}
-  netLobby("相手と接続中…");let c;try{c=p.connect(MAXI_PREFIX+NET.code,{reliable:true});}catch(e){}if(!c){retryMaxi(dialMaxi);return;}bind(c);
+  if(NET.host||!NET.code||NET.conn||NET.started&&!NET.resume)return;const p=NET.peer;if(!p?.open){openMaxiPeer();return;}
+  if(!NET.started)netLobby("相手と接続中…");let c;try{c=p.connect(MAXI_PREFIX+NET.code,{reliable:true});}catch(e){}if(!c){retryMaxi(dialMaxi);return;}bind(c);
 }
 function maxiChannelFailed(c){
-  if(NET.conn!==c)return;if(NET.started){netLost("相手との接続が切れました。試合は同期を保てないため終了しました。");return;}
+  if(NET.conn!==c)return;if(NET.started){if(NET.resume)maxiPause();else netLost("相手との接続が切れました。試合は同期を保てないため終了しました。");return;}
   dropMaxiConn();if(NET.host){if(NET.peer?.open)roomWaiting();else retryMaxi(openMaxiPeer);}else{netLobby("相手との接続に失敗しました。別の回線もお試しください（再試行中）");retryMaxi(dialMaxi);}
 }
 function bind(c){
-  NET.conn=c;NET.at=NET.last=Date.now();NET.peerF="";NET.ready=false;
+  NET.conn=c;NET.at=NET.last=Date.now();NET.auth=false;NET.ready=false;
   const info={ice:"new",gathering:"new",candidates:0};NET.info=info;
   const active=()=>NET.conn===c;
-  const hello=()=>{if(active()&&c.open)try{c.send({t:"fid",f:FR.id,ready:1});}catch(e){}};
-  const opened=()=>{if(!active()||NET.started)return;hello();netLobby("相手と接続しました。対戦開始を待っています…");};
+  const opened=()=>{if(!active())return;if(!NET.host)maxiHello();else if(!NET.started)maxiRaw({t:"fid",f:FR.id,ready:1});if(!NET.started)netLobby("相手と接続しました。対戦開始を待っています…");};
   c.on("open",opened);c.on("data",m=>{
     if(!active()||!m||typeof m!=="object")return;
-    NET.last=Date.now();
     if(m.t==="fid"){
-      onNet(m);if(m.ready)NET.modern=true;
-      if(NET.host&&!NET.started){NET.started=true;NET.awaitAck=!!m.ready;NET.at=Date.now();startOnline({kind:cfg.kind==="study"?"classic":cfg.kind,rule:cfg.rule,you:cfg.side,matchK:cfg.kind==="classic"?+cfg.match:1,matchA:0},true);}
-      else if(NET.host&&NET.awaitAck&&NET.initialGame)send({t:"start",g:NET.initialGame,initial:true});
+      if(NET.host){
+        if(NET.started&&NET.resume&&m.resume!==NET.key){maxiChannelFailed(c);return;}
+        if(!NET.started){
+          onNet(m);NET.modern=!!m.ready;NET.resume=maxiKey(m.resume)&&!!m.ready&&!!window.crypto?.randomUUID;NET.key=NET.resume?m.resume:"";NET.session=NET.resume?window.crypto.randomUUID():"";NET.started=true;NET.auth=true;NET.awaitAck=!!m.ready;NET.at=Date.now();
+          // Host identity precedes the start packet on the same ordered channel.
+          maxiRaw({t:"fid",f:FR.id,ready:1});
+          startOnline({kind:cfg.kind==="study"?"classic":cfg.kind,rule:cfg.rule,you:cfg.side,matchK:cfg.kind==="classic"?+cfg.match:1,matchA:0},true);
+        }else if(NET.awaitAck&&NET.initialGame)maxiRaw({t:"start",g:NET.initialGame,initial:true,resume:NET.resume?NET.key:undefined,session:NET.session});
+        else if(NET.resume){maxiRaw({t:"resume",key:NET.key,session:NET.session,a:NET.rx,f:FR.id});maxiRecovered();}
+      }else if(!NET.started)onNet(m);
+      NET.last=Date.now();return;
+    }
+    if(m.t==="start"&&!NET.host&&!NET.started){
+      if(!m.g||!["classic","draft"].includes(m.g.kind))return;
+      NET.started=true;NET.modern=!!m.initial;NET.resume=!!NET.key&&m.resume===NET.key&&maxiKey(m.session);NET.session=NET.resume?m.session:"";NET.initialGame=m.g;NET.auth=true;onNet(m);maxiRaw({t:"ack",key:NET.resume?NET.key:undefined});maxiRecovered();return;
+    }
+    if(NET.resume){
+      if(m.t==="ack"&&NET.host&&NET.awaitAck&&m.key===NET.key){NET.awaitAck=false;maxiRecovered();return;}
+      if(!NET.host&&m.t==="start"&&m.initial&&m.resume===NET.key&&m.session===NET.session&&m.g?.mid===NET.initialGame?.mid){maxiRaw({t:"ack",key:NET.key});maxiRecovered();return;}
+      if(!NET.host&&m.t==="resume"&&m.key===NET.key&&m.session===NET.session&&maxiAck(m.a)){onNet({t:"fid",f:m.f});maxiRecovered();return;}
+      if(!NET.auth||NET.awaitAck)return;
+      if(m.t==="rack"&&maxiAck(m.a)){NET.last=Date.now();return;}
+      if(m.t==="rp"&&Number.isSafeInteger(m.n)&&m.n>0&&m.m&&["start","pick","lock","card","again","bye"].includes(m.m.t)){
+        NET.last=Date.now();
+        if(m.n===NET.rx+1){NET.rx=m.n;if(!(NET.host&&m.m.t==="start")&&!(!NET.host&&m.m.t==="again"))onNet(m.m);}
+        maxiRaw({t:"rack",a:NET.rx});return;
+      }
       return;
     }
+    NET.last=Date.now();
     if(m.t==="ack"){NET.awaitAck=false;return;}
     if(m.t==="pg")return;
-    if(m.t==="start"&&!NET.host){if(m.initial){if(!NET.started){NET.started=true;onNet(m);}send({t:"ack"});return;}NET.started=true;}
+    if(m.t==="start"&&!NET.host&&m.initial){maxiRaw({t:"ack"});return;}
     if(NET.started&&m.t!=="start")onNet(m);else if(NET.started&&!NET.host)onNet(m);
   });
   c.on("close",()=>maxiChannelFailed(c));c.on("error",()=>maxiChannelFailed(c));
   const pc=c.peerConnection;if(pc?.addEventListener){const update=()=>{if(!active())return;info.ice=pc.iceConnectionState||"new";info.gathering=pc.iceGatheringState||"new";if(info.ice==="failed"||pc.connectionState==="failed")maxiChannelFailed(c);};for(const e of ["iceconnectionstatechange","icegatheringstatechange","connectionstatechange"])pc.addEventListener(e,update);pc.addEventListener("icecandidate",e=>{if(active()&&e.candidate)info.candidates++;});update();}
   if(c.open)opened();
 }
-setInterval(()=>{
+function maxiTick(){
   if(!NET.code)return;const now=Date.now();
-  if(NET.started){if(NET.awaitAck&&now-NET.at>=MAXI_WAIT){netLost("対戦開始を確認できませんでした。ルームを作り直してください。");return;}if(NET.modern){if(now-NET.last>MAXI_ACTIVE_WAIT){netLost("相手との通信が途切れました。試合は同期を保てないため終了しました。");return;}send({t:"pg"});}return;}
-  if(NET.conn){if(now-NET.at>=MAXI_WAIT){maxiChannelFailed(NET.conn);return;}if(!NET.host&&NET.conn.open)try{NET.conn.send({t:"fid",f:FR.id,ready:1});}catch(e){}return;}
+  if(NET.started&&NET.resume){
+    if(NET.paused&&now-NET.paused>MAXI_RESUME_WAIT){netLost("再接続の待機時間が終了しました。ルームを作り直してください。");return;}
+    if(NET.conn){
+      if(!NET.auth||NET.awaitAck){if(now-NET.at>=MAXI_WAIT){maxiPause();return;}if(NET.conn.open){if(!NET.host)maxiHello();else if(NET.awaitAck&&NET.initialGame)maxiRaw({t:"start",g:NET.initialGame,initial:true,resume:NET.key,session:NET.session});}return;}
+      if(now-NET.last>MAXI_STALE){maxiPause();return;}
+      maxiRaw({t:"rack",a:NET.rx});maxiFlush();return;
+    }
+    if(!NET.retry&&(!NET.pending||now-NET.at>=MAXI_WAIT)){if(NET.pending){NET.pending=false;openMaxiPeer();}else maxiReconnect();}return;
+  }
+  if(NET.started){if(NET.awaitAck&&now-NET.at>=MAXI_WAIT){netLost("対戦開始を確認できませんでした。ルームを作り直してください。");return;}if(NET.modern){if(now-NET.last>MAXI_ACTIVE_WAIT){netLost("相手との通信が途切れました。試合は同期を保てないため終了しました。");return;}maxiRaw({t:"pg"});}return;}
+  if(NET.conn){if(now-NET.at>=MAXI_WAIT){maxiChannelFailed(NET.conn);return;}if(!NET.host&&NET.conn.open)maxiHello();return;}
   if(NET.retry)return;
   if(NET.pending&&now-NET.at<MAXI_WAIT)return;
   if(!NET.peer?.open){openMaxiPeer();return;}if(!NET.host)dialMaxi();
-},3000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||!NET.code||NET.started)return;if(!NET.conn&&!NET.pending&&!NET.retry){if(NET.peer?.open){if(!NET.host)dialMaxi();}else openMaxiPeer();}});
+}
+setInterval(maxiTick,3000);
+function maxiWake(){if(document.visibilityState!=="visible"||!NET.code)return;maxiTick();}
+document.addEventListener("visibilitychange",maxiWake);
+window.addEventListener?.("online",maxiWake);window.addEventListener?.("pageshow",maxiWake);
+$("maxiLiveRetry").onclick=()=>{if(NET.resume&&NET.started&&maxiPaused()){maxiPause();clearTimeout(NET.retry);NET.retry=null;maxiReconnect();}};
 let sendHook=null;
-function send(m){if(G?.netMatch&&["pick","lock","card","again"].includes(m.t))m=Object.assign({},m,{mid:G.netMatch});if(sendHook){sendHook(JSON.parse(JSON.stringify(m)));return;}try{if(NET.conn&&NET.conn.open)NET.conn.send(m);}catch(e){}}
+function send(m){
+  if(G?.netMatch&&["pick","lock","card","again"].includes(m.t))m=Object.assign({},m,{mid:G.netMatch});
+  if(sendHook){sendHook(JSON.parse(JSON.stringify(m)));return;}
+  if(NET.resume&&["start","pick","lock","card","again","bye"].includes(m.t)&&!m.initial){
+    if(NET.out.length>=128){setTimeout(()=>netLost("同期できる操作数を超えました。"),0);return;}
+    const p={t:"rp",n:++NET.tx,m};NET.out.push(p);if(NET.auth&&!NET.awaitAck&&!maxiRaw(p))maxiPause();return;
+  }
+  maxiRaw(m);
+}
 function startOnline(o,initial=false){const g={kind:o.kind,rule:o.rule,hostSide:o.you,matchK:o.matchK,matchA:o.matchA,mid:UX.uid()};
-  if(initial)NET.initialGame=g;send({t:"start",g,initial});newGame({kind:g.kind,opp:"online",rule:g.rule,you:g.hostSide,matchK:g.matchK,matchA:g.matchA,netMatch:g.mid,skin:cfg.skin});}
+  if(initial)NET.initialGame=g;send({t:"start",g,initial,resume:initial&&NET.resume?NET.key:undefined,session:initial&&NET.resume?NET.session:undefined});newGame({kind:g.kind,opp:"online",rule:g.rule,you:g.hostSide,matchK:g.matchK,matchA:g.matchA,netMatch:g.mid,skin:cfg.skin});}
 function onNet(m){if(!m||typeof m!=="object")return;
   if(m.t==="start"){const g=m.g;if(!g||!["classic","draft"].includes(g.kind))return;if(G?.opp==="online"&&(g.mid&&G.netMatch===g.mid||!G.winner))return;
     newGame({kind:g.kind,opp:"online",rule:g.rule==="even"?"even":"std",you:other(g.hostSide==="B"?"B":"A"),matchK:Math.min(3,Math.max(1,Math.trunc(+g.matchK)||1)),matchA:Math.min(2,Math.max(0,Math.trunc(+g.matchA)||0)),netMatch:typeof g.mid==="string"?g.mid:null,skin:cfg.skin});return;}
