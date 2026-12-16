@@ -6,3 +6,8 @@ test('offline audio range requests return correct bytes and invalid ranges are r
  for(const [range,status,expected,cr]of [['bytes=1-3',206,[2,3,4],'bytes 1-3/5'],['bytes=-2',206,[4,5],'bytes 3-4/5'],['bytes=3-',206,[4,5],'bytes 3-4/5'],['bytes=7-',416,[],'bytes */5']]){let p;f.events.fetch({request:new Request(url,{headers:{range}}),respondWith:r=>p=r});const res=await p;assert.equal(res.status,status);assert.equal(res.headers.get('Content-Range'),cr);assert.deepEqual([...new Uint8Array(await res.arrayBuffer())],expected);}
 });
 test('online partial audio responses are not written to CacheStorage',async()=>{const f=fixture(),url='https://example.com/test/audio.mp3';f.c.fetch=async()=>new Response('ab',{status:206});let p;f.events.fetch({request:new Request(url,{headers:{range:'bytes=0-1'}}),respondWith:r=>p=r});assert.equal((await p).status,206);assert.equal(f.hits.length,0);});
+test('initial service worker installation does not preload long music',async()=>{
+ const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;const combined=f.hits.flat();
+ for(const name of ['bappai','jirai','maxi'])assert.ok(!combined.includes('./audio/party/'+name+'.mp3'));
+ assert.ok(!combined.includes('./bgm/league.mp3'));assert.ok(combined.includes('./assets/party/maxi-board.webp'));
+});

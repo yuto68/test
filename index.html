@@ -245,8 +245,8 @@ html.frlock,html.frlock body{overflow:hidden}
 .frinv .btn:not(.frgo){background:#fff;color:#000;border-color:#fff}
 
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=4">
-<script src="shared/game-polish.js?v=4"></script>
+<link rel="stylesheet" href="shared/game-polish.css?v=5">
+<script src="shared/game-polish.js?v=5"></script>
 </head>
 <body>
 <div class="wrap">
@@ -956,9 +956,9 @@ function nextGame(swap){
 
 /* ---------- render ---------- */
 function tileHTML(id,cls,hint,owner){const c=codeOf(id,G?G.rule:cfg.rule);
-  return `<div class="tile ${c==="X"||c==="K"?c:""} ${cls}"><img src="${imgOf(id)}" alt="${nm(id)}">${owner?`<span class="owner ${owner}">${owner==="A"?"先手":"後手"}</span>`:""}<span class="badge">${badge(c)}</span></div><span class="hint"${hint?"":" style=\"visibility:hidden\""}>${hint||"-"}</span>`;}
+  return `<div class="tile ${c==="X"||c==="K"?c:""} ${cls}"><img src="${imgOf(id)}" decoding="async" alt="${nm(id)}">${owner?`<span class="owner ${owner}">${owner==="A"?"先手":"後手"}</span>`:""}<span class="badge">${badge(c)}</span></div><span class="hint"${hint?"":" style=\"visibility:hidden\""}>${hint||"-"}</span>`;}
 function slot(el,id){if(!id){el.className="slotcard";el.textContent=G.stage==="draft"?"":"未公開";return;}
-  el.className="slotcard filled"+(G.anim?" flip":"");el.innerHTML=`<img src="${imgOf(id)}" alt="${nm(id)}">`;}
+  el.className="slotcard filled"+(G.anim?" flip":"");el.innerHTML=`<img src="${imgOf(id)}" decoding="async" alt="${nm(id)}">`;}
 function render(){
   if(!G)return;maxiStatus();
   const pr=$("gpProgress");pr.max=G.stage==="draft"?10:5;pr.value=G.stage==="draft"?G.draft.k:G.winner?5:G.hist.length;

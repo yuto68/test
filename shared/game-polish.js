@@ -34,14 +34,24 @@ function create(o){
  const prefs={music:stored.music===true,musicVol:clamp(stored.musicVol??.35,.35),seVol:clamp(stored.seVol??.8,.8),motion:stored.motion!==false,vib:stored.vib!==false};
  let ctx=null,seBus=null,bgmBus=null,unlocked=false,beat=0,timer=null,scene="home",dlg=null,opener=null;
  const doc=root.document;
- let track=null,trackPath="",playToken=0;const effects=new Set();
+ let track=null,trackPath="",playToken=0,pendingMusic=false,blocked=false,failedPath="",synthPath="";
+ const effects=new Map(),idle=[],synthSE=new Set(),synthBGM=new Set();let noiseBuffer=null;
+ // Attenuation only: peak/RMS measured from the shipped MP3s; keep user sliders as the master controls.
+ const musicGain={bappai:.55,jirai:1,maxi:.58},cueGain={tap:.9,tick:.72,flip:.66,safe:.63,hit:.58,boom:.82,special:.82,lose:.8,drum:.67};
  const audioPath=name=>"audio/party/"+name+".mp3";
- function stopEffects(){for(const a of effects){a.pause();}effects.clear();}
- function cue(name,fallback=()=>{}){if(!sounds()||doc.hidden)return;const n=CUES[name];if(!n||!root.Audio){fallback();return;}try{
-  if(effects.size>=8){const oldest=effects.values().next().value;oldest.pause();effects.delete(oldest);}
-  const a=new root.Audio(audioPath(n));a.volume=prefs.seVol;effects.add(a);const clean=()=>effects.delete(a);const fail=()=>{if(effects.has(a)){clean();if(sounds()&&!doc.hidden)fallback();}};a.addEventListener("ended",clean,{once:true});a.addEventListener("error",fail,{once:true});Promise.resolve(a.play()).catch(fail);
+ const trackGain=()=>trackPath.startsWith("bgm/")?.65:musicGain[o.game]||1;
+ function discard(a){try{a.pause();a.removeAttribute?.("src");a.load?.();}catch{}}
+ function release(a,reuse=true){const v=effects.get(a);if(!v)return;effects.delete(a);a.removeEventListener?.("ended",v.done);a.removeEventListener?.("error",v.fail);a.pause();if(reuse&&idle.length<4)idle.push({a,path:v.path});else discard(a);}
+ function stopNodes(set){for(const dispose of [...set])dispose(true);}
+ function stopEffects(){for(const a of [...effects.keys()])release(a);stopNodes(synthSE);}
+ function cue(name,fallback=()=>{}){if(!unlocked||!sounds()||doc.hidden||prefs.seVol<=0)return;const n=CUES[name];if(!n||!root.Audio){fallback();return;}try{
+  if(effects.size>=6)release(effects.keys().next().value);
+  const path=audioPath(n),i=idle.findIndex(v=>v.path===path),slot=i<0?null:idle.splice(i,1)[0];
+  const a=slot?slot.a:new root.Audio(path);a.preload="none";if(slot)try{a.currentTime=0;}catch{}
+  const gain=cueGain[n]||.7,v={path,gain};a.volume=prefs.seVol*gain;
+  v.done=()=>{if(effects.get(a)===v)release(a);};v.fail=()=>{if(effects.get(a)===v){release(a,false);if(sounds()&&!doc.hidden&&prefs.seVol>0)fallback();}};
+  effects.set(a,v);a.addEventListener("ended",v.done,{once:true});a.addEventListener("error",v.fail,{once:true});Promise.resolve(a.play()).catch(v.fail);
  }catch{fallback();}}
-
  const sounds=()=>o.getSound()!==false;
  function save(){write(key,prefs);if(common())saveCommon(prefs);}
  function syncMotion(){doc.documentElement.classList.toggle("gp-reduce",!prefs.motion);}
@@ -49,32 +59,35 @@ function create(o){
   if(!ctx){const C=root.AudioContext||root.webkitAudioContext;if(!C)return null;ctx=new C();seBus=ctx.createGain();bgmBus=ctx.createGain();seBus.connect(ctx.destination);bgmBus.connect(ctx.destination);}
   return ctx;
  }
- function volume(){if(track)track.volume=prefs.music?prefs.musicVol:0;for(const a of effects)a.volume=sounds()?prefs.seVol:0;if(!sounds())stopEffects();if(!ctx)return;seBus.gain.setTargetAtTime(sounds()?prefs.seVol:0,ctx.currentTime,.02);bgmBus.gain.setTargetAtTime(prefs.music?prefs.musicVol:0,ctx.currentTime,.08);}
- function unlock(){try{const c=getAudio();unlocked=true;if(c?.state==="suspended")c.resume().catch(()=>{});volume();music();}catch{}}
+ function volume(){if(track)track.volume=prefs.music?prefs.musicVol*trackGain():0;for(const [a,v] of effects)a.volume=sounds()?prefs.seVol*v.gain:0;if(!sounds()||prefs.seVol<=0)stopEffects();if(!ctx)return;seBus.gain.setTargetAtTime(sounds()?prefs.seVol:0,ctx.currentTime,.02);bgmBus.gain.setTargetAtTime(prefs.music?prefs.musicVol:0,ctx.currentTime,.08);}
+ function unlock(){unlocked=true;blocked=false;try{const c=getAudio();if(c?.state==="suspended"||c?.state==="interrupted")c.resume().catch(()=>{});}catch{}try{volume();music();}catch{}}
+ function trackNode(source,nodes,set,limit){while(set.size>=limit)set.values().next().value(true);const done=stop=>{if(!set.delete(done))return;if(stop)try{source.stop();}catch{};for(const n of [source,...nodes])try{n.disconnect?.();}catch{}};set.add(done);source.onended=()=>done(false);}
  function note(bus,f,at,d,type,g,f2){if(!ctx||!bus||g<=0)return;const osc=ctx.createOscillator(),v=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(f,at);if(f2)osc.frequency.exponentialRampToValueAtTime(f2,at+d);
-  v.gain.setValueAtTime(.0001,at);v.gain.linearRampToValueAtTime(Math.max(.001,g),at+.012);v.gain.exponentialRampToValueAtTime(.0001,at+d);osc.connect(v);v.connect(bus);osc.start(at);osc.stop(at+d+.025);}
- function tone(f,t0,d,type,g,f2){if(!sounds()||doc.hidden)return;try{if(!unlocked)unlock();if(!ctx||ctx.state!=="running")return;volume();note(seBus,f,ctx.currentTime+t0,d,type,g,f2);}catch{}}
- function noise(){if(!sounds()||doc.hidden||!ctx||ctx.state!=="running")return;try{const t=ctx.currentTime,n=Math.floor(ctx.sampleRate*.32),b=ctx.createBuffer(1,n,ctx.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const src=ctx.createBufferSource(),g=ctx.createGain(),filter=ctx.createBiquadFilter();src.buffer=b;filter.type="lowpass";filter.frequency.value=700;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);src.connect(filter);filter.connect(g);g.connect(seBus);src.start();}catch{}}
- function stopSynth(){if(timer!==null){root.clearTimeout(timer);timer=null;}}
- function stopMusic(){playToken++;stopSynth();track?.pause();}
+  v.gain.setValueAtTime(.0001,at);v.gain.linearRampToValueAtTime(Math.max(.001,g),at+.012);v.gain.exponentialRampToValueAtTime(.0001,at+d);osc.connect(v);v.connect(bus);trackNode(osc,[v],bus===bgmBus?synthBGM:synthSE,bus===bgmBus?12:24);osc.start(at);osc.stop(at+d+.025);}
+ function tone(f,t0,d,type,g,f2){if(!unlocked||!sounds()||doc.hidden||prefs.seVol<=0)return;try{if(!ctx||ctx.state!=="running")return;volume();note(seBus,f,ctx.currentTime+t0,d,type,g,f2);}catch{}}
+ function noise(){if(!unlocked||!sounds()||doc.hidden||prefs.seVol<=0||!ctx||ctx.state!=="running")return;try{const t=ctx.currentTime;if(!noiseBuffer){const n=Math.floor(ctx.sampleRate*.32),b=ctx.createBuffer(1,n,ctx.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);noiseBuffer=b;}const src=ctx.createBufferSource(),g=ctx.createGain(),filter=ctx.createBiquadFilter();src.buffer=noiseBuffer;filter.type="lowpass";filter.frequency.value=700;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);src.connect(filter);filter.connect(g);g.connect(seBus);trackNode(src,[g,filter],synthSE,24);src.start();}catch{}}
+ function stopSynth(){if(timer!==null){root.clearTimeout(timer);timer=null;}synthPath="";stopNodes(synthBGM);}
+ function stopMusic(){playToken++;pendingMusic=false;stopSynth();track?.pause();}
  function music(){
-  if(!unlocked||!prefs.music||doc.hidden){stopMusic();return;}
-  if(!root.Audio){synthMusic();return;}
+  if(!unlocked||!prefs.music||prefs.musicVol<=0||doc.hidden){stopMusic();return;}
   const next=scene==="danger"&&o.game!=="bappai"?"bgm/league.mp3":audioPath(MUSIC[o.game]);
-  if(track&&trackPath===next&&!track.paused)return;
-  stopMusic();
-  const stamp=playToken;
-  try{if(!track||next!==trackPath){track=new root.Audio(next);trackPath=next;track.loop=true;track.preload="auto";}
-   const a=track;volume();const fail=()=>{if(stamp!==playToken)return;playToken++;a.pause();track=null;trackPath="";synthMusic();};
-   a.addEventListener("error",fail,{once:true});Promise.resolve(a.play()).catch(fail);
-  }catch{if(stamp===playToken)synthMusic();}
+  if(!root.Audio||failedPath===next){if(timer!==null&&synthPath===scene)return;stopMusic();synthMusic();return;}
+  if(track&&trackPath===next&&(pendingMusic||!track.paused))return;
+  if(blocked&&trackPath===next)return;
+  stopMusic();const stamp=playToken;
+  try{if(!track||next!==trackPath){if(track)discard(track);track=new root.Audio(next);trackPath=next;track.loop=true;track.preload="metadata";}
+   const a=track;volume();pendingMusic=true;
+   const fail=e=>{if(stamp!==playToken)return;pendingMusic=false;playToken++;a.pause();if(e?.name==="NotAllowedError"||e?.name==="AbortError"){blocked=true;return;}failedPath=next;discard(a);track=null;trackPath="";synthMusic();};
+   // Replace the listener instead of adding one every time the same track resumes.
+   a.onerror=fail;Promise.resolve(a.play()).then(()=>{if(stamp===playToken)pendingMusic=false;},fail);
+  }catch{if(stamp===playToken){pendingMusic=false;failedPath=next;synthMusic();}}
  }
- function synthMusic(){stopSynth();if(!unlocked||!prefs.music||doc.hidden||!ctx)return;const theme=THEMES[o.game],pattern=theme[scene]||theme.play,ms=scene==="danger"?Math.round(theme.speed*.7):theme.speed;
-  const tick=()=>{if(!prefs.music||doc.hidden||!ctx){stopMusic();return;}try{if(ctx.state==="running"){const n=pattern[beat%pattern.length],t=ctx.currentTime+.025;note(bgmBus,440*Math.pow(2,(n-69)/12),t,ms/1000*.86,"triangle",.12);if(beat%4===0)note(bgmBus,440*Math.pow(2,(n-81)/12),t,ms/1000*1.5,"sine",.13);beat++;}}catch{}timer=root.setTimeout(tick,ms);};tick();
+ function synthMusic(){stopSynth();if(!unlocked||!prefs.music||prefs.musicVol<=0||doc.hidden||!ctx)return;synthPath=scene;const theme=THEMES[o.game],pattern=theme[scene]||theme.play,ms=scene==="danger"?Math.round(theme.speed*.7):theme.speed;
+  const tick=()=>{if(!prefs.music||prefs.musicVol<=0||doc.hidden||!ctx){stopMusic();return;}try{if(ctx.state==="running"){const n=pattern[beat%pattern.length],t=ctx.currentTime+.025;note(bgmBus,440*Math.pow(2,(n-69)/12),t,ms/1000*.86,"triangle",.12);if(beat%4===0)note(bgmBus,440*Math.pow(2,(n-81)/12),t,ms/1000*1.5,"sine",.13);beat++;}}catch{}timer=root.setTimeout(tick,ms);};tick();
  }
  function setScene(s){if(!THEMES[o.game][s])s="play";if(scene===s)return;scene=s;beat=0;music();doc.documentElement.dataset.gpScene=s;}
  function buzz(p){if(!(o.getVib?o.getVib():prefs.vib)||doc.hidden)return;try{root.navigator.vibrate?.(p);}catch{}}
- function sync(){volume();syncMotion();if(!prefs.music)stopMusic();}
+ function sync(){volume();syncMotion();if(!prefs.music||prefs.musicVol<=0)stopMusic();else music();}
  function history(){return recent(o.game);}
  function totals(){const a=read(key+"-totals",{});return {played:Number(a.played)||0,online:Number(a.online)||0,local:Number(a.local)||0,cpu:Number(a.cpu)||0,wins:Number(a.wins)||0,special:Number(a.special)||0};}
  const goals=[["初陣","1試合を最後まで遊ぶ","played",1],["常連","5試合を完了","played",5],["百戦への道","20試合を完了","played",20],["オンラインデビュー","オンラインで1試合完了","online",1],["みんなで対戦","1台で3試合完了","local",3],["勝負師","自分のオンライン・CPU戦で3勝","wins",3],["名場面",{bappai:"全員セーフのラウンドがある試合を3回完了",jirai:"ドボン0回の参加者がいる試合を3回完了",maxi:"特殊勝利または逃げ切りで決着した試合を3回完了"}[o.game],"special",3]];
@@ -113,7 +126,7 @@ function create(o){
    const a=statsFor(o.game);content.append(node("p", "自分の勝率 "+(a.rate===null?"—":Math.round(a.rate*100)+"%")+" · 直近の連勝 "+a.streak+" · CPU "+a.cpu+"試合 · 1台 "+a.local+"試合"));
    if(a.cards.length){content.append(node("h3","カード別成績（直近の保存試合）"));const list=node("div",null,"gp-history");for(const c of a.cards){const n=node("div");n.append(node("b",c.name),node("span",c.used+"回使用 · ターン勝利 "+Math.round(100*c.won/c.used)+"%"));list.append(n);}content.append(list);}
    content.append(node("h3","実績"));const grid=node("div",null,"gp-goals");for(const [name,desc,k,max] of goals){const n=node("div",null,"gp-goal");n.dataset.done=String(t[k]>=max);n.append(node("b",(t[k]>=max?"✓ ":"")+name),node("small",desc),node("span",Math.min(t[k],max)+" / "+max));const p=node("progress");p.max=max;p.value=Math.min(t[k],max);n.append(p);grid.append(n);}content.append(grid);
-   content.append(node("h3","最近の対戦履歴（この端末）"));const list=node("div",null,"gp-history");for(const r of history().slice(0,20)){const n=node("div");n.append(node("b",r.result),node("small",MODES[r.mode]+" · "+new Date(r.at).toLocaleString("ja-JP")),node("span",r.detail));if(Array.isArray(r.replay)&&r.replay.length){const d=node("details"),summary=node("summary","対戦を振り返る（"+r.replay.length+"手）"),ol=node("ol");for(const line of r.replay)ol.append(node("li",line));d.append(summary,ol);n.append(d);}list.append(n);}if(!list.children.length)list.append(node("p","まだ記録がありません。対戦を最後まで遊ぶと記録されます。","muted"));content.append(list);
+   content.append(node("h3","最近の対戦履歴（この端末）"));const list=node("div",null,"gp-history");for(const r of history().slice(0,20)){const n=node("div");n.append(node("b",r.result),node("small",MODES[r.mode]+" · "+new Date(r.at).toLocaleString("ja-JP")),node("span",r.detail));if(Array.isArray(r.replay)&&r.replay.length){const d=node("details"),summary=node("summary","対戦を振り返る（"+r.replay.length+"手）"),ol=node("ol");d.append(summary,ol);d.addEventListener("toggle",()=>{if(d.open&&!ol.children.length)for(const line of r.replay)ol.append(node("li",line));});n.append(d);}list.append(n);}if(!list.children.length)list.append(node("p","まだ記録がありません。対戦を最後まで遊ぶと記録されます。","muted"));content.append(list);
   }
  }
  function open(tab="settings"){
@@ -127,7 +140,7 @@ function create(o){
   if(o.game!=="maxi"&&root.location?.protocol==="https:"&&!/claude/.test(root.location.hostname)){try{root.navigator.serviceWorker?.register("sw.js").catch(()=>{});}catch{}}
   const anchor=doc.getElementById(o.anchor);if(anchor){const b=button("設定",()=>open());b.id="gpSettings";b.className="btn small gp-settings";b.setAttribute("aria-label","音声・演出・成績の設定");anchor.after(b);}
   const home=doc.getElementById(o.home);if(home){const sum=node("section",null,"panel gp-summary");sum.append(node("div","プレイ記録","gp-kicker"));const row=node("div",null,"gp-summary-row"),count=node("b","");count.id="gpSummaryCount";row.append(count,button("成績・実績を見る",()=>open("history")));sum.append(row);const a=node("a","ゲーム一覧・共通プロフィール","gp-portal-link");a.href="games.html";sum.append(a);home.append(sum);refreshSummary();}
-  doc.addEventListener("pointerdown",unlock,{once:true,passive:true});doc.addEventListener("keydown",unlock,{once:true});
+  const gesture=()=>{if(!unlocked||blocked||ctx?.state==="suspended"||ctx?.state==="interrupted")unlock();};doc.addEventListener("pointerdown",gesture,{passive:true});doc.addEventListener("keydown",gesture);root.addEventListener("online",()=>{failedPath="";if(!doc.hidden)music();});
   doc.addEventListener("visibilitychange",()=>{if(doc.hidden){stopEffects();stopMusic();ctx?.suspend().catch(()=>{});}else if(unlocked){ctx?.resume().catch(()=>{});music();}});root.addEventListener("pagehide",()=>{stopEffects();stopMusic();ctx?.suspend().catch(()=>{});});root.addEventListener("pageshow",()=>{if(unlocked&&!doc.hidden){ctx?.resume().catch(()=>{});music();}});
  }
  return {mount,tone,noise,cue,buzz,setScene,record,uid,sync,prefs,open,totals,history,save};

@@ -18,7 +18,7 @@ function fixture(shared=new Map(),media=false){
   resume(){this.state="running";return Promise.resolve();}
  }
  const clips=[];
- class Media{constructor(src){this.src=src;this.paused=true;this.listeners={};clips.push(this);}addEventListener(k,f){this.listeners[k]=f;}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}}
+ class Media{constructor(src){this.src=src;this.paused=true;this.listeners={};clips.push(this);}addEventListener(k,f){this.listeners[k]=f;}removeEventListener(k,f){if(this.listeners[k]===f)delete this.listeners[k];}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}}
  const c={localStorage:{getItem:k=>shared.get(k),setItem:(k,v)=>shared.set(k,v)},document:doc,navigator:{vibrate(){vibrations++;}},AudioContext:Audio,addEventListener:(k,f)=>listeners[k]=f,crypto:{randomUUID:()=>String(++serial)},setTimeout:(f)=>{const k=++serial;timers.set(k,f);return k;},clearTimeout:k=>timers.delete(k),console,Date};if(media)c.Audio=Media;c.window=c;vm.createContext(c);vm.runInContext(source,c);
  let sound=true;const ux=c.GamePolish.create({game:"bappai",anchor:"none",home:"none",getSound:()=>sound,setSound:v=>sound=v});
  return {c,doc,ux,timers,clips,shared,listeners,getOsc:()=>oscillators,getVib:()=>vibrations,setSound:v=>sound=v};
@@ -41,7 +41,7 @@ test("audio begins on gesture, only one BGM timer exists, background stops it, s
 test("all game HTMLs integrate shared CSS, audio UI, progress and presets without changing communication namespaces",()=>{
  for(const [file,prefix] of [["bappai.html","yuto68-bappai-"],["jirai.html","yuto68-jirai-"],["index.html","maxikoroshi-v3-"]]){
   const h=fs.readFileSync(path.join(__dirname,"..",file),"utf8");
-  for(const x of ["shared/game-polish.css?v=4","shared/game-polish.js?v=4",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
+  for(const x of ["shared/game-polish.css?v=5","shared/game-polish.js?v=5",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
   for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1])new vm.Script(m[1]);
  }
 });
@@ -51,7 +51,7 @@ test("sourced media plays only on gesture, respects volume/scene and background,
  assert.equal(f.clips.length,0);f.listeners.pointerdown();assert.equal(f.clips.length,1);
  const bg=f.clips[0];assert.equal(bg.src,"audio/party/bappai.mp3");assert.equal(bg.loop,true);assert.equal(bg.paused,false);
  f.ux.setScene("play");assert.equal(f.clips.length,1);
- f.ux.prefs.musicVol=.2;f.ux.sync();assert.equal(bg.volume,.2);
+ f.ux.prefs.musicVol=.2;f.ux.sync();assert.ok(Math.abs(bg.volume-.11)<1e-9);
  let fallback=0;f.ux.cue("boom",()=>fallback++);const s=f.clips[1];assert.equal(s.src,"audio/party/boom.mp3");assert.equal(s.paused,false);
  s.listeners.error();assert.equal(fallback,1);f.ux.cue("tap");const a=f.clips[2];f.doc.hidden=true;f.listeners.visibilitychange();assert.equal(bg.paused,true);assert.equal(a.paused,true);
  f.doc.hidden=false;f.listeners.visibilitychange();assert.equal(bg.paused,false);f.ux.prefs.music=false;f.ux.sync();assert.equal(bg.paused,true);
@@ -69,4 +69,25 @@ test("standalone party entry points can install the shared service worker",()=>{
 test("portal profile, optional common preferences, stored replay and card statistics use device-local data",()=>{
  const f=fixture();const P=f.c.GamePolish;P.saveProfile("テストユーザー");assert.equal(P.profile().name,"テストユーザー");assert.equal(P.common(),null);P.saveCommon({music:true,musicVol:.2,seVol:.5,motion:false,vib:false});const g=fixture(f.shared);assert.equal(g.ux.prefs.music,true);assert.equal(g.ux.prefs.motion,false);assert.equal(g.ux.prefs.seVol,.5);
  g.ux.record({id:"one",mode:"online",win:true,replay:["<b>セーフ"],cards:[{name:"カード",win:true}]});g.ux.record({id:"two",mode:"cpu",win:true,cards:[{name:"カード",win:false}]});g.ux.record({id:"three",mode:"local",win:false});const a=P.statsFor("bappai");assert.equal(a.streak,2);assert.equal(a.rate,1);assert.equal(a.cards[0].used,2);assert.equal(a.cards[0].won,1);assert.equal(P.recent("bappai").at(-1).replay[0],"<b>セーフ");
+});
+
+test("rapid repeated sound reuses idle players, limits concurrent voices and ignores stale callbacks",async()=>{
+ const f=fixture(new Map(),true);f.ux.mount();f.listeners.pointerdown();
+ for(let i=0;i<100;i++){f.ux.cue("tap");f.clips.at(-1).listeners.ended();}
+ assert.equal(f.clips.length,1,"completed taps reuse the same player");
+ let fallback=0;for(let i=0;i<30;i++)f.ux.cue("tap",()=>fallback++);
+ assert.ok(f.clips.length<=6);assert.equal(f.clips.filter(x=>!x.paused).length,6);
+ const stale=f.clips[0].listeners.error;
+ f.ux.prefs.seVol=0;f.ux.sync();assert.equal(f.clips.filter(x=>!x.paused).length,0);
+ stale?.();assert.equal(fallback,0);f.ux.cue("tap");assert.equal(f.clips.filter(x=>!x.paused).length,0);
+ f.ux.prefs.seVol=.8;f.ux.sync();f.ux.cue("hit");assert.ok(Math.abs(f.clips.at(-1).volume-.464)<1e-9);
+ f.listeners.pagehide();assert.equal(f.clips.filter(x=>!x.paused).length,0);
+});
+test("music fallback is single, failed file is not repeatedly requested, zero volume halts and online retries",async()=>{
+ const f=fixture(new Map(),true);f.ux.mount();f.ux.prefs.music=true;f.listeners.pointerdown();await Promise.resolve();
+ f.clips[0].onerror({});assert.equal(f.timers.size,1);assert.equal(f.clips.length,1);
+ for(let i=0;i<10;i++)f.ux.sync();assert.equal(f.timers.size,1);assert.equal(f.clips.length,1);
+ f.ux.prefs.musicVol=0;f.ux.sync();assert.equal(f.timers.size,0);
+ f.ux.prefs.musicVol=.5;f.ux.sync();assert.equal(f.timers.size,1);
+ f.listeners.online();assert.equal(f.timers.size,0);assert.equal(f.clips.length,2);
 });
