@@ -149,3 +149,34 @@ test('maxi resume waits for lost initial ACK and retransmits exactly one initial
   // Simulate an initial ACK lost immediately after the guest sees the start.
   a.net.awaitAck=true;h.step(3000);f.drain();assert.equal(a.net.awaitAck,false);assert.equal(a.gameStarts,1);assert.equal(b.gameStarts,1);
 });
+
+function reloadFixture(){
+  const e=environment('index.html','maxi'), c=e.c, bag=new Map();
+  const store={getItem:k=>bag.get(k)??null,setItem:(k,v)=>bag.set(k,v),removeItem:k=>bag.delete(k)};
+  function configure(x,type='reload'){
+    x.sessionStorage=store;x.performance={getEntriesByType:()=>[{type}]};x.POOL=['dojo','kyuu','maxi','utsu','zeni','rio','char','nati','mimi','pamo'];
+    x.stats={secret:false};x.showFx=()=>{};x.render=()=>{};x.checkTitles=()=>[];
+  }
+  configure(c);
+  Object.assign(c.net,{host:false,code:'1234',started:true,resume:true,key:'guest-key-123456789',session:'host-session-12345678',initialGame:{mid:'mid',kind:'classic'},tx:2,rx:1,acked:1,out:[{t:'rp',n:2,m:{t:'lock',mid:'mid',turn:0}}]});
+  c.G={uid:'save-id',netMatch:'mid',opp:'online',you:'A',kind:'classic',rule:'std',skin:'native',stage:'pick',turn:0,hist:[],w:0,l:0,matchK:1,matchA:0,deck:{A:c.POOL.slice(0,5),B:c.POOL.slice(5)},left:{A:c.POOL.slice(0,5),B:c.POOL.slice(5)},locks:{A:true},cards:{},myCard:'maxi',sent:false};
+  return {e,store,bag,configure};
+}
+test('maxi clean page reload retains selected hidden card, sequence queue and room, then reopens peer',async()=>{
+  const {e,bag,configure}=reloadFixture();e.c.maxiCheckpoint();assert.ok(bag.has('maxi-reload-v1'));
+  const next=environment('index.html','maxi');configure(next.c);
+  assert.equal(next.c.maxiRestore(),true);assert.equal(next.c.G.myCard,'maxi');assert.equal(next.c.G.locks.A,true);assert.equal(next.c.net.tx,2);assert.equal(next.c.net.out[0].n,2);assert.equal(next.c.net.auth,false);assert.equal(next.c.maxiPaused(),true);assert.equal(bag.size,0);
+  await next.flush();assert.equal(next.peers.length,1);next.peers[0].opened();const ch=next.peers[0].dials[0];ch.opened();assert.equal(ch.sent.at(-1).resume,'guest-key-123456789');
+});
+test('maxi checkpoint rejects expired, malformed and new-tab navigation; explicit exit clears checkpoint',()=>{
+  const {e,bag,configure}=reloadFixture();const c=e.c;c.maxiCheckpoint();const saved=bag.get('maxi-reload-v1');
+  for(const mutate of [s=>s.at-=181000,s=>s.n.out[0].n=99,s=>s.g.left.A=['invalid']]){
+    const s=JSON.parse(saved);mutate(s);bag.set('maxi-reload-v1',JSON.stringify(s));const x=environment('index.html','maxi').c;configure(x);assert.equal(x.maxiRestore(),false);assert.equal(bag.size,0);
+  }
+  bag.set('maxi-reload-v1',saved);const x=environment('index.html','maxi').c;configure(x,'navigate');assert.equal(x.maxiRestore(),false);
+  c.maxiCheckpoint();c.netClose();assert.equal(bag.size,0);
+});
+test('maxi finishes final draft animation on reload without replaying a move',()=>{
+  const {e,configure}=reloadFixture();const c=e.c;c.G.kind='draft';c.G.stage='draft';c.G.draft={k:10,pool:[]};c.G.left={A:[],B:[]};c.G.locks={};c.G.myCard=null;c.G.busy=true;c.maxiCheckpoint();
+  const x=environment('index.html','maxi').c;configure(x);assert.equal(x.maxiRestore(),true);assert.equal(x.G.busy,false);assert.equal(x.G.stage,'pick');assert.equal(x.G.left.A.length,5);assert.equal(x.G.turn,0);
+});

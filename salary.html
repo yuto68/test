@@ -647,6 +647,7 @@ body.has-battle-controls{padding-bottom:110px;overflow-anchor:none}.has-battle-c
   <div class="money" id="money" style="margin:-4px 0 8px"></div>
   <main id="view" role="tabpanel" tabindex="-1"></main>
 </div>
+<script src="shared/save-guard.js?v=1"></script>
 <script>
 /* Shared loader: a stalled CDN request can be retried without duplicating PeerJS. */
 function loadPeerLibrary(){
@@ -1472,8 +1473,8 @@ const SE_DATA={"hit": "SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAA
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ld=(k,d)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}};
-const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const ld=(k,d)=>k==="salary-save"?GameSave.read(k,d):(()=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}})();
+const sv=(k,v)=>{if(k==="salary-save")return GameSave.write(k,v);try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}};
 const CAP0=50,CAP_MAX=150;
 /* ---------- デイリー・回復アイテム ---------- */
 const DAILY_MISSIONS={
@@ -2207,7 +2208,7 @@ function resetAsk(step){document.querySelectorAll(".modal.reset").forEach(x=>x.r
   document.body.appendChild(m);const no=m.querySelector("#rsNo");no.focus();
   no.onclick=()=>{m.remove();sfx("tap");};m.onclick=e=>{if(e.target===m)m.remove();};
   m.querySelector("#rsYes").onclick=()=>{if(step===1){resetAsk(2);return;}
-    const keep={roster:[],sound:D.sound,vol:D.vol,bgm:D.bgm,bgmVol:D.bgmVol,vib:D.vib};try{localStorage.setItem("salary-save",JSON.stringify(keep));}catch(e){}
+    const keep={roster:[],sound:D.sound,vol:D.vol,bgm:D.bgm,bgmVol:D.bgmVol,vib:D.vib};if(!GameSave.replace("salary-save",keep))return;
     try{location.reload();}catch(e){}};}
 /* ---------- 説明 ---------- */
 const STAT_HELP={
@@ -2349,9 +2350,9 @@ function bindTransfer(){
   const ib=$("impBtn");if(ib){let armed=null,serial=0;const originalLabel=ib.textContent;const input=$("impTxt");input.addEventListener("input",()=>{armed=null;serial++;ib.textContent=originalLabel;});ib.onclick=async()=>{const mine=++serial,v=input.value.trim();if(!v){$("impMsg").textContent="コードを貼り付けてください";return;}
     let obj;try{obj=await unpack(v);}catch(e){$("impMsg").textContent="コードが読み取れません。最後まで貼り付けられているか確認してください";return;}
     if(mine!==serial||input.value.trim()!==v)return;
-    if(!obj||!Array.isArray(obj.roster)){$("impMsg").textContent="サラリーファイトのコードではないようです";return;}
+    if(!GameSave.valid("salary-save",obj)){$("impMsg").textContent="サラリーファイトのコードではないようです";return;}
     if(armed!==v){armed=v;ib.textContent=`社員${obj.roster.length}人・予算${obj.money||0}万のデータで置き換える？（もう一度押す）`;return;}
-    sv("salary-save",obj);location.reload();};}}
+    if(GameSave.replace("salary-save",obj))location.reload();else $("impMsg").textContent="保存できませんでした。";};}}
 function BULKGO(){
   const go2=$("bulkGo");if(go2){let armed=false;go2.onclick=()=>{
     if(!go2.isConnected||bulkMode!=="retire"||!bulk||!careerReady())return;const picked=D.roster.filter(c=>bulk.has(c.id)&&!c.lock);if(!picked.length)return;

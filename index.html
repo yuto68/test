@@ -246,6 +246,7 @@ html.frlock,html.frlock body{overflow:hidden}
 
 </style>
 <link rel="stylesheet" href="shared/game-polish.css?v=5">
+<script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-polish.js?v=5"></script>
 </head>
 <body>
@@ -684,9 +685,9 @@ const CARD={dojo:{n:"ドジョッチ"},kyuu:{n:"キュウコン"},maxi:{n:"マ�
  mimi:{n:"ミミズズ",pn:"ダァ〜シュッ！",pi:"Pget"},pamo:{n:"パモット",pn:"名探偵ピカチュウ",pi:"Pdet"}};
 
 /* ---------- storage ---------- */
-function load(k,d){try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-function merge(a,b){for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object")merge(a[k],b[k]);else a[k]=b[k];}return a;}
+function load(k,d){return GameSave.read(k,d);}
+function save(k,v){return GameSave.write(k,v);}
+function merge(a,b){for(const k of Object.keys(b)){if(["__proto__","constructor","prototype"].includes(k))continue;const v=b[k],d=a[k];if(d&&typeof d==="object"){if(v&&typeof v==="object"&&!Array.isArray(v))merge(d,v);}else if(d===undefined||typeof v===typeof d&&v!==null)a[k]=v;}return a;}
 function blank(){const cpu={},dc={};for(const k of LVS){cpu[k]={M:{w:0,l:0},N:{w:0,l:0}};dc[k]={w:0,l:0,d:0};}
   return{cpu,pvp:{M:0,N:0},fx:{},streak:0,titles:{},secret:false,draftCpu:dc,draftPvp:{A:0,B:0,D:0},online:{w:0,l:0,d:0},match:{w:0,l:0,local:0},evenHard:0,draftHard:0,studyTurns:0};}
 let stats=merge(blank(),load("maxi-stats-v2",{}));
@@ -1106,6 +1107,41 @@ $("modalClose").onclick=()=>{$("modal").hidden=true;};
 /* ---------- online ---------- */
 const NET={peer:null,conn:null,host:false,code:null,peerF:"",seq:0,retry:null,pending:false,at:0,ready:false,started:false,info:null,last:0,modern:false,initialGame:null,awaitAck:false,key:"",session:"",resume:false,paused:0,tx:0,rx:0,acked:0,out:[],auth:false};
 const MAXI_WAIT=25000,MAXI_ACTIVE_WAIT=60000,MAXI_RESUME_WAIT=180000,MAXI_STALE=25000,MAXI_PREFIX="maxikoroshi-v3-";
+// Store only on a clean page departure; never resume an old checkpoint after an abrupt crash.
+const MAXI_CHECKPOINT="maxi-reload-v1";
+const maxiSnapshotFields=["host","code","peerF","key","session","initialGame","awaitAck","paused","tx","rx","acked","out"];
+function maxiClearCheckpoint(){try{window.sessionStorage?.removeItem(MAXI_CHECKPOINT);}catch(e){}}
+function maxiCheckpoint(){
+  if(!NET.resume||!NET.started||G?.opp!=="online"){maxiClearCheckpoint();return;}
+  try{const n={};for(const k of maxiSnapshotFields)n[k]=NET[k];
+    window.sessionStorage?.setItem(MAXI_CHECKPOINT,JSON.stringify({v:1,at:Date.now(),n,g:G}));
+  }catch(e){maxiClearCheckpoint();}
+}
+function maxiValidCheckpoint(s){
+  const n=s?.n,g=s?.g,now=Date.now(),int=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+  if(s?.v!==1||!int(s.at,0,now)||now-s.at>MAXI_RESUME_WAIT||!n||!g||typeof n.host!=="boolean"||!/^\d{4}$/.test(n.code)||!maxiKey(n.key)||!maxiKey(n.session)||!n.initialGame||typeof n.awaitAck!=="boolean"||!int(n.paused,0,now)||n.paused&&now-n.paused>MAXI_RESUME_WAIT||!int(n.tx,0,1e6)||!int(n.rx,0,1e6)||!int(n.acked,0,n.tx)||!Array.isArray(n.out)||n.out.length>128||n.out.length!==n.tx-n.acked)return false;
+  if(!n.out.every((p,i)=>p?.t==="rp"&&p.n===n.acked+i+1&&["start","pick","lock","card","again","bye"].includes(p.m?.t)))return false;
+  if(g.opp!=="online"||!["A","B"].includes(g.you)||!["classic","draft"].includes(g.kind)||!["std","even"].includes(g.rule)||!["pick","draft","reveal"].includes(g.stage)||typeof g.netMatch!=="string"||!g.netMatch||typeof g.uid!=="string"||!int(g.turn,0,5)||!Array.isArray(g.hist)||g.hist.length!==g.turn||!int(g.w,0,5)||!int(g.l,0,5)||!int(g.matchK,1,3)||!int(g.matchA,0,3)||!g.locks||!g.cards)return false;
+  for(const side of ["A","B"]){if(!Array.isArray(g.deck?.[side])||!Array.isArray(g.left?.[side])||g.deck[side].length>5||!g.deck[side].every(id=>POOL.includes(id))||!g.left[side].every(id=>g.deck[side].includes(id)))return false;}
+  if(g.stage==="draft"&&(!g.draft||!int(g.draft.k,0,10)||!Array.isArray(g.draft.pool)||g.draft.pool.length!==10-g.draft.k||!g.draft.pool.every(id=>POOL.includes(id))))return false;
+  if(!g.hist.every(h=>h&&POOL.includes(h.a)&&POOL.includes(h.b))||g.winner!=null&&!["A","B","D"].includes(g.winner))return false;
+  return true;
+}
+function maxiRestore(){
+  let s;try{const raw=window.sessionStorage?.getItem(MAXI_CHECKPOINT);maxiClearCheckpoint();if(!raw||window.performance?.getEntriesByType("navigation")[0]?.type!=="reload")return false;s=JSON.parse(raw);}catch(e){return false;}
+  if(!maxiValidCheckpoint(s))return false;
+  for(const k of maxiSnapshotFields)NET[k]=s.n[k];
+  NET.started=NET.resume=NET.modern=NET.registered=true;NET.auth=false;NET.paused=NET.paused||s.at;NET.at=Date.now();
+  G=s.g;G.anim=G.busy=false;
+  if(G.stage==="draft"&&G.draft.k===10){G.left={A:G.deck.A.slice(),B:G.deck.B.slice()};G.stage="pick";}
+  if(G.stage==="reveal"&&!G.winner)G.stage="pick";
+  pika=G.skin==="pika"&&!!stats.secret;
+  $("home").hidden=true;$("study").hidden=true;$("game").hidden=false;showFx(null);
+  if(G.stage==="reveal"&&G.winner&&!G.newTitles)G.newTitles=checkTitles();else checkTitles();
+  render();openMaxiPeer();return true;
+}
+window.addEventListener?.("pagehide",maxiCheckpoint);
+
 function netStatus(html){const el=$("netStatus");el.hidden=false;el.innerHTML=html;}
 function netReport(){return {serverOpen:!!NET.peer?.open,channelOpen:!!NET.conn?.open,ice:NET.info?.ice||"none",gathering:NET.info?.gathering||"none",candidates:NET.info?.candidates||0};}
 function netLobby(message){
@@ -1128,7 +1164,7 @@ function maxiPause(){if(!NET.paused)NET.paused=Date.now();dropMaxiConn();maxiRef
 function maxiReconnect(){if(!NET.code||NET.conn)return;if(NET.peer?.open){if(!NET.host)dialMaxi();}else if(NET.peer?.disconnected&&!NET.peer.destroyed){try{NET.peer.reconnect();NET.pending=true;NET.at=Date.now();}catch(e){openMaxiPeer();}}else openMaxiPeer();}
 function maxiHello(){maxiRaw({t:"fid",f:FR.id,ready:1,resume:NET.key||undefined});}
 function maxiKey(v){return typeof v==="string"&&/^[a-zA-Z0-9-]{16,80}$/.test(v);}
-function netClose(){++NET.seq;clearTimeout(NET.retry);NET.retry=null;const p=NET.peer;NET.peer=null;NET.pending=false;NET.started=false;dropMaxiConn();try{p?.destroy();}catch(e){}NET.code=null;NET.host=false;NET.peerF="";NET.modern=false;NET.initialGame=null;NET.awaitAck=false;NET.key="";NET.session="";NET.resume=false;NET.paused=0;NET.tx=NET.rx=NET.acked=0;NET.out=[];}
+function netClose(){maxiClearCheckpoint();++NET.seq;clearTimeout(NET.retry);NET.retry=null;const p=NET.peer;NET.peer=null;NET.pending=false;NET.started=false;dropMaxiConn();try{p?.destroy();}catch(e){}NET.code=null;NET.host=false;NET.peerF="";NET.modern=false;NET.initialGame=null;NET.awaitAck=false;NET.key="";NET.session="";NET.resume=false;NET.paused=0;NET.tx=NET.rx=NET.acked=0;NET.out=[];}
 function retryMaxi(fn,ms=2000){clearTimeout(NET.retry);const seq=NET.seq;NET.retry=setTimeout(()=>{NET.retry=null;if(NET.seq===seq&&NET.code)fn();},ms);}
 function roomWaiting(){const code=NET.code,link=location.origin+location.pathname+location.search+"#room-"+code;
   netLobby(`<span class="code">${code}</span>このコードを相手に伝えて「ルームに入る」から参加してください。<br>相手が入ると自動で始まります。`);const a=document.createElement("a");a.href=link;a.textContent="招待リンク";$("netStatus").appendChild(a);}
@@ -1254,7 +1290,7 @@ function onNet(m){if(!m||typeof m!=="object")return;
   if(m.t==="start"){const g=m.g;if(!g||!["classic","draft"].includes(g.kind))return;if(G?.opp==="online"&&(g.mid&&G.netMatch===g.mid||!G.winner))return;
     newGame({kind:g.kind,opp:"online",rule:g.rule==="even"?"even":"std",you:other(g.hostSide==="B"?"B":"A"),matchK:Math.min(3,Math.max(1,Math.trunc(+g.matchK)||1)),matchA:Math.min(2,Math.max(0,Math.trunc(+g.matchA)||0)),netMatch:typeof g.mid==="string"?g.mid:null,skin:cfg.skin});return;}
   if(m.t==="fid"){NET.peerF=/^[A-Z0-9]{6}$/.test(String(m.f))?String(m.f):"";return;}
-  if(!G||G.opp!=="online"||m.mid!=null&&m.mid!==G.netMatch)return;const op=other(G.you);
+  if(!G||G.opp!=="online"||(m.mid!=null||NET.resume&&["pick","lock","card","again"].includes(m.t))&&m.mid!==G.netMatch)return;const op=other(G.you);
   if(m.t==="pick"&&G.stage==="draft"&&m.k===G.draft.k&&ORDER[m.k]===op&&G.draft.pool.includes(m.id))draftPick(m.id);
   else if(m.t==="lock"&&!G.winner&&(G.stage!=="draft"||G.draft?.k===10)&&m.turn===G.turn){G.locks[op]=true;maybeSendCard();render();}
   else if(m.t==="card"&&!G.winner&&G.locks[op]&&G.locks[G.you]&&m.turn===G.turn&&G.left[op].includes(m.id)&&!G.cards[op]){G.cards[op]=m.id;tryResolve();}
@@ -1336,7 +1372,7 @@ function frRoom(){if(G&&G.opp==="online")return Promise.reject("対戦中は招�
   return FR.waitFor(()=>NET.host&&NET.peer&&NET.peer.open&&NET.code,15000);}
 createFriends({game:"maxi",room:frRoom,join:frJoin}).mount($("soundQuick"));
 UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b)return;if(NET.code){netClose();$("netStatus").hidden=true;}cfg.opp="cpu";cfg.kind="classic";cfg.match=b.dataset.preset==="challenge"?"2":"1";cfg.lv=b.dataset.preset==="challenge"?"hard":b.dataset.preset==="practice"?"easy":"mid";cfg.rule=b.dataset.preset==="practice"?"even":"std";settings.hint=b.dataset.preset==="practice";saveSettings();saveCfg();syncHome();};
-syncSound();syncHome();renderStats();routeHash();FR.boot();
+syncSound();syncHome();renderStats();if(!maxiRestore())routeHash();FR.boot();
 }
 
 </script>

@@ -232,6 +232,7 @@ html.frlock,html.frlock body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.tag,.lantern div,.tag.hit{animation:none;transition:none}}
 </style>
 <link rel="stylesheet" href="shared/game-polish.css?v=5">
+<script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-polish.js?v=5"></script>
 </head>
 <body>
@@ -686,8 +687,8 @@ const $=id=>document.getElementById(id);
 const COLORS=["#C8261C","#1F5FBF","#1E7F45","#B8860B","#7A3FB8","#D0567A","#0E8C8C","#6B4F2A","#E0782A","#5C6B7A","#8E9F1E"];
 const MAXP=11;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function load(k,d){try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function load(k,d){return GameSave.read(k,d);}
+function save(k,v){return GameSave.write(k,v);}
 let conf=Object.assign({names:["1人目","2人目"],goal:40,turns:9,out:3,losers:false,sound:true},load("bappai-conf",{}));
 const saveConf=()=>save("bappai-conf",conf);
 const UX=GamePolish.create({game:"bappai",anchor:"snd",home:"setup",getSound:()=>conf.sound,setSound:v=>{conf.sound=v;saveConf();sndIcon();}});
