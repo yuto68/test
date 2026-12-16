@@ -61,3 +61,7 @@ test("all supplied artwork and sourced cues exist and have media headers",()=>{
  for(const game of ["maxi","bappai","jirai"]){for(const type of ["board","burst"]){const b=fs.readFileSync(path.join(__dirname,"../assets/party",game+"-"+type+".webp"));assert.equal(b.subarray(8,12).toString(),"WEBP");}assert.ok(fs.statSync(path.join(__dirname,"../audio/party",game+".mp3")).size>100000);}
  for(const name of ["tap","tick","flip","safe","hit","boom","special","lose","drum"])assert.ok(fs.statSync(path.join(__dirname,"../audio/party",name+".mp3")).size>500);
 });
+
+test("standalone party entry points can install the shared service worker",()=>{
+ const f=fixture();let registrations=[];f.c.location={protocol:"https:",hostname:"example.com"};f.c.navigator.serviceWorker={register:src=>{registrations.push(src);return Promise.resolve();}};f.ux.mount();assert.deepEqual(registrations,["sw.js"]);
+});

@@ -102,6 +102,8 @@ function create(o){
  }
  function mount(){
   doc.documentElement.dataset.gpGame=o.game;syncMotion();
+  // Each standalone entry point can install the same offline shell.
+  if(o.game!=="maxi"&&root.location?.protocol==="https:"&&!/claude/.test(root.location.hostname)){try{root.navigator.serviceWorker?.register("sw.js").catch(()=>{});}catch{}}
   const anchor=doc.getElementById(o.anchor);if(anchor){const b=button("設定",()=>open());b.id="gpSettings";b.className="btn small gp-settings";b.setAttribute("aria-label","音声・演出・成績の設定");anchor.after(b);}
   const home=doc.getElementById(o.home);if(home){const sum=node("section",null,"panel gp-summary");sum.append(node("div","プレイ記録","gp-kicker"));const row=node("div",null,"gp-summary-row"),count=node("b","");count.id="gpSummaryCount";row.append(count,button("成績・実績を見る",()=>open("history")));sum.append(row);home.append(sum);refreshSummary();}
   doc.addEventListener("pointerdown",unlock,{once:true,passive:true});doc.addEventListener("keydown",unlock,{once:true});
