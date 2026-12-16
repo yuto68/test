@@ -53,3 +53,15 @@ body{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--gp-acc
 .lantern.show>div,.fx.show>div{position:relative;z-index:1;max-width:96%;overflow-wrap:anywhere}
 .lantern.show b,.fx.show b{white-space:normal}
 @keyframes gp-burst{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+
+/* Keep long player names, lobby buttons and match controls readable on narrow screens. */
+.panel,.scores,.sc,.arena,.slot,.gp-dialog,.gp-content,.gp-goal,.gp-history>div{min-width:0}
+.sc .nm{white-space:normal;overflow-wrap:anywhere;flex-wrap:wrap}
+.sc .meta{flex-wrap:wrap;gap:3px 6px}
+.sc .tagrole,.sc .offl{flex:none}
+.gp-dialog button,.gp-dialog a,.gp-summary-row button{min-height:44px}
+.gp-dialog a{display:flex;align-items:center;overflow-wrap:anywhere}
+#netStatus button,#netPanel button{min-height:40px;white-space:normal;overflow-wrap:anywhere}
+:root[data-gp-game="maxi"] .arena{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+:root[data-gp-game="maxi"] .slotcard{max-width:100%}
+@media(max-width:390px){.scores{grid-template-columns:repeat(2,minmax(0,1fr))}.arena{gap:6px;padding:8px}.gp-metrics div{padding:7px}.gp-control,.gp-range{padding:9px}.gp-tabs{gap:5px}}

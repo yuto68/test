@@ -1,0 +1,58 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=f=>fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8');
+const slice=(h,a,b)=>{const i=h.indexOf(a),j=h.indexOf(b,i+1);assert.ok(i>=0&&j>i,a);return h.slice(i,j)};
+const plain=x=>JSON.parse(JSON.stringify(x));
+function world(file,n=2){
+ const h=read(file),timers=[],c={S:null,conf:{},TSEL:[],PSEL:null,SEL:[],NET:{me:'0',members:Array.from({length:n},(_,i)=>({id:String(i),n:'P'+i}))},FR:{id:'ABCDEF'},COLORS:Array(n).fill('#123456'),HOST:()=>true,GUEST:()=>false,UX:{uid:(()=>{let i=0;return()=>String(++i)})()},names(){return c.NET.members.map(m=>m.n)},saveState(){},show(){},render(){},fxAll(){},sfx(){},recEnd(){},coverSet(){},coverMine(){},coverStart(){},coverPick(){},coverAll(){},buzz(){},toast(){},esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),document:{querySelector:()=>null},setTimeout:f=>{timers.push(f)},console};
+ c.flush=()=>{for(let i=0;timers.length&&i<100;i++)timers.shift()();assert.equal(timers.length,0)};
+ vm.createContext(c);
+ if(file==='bappai.html'){
+  vm.runInContext(slice(h,'function capRounds','function applyRec')+slice(h,'/* game state */','const chip=')+slice(h,'function view(s,id)','function memberOn')+slice(h,'function hostAct(id,m)','function fxAll')+slice(h,'function judge()','function endHTML()')+slice(h,'function endHTML()','function quit()'),c);
+  // Rendering is not needed for rules, but actual result HTML is still verified separately.
+  c.resultHTML=()=>'';c.nameHTML=i=>c.esc(c.S.players[i].n);
+ }else{
+  vm.runInContext(slice(h,'/* game */','function show()')+slice(h,'function view(s,id)','function memberOn')+slice(h,'function hostAct(id,m)','function fxAll')+slice(h,'function advance(s)','function endHTML()')+slice(h,'function endHTML()','function quit()'),c);
+ }
+ return c;
+}
+function act(c,i,x,extra={}){const S=c.S;c.hostAct(String(i),{matchId:S.uid,phase:S.phase,round:S.round,moves:S.moves,...x,...extra});}
+test('bappai exhaustive room/rule combinations complete without deadlock and preserve score/trap invariants',()=>{
+ let runs=0;
+ for(let n=2;n<=11;n++)for(const mode of ['personal','shared','reuse'])for(const tags of [5,8,12])for(const traps of [1,Math.min(4,tags-1)])for(const instant of [false,true]){
+  const c=world('bappai.html',n);Object.assign(c.conf,{mode,tags,traps,goal:50,out:9,laps:4,instant,allSafe:true,steal:true,best:true});c.newGame();
+  while(!c.S.end){let S=c.S;assert.ok(S.round<=S.maxR&&S.maxR>0);const available=S.tags.map((t,i)=>t.used?-1:i).filter(i=>i>=0);
+   act(c,S.setter,{a:'traps',v:available.slice(0,S.trapN)});assert.equal(S.phase,'pick');
+   for(const i of S.choosers){const opts=available.filter(k=>mode!=='personal'||!S.players[i].used.includes(k));assert.ok(opts.length);act(c,i,{a:'pick',k:opts[(i+S.round)%opts.length]});}
+   assert.equal(S.phase,'open');act(c,0,{a:'judge'});act(c,0,{a:'judge'});c.flush();assert.equal(S.phase,'result');assert.equal(S.log.length,S.round);
+   assert.ok(S.players.every(p=>Number.isInteger(p.pt)&&p.pt>=0&&p.cups>=0));if(!S.end)act(c,0,{a:'next'});
+  }
+  assert.ok(c.S.end.w.length>0);assert.ok(c.S.endPaid);runs++;
+ }assert.equal(runs,360);
+});
+test('bappai stale match/round/phase, duplicate judge, and hidden traps / picks are handled',()=>{
+ const c=world('bappai.html',3);Object.assign(c.conf,{mode:'reuse',tags:6,traps:1,goal:100,out:5,laps:2});c.newGame();const S=c.S;
+ act(c,0,{a:'traps',v:[0]},{matchId:'old'});assert.equal(S.phase,'trap');act(c,0,{a:'traps',v:[0]});assert.deepEqual(plain(c.view(S,'1').traps),[]);act(c,1,{a:'pick',k:1});assert.equal(c.view(S,'2').picks[1],-1);act(c,2,{a:'pick',k:2});act(c,0,{a:'judge'},{round:0});assert.equal(S.busy,undefined);act(c,0,{a:'judge'});act(c,0,{a:'judge'});c.flush();assert.equal(S.log.length,1);act(c,0,{a:'next'});act(c,1,{a:'traps',v:[3]},{round:1});assert.equal(S.phase,'trap');});
+test('bappai result escapes untrusted player names in end reason',()=>{const c=world('bappai.html');Object.assign(c.conf,{mode:'reuse',tags:5,traps:1,goal:100,out:1,laps:2});c.NET.members[1].n='<b>evil';c.newGame();act(c,0,{a:'traps',v:[0]});act(c,1,{a:'pick',k:0});act(c,0,{a:'judge'});c.flush();assert.ok(c.endHTML().includes('&lt;b&gt;evil'));assert.ok(!c.endHTML().includes('<b>evil'));});
+test('jirai complete multiplayer games for 2–11 players, both owner rules and random order',()=>{
+ let runs=0;for(let n=2;n<=11;n++)for(const end of [20,35,60])for(const ownSafe of [false,true])for(const random of [false,true]){
+ const c=world('jirai.html',n);Object.assign(c.conf,{end,mines:Math.max(1,Math.min(3,Math.floor((end-2)/n))),ownSafe,random,showOwner:false});c.newGame(0);const S=c.S;
+ for(let i=0;i<n;i++)act(c,i,{a:'mines',v:Array.from({length:S.M},(_,k)=>2+k)});assert.equal(S.phase,'play');
+ let turns=0;while(!S.end_){const i=S.order[S.moves%n],step=Math.min(1+(turns%3),S.end-S.cur);act(c,i,{a:'step',s:step});act(c,i,{a:'step',s:step});c.flush();assert.ok(S.cur<=end);assert.ok(++turns<=end);}
+ assert.equal(S.cur,end);assert.equal(S.log.length,turns);assert.equal(S.log.at(-1).end,true);assert.ok(S.players.every(p=>p.cups>=0&&p.dobon>=0));runs++;
+ }assert.equal(runs,120);
+});
+test('jirai rejects stale, malformed and out-of-range steps; hides private mines and owners',()=>{
+ const c=world('jirai.html');Object.assign(c.conf,{end:20,mines:1,ownSafe:false,showOwner:false});c.newGame(0);const S=c.S;act(c,0,{a:'mines',v:[2]});act(c,1,{a:'mines',v:[2]});assert.deepEqual(plain(c.view(S,'0').players[1].mines),[]);
+ for(const x of [0,4,'2',NaN])act(c,0,{a:'step',s:x});assert.equal(S.cur,0);act(c,0,{a:'step',s:2},{moves:99});assert.equal(S.cur,0);act(c,0,{a:'step',s:2});c.flush();assert.equal(S.cur,2);assert.deepEqual(plain(c.view(S,'1').revealed[2]),[null,null]);assert.equal(S.players[0].cups,2);
+ act(c,1,{a:'step',s:1},{matchId:'old'});assert.equal(S.cur,2);});
+test('maxi actual solver and resolution: both rules, classic and draft, legal cards consumed once and bounded outcomes',()=>{
+ const h=read('index.html'),timer=[],c={G:null,stats:{},pika:false,nm:x=>x,NK:()=> 'ネイティ',sfx(){},buzz(){},render(){},showFx(){},checkTitles(){return[]},countFx(){},finishGame(){c.finished++},finished:0,setTimeout:f=>timer.push(f)};
+ vm.createContext(c);vm.runInContext(slice(h,'const ENG=','if(typeof module')+slice(h,'const ORDER=','const POOL=')+'\nthis.classic=CLASSIC;this.engine=ENG;'+slice(h,'const codeOf=','const nm=')+slice(h,'const endKind=','function whoName')+slice(h,'function effect(a,b,r)','function countFx')+slice(h,'function resolve(a,b)','function finishGame'),c);
+ const engine=c.engine;assert.equal(engine.cmp('X','K'),'KB');assert.equal(engine.cmp('K','X'),'KA');
+ let seed=11;const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+ for(const rule of ['std','even'])for(const kind of ['classic','draft'])for(let i=0;i<60;i++){const pool=Object.values(c.classic).flat().sort(()=>rng()-.5),A=kind==='classic'?[...c.classic.A]:pool.slice(0,5),B=kind==='classic'?[...c.classic.B]:pool.slice(5);
+  c.G={kind,rule,opp:'online',you:'A',left:{A,B},w:0,l:0,hist:[],winner:null};c.finished=0;
+  while(!c.G.winner){const A=c.G.left.A,B=c.G.left.B,a=A[Math.floor(rng()*A.length)],b=B[Math.floor(rng()*B.length)];c.resolve(a,b);while(timer.length)timer.shift()();assert.equal(c.G.left.A.length,A.length-1);assert.equal(c.G.left.B.length,B.length-1);assert.ok(c.G.hist.length<=5);assert.ok(c.G.hist.at(-1).vBefore>=-1e-8&&c.G.hist.at(-1).vBefore<=1+1e-8);}
+  assert.equal(c.finished,1);assert.ok(['A','B','D'].includes(c.G.winner));
+ }
+});

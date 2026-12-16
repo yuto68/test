@@ -21,7 +21,7 @@ function environment(file,mode){
   }
   const nodes=new Map();function $(id){if(!nodes.has(id))nodes.set(id,{hidden:true,innerHTML:'',appendChild(){}});return nodes.get(id);}
   const document={addEventListener(){},createElement(){return {}},visibilityState:'visible'};
-  const c={Peer,URLSearchParams,document,$,location:{search:'',protocol:'https:',origin:'https://example.com',pathname:'/test/'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},FR:{id:'ABCDEF'},RTCPeerConnection:function(){},Date:class extends Date{static now(){return now}},setTimeout:(fn,ms)=>{let id=next++;timers.set(id,{fn,due:now+ms});return id;},clearTimeout:id=>timers.delete(id),setInterval:fn=>intervals.push(fn),Promise,console,cfg:{kind:'classic',rule:'std',side:'A',match:1,skin:'native'},G:null,gameStarts:0,showHome(){c.G=null;},syncHome(){},newGame(o){c.G=o;c.gameStarts++;},other:s=>s==='A'?'B':'A'};
+  const c={Peer,URLSearchParams,document,$,location:{search:'',protocol:'https:',origin:'https://example.com',pathname:'/test/'},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},FR:{id:'ABCDEF'},UX:{uid:()=>String(next++)},RTCPeerConnection:function(){},Date:class extends Date{static now(){return now}},setTimeout:(fn,ms)=>{let id=next++;timers.set(id,{fn,due:now+ms});return id;},clearTimeout:id=>timers.delete(id),setInterval:fn=>intervals.push(fn),Promise,console,cfg:{kind:'classic',rule:'std',side:'A',match:1,skin:'native'},G:null,gameStarts:0,showHome(){c.G=null;},syncHome(){},newGame(o){c.G=o;c.gameStarts++;},other:s=>s==='A'?'B':'A'};
   c.window=c;vm.createContext(c);
   const html=read(file);const loader=html.slice(html.indexOf('/* PeerJS loader'),html.indexOf(mode==='multi'?'/* NETKIT':'/* FRIENDS'));
   const section=mode==='multi'?html.slice(html.indexOf('function createNet(o)'),html.indexOf('/* lobby panel')):html.slice(html.indexOf('const NET={peer:null,conn:null'),html.indexOf('$("hostBtn").onclick'));
@@ -53,7 +53,7 @@ for(const file of ['bappai.html','jirai.html']){
 }
 test('maxi guest tolerates slow ICE, retries hello, ignores duplicate first start and accepts rematch',async()=>{
   const {c,peers,step,flush}=environment('index.html','maxi');await c.joinRoom('1234');await flush();const p=peers[0];p.opened();const ch=p.dials[0];step(15000);assert.equal(p.dials.length,1);ch.opened();step(3000);assert.equal(ch.sent.filter(m=>m.t==='fid').length,2);
-  const m={t:'start',initial:true,g:{kind:'classic',rule:'std',hostSide:'A',matchK:1}};ch.emit('data',m);ch.emit('data',m);assert.equal(c.gameStarts,1);assert.equal(ch.sent.at(-1).t,'ack');ch.emit('data',{...m,initial:false});assert.equal(c.gameStarts,2);
+  const m={t:'start',initial:true,g:{kind:'classic',rule:'std',hostSide:'A',matchK:1}};ch.emit('data',m);ch.emit('data',m);assert.equal(c.gameStarts,1);assert.equal(ch.sent.at(-1).t,'ack');ch.emit('data',{...m,initial:false});assert.equal(c.gameStarts,1);c.G.winner='A';ch.emit('data',{...m,initial:false,g:{...m.g,mid:'second'}});assert.equal(c.gameStarts,2);
   ch.close();assert.equal(c.net.code,null);assert.equal(c.G,null);
 });
 test('maxi host releases failed negotiation, starts exactly once, re-sends initial without resetting game',async()=>{
@@ -65,4 +65,20 @@ test('maxi host releases failed negotiation, starts exactly once, re-sends initi
 });
 test('maxi guest automatically retries missing room and cancellation stops pending callbacks',async()=>{
   const {c,peers,step,flush}=environment('index.html','maxi');await c.joinRoom('1234');await flush();const p=peers[0];p.opened();p.emit('error',{type:'peer-unavailable'});step(3000);assert.equal(p.dials.length,2);c.netClose();step(30000);await flush();assert.equal(c.net.code,null);assert.equal(p.dials.length,2);
+});
+test('maxi paired clients reject stale match messages, synchronize locks/cards, and accept a lock during final draft animation',async()=>{
+  const a=environment('index.html','maxi').c,b=environment('index.html','maxi').c;
+  const make=(you)=>({opp:'online',netMatch:'match-2',you,turn:0,stage:'pick',left:{A:['maxi','dojo'],B:['nati','mimi']},locks:{},cards:{},sent:false,myCard:null,winner:null});
+  const packet=[];
+  for(const c of [a,b]){c.G=make(c===a?'A':'B');c.render=()=>{};c.resolve=(x,y)=>{c.G.resolved=[x,y]};}
+  vm.runInContext('sendHook=m=>enqueue(m)',a);vm.runInContext('sendHook=m=>enqueue(m)',b);
+  a.enqueue=m=>packet.push([b,m]);b.enqueue=m=>packet.push([a,m]);
+  const drain=()=>{while(packet.length){const [peer,m]=packet.shift();peer.onNet(m)}};
+  a.onNet({t:'lock',mid:'old',turn:0});assert.equal(a.G.locks.B,undefined);
+  a.onNet({t:'card',mid:'match-2',turn:0,id:'nati'});assert.equal(a.G.cards.B,undefined);
+  a.G.locks.A=true;a.G.myCard='maxi';a.send({t:'lock',turn:0});drain();assert.equal(b.G.locks.A,true);
+  b.G.locks.B=true;b.G.myCard='nati';b.send({t:'lock',turn:0});b.maybeSendCard();drain();
+  assert.deepEqual(JSON.parse(JSON.stringify(a.G.resolved)),['maxi','nati']);assert.deepEqual(JSON.parse(JSON.stringify(b.G.resolved)),['maxi','nati']);assert.equal(a.G.turn,1);assert.equal(b.G.turn,1);
+  a.onNet({t:'card',mid:'match-2',turn:0,id:'nati'});assert.equal(a.G.turn,1);
+  a.G=make('A');a.G.stage='draft';a.G.draft={k:10};a.onNet({t:'lock',mid:'match-2',turn:0});assert.equal(a.G.locks.B,true);
 });

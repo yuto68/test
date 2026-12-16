@@ -231,8 +231,8 @@ html.frlock,html.frlock body{overflow:hidden}
 @media (max-width:560px){.tags{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wall{padding:20px 10px 12px}}
 @media (prefers-reduced-motion:reduce){.tag,.lantern div,.tag.hit{animation:none;transition:none}}
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=2">
-<script src="shared/game-polish.js?v=2"></script>
+<link rel="stylesheet" href="shared/game-polish.css?v=3">
+<script src="shared/game-polish.js?v=3"></script>
 </head>
 <body>
 <div class="wrap">
@@ -887,8 +887,8 @@ function resultHTML(){const r=S.result;if(!r)return"";
   return `<ul class="results">${r.items.map(it=>`<li><span>${nameHTML(it.c)}：${it.v}</span><b class="${it.hit?"hit":"ok"}">${it.hit?`ハズレ！1杯・点数リセット${P(it.c).out?"・脱落":""}`:`セーフ +${it.v}点`}</b></li>`).join("")}${r.steal?`<li><span>${nameHTML(S.setter)}（仕掛け役）</span><b class="ok">+${r.steal}点</b></li>`:""}${r.sd?`<li><span>${nameHTML(S.setter)}（仕掛け役）</span><b class="hit">${r.sd}杯</b></li>`:""}</ul>`;}
 $("tags").addEventListener("click",e=>{const b=e.target.closest(".tag");if(!b||b.getAttribute("aria-disabled")==="true"||S.busy)return;sfx("tap");const k=+b.dataset.k;
   if(S.phase==="trap"){const A=S.online?TSEL:S.traps,i=A.indexOf(k);if(i>=0)A.splice(i,1);else{if(A.length>=S.trapN)A.shift();A.push(k);}}else if(S.online)PSEL=k;else S.sel=k;render();});
-function doAct(m){if(HOST())hostAct(NET.me,m);else if(GUEST()&&!NET.send(m))toast("接続が切れています。再接続中…");}
-function hostAct(id,m){if(!S||!S.online||!m)return;const i=S.players.findIndex(p=>p.id===id);if(i<0)return;
+function doAct(m){if(!S)return;m=Object.assign({},m,{matchId:S.uid,round:S.round,phase:S.phase});if(HOST())hostAct(NET.me,m);else if(GUEST()&&!NET.send(m))toast("接続が切れています。再接続中…");}
+function hostAct(id,m){if(!S||!S.online||!m)return;if(m.matchId!=null&&m.matchId!==S.uid)return;if(m.phase!=null&&m.phase!==S.phase)return;if(m.round!=null&&m.round!==S.round)return;const i=S.players.findIndex(p=>p.id===id);if(i<0)return;
   const okTag=k=>Number.isInteger(k)&&k>=0&&k<S.tags.length&&!S.tags[k].used;
   if(m.a==="traps"){if(S.end||S.phase!=="trap"||i!==S.setter)return;const v=[...new Set((Array.isArray(m.v)?m.v:[]).map(Number))].filter(okTag);if(v.length!==S.trapN)return;
     S.traps=v;S.phase="pick";if(id===NET.me)TSEL=[];fxAll({s:"tap"});saveState();render();}
@@ -927,7 +927,7 @@ function judge(){if(!S||S.busy||S.phase!=="open")return;const match=S;sfx("tap")
   },1300);
 }
 function lantern(o){const el=$("lantern");if(!o){el.classList.remove("show");el.innerHTML="";return;}
-  el.innerHTML=`<div style="--c:${o.c}"><b></b><small></small></div>`;el.querySelector("b").textContent=o.t;el.querySelector("small").textContent=o.s;
+  el.innerHTML='<div><b></b><small></small></div>';el.firstElementChild.style.setProperty("--c",typeof o.c==="string"&&/^(#[0-9a-f]{3,8}|var\(--[a-z-]+\))$/i.test(o.c)?o.c:"var(--red)");el.querySelector("b").textContent=o.t;el.querySelector("small").textContent=o.s;
   el.classList.remove("show");void el.offsetWidth;el.classList.add("show");}
 function topOf(ids){const top=Math.max(...ids.map(i=>P(i).pt));return ids.filter(i=>P(i).pt===top);}
 function checkEnd(){
@@ -962,7 +962,7 @@ function endHTML(){
   const w=S.end.w,names=w.map(i=>esc(P(i).n)).join("・"),{rows,bottom}=ranking();
   const {topTH,best}=bestOf();
   const bn=bottom.map(i=>esc(P(i).n)).join("・");
-  return `${S.result?resultHTML():""}<div class="panel winner"><span class="muted">${S.end.why}</span><b>${names}${w.length>1?" 引き分け":" の勝ち"}</b>${bottom.length?`<p style="margin:8px 0 0;font-weight:900;color:var(--red)">最下位の${bn}さんは罰杯！</p>`:""}${best.length?`<p style="margin:6px 0 0;font-weight:900">仕掛けで一番多く罰杯にした${best.map(i=>esc(P(i).n)).join("・")}さん（${topTH}人）は杯数−1</p>`:""}${S.losers?`<p class="muted" style="margin:6px 0 0">勝者以外は1杯！</p>`:""}</div>
+  return `${S.result?resultHTML():""}<div class="panel winner"><span class="muted">${esc(S.end.why)}</span><b>${names}${w.length>1?" 引き分け":" の勝ち"}</b>${bottom.length?`<p style="margin:8px 0 0;font-weight:900;color:var(--red)">最下位の${bn}さんは罰杯！</p>`:""}${best.length?`<p style="margin:6px 0 0;font-weight:900">仕掛けで一番多く罰杯にした${best.map(i=>esc(P(i).n)).join("・")}さん（${topTH}人）は杯数−1</p>`:""}${S.losers?`<p class="muted" style="margin:6px 0 0">勝者以外は1杯！</p>`:""}</div>
    <div class="panel" style="text-align:left;overflow-x:auto"><h2>最終ランキング</h2><table class="rank"><thead><tr><th>順位</th><th>名前</th><th>得点</th><th>ハズレ</th><th>仕掛け的中</th><th>杯数</th></tr></thead><tbody>
    ${rows.map(({i,rank})=>`<tr class="${w.includes(i)?"win":""}${bottom.includes(i)?" last":""}"><td>${rank}位</td><td>${nameHTML(i)}${P(i).out?"（脱落）":""}${w.includes(i)?' <span class="badge2 w">勝ち</span>':""}${bottom.includes(i)?' <span class="badge2 l">罰杯</span>':""}${best.includes(i)?' <span class="badge2 k">−1杯</span>':""}</td><td>${P(i).pt}</td><td>${P(i).x}</td><td>${P(i).trapHits||0}人</td><td>${P(i).cups}</td></tr>`).join("")}</tbody></table></div>
    <div class="row" style="justify-content:center"><button class="btn red" type="button" id="again">同じメンバーでもう一度</button><button class="btn" type="button" id="toSetup">${S.online?"ロビーに戻る":"設定に戻る"}</button></div>`;
@@ -977,8 +977,8 @@ $("start").onclick=()=>{sfx("tap");if(HOST()&&(NET.status!=="ok"||NET.members.le
 function lobby(){return{room:NET.room,members:NET.members.map(m=>({id:m.id,n:m.n,on:m.on!==false})),
   conf:{n:pn(),tags:conf.tags,traps:conf.traps,goal:conf.goal,laps:conf.laps,out:conf.out,mode:conf.mode,instant:!!conf.instant,best:conf.best!==false,steal:!!conf.steal,allSafe:!!conf.allSafe,losers:!!conf.losers,online:true}};}
 function guestState(m){const prev=S;S=m.S||null;L=m.L||null;if(prev&&S&&!prev.end&&S.end)recEnd();
-  if(S&&(!prev||prev.round!==S.round||prev.phase!==S.phase||!!prev.end!==!!S.end)){TSEL=[];PSEL=null;}
-  if(!!prev!==!!S||(prev&&S&&prev.end&&!S.end))show();else if(S)render();else renderSetup();}
+  if(S&&(!prev||prev.uid!==S.uid||prev.round!==S.round||prev.phase!==S.phase||!!prev.end!==!!S.end)){TSEL=[];PSEL=null;}
+  if(!!prev!==!!S||(prev&&S&&(prev.uid!==S.uid||prev.end&&!S.end)))show();else if(S)render();else renderSetup();}
 NET=createNet({prefix:"yuto68-bappai-",key:"bappai",
   started:()=>!!S,
   joined:()=>{applyRec();saveConf();},left:()=>{applyRec();saveConf();},
@@ -1003,6 +1003,7 @@ createFriends({game:"bappai",room:frRoom,join:frJoin}).mount($("snd"));
 UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b||GUEST())return;applyRec();if(b.dataset.preset==="quick"){conf.laps=1;conf.goal=Math.min(30,conf.goal);}else if(b.dataset.preset==="challenge"){conf.goal=Math.min(200,Math.round(conf.goal*1.25));conf.traps=Math.min(4,conf.tags-1,conf.traps+1);conf.mode="personal";}saveConf();renderSetup();toast("ルール設定を反映しました");};
 if(S&&S.v!==8){S=null;save("bappai-state",null);}
 if(S&&S.busy){S.busy=false;}
+if(S&&!S.uid){S.uid=UX.uid();save("bappai-state",S);}
 if(S&&!S.tagsN)S.tagsN=12;
 if(S&&S.end&&!S.endPaid){payEnd();saveState();}
 {const hm=/^#r-([A-Za-z0-9]{4})$/.exec(location.hash||""),jm=/^#j-([A-Za-z0-9]{4})$/.exec(location.hash||"");
