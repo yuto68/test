@@ -1,11 +1,11 @@
-const C="maxi-v17";
+const C="maxi-v18";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./bappai.html","./jirai.html","./shared/game-polish.css?v=6","./shared/game-polish.js?v=5","./assets/party/bappai-board.webp","./assets/party/bappai-burst.webp","./assets/party/jirai-board.webp","./assets/party/jirai-burst.webp","./assets/party/maxi-board.webp","./assets/party/maxi-burst.webp","./audio/party/bappai.mp3","./audio/party/boom.mp3","./audio/party/drum.mp3","./audio/party/flip.mp3","./audio/party/hit.mp3","./audio/party/jirai.mp3","./audio/party/lose.mp3","./audio/party/maxi.mp3","./audio/party/safe.mp3","./audio/party/special.mp3","./audio/party/tap.mp3","./audio/party/tick.mp3","./audio/se/league-start.mp3","./audio/se/league-clear.mp3","./bgm/league.mp3"];
 // Install core resources atomically. Missing optional assets must not invalidate core offline access.
-const CORE=[...FILES.slice(0,10),"./games.html","./shared/game-portal.js?v=2","./shared/game-portal.css?v=3","./shared/party-transfer.js","./shared/save-guard.js?v=1","./shared/game-interaction.js?v=1","./shared/game-guide.js?v=1","./shared/game-guide.css?v=1"],OPTIONAL=FILES.slice(10).filter(f=>!/^\.\/(?:audio\/party\/(?:bappai|jirai|maxi)\.mp3|bgm\/league\.mp3)$/.test(f)); // Music is fetched on actual playback, not on initial install.
+const CORE=[...FILES.slice(0,10).filter(f=>f!=="./"),"./games.html","./shared/game-portal.js?v=2","./shared/game-portal.css?v=3","./shared/party-transfer.js","./shared/save-guard.js?v=1","./shared/game-interaction.js?v=1","./shared/game-guide.js?v=1","./shared/game-guide.css?v=1"],OPTIONAL=[...FILES.slice(10),"./assets/maxi/normal-01-91f723fdfc8c.jpg","./assets/maxi/normal-02-971d8082725e.jpg","./assets/maxi/normal-03-e6193638e4f2.jpg","./assets/maxi/normal-04-1b519b091d6d.jpg","./assets/maxi/normal-05-a5bce6ccc0d4.jpg","./assets/maxi/normal-06-af26ceae7c1f.jpg","./assets/maxi/normal-07-8b4e73a1ec46.jpg","./assets/maxi/normal-08-4977491b9d47.jpg","./assets/maxi/normal-09-df700d7c33fe.jpg","./assets/maxi/normal-10-4ea2efe3e6d2.jpg"].filter(f=>!/^\.\/(?:audio\/party\/(?:bappai|jirai|maxi)\.mp3|bgm\/league\.mp3)$/.test(f)); // Music is fetched on actual playback, not on initial install.
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(async c=>{await c.addAll(CORE);await Promise.allSettled(OPTIONAL.map(f=>c.add(f)));await self.skipWaiting();}));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("maxi-")&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
-async function cachedResponse(request){
- const cached=await caches.match(request);if(!cached)return null;
+async function cachedResponse(request,cached){
+ if(!cached)return null;
  const range=request.headers.get("range");if(!range)return cached;
  const m=/^bytes=(\d*)-(\d*)$/.exec(range);if(!m||!m[1]&&!m[2])return new Response(null,{status:416});
  const buf=await cached.arrayBuffer(),size=buf.byteLength;
@@ -14,12 +14,38 @@ async function cachedResponse(request){
  const headers=new Headers(cached.headers);headers.delete("Content-Encoding");headers.set("Content-Range","bytes "+from+"-"+to+"/"+size);headers.set("Content-Length",String(to-from+1));headers.set("Accept-Ranges","bytes");
  return new Response(buf.slice(from,to+1),{status:206,headers});
 }
+// Only cache project pages and static resources; room query strings do not create
+// duplicate HTML entries. Versioned cache is isolated from previous releases.
+const SCOPE=new URL("./",self.location);
+const PAGES=new Set(["","index.html","salary.html","bappai.html","jirai.html","games.html"]);
+function classify(url){
+ if(!url.pathname.startsWith(SCOPE.pathname))return null;
+ const relative=url.pathname.slice(SCOPE.pathname.length);
+ if(PAGES.has(relative))return {page:true,key:new URL(relative||"index.html",SCOPE).href};
+ if(!/^(?:assets|audio|bgm|img|shared)\/[a-zA-Z0-9_./-]+$/.test(relative)&&! /^(?:manifest\.webmanifest|(?:apple-touch-icon|icon-192|icon-512)\.png)$/.test(relative))return null;
+ if(url.search&&!/^\?v=[a-zA-Z0-9._-]+$/.test(url.search))return null;
+ return {page:false,key:url.href};
+}
+function network(e,cache,key){
+ const work=fetch(e.request).then(r=>({r,saved:r.status===200&&!e.request.headers.has("range")?cache.put(key,r.clone()).catch(()=>{}):Promise.resolve()}));
+ // Cache writes run in the background instead of delaying the response body.
+ e.waitUntil?.(work.then(x=>x.saved,()=>{}));
+ return work.then(x=>x.r);
+}
+const NAV_WAIT=2500;
+async function serve(e,kind){
+ const cache=await caches.open(C),cached=await cache.match(kind.key);
+ if(!kind.page&&cached)return cachedResponse(e.request,cached);
+ if(kind.page&&e.request.headers.has("range"))return fetch(e.request);
+ const request=network(e,cache,kind.key).catch(()=>null);
+ if(!cached)return await request||Response.error();
+ // Reloads remain network-first, but don't hang on a failing/slow connection.
+ let timer;const timeout=new Promise(r=>{timer=setTimeout(()=>r(null),NAV_WAIT);});
+ const online=await Promise.race([request,timeout]);clearTimeout(timer);
+ return online&&online.status<500?online:cached;
+}
 self.addEventListener("fetch",e=>{
  const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;
- e.respondWith((async()=>{
-  try{const r=await fetch(e.request);if(r.status===200&&!e.request.headers.has("range")){const cp=r.clone();try{await (await caches.open(C)).put(e.request,cp);}catch{}}return r;}
-  catch{const r=await cachedResponse(e.request);if(r)return r;
-   if(e.request.mode==="navigate"&&(u.pathname===new URL("./",self.location).pathname||u.pathname===new URL("./index.html",self.location).pathname)){const home=await caches.match("./index.html");if(home)return home;}
-   return Response.error();}
- })());
+ const kind=classify(u);if(!kind)return;
+ e.respondWith(serve(e,kind).catch(async()=>{try{return await fetch(e.request);}catch{return Response.error();}}));
 });

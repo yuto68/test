@@ -1,13 +1,30 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../sw.js'),'utf8');
-function fixture(){const hits=[],events={},cached=new Map(),c={Request,Response,Headers,URL,location:{origin:'https://example.com'},self:{location:'https://example.com/test/sw.js',addEventListener:(k,f)=>events[k]=f,skipWaiting:()=>Promise.resolve(),clients:{claim(){}}},caches:{open:async()=>({addAll:async a=>{hits.push(['core',...a])},add:async a=>{hits.push(['optional',a]);if(a.endsWith('boom.mp3'))throw Error('miss')},put:async(req,res)=>{hits.push(['put',req.url]);cached.set(req.url,res)}}),match:async req=>cached.get(req.url)?.clone(),keys:async()=>[],delete:async()=>true},fetch:async()=>{throw Error('offline')}};vm.createContext(c);vm.runInContext(source,c);return{c,hits,events,cached};}
+function fixture(){const hits=[],events={},cached=new Map(),c={Request,Response,Headers,URL,setTimeout,clearTimeout,location:{origin:'https://example.com'},self:{location:'https://example.com/test/sw.js',addEventListener:(k,f)=>events[k]=f,skipWaiting:()=>Promise.resolve(),clients:{claim(){}}},caches:{open:async()=>({addAll:async a=>{hits.push(['core',...a])},add:async a=>{hits.push(['optional',a]);if(a.endsWith('boom.mp3'))throw Error('miss')},match:async key=>cached.get(key)?.clone(),put:async(key,res)=>{hits.push(['put',key]);cached.set(key,res)}}),match:async req=>cached.get(req.url)?.clone(),keys:async()=>[],delete:async()=>true},fetch:async()=>{throw Error('offline')}};vm.createContext(c);vm.runInContext(source,c);return{c,hits,events,cached};}
 test('service worker installs essential files independently of optional failure',async()=>{const f=fixture();let task;f.events.install({waitUntil:p=>task=p});await task;assert.ok(f.hits[0].includes('./index.html'));assert.ok(f.hits.some(x=>x.includes('./audio/party/boom.mp3')));});
-test('offline audio range requests return correct bytes and invalid ranges are rejected',async()=>{const f=fixture(),url='https://example.com/test/audio.mp3';f.cached.set(url,new Response(Uint8Array.from([1,2,3,4,5]),{headers:{'Content-Type':'audio/mpeg'}}));
+test('offline audio range requests return correct bytes and invalid ranges are rejected',async()=>{const f=fixture(),url='https://example.com/test/audio/party/test.mp3';f.cached.set(url,new Response(Uint8Array.from([1,2,3,4,5]),{headers:{'Content-Type':'audio/mpeg'}}));
  for(const [range,status,expected,cr]of [['bytes=1-3',206,[2,3,4],'bytes 1-3/5'],['bytes=-2',206,[4,5],'bytes 3-4/5'],['bytes=3-',206,[4,5],'bytes 3-4/5'],['bytes=7-',416,[],'bytes */5']]){let p;f.events.fetch({request:new Request(url,{headers:{range}}),respondWith:r=>p=r});const res=await p;assert.equal(res.status,status);assert.equal(res.headers.get('Content-Range'),cr);assert.deepEqual([...new Uint8Array(await res.arrayBuffer())],expected);}
 });
-test('online partial audio responses are not written to CacheStorage',async()=>{const f=fixture(),url='https://example.com/test/audio.mp3';f.c.fetch=async()=>new Response('ab',{status:206});let p;f.events.fetch({request:new Request(url,{headers:{range:'bytes=0-1'}}),respondWith:r=>p=r});assert.equal((await p).status,206);assert.equal(f.hits.length,0);});
+test('online partial audio responses are not written to CacheStorage',async()=>{const f=fixture(),url='https://example.com/test/audio/party/test.mp3';f.c.fetch=async()=>new Response('ab',{status:206});let p;f.events.fetch({request:new Request(url,{headers:{range:'bytes=0-1'}}),respondWith:r=>p=r});assert.equal((await p).status,206);assert.equal(f.hits.length,0);});
 test('initial service worker installation does not preload long music',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;const combined=f.hits.flat();
  for(const name of ['bappai','jirai','maxi'])assert.ok(!combined.includes('./audio/party/'+name+'.mp3'));
  assert.ok(!combined.includes('./bgm/league.mp3'));assert.ok(combined.includes('./assets/party/maxi-board.webp'));
+});
+test('repeat static resources use current cache without network; unknown query paths bypass cache',async()=>{
+ const f=fixture(),url='https://example.com/test/shared/game-guide.js?v=1';f.cached.set(url,new Response('cached'));let requests=0;f.c.fetch=async()=>{requests++;return new Response('network')};
+ let p;f.events.fetch({request:new Request(url),respondWith:r=>p=r});assert.equal(await (await p).text(),'cached');assert.equal(requests,0);
+ p=null;f.events.fetch({request:new Request('https://example.com/test/shared/game-guide.js?random=1'),respondWith:r=>p=r});assert.equal(p,null);
+});
+test('slow offline reload returns cached canonical page, then refreshes cache in background',async()=>{
+ const f=fixture(),url='https://example.com/test/index.html';f.cached.set(url,new Response('old'));let resolve,timer,bg;
+ f.c.fetch=()=>new Promise(r=>resolve=r);f.c.setTimeout=fn=>{timer=fn;return 1};f.c.clearTimeout=()=>{};
+ let p;f.events.fetch({request:new Request(url+'?peerhost=example.com'),respondWith:r=>p=r,waitUntil:r=>bg=r});
+ await new Promise(r=>setImmediate(r));assert.equal(typeof timer,'function');timer();assert.equal(await (await p).text(),'old');
+ resolve(new Response('new'));await bg;assert.equal(await f.cached.get(url).text(),'new');assert.equal(f.cached.has(url+'?peerhost=example.com'),false);
+});
+test('cached navigation falls back on server error but prefers a fresh successful response',async()=>{
+ const f=fixture(),url='https://example.com/test/salary.html';f.cached.set(url,new Response('old'));f.c.fetch=async()=>new Response('bad gateway',{status:503});
+ let p;f.events.fetch({request:new Request(url),respondWith:r=>p=r});assert.equal(await (await p).text(),'old');
+ f.c.fetch=async()=>new Response('new');f.events.fetch({request:new Request(url),respondWith:r=>p=r});assert.equal(await (await p).text(),'new');
 });
