@@ -1,0 +1,12 @@
+.guide-card{border:1px solid currentColor;border-radius:12px;padding:12px;margin:10px 0;line-height:1.6;font-size:14px;text-align:left}
+.guide-card summary{cursor:pointer;font-weight:800;min-height:36px;align-content:center}
+.guide-card ol{padding-left:1.5em;margin:8px 0 14px}
+.guide-card .guide-question{font-weight:800;margin:8px 0}
+.guide-options{display:flex;flex-wrap:wrap;gap:8px}
+.guide-options .btn{min-height:44px;flex:1 1 100px;white-space:normal}
+.guide-options .btn[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
+.guide-feedback{margin:12px 0 0;min-height:2.8em;overflow-wrap:anywhere}
+.guide-feedback[data-correct="true"]{font-weight:800}
+.guide-note{font-size:13px;margin:10px 0 0}
+.guide-card :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.rematch-note{font-size:14px;line-height:1.5;text-align:center;margin:8px 0}

@@ -3,9 +3,9 @@ const read=f=>fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8'
 const slice=(h,a,b)=>{const i=h.indexOf(a),j=h.indexOf(b,i+1);assert.ok(i>=0&&j>i,a);return h.slice(i,j)};
 const plain=x=>JSON.parse(JSON.stringify(x));
 function world(file,n=2){
- const h=read(file),timers=[],c={S:null,conf:{},TSEL:[],PSEL:null,SEL:[],NET:{me:'0',members:Array.from({length:n},(_,i)=>({id:String(i),n:'P'+i}))},FR:{id:'ABCDEF'},COLORS:Array(n).fill('#123456'),HOST:()=>true,GUEST:()=>false,UX:{uid:(()=>{let i=0;return()=>String(++i)})()},names(){return c.NET.members.map(m=>m.n)},saveState(){},show(){},render(){},fxAll(){},sfx(){},recEnd(){},coverSet(){},coverMine(){},coverStart(){},coverPick(){},coverAll(){},buzz(){},toast(){},esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),document:{querySelector:()=>null},setTimeout:f=>{timers.push(f)},console};
+ const h=read(file),timers=[],c={S:null,conf:{},TSEL:[],PSEL:null,SEL:[],NET:{me:'0',status:'ok',members:Array.from({length:n},(_,i)=>({id:String(i),n:'P'+i}))},FR:{id:'ABCDEF'},COLORS:Array(n).fill('#123456'),HOST:()=>true,GUEST:()=>false,UX:{uid:(()=>{let i=0;return()=>String(++i)})()},names(){return c.NET.members.map(m=>m.n)},saveState(){},show(){},render(){},fxAll(){},sfx(){},recEnd(){},coverSet(){},coverMine(){},coverStart(){},coverPick(){},coverAll(){},buzz(){},toast(){},esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),document:{querySelector:()=>null},setTimeout:f=>{timers.push(f)},console};
  c.flush=()=>{for(let i=0;timers.length&&i<100;i++)timers.shift()();assert.equal(timers.length,0)};
- vm.createContext(c);
+ c.document.addEventListener=()=>{};vm.createContext(c);vm.runInContext(read("shared/game-guide.js"),c);
  if(file==='bappai.html'){
   vm.runInContext(slice(h,'function capRounds','function applyRec')+slice(h,'/* game state */','const chip=')+slice(h,'function view(s,id)','function memberOn')+slice(h,'function hostAct(id,m)','function fxAll')+slice(h,'function judge()','function endHTML()')+slice(h,'function endHTML()','function quit()'),c);
   // Rendering is not needed for rules, but actual result HTML is still verified separately.
@@ -106,4 +106,15 @@ test('salary CPU habit counters record each sample once even when no previous mo
  const a=c.SF.newChar('N'),b=c.SF.newChar('N'),bt=c.SF.newBattle([a],[b]);
  c.SF.resolve(bt,'G','G');for(const side of [0,1])assert.equal(bt.hab[side]['0'].n,1);
  c.SF.resolve(bt,'G','G');for(const side of [0,1]){assert.equal(bt.hab[side]['0'].n,2);assert.equal(bt.hab[side]['0G'].n,1);}
+});
+test('party rematch waits for all original players and rejects stale previous-match requests',()=>{
+ for(const file of ['bappai.html','jirai.html']){
+  const c=world(file,3);Object.assign(c.conf,{mode:'reuse',tags:5,traps:1,goal:100,out:5,laps:2,end:20,mines:1});c.newGame(0);
+  const prev=c.S,old=prev.uid; if(file==='bappai.html')prev.end={w:[0]};else prev.end_={loser:0};
+  c.NET.members[2].on=false;act(c,0,{a:'again'});assert.equal(c.S,prev,file);
+  c.NET.members[2].on=true;c.NET.status='reconnecting';act(c,0,{a:'again'});assert.equal(c.S,prev,file);
+  c.NET.status='ok';const removed=c.NET.members.pop();act(c,0,{a:'again'});assert.equal(c.S,prev,file);
+  c.NET.members.push(removed);act(c,0,{a:'again'});assert.notEqual(c.S.uid,old,file);const fresh=c.S;
+  act(c,0,{a:'again'},{matchId:old});assert.equal(c.S,fresh,file);
+ }
 });

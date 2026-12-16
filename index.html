@@ -248,6 +248,8 @@ html.frlock,html.frlock body{overflow:hidden}
 <link rel="stylesheet" href="shared/game-polish.css?v=6">
 <script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-interaction.js?v=1"></script>
+<link rel="stylesheet" href="shared/game-guide.css?v=1">
+<script src="shared/game-guide.js?v=1"></script>
 <script src="shared/game-polish.js?v=5"></script>
 </head>
 <body>
@@ -256,6 +258,7 @@ html.frlock,html.frlock body{overflow:hidden}
   <p class="sub">マキシデッキとネイティデッキの読み合いゲーム。CPU戦、1台で2人対戦、別々のスマホでオンライン対戦ができます。</p>
 
   <section id="home">
+    <div data-game-guide="maxi"></div>
     <div class="panel">
       <div class="seg tabs" id="kindSeg"><button type="button" data-v="classic">元祖マキシ殺し</button><button type="button" data-v="draft">ドラフトマキシ</button><button type="button" data-v="study">早見表</button></div>
       <div id="playOpts">
@@ -952,7 +955,7 @@ function finishGame(){
 function nextGame(swap){
   if(maxiPaused())return;
   const o={kind:G.kind,opp:G.opp,rule:G.rule,lv:G.lv,you:swap?other(G.you):G.you,matchK:G.matchK,matchA:G.matchOver?0:G.matchA,skin:cfg.skin};
-  if(G.opp==="online"){if(NET.host){o.matchA=G.matchOver?0:G.matchA;startOnline(o);}else{send({t:"again",swap:!!swap,cont:!G.matchOver});G.waitAgain=true;render();}return;}
+  if(G.opp==="online"){if(NET.host){o.matchA=G.matchOver?0:G.matchA;startOnline(o);}else{if(G.waitAgain)return;if(send({t:"again",swap:!!swap,cont:!G.matchOver})===false){G.againError="再戦リクエストを送れませんでした。再接続後にお試しください。";render();return;}const game=G;G.againError="";G.waitAgain=true;render();setTimeout(()=>{if(G!==game||!game.waitAgain)return;game.waitAgain=false;game.againError="開始を確認できませんでした。もう一度送信できます。";render();},5000);}return;}
   newGame(o);
 }
 
@@ -1028,9 +1031,10 @@ function renderEnd(){
   const cont=G.kind==="classic"&&G.matchK>1&&!G.matchOver;
   let btns="";
   if(maxiPaused())btns='<p class="muted">再接続後に次の試合へ進めます。</p>';
-  else if(G.waitAgain)btns=`<p class="muted">ルームを作った側の開始を待っています…</p>`;
+  else if(G.waitAgain)btns=`<p class="muted">再戦リクエスト送信済み。開始を待っています…</p>`;
   else if(cont)btns=`<button class="btn primary" type="button" data-act="next">次のゲームへ</button>`;
   else btns=`<button class="btn primary" type="button" data-act="again">もう一度</button>${G.opp!=="local"?`<button class="btn" type="button" data-act="swap">${G.kind==="classic"?"デッキを交代":"手番を交代"}</button>`:""}`;
+  if(G.againError&&!G.waitAgain&&!maxiPaused())btns+=`<p class="rematch-note" role="status">${G.againError}</p>`;
   btns+=`<button class="btn" type="button" data-act="image">結果を画像で保存</button>`;
   box.innerHTML=`<div class="endbox">${msg}${sub?`<span class="sub2">${sub}</span>`:""}${nt}<div class="row">${btns}</div></div>`;
 }
@@ -1296,10 +1300,10 @@ function send(m){
   if(G?.netMatch&&["pick","lock","card","again"].includes(m.t))m=Object.assign({},m,{mid:G.netMatch});
   if(sendHook){sendHook(JSON.parse(JSON.stringify(m)));return;}
   if(NET.resume&&["start","pick","lock","card","again","bye"].includes(m.t)&&!m.initial){
-    if(NET.out.length>=128){setTimeout(()=>netLost("同期できる操作数を超えました。"),0);return;}
-    const p={t:"rp",n:++NET.tx,m};NET.out.push(p);if(NET.auth&&!NET.awaitAck&&!maxiRaw(p))maxiPause();return;
+    if(NET.out.length>=128){setTimeout(()=>netLost("同期できる操作数を超えました。"),0);return false;}
+    const p={t:"rp",n:++NET.tx,m};NET.out.push(p);if(NET.auth&&!NET.awaitAck&&!maxiRaw(p))maxiPause();return true;
   }
-  maxiRaw(m);
+  return maxiRaw(m);
 }
 function startOnline(o,initial=false){const g={kind:o.kind,rule:o.rule,hostSide:o.you,matchK:o.matchK,matchA:o.matchA,mid:UX.uid()};
   if(initial)NET.initialGame=g;send({t:"start",g,initial,resume:initial&&NET.resume?NET.key:undefined,session:initial&&NET.resume?NET.session:undefined});newGame({kind:g.kind,opp:"online",rule:g.rule,you:g.hostSide,matchK:g.matchK,matchA:g.matchA,netMatch:g.mid,skin:cfg.skin});}
