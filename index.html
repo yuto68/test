@@ -245,8 +245,8 @@ html.frlock,html.frlock body{overflow:hidden}
 .frinv .btn:not(.frgo){background:#fff;color:#000;border-color:#fff}
 
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=3">
-<script src="shared/game-polish.js?v=3"></script>
+<link rel="stylesheet" href="shared/game-polish.css?v=4">
+<script src="shared/game-polish.js?v=4"></script>
 </head>
 <body>
 <div class="wrap">
@@ -627,7 +627,7 @@ function G(a,b,w,l,end){
 const DM=new Map();
 function D(k,a,b,pool,order){
   if(k===order.length)return V(a,b,0,0,"draft");
-  const key=k+"|"+a.join()+"|"+b.join()+"|"+pool.join();
+  const key=order+"|"+k+"|"+a.join()+"|"+b.join()+"|"+pool.join();
   let v=DM.get(key);if(v!==undefined)return v;
   const who=order[k];v=who==="A"?-1:2;
   for(const c of uniq(pool)){const p=rm(pool,c);
@@ -673,8 +673,8 @@ const other=s=>s==="A"?"B":"A";
 const LVS=["easy","mid","hard","master"];
 const LV={easy:{n:"初級",d:"強いカードから順に出しがちなクセ持ち。クセを読めば大勝ちできます。"},
  mid:{n:"中級",d:"ときどき強いカードから出すクセが出る、そこそこの相手です。"},
- hard:{n:"上級",d:"全局面を計算した最適な打ち方。クセがなく、読みが通用しません。"},
- master:{n:"ポケモンマスター",d:"最強。あなたの心を読んでくる。100回に1回勝てたら上出来です。"}};
+ hard:{n:"上級",d:"全局面を計算する公平な上級AI。あなたの選んだカードは先読みしません。"},
+ master:{n:"ポケモンマスター",d:"超高難度。一定確率であなたが選んだカードを先読みします。公平な読み合いは上級がおすすめです。"}};
 const ORDER="ABBAABABBA";
 const CLASSIC={A:["dojo","kyuu","maxi","utsu","zeni"],B:["rio","char","nati","mimi","pamo"]};
 const POOL=["maxi","nati","dojo","zeni","rio","pamo","kyuu","char","utsu","mimi"];
@@ -936,7 +936,7 @@ function resolve(a,b){
 }
 function finishGame(){
   const W=G.winner,me=G.you;countFx(endEffect());
-  UX.record({id:G.uid,mode:G.opp,result:W==="D"?"引き分け":me?(W===me?"勝利":"敗北"):"対戦完了",detail:(G.kind==="draft"?"ドラフト":"元祖")+" · "+G.w+" − "+G.l+" · "+G.hist.length+"ターン",win:!!me&&W===me,special:G.endBy==="kill"||G.endBy==="escape"});
+  UX.record({id:G.uid,mode:G.opp,result:W==="D"?"引き分け":me?(W===me?"勝利":"敗北"):"対戦完了",detail:(G.kind==="draft"?"ドラフト":"元祖")+" · "+G.w+" − "+G.l+" · "+G.hist.length+"ターン",win:!!me&&W===me,special:G.endBy==="kill"||G.endBy==="escape",replay:G.hist.map((h,i)=>(i+1)+"T "+lab(h.a,G.rule)+" 対 "+lab(h.b,G.rule)+"： "+h.res+(h.fx?" · "+h.fx:"")+" · 最適勝率 "+pct(h.vBefore,0)+" → "+pct(h.vAfter,0)),cards:me?G.hist.map(h=>({name:nm(me==="A"?h.a:h.b),win:h.r===me||h.r==="K"+me})):[]});
   if(G.opp==="cpu"){const win=W===me;
     if(G.kind==="classic")stats.cpu[G.lv][me==="A"?"M":"N"][win?"w":"l"]++;else stats.draftCpu[G.lv][W==="D"?"d":win?"w":"l"]++;
     if(G.lv==="hard"||G.lv==="master"){if(W!=="D")stats.streak=win?stats.streak+1:0;if(win&&G.rule==="even")stats.evenHard++;if(win&&G.kind==="draft")stats.draftHard++;}}
@@ -1258,7 +1258,7 @@ $("hintT").onchange=()=>{settings.hint=$("hintT").checked;saveSettings();render(
 function syncSound(){$("soundQuick").textContent=settings.sound?"音あり":"音なし";$("soundQuick").setAttribute("aria-pressed",String(settings.sound));$("optSound").checked=settings.sound;$("optVib").checked=settings.vib;}
 $("soundQuick").onclick=()=>{settings.sound=!settings.sound;saveSettings();syncSound();UX.sync();sfx("tap");};
 $("optSound").onchange=()=>{settings.sound=$("optSound").checked;saveSettings();syncSound();UX.sync();};
-$("optVib").onchange=()=>{settings.vib=$("optVib").checked;UX.prefs.vib=settings.vib;saveSettings();buzz(30);};
+$("optVib").onchange=()=>{settings.vib=$("optVib").checked;UX.prefs.vib=settings.vib;UX.save();saveSettings();buzz(30);};
 let installEvt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("installBtn").hidden=false;});
 $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;$("installBtn").hidden=true;};

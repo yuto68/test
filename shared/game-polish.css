@@ -65,3 +65,5 @@ body{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--gp-acc
 :root[data-gp-game="maxi"] .arena{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 :root[data-gp-game="maxi"] .slotcard{max-width:100%}
 @media(max-width:390px){.scores{grid-template-columns:repeat(2,minmax(0,1fr))}.arena{gap:6px;padding:8px}.gp-metrics div{padding:7px}.gp-control,.gp-range{padding:9px}.gp-tabs{gap:5px}}
+.gp-portal-link{display:inline-flex;align-items:center;min-height:44px;color:var(--gp-accent);font-weight:700;text-decoration:underline;margin-top:8px}
+.gp-history details{border-top:1px solid var(--gp-border);padding-top:6px}.gp-history summary{cursor:pointer;min-height:40px;padding:9px 0;font-weight:700}.gp-history ol{padding-left:1.5em;margin:0;overflow-wrap:anywhere}.gp-history li{padding:5px 0}

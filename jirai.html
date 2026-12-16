@@ -190,8 +190,8 @@ html.frlock,html.frlock body{overflow:hidden}
 @media (max-width:520px){.tiles{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}.tile{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.tile.tick,.lantern div{animation:none}}
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=3">
-<script src="shared/game-polish.js?v=3"></script>
+<link rel="stylesheet" href="shared/game-polish.css?v=4">
+<script src="shared/game-polish.js?v=4"></script>
 </head>
 <body>
 <div class="wrap">
@@ -207,7 +207,7 @@ html.frlock,html.frlock body{overflow:hidden}
     </div>
     <div class="panel" id="oPanel">
       <h2>ルール設定</h2>
-      <div class="gp-presets" id="gpPresets"><button class="btn small" type="button" data-preset="quick">短時間</button><button class="btn small" type="button" data-preset="normal">おすすめ</button><button class="btn small" type="button" data-preset="challenge">読み合い重視</button></div>
+      <div class="gp-presets" id="gpPresets"><button class="btn small" type="button" data-preset="quick">短時間</button><button class="btn small" type="button" data-preset="normal">おすすめ</button><button class="btn small" type="button" data-preset="challenge">読み合い重視</button><button class="btn small" type="button" data-preset="danger">激戦（自分の地雷も有効）</button></div>
       <div class="opts">
         <div class="num"><label for="oEnd">言ったら負けの数字</label><input id="oEnd" type="number" min="20" max="120" inputmode="numeric"></div>
         <div class="num"><label for="oMines">1人あたりの地雷の数</label><input id="oMines" type="number" min="1" max="6" inputmode="numeric"></div>
@@ -654,7 +654,7 @@ const SFX={tap:()=>tone(700,0,.05,"triangle",.06),tick:()=>tone(520,0,.07,"trian
  end:()=>[784,659,523,392].forEach((f,i)=>tone(f,i*.12,.28,"triangle",.12))};
 const sfx=n=>UX.cue(n,()=>{try{SFX[n]();if(n==="hit"||n==="boom"||n==="end")UX.noise();}catch(e){}});
 const buzz=p=>UX.buzz(p);
-function sndIcon(){const b=$("snd");b.setAttribute("aria-label",conf.sound?"効果音あり（押すと効果音なし）":"効果音なし（押すと効果音あり）");
+function sndIcon(){const b=$("snd");b.setAttribute("aria-pressed",String(conf.sound));b.setAttribute("aria-label",conf.sound?"効果音あり（押すと効果音なし）":"効果音なし（押すと効果音あり）");
   b.innerHTML=`<svg viewBox="0 0 32 24" width="30" height="22" aria-hidden="true"><path d="M3 8h5l7-6v20l-7-6H3z" fill="currentColor"/>${conf.sound?'<path d="M19 8.5a5 5 0 0 1 0 7M22.5 5.5a9.5 9.5 0 0 1 0 13M26 2.5a14 14 0 0 1 0 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M20 7l9 10M29 7l-9 10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`;}
 $("snd").onclick=()=>{conf.sound=!conf.sound;saveConf();sndIcon();UX.sync();sfx("tap");};
 
@@ -736,7 +736,7 @@ function render(){if(!S)return;if(HOST()&&S.online){const real=S;S=view(real,NET
 function renderG(){
   const progress=$("gpProgress");progress.max=Math.max(1,S.end);progress.value=S.cur;$("gpState").textContent=S.end_?"決着":S.phase==="mine"||S.phase==="minewait"?"地雷の準備":S.busy?"進行中":"残り "+(S.end-S.cur)+" マス";
   UX.setScene(S.end_?"end":S.cur>=S.end*.7?"danger":"play");
-  if(S.end_&&S.uid){const me=myI(),min=Math.min(...S.players.map(p=>p.cups));UX.record({id:S.uid,mode:S.online?"online":"local",result:S.online&&me>=0?(S.players[me].cups===min?"最少失点":"対戦完了"):"対戦完了",detail:S.players.length+"人 · "+S.end+"マス · 最少 "+min+"杯",win:S.online&&me>=0&&S.players[me].cups===min,special:S.players.some(p=>p.dobon===0)});}
+  if(S.end_&&S.uid){const me=myI(),min=Math.min(...S.players.map(p=>p.cups));UX.record({id:S.uid,mode:S.online?"online":"local",result:S.online&&me>=0?(S.players[me].cups===min?"最少失点":"対戦完了"):"対戦完了",detail:S.players.length+"人 · "+S.end+"マス · 最少 "+min+"杯",win:S.online&&me>=0&&S.players[me].cups===min,special:S.players.some(p=>p.dobon===0),replay:S.log.map(l=>S.players[l.p].n+"："+l.from+"〜"+l.to+" "+(l.end?"最後の数字":l.boom?"ドボン×"+l.boom:"セーフ"))});}
   const ph=S.phase,cp=curP(),on=!!S.online,me=myI();
   const picking=ph==="mine"&&(!on||(me>=0&&!P(me).ready)),selA=on?SEL:S.sel;
   $("scores").hidden=ph==="mine"&&!on;$("now").hidden=ph==="mine"&&!on;
@@ -851,7 +851,7 @@ function frRoom(){if(GUEST())return Promise.reject("ほかの部屋に参加中�
   if(HOST()){if(S)return Promise.reject("ゲーム中は招待できません。ロビーに戻ってから招待してください");return FR.waitFor(()=>NET.status==="ok"&&NET.room,15000);}
   conf.net="online";const n=myName();conf.myName=n;S=null;save("jirai-state",null);NET.host(n);countChanged();saveConf();show();return FR.waitFor(()=>NET.status==="ok"&&NET.room,15000);}
 createFriends({game:"jirai",room:frRoom,join:frJoin}).mount($("snd"));
-UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b||GUEST())return;countChanged();if(b.dataset.preset==="quick"){conf.end=Math.max(20,Math.ceil(conf.end*.75));conf.mines=Math.min(conf.mines,Math.max(1,Math.floor((conf.end-2)/names().length)));}else if(b.dataset.preset==="challenge"){conf.mines=Math.min(6,Math.floor((conf.end-2)/names().length),conf.mines+1);conf.random=true;}saveConf();renderSetup();toast("ルール設定を反映しました");};
+UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b||GUEST())return;countChanged();conf.ownSafe=b.dataset.preset!=="danger";conf.random=false;if(b.dataset.preset==="danger"){conf.random=true;conf.mines=Math.min(6,Math.max(1,Math.floor((conf.end-2)/names().length)),conf.mines+1);}else if(b.dataset.preset==="quick"){conf.end=Math.max(20,Math.ceil(conf.end*.75));conf.mines=Math.min(conf.mines,Math.max(1,Math.floor((conf.end-2)/names().length)));}else if(b.dataset.preset==="challenge"){conf.mines=Math.min(6,Math.floor((conf.end-2)/names().length),conf.mines+1);conf.random=true;}saveConf();renderSetup();toast("ルール設定を反映しました");};
 {const hm=/^#r-([A-Za-z0-9]{4})$/.exec(location.hash||""),jm=/^#j-([A-Za-z0-9]{4})$/.exec(location.hash||"");
  if(jm)try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
  if(NET.restore()){conf.net="online";if(GUEST())S=null;if(jm&&!HOST()&&NET.room!==jm[1].toUpperCase())frJoin(jm[1].toUpperCase());}

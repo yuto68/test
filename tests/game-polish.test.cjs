@@ -41,7 +41,7 @@ test("audio begins on gesture, only one BGM timer exists, background stops it, s
 test("all game HTMLs integrate shared CSS, audio UI, progress and presets without changing communication namespaces",()=>{
  for(const [file,prefix] of [["bappai.html","yuto68-bappai-"],["jirai.html","yuto68-jirai-"],["index.html","maxikoroshi-v3-"]]){
   const h=fs.readFileSync(path.join(__dirname,"..",file),"utf8");
-  for(const x of ["shared/game-polish.css?v=3","shared/game-polish.js?v=3",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
+  for(const x of ["shared/game-polish.css?v=4","shared/game-polish.js?v=4",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
   for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1])new vm.Script(m[1]);
  }
 });
@@ -64,4 +64,9 @@ test("all supplied artwork and sourced cues exist and have media headers",()=>{
 
 test("standalone party entry points can install the shared service worker",()=>{
  const f=fixture();let registrations=[];f.c.location={protocol:"https:",hostname:"example.com"};f.c.navigator.serviceWorker={register:src=>{registrations.push(src);return Promise.resolve();}};f.ux.mount();assert.deepEqual(registrations,["sw.js"]);
+});
+
+test("portal profile, optional common preferences, stored replay and card statistics use device-local data",()=>{
+ const f=fixture();const P=f.c.GamePolish;P.saveProfile("テストユーザー");assert.equal(P.profile().name,"テストユーザー");assert.equal(P.common(),null);P.saveCommon({music:true,musicVol:.2,seVol:.5,motion:false,vib:false});const g=fixture(f.shared);assert.equal(g.ux.prefs.music,true);assert.equal(g.ux.prefs.motion,false);assert.equal(g.ux.prefs.seVol,.5);
+ g.ux.record({id:"one",mode:"online",win:true,replay:["<b>セーフ"],cards:[{name:"カード",win:true}]});g.ux.record({id:"two",mode:"cpu",win:true,cards:[{name:"カード",win:false}]});g.ux.record({id:"three",mode:"local",win:false});const a=P.statsFor("bappai");assert.equal(a.streak,2);assert.equal(a.rate,1);assert.equal(a.cards[0].used,2);assert.equal(a.cards[0].won,1);assert.equal(P.recent("bappai").at(-1).replay[0],"<b>セーフ");
 });

@@ -1,0 +1,9 @@
+"use strict";
+(()=>{const $=id=>document.getElementById(id),GP=window.GamePolish,ids=["bappai","jirai","maxi"];
+ function refresh(){const p=GP.profile();$("nickname").value=p.name;$("friend-info").textContent=(p.code?"フレンドコード "+p.code:"フレンドコードは各ゲームで発行されます")+" · フレンド "+p.friends+"人";let total=0,wins=0,online=0,items=[];for(const g of ids){const t=GP.statsFor(g);total+=t.played;wins+=t.wins;online+=t.online;$(g+"-count").textContent=t.played+"試合完了 · プレイする →";items.push(...GP.recent(g).map(r=>({...r,game:g})));}$("total").textContent=total;$("wins").textContent=wins;$("online").textContent=online;const l=$("latest");l.replaceChildren();for(const r of items.sort((a,b)=>b.at-a.at).slice(0,8)){const li=document.createElement("li");li.textContent=GP.GAMES[r.game].name+" · "+r.result+" · "+r.detail;l.append(li);}if(!l.children.length){const li=document.createElement("li");li.textContent="まだ対戦記録はありません。";l.append(li);}}
+ $("profile").addEventListener("submit",e=>{e.preventDefault();GP.saveProfile($("nickname").value);refresh();$("profile-status").textContent="名前を保存しました。";});
+ const prefs=GP.common()||{music:false,musicVol:.35,seVol:.8,motion:true,vib:true};for(const k of ["music","motion","vib"])$(k).checked=!!prefs[k];for(const [k,out] of [["musicVol","musicOut"],["seVol","seOut"]]){$(k).value=Math.round(prefs[k]*100);const sync=()=>$(out).textContent=$(k).value+"%";$(k).addEventListener("input",sync);sync();}
+ $("settings").addEventListener("submit",e=>{e.preventDefault();GP.saveCommon({music:$("music").checked,musicVol:+$("musicVol").value/100,seVol:+$("seVol").value/100,motion:$("motion").checked,vib:$("vib").checked});$("settings-status").textContent="共通設定を保存しました。";});
+ $("clear-settings").addEventListener("click",()=>{GP.clearCommon();$("settings-status").textContent="ゲーム個別設定に戻しました。";});
+ refresh();window.addEventListener("pageshow",refresh);if(location.protocol==="https:")navigator.serviceWorker?.register("sw.js").catch(()=>{});
+})();

@@ -231,8 +231,8 @@ html.frlock,html.frlock body{overflow:hidden}
 @media (max-width:560px){.tags{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wall{padding:20px 10px 12px}}
 @media (prefers-reduced-motion:reduce){.tag,.lantern div,.tag.hit{animation:none;transition:none}}
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=3">
-<script src="shared/game-polish.js?v=3"></script>
+<link rel="stylesheet" href="shared/game-polish.css?v=4">
+<script src="shared/game-polish.js?v=4"></script>
 </head>
 <body>
 <div class="wrap">
@@ -251,7 +251,7 @@ html.frlock,html.frlock body{overflow:hidden}
     </div>
     <div class="panel" id="oPanel">
       <h2>ルール設定</h2>
-      <div class="gp-presets" id="gpPresets"><button class="btn small" type="button" data-preset="quick">短時間</button><button class="btn small" type="button" data-preset="normal">おすすめ</button><button class="btn small" type="button" data-preset="challenge">読み合い重視</button></div>
+      <div class="gp-presets" id="gpPresets"><button class="btn small" type="button" data-preset="quick">短時間</button><button class="btn small" type="button" data-preset="normal">おすすめ</button><button class="btn small" type="button" data-preset="challenge">読み合い重視</button><button class="btn small" type="button" data-preset="comeback">逆転重視</button></div>
       <div class="opts">
         <div class="num"><label for="oTags">札の枚数</label><input id="oTags" type="number" min="5" max="12" inputmode="numeric"></div>
         <div class="num"><label for="oTraps">ハズレの数</label><input id="oTraps" type="number" min="1" max="4" inputmode="numeric"></div>
@@ -829,7 +829,7 @@ function renderG(){
   const stage=S.end?"決着":S.busy?"結果を公開中":S.phase==="trap"?"仕掛け":S.phase==="pick"?"札の選択":S.phase==="open"?"答え合わせ":S.phase==="result"?"ラウンド結果":"準備";
   const progress=$("gpProgress");progress.max=Math.max(1,S.maxR||1);progress.value=S.end?progress.max:Math.max(0,S.round-1);$("gpState").textContent=stage+" · "+(S.end?"全ラウンド終了":S.round+" / "+S.maxR+" ラウンド");
   UX.setScene(S.end?"end":S.busy||S.phase==="open"||S.players.some(p=>p.x>=S.outN-1||p.pt>=S.goal*.8)?"danger":"play");
-  if(S.end&&S.uid){const me=myI(),w=S.end.w;UX.record({id:S.uid,mode:S.online?"online":"local",result:S.online?(me>=0&&w.includes(me)?"勝利":"対戦完了"):"対戦完了",detail:S.players.length+"人 · "+S.round+"ラウンド · 最高"+Math.max(...S.players.map(p=>p.pt))+"点",win:S.online&&me>=0&&w.includes(me),special:S.log.some(l=>l.hits===0)});}
+  if(S.end&&S.uid){const me=myI(),w=S.end.w;UX.record({id:S.uid,mode:S.online?"online":"local",result:S.online?(me>=0&&w.includes(me)?"勝利":"対戦完了"):"対戦完了",detail:S.players.length+"人 · "+S.round+"ラウンド · 最高"+Math.max(...S.players.map(p=>p.pt))+"点",win:S.online&&me>=0&&w.includes(me),special:S.log.some(l=>l.hits===0),replay:S.log.map(l=>l.r+"R "+S.players[l.s].n+"：ハズレ "+l.trap.join("・")+" / "+l.items.map(x=>S.players[x.c].n+" "+x.v+(x.hit?"（ハズレ）":"（セーフ）")).join("、"))});}
   const ph=S.phase,on=!!S.online,me=myI();
   const isCh=me>=0&&S.choosers.includes(me),myPick=on&&isCh&&S.picks[me]!=null?S.picks[me]:null;
   $("turnno").textContent=S.end?"決着":`${S.round} / ${S.maxR} ラウンド`;
@@ -1000,7 +1000,7 @@ function frRoom(){if(GUEST())return Promise.reject("ほかの部屋に参加中�
   if(HOST()){if(S)return Promise.reject("ゲーム中は招待できません。ロビーに戻ってから招待してください");return FR.waitFor(()=>NET.status==="ok"&&NET.room,15000);}
   conf.net="online";const n=myName();conf.myName=n;S=null;save("bappai-state",null);NET.host(n);applyRec();saveConf();show();return FR.waitFor(()=>NET.status==="ok"&&NET.room,15000);}
 createFriends({game:"bappai",room:frRoom,join:frJoin}).mount($("snd"));
-UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b||GUEST())return;applyRec();if(b.dataset.preset==="quick"){conf.laps=1;conf.goal=Math.min(30,conf.goal);}else if(b.dataset.preset==="challenge"){conf.goal=Math.min(200,Math.round(conf.goal*1.25));conf.traps=Math.min(4,conf.tags-1,conf.traps+1);conf.mode="personal";}saveConf();renderSetup();toast("ルール設定を反映しました");};
+UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b||GUEST())return;applyRec();if(b.dataset.preset==="comeback"){conf.steal=true;conf.allSafe=true;conf.instant=false;conf.mode="reuse";}else if(b.dataset.preset==="quick"){conf.laps=1;conf.goal=Math.min(30,conf.goal);}else if(b.dataset.preset==="challenge"){conf.goal=Math.min(200,Math.round(conf.goal*1.25));conf.traps=Math.min(4,conf.tags-1,conf.traps+1);conf.mode="personal";}saveConf();renderSetup();toast("ルール設定を反映しました");};
 if(S&&S.v!==8){S=null;save("bappai-state",null);}
 if(S&&S.busy){S.busy=false;}
 if(S&&!S.uid){S.uid=UX.uid();save("bappai-state",S);}
