@@ -231,8 +231,8 @@ html.frlock,html.frlock body{overflow:hidden}
 @media (max-width:560px){.tags{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wall{padding:20px 10px 12px}}
 @media (prefers-reduced-motion:reduce){.tag,.lantern div,.tag.hit{animation:none;transition:none}}
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=1">
-<script src="shared/game-polish.js?v=1"></script>
+<link rel="stylesheet" href="shared/game-polish.css?v=2">
+<script src="shared/game-polish.js?v=2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -705,7 +705,7 @@ const SFX={tap:()=>tone(700,0,.05,"triangle",.06),drum:()=>{for(let i=0;i<10;i++
  safe:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.2,"triangle",.12)),
  hit:()=>{tone(220,0,.7,"sawtooth",.16,60);[880,660,440].forEach((f,i)=>tone(f,.1+i*.12,.2,"square",.06));},
  win:()=>[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.11))};
-const sfx=n=>{try{SFX[n]();if(n==="hit"||n==="boom"||n==="end")UX.noise();}catch(e){}};
+const sfx=n=>UX.cue(n,()=>{try{SFX[n]();if(n==="hit"||n==="boom"||n==="end")UX.noise();}catch(e){}});
 const buzz=p=>UX.buzz(p);
 
 function sndIcon(){const b=$("snd");b.setAttribute("aria-label",conf.sound?"効果音あり（押すと効果音なし）":"効果音なし（押すと効果音あり）");b.setAttribute("aria-pressed",String(conf.sound));

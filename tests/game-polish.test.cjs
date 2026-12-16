@@ -1,6 +1,6 @@
 const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const path=require("node:path"),source=fs.readFileSync(path.join(__dirname,"../shared/game-polish.js"),"utf8");
-function fixture(shared=new Map()){
+function fixture(shared=new Map(),media=false){
  const nodes=new Map(),listeners={},timers=new Map();let serial=0,oscillators=0,vibrations=0;
  class Node{
   constructor(){this.children=[];this.dataset={};this.style={};this.attrs={};this.classList={toggle(){},add(){},remove(){}};}
@@ -17,9 +17,11 @@ function fixture(shared=new Map()){
   suspend(){this.state="suspended";return Promise.resolve();}
   resume(){this.state="running";return Promise.resolve();}
  }
- const c={localStorage:{getItem:k=>shared.get(k),setItem:(k,v)=>shared.set(k,v)},document:doc,navigator:{vibrate(){vibrations++;}},AudioContext:Audio,addEventListener:(k,f)=>listeners[k]=f,crypto:{randomUUID:()=>String(++serial)},setTimeout:(f)=>{const k=++serial;timers.set(k,f);return k;},clearTimeout:k=>timers.delete(k),console,Date};c.window=c;vm.createContext(c);vm.runInContext(source,c);
+ const clips=[];
+ class Media{constructor(src){this.src=src;this.paused=true;this.listeners={};clips.push(this);}addEventListener(k,f){this.listeners[k]=f;}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}}
+ const c={localStorage:{getItem:k=>shared.get(k),setItem:(k,v)=>shared.set(k,v)},document:doc,navigator:{vibrate(){vibrations++;}},AudioContext:Audio,addEventListener:(k,f)=>listeners[k]=f,crypto:{randomUUID:()=>String(++serial)},setTimeout:(f)=>{const k=++serial;timers.set(k,f);return k;},clearTimeout:k=>timers.delete(k),console,Date};if(media)c.Audio=Media;c.window=c;vm.createContext(c);vm.runInContext(source,c);
  let sound=true;const ux=c.GamePolish.create({game:"bappai",anchor:"none",home:"none",getSound:()=>sound,setSound:v=>sound=v});
- return {c,doc,ux,timers,shared,listeners,getOsc:()=>oscillators,getVib:()=>vibrations,setSound:v=>sound=v};
+ return {c,doc,ux,timers,clips,shared,listeners,getOsc:()=>oscillators,getVib:()=>vibrations,setSound:v=>sound=v};
 }
 test("history records unique match once, keeps cumulative statistics and restores across reload",()=>{
  const f=fixture(),r={id:"round-one",mode:"online",result:"勝利",detail:"3人",win:true,special:true};
@@ -39,7 +41,23 @@ test("audio begins on gesture, only one BGM timer exists, background stops it, s
 test("all game HTMLs integrate shared CSS, audio UI, progress and presets without changing communication namespaces",()=>{
  for(const [file,prefix] of [["bappai.html","yuto68-bappai-"],["jirai.html","yuto68-jirai-"],["index.html","maxikoroshi-v3-"]]){
   const h=fs.readFileSync(path.join(__dirname,"..",file),"utf8");
-  for(const x of ["shared/game-polish.css?v=1","shared/game-polish.js?v=1",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
+  for(const x of ["shared/game-polish.css?v=2","shared/game-polish.js?v=2",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
   for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1])new vm.Script(m[1]);
  }
+});
+
+test("sourced media plays only on gesture, respects volume/scene and background, and falls back on error",async()=>{
+ const f=fixture(new Map(),true);f.ux.mount();f.ux.prefs.music=true;
+ assert.equal(f.clips.length,0);f.listeners.pointerdown();assert.equal(f.clips.length,1);
+ const bg=f.clips[0];assert.equal(bg.src,"audio/party/bappai.mp3");assert.equal(bg.loop,true);assert.equal(bg.paused,false);
+ f.ux.setScene("play");assert.equal(f.clips.length,1);
+ f.ux.prefs.musicVol=.2;f.ux.sync();assert.equal(bg.volume,.2);
+ let fallback=0;f.ux.cue("boom",()=>fallback++);const s=f.clips[1];assert.equal(s.src,"audio/party/boom.mp3");assert.equal(s.paused,false);
+ s.listeners.error();assert.equal(fallback,1);f.ux.cue("tap");const a=f.clips[2];f.doc.hidden=true;f.listeners.visibilitychange();assert.equal(bg.paused,true);assert.equal(a.paused,true);
+ f.doc.hidden=false;f.listeners.visibilitychange();assert.equal(bg.paused,false);f.ux.prefs.music=false;f.ux.sync();assert.equal(bg.paused,true);
+ f.setSound(false);const count=f.clips.length;f.ux.cue("tap");assert.equal(f.clips.length,count);
+});
+test("all supplied artwork and sourced cues exist and have media headers",()=>{
+ for(const game of ["maxi","bappai","jirai"]){for(const type of ["board","burst"]){const b=fs.readFileSync(path.join(__dirname,"../assets/party",game+"-"+type+".webp"));assert.equal(b.subarray(8,12).toString(),"WEBP");}assert.ok(fs.statSync(path.join(__dirname,"../audio/party",game+".mp3")).size>100000);}
+ for(const name of ["tap","tick","flip","safe","hit","boom","special","lose","drum"])assert.ok(fs.statSync(path.join(__dirname,"../audio/party",name+".mp3")).size>500);
 });

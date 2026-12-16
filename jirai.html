@@ -190,8 +190,8 @@ html.frlock,html.frlock body{overflow:hidden}
 @media (max-width:520px){.tiles{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}.tile{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.tile.tick,.lantern div{animation:none}}
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=1">
-<script src="shared/game-polish.js?v=1"></script>
+<link rel="stylesheet" href="shared/game-polish.css?v=2">
+<script src="shared/game-polish.js?v=2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -651,7 +651,7 @@ const SFX={tap:()=>tone(700,0,.05,"triangle",.06),tick:()=>tone(520,0,.07,"trian
  safe:()=>[523,659,784].forEach((f,i)=>tone(f,i*.07,.18,"triangle",.11)),
  boom:()=>{tone(180,0,.8,"sawtooth",.18,40);[880,660,440].forEach((f,i)=>tone(f,.1+i*.12,.2,"square",.06));},
  end:()=>[784,659,523,392].forEach((f,i)=>tone(f,i*.12,.28,"triangle",.12))};
-const sfx=n=>{try{SFX[n]();if(n==="hit"||n==="boom"||n==="end")UX.noise();}catch(e){}};
+const sfx=n=>UX.cue(n,()=>{try{SFX[n]();if(n==="hit"||n==="boom"||n==="end")UX.noise();}catch(e){}});
 const buzz=p=>UX.buzz(p);
 function sndIcon(){const b=$("snd");b.setAttribute("aria-label",conf.sound?"効果音あり（押すと効果音なし）":"効果音なし（押すと効果音あり）");
   b.innerHTML=`<svg viewBox="0 0 32 24" width="30" height="22" aria-hidden="true"><path d="M3 8h5l7-6v20l-7-6H3z" fill="currentColor"/>${conf.sound?'<path d="M19 8.5a5 5 0 0 1 0 7M22.5 5.5a9.5 9.5 0 0 1 0 13M26 2.5a14 14 0 0 1 0 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M20 7l9 10M29 7l-9 10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`;}

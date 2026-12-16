@@ -41,3 +41,15 @@ body{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--gp-acc
 .gp-reduce *, .gp-reduce *::before,.gp-reduce *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 
 @media(max-width:700px){#setup{display:flex;flex-direction:column}#setup[hidden]{display:none!important}#setup>#netPanel{order:-2}#setup>#pPanel{order:-1}}
+
+/* User-supplied game art, kept behind the playable controls and message. */
+:root[data-gp-game="bappai"]{--gp-board:url("../assets/party/bappai-board.webp");--gp-burst:url("../assets/party/bappai-burst.webp")}
+:root[data-gp-game="jirai"]{--gp-board:url("../assets/party/jirai-board.webp");--gp-burst:url("../assets/party/jirai-burst.webp")}
+:root[data-gp-game="maxi"]{--gp-board:url("../assets/party/maxi-board.webp");--gp-burst:url("../assets/party/maxi-burst.webp")}
+:root[data-gp-game="bappai"] .wall,:root[data-gp-game="jirai"] .road,:root[data-gp-game="maxi"] .arena{background-image:linear-gradient(#0002,#0003),var(--gp-board);background-position:center;background-size:cover}
+:root[data-gp-game="maxi"] .arena .lbl,:root[data-gp-game="maxi"] .arena .vs,:root[data-gp-game="maxi"] .arena .slotcard:not(.filled){color:#fff;text-shadow:0 1px 4px #000}
+:root[data-gp-game="maxi"] .arena .slotcard:not(.filled){border-color:#c6d7ed;background:#10172580}
+.lantern.show::before,.fx.show::before{content:"";position:absolute;width:min(100%,440px);height:min(100%,440px);background:var(--gp-burst) center/contain no-repeat;pointer-events:none;animation:gp-burst .65s ease-out both}
+.lantern.show>div,.fx.show>div{position:relative;z-index:1;max-width:96%;overflow-wrap:anywhere}
+.lantern.show b,.fx.show b{white-space:normal}
+@keyframes gp-burst{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}

@@ -245,8 +245,8 @@ html.frlock,html.frlock body{overflow:hidden}
 .frinv .btn:not(.frgo){background:#fff;color:#000;border-color:#fff}
 
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=1">
-<script src="shared/game-polish.js?v=1"></script>
+<link rel="stylesheet" href="shared/game-polish.css?v=2">
+<script src="shared/game-polish.js?v=2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -713,7 +713,7 @@ const SFX={tap:()=>tone(700,0,.05,"triangle",.06),flip:()=>tone(280,0,.12,"trian
  kill:()=>{tone(130,.05,.6,"sawtooth",.18,45);[880,1175,1568,2093].forEach((f,i)=>tone(f,.25+i*.07,.28,"square",.06));},
  title:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.24,"triangle",.11)),
  end:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.11))};
-function sfx(n){if(!settings.sound)return;try{SFX[n]();if(n==="kill")UX.noise();}catch(e){}}
+function sfx(n){if(!settings.sound)return;UX.cue(n,()=>{try{SFX[n]();if(n==="kill")UX.noise();}catch(e){}});}
 function buzz(p){if(settings.vib)UX.buzz(p);}
 
 /* ---------- titles ---------- */
