@@ -56,3 +56,6 @@ test('maxi actual solver and resolution: both rules, classic and draft, legal ca
   assert.equal(c.finished,1);assert.ok(['A','B','D'].includes(c.G.winner));
  }
 });
+test('jirai chain mine local rule counts crossed and stopped mines exactly once, honors own-safe, and stacks finish penalty',()=>{
+ const c=world('jirai.html',3);Object.assign(c.conf,{end:20,mines:2,ownSafe:true,chain:true});c.newGame(0);const S=c.S;assert.equal(S.chain,false,'online still uses legacy rule');S.online=false;S.chain=true;S.players[0].mines=[18,19];S.players[1].mines=[18,19];S.players[2].mines=[19];S.phase='play';S.cur=17;c.advance(3);c.flush();assert.equal(S.cur,20);assert.equal(S.players[0].cups,4);assert.equal(S.players[0].dobon,2);assert.equal(S.log[0].boom,3);assert.deepEqual(plain(S.log[0].tiles),[18,19]);assert.equal(S.log[0].end,true);
+});

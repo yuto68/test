@@ -432,7 +432,7 @@ function createNet(o){
     if(c.open)hello();
   }
   N.send=m=>{if(N.role!=="guest"||!joined||!hc||!hc.open)return false;try{hc.send(Object.assign({t:"act"},m));return true;}catch(e){return false;}};
-  N.reconnect=()=>{if(!N.role||o.started())return false;clearTimeout(retryT);retryT=null;channelInfo=null;if(N.role==="host")hostPeer(N.room,false);else{dropHost();guestPending=false;guestPeer();}return true;};
+  N.reconnect=()=>{if(!N.role||N.role==="host"&&o.started())return false;clearTimeout(retryT);retryT=null;channelInfo=null;if(N.role==="host")hostPeer(N.room,false);else{dropHost();guestPending=false;setStatus("再接続中…");guestPeer();}return true;};
   N.leave=silent=>{
     if(N.role==="guest"&&hc&&hc.open&&!silent){try{hc.send({t:"bye"});}catch(e){}}
     if(N.role==="host"){for(const cn of conns.values()){try{cn.send({t:"no",why:"ホストが部屋を閉じました"});}catch(e){}}}
@@ -823,7 +823,7 @@ function view(s,id){const v=JSON.parse(JSON.stringify(s)),me=v.players.findIndex
   v.sel=null;return v;}
 function memberOn(id){if(HOST())return NET.isOn(id);if(GUEST()&&L){const m=L.members.find(x=>x.id===id);return !m||m.on!==false;}return true;}
 function renderBar(){const b=$("netbar");if(!S||!S.online||!NET.role){b.hidden=true;return;}b.hidden=false;const ok=NET.status==="ok";b.classList.toggle("bad",!ok);
-  b.innerHTML=`<span>部屋 ${esc(NET.room)}・${HOST()?"ホスト":"参加者"}</span><span>${ok?"● 接続OK":"○ "+esc(NET.status||"接続中…")}</span>`;}
+  b.innerHTML=`<span>部屋 ${esc(NET.room)}・${HOST()?"ホスト":"参加者"}</span><span>${ok?"● 接続OK":"○ "+esc(NET.status||"接続中…")}</span>${!ok&&GUEST()?'<button type="button" class="btn small" id="activeReconnect">この試合に再接続</button>':""}`;const r=$("activeReconnect");if(r){r.onclick=()=>{r.disabled=true;NET.reconnect();};}}
 function render(){if(!S)return;if(HOST()&&S.online){const real=S;S=view(real,NET.me);try{renderG();}finally{S=real;}NET.sync();}else renderG();renderBar();}
 function renderG(){
   const stage=S.end?"決着":S.busy?"結果を公開中":S.phase==="trap"?"仕掛け":S.phase==="pick"?"札の選択":S.phase==="open"?"答え合わせ":S.phase==="result"?"ラウンド結果":"準備";
