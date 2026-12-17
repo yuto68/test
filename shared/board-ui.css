@@ -24,3 +24,14 @@ button{font:inherit;font-size:13px;font-weight:800;color:#f2f7ff;min-height:44px
 
 
 .live-reconnect{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;margin:8px 0;background:#43351e;border:1px solid #e6be70;border-radius:9px;color:#ffe3ac;font-size:13px}.live-reconnect button{flex:none;min-height:44px}
+
+.board-audio{display:flex;justify-content:flex-end;gap:16px;align-items:center;margin:2px 0 10px;font-size:13px;color:#d3e7e4}
+.board-audio label{display:flex;align-items:center;gap:5px;cursor:pointer;min-height:30px}
+.board-audio input{accent-color:#53d9b6;width:18px;height:18px;min-height:18px;min-width:18px;padding:0;margin:0}
+.board-fx-win{animation:board-win .8s ease-out;color:#ffe5a0!important}
+.board-fx-lose{animation:board-lose .55s ease-out}
+.board-fx-draw{animation:board-draw .65s ease-out}
+@keyframes board-win{0%{box-shadow:0 0 0 0 #fbcf6580}70%{box-shadow:0 0 0 10px #fbcf6500}100%{box-shadow:none}}
+@keyframes board-lose{0%,100%{opacity:1}35%{opacity:.65}}
+@keyframes board-draw{0%{outline:2px solid #90c9ff}100%{outline:2px solid transparent}}
+@media(prefers-reduced-motion:reduce){.board-fx-win,.board-fx-lose,.board-fx-draw{animation:none}}
