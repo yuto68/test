@@ -50,3 +50,19 @@ button{font:inherit;font-size:13px;font-weight:800;color:#f2f7ff;min-height:44px
 .board-fx-lose::before{background-image:url("../assets/board/lose.webp")}
 @keyframes board-art-burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}22%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.board-fx-win::before,.board-fx-lose::before{display:none;animation:none}}
+
+/* Use identical column spacing for drop buttons and holes; keep the last move visible. */
+#column-controls{grid-template-columns:repeat(7,minmax(0,1fr));padding-inline:calc(clamp(17px,4.4vw,27px) + 1px)}
+.board .cell.last-move{outline:2px solid #ffe08a;outline-offset:-2px}
+.board.shogi .cell.king-threat{outline:3px solid #b42739;outline-offset:-3px}
+.shogi .cell.selected{outline:3px solid #fff184;outline-offset:-3px}
+#online-panel summary{min-height:36px;display:flex;align-items:center}
+@media(max-width:480px){
+  main{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  .board-audio{margin-bottom:4px;gap:12px}
+  .board-audio label{min-height:36px}
+  #board-settings{margin-bottom:6px}
+  .hand button{min-height:44px;min-width:44px}
+  #column-controls button{min-height:44px;font-size:16px}
+  #shogi-alert{padding:6px;font-size:14px;margin:4px 0}
+}

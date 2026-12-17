@@ -7,3 +7,26 @@
 #table .felt p,#table .felt strong{text-shadow:0 1px 3px #092819}
 #table .felt .draw-hand{width:100%;max-width:440px}
 #result.board-fx-win,#result.board-fx-lose{overflow:hidden}
+
+#mode-panel{margin:6px 0;padding:8px 10px}
+#mode-panel summary{display:flex;align-items:center;justify-content:space-between;min-height:30px}
+#holdem-mode-label{color:#bcd7cf;font-size:12px}
+#turn-actions{min-width:0}
+@media(max-width:480px){
+  #table{margin:7px 0;padding:7px}
+  #table .felt{min-height:0;margin-top:6px;padding:12px 17px}
+  #table .felt .draw-hand{max-width:270px;margin:5px auto 0;gap:4px}
+  #table .felt .draw-card{font-size:clamp(14px,4vw,21px)}
+  #your-role,#turn{margin:4px 0;font-size:13px}
+  #your-hand{grid-template-columns:repeat(2,minmax(0,52px));margin:4px 0 8px}
+  #stages{margin:4px 0 6px}
+  #seats{margin:5px 0;gap:4px}
+  #seats .seat strong{line-height:1.1}
+  #turn-actions.in-play{position:sticky;bottom:0;z-index:3;background:#172b38;border:1px solid #4d6879;border-radius:10px;padding:5px 7px max(5px,env(safe-area-inset-bottom));box-shadow:0 -5px 18px #0005}
+  #bet-controls{padding:5px 6px;margin:4px 0}
+  #bet{min-height:38px;margin:0}
+  #bet-controls .bet-presets button{min-height:44px;font-size:11px}
+  #actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0;gap:5px}
+  #actions button{padding:5px 2px;font-size:12px;min-height:44px}
+}
+@media(max-height:450px) and (orientation:landscape){#turn-actions.in-play{position:static}}
