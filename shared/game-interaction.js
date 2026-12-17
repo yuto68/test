@@ -29,5 +29,20 @@ function restoreFocus(container,snapshot){
 function text(el,value){if(el&&el.textContent!==value)el.textContent=value;}
 function delay(normal,reduced,motion){return motion===false||root.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?reduced:normal;}
 function toggleLimited(list,value,limit){const i=list.indexOf(value);if(i>=0){list.splice(i,1);return true;}if(list.length>=limit)return false;list.push(value);return true;}
-root.GameInteraction={createGate,captureFocus,restoreFocus,text,delay,toggleLimited};
+// Reset optional panels only for a different match, not after a routine render.
+function battleDetails(container,match,ended,count){
+ if(!container)return;
+ const score=container.querySelector("#scoreDetails"),history=container.querySelector("#battleHistory"),key=String(match??"");
+ if(container.dataset.scoreMatch!==key){container.dataset.scoreMatch=key;if(score)score.open=count<=4;if(history)history.open=false;}
+ if(score){const label=score.querySelector("summary");if(label){const base=label.dataset.baseLabel||(label.dataset.baseLabel=label.textContent);text(label,base+"（"+count+"人）");}}
+ if(ended&&container.dataset.endedMatch!==key){container.dataset.endedMatch=key;if(score)score.open=true;}
+}
+// Change only the scrollable board's offset, never the page scroll position.
+function revealInScroll(container,target){
+ if(!container||!target)return false;const a=container.getBoundingClientRect(),b=target.getBoundingClientRect();
+ if(b.top<a.top){container.scrollTop+=b.top-a.top-8;return true;}
+ if(b.bottom>a.bottom){container.scrollTop+=b.bottom-a.bottom+8;return true;}
+ return false;
+}
+root.GameInteraction={createGate,captureFocus,restoreFocus,text,delay,toggleLimited,battleDetails,revealInScroll};
 })(typeof window!=="undefined"?window:globalThis);

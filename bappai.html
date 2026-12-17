@@ -231,9 +231,9 @@ html.frlock,html.frlock body{overflow:hidden}
 @media (max-width:560px){.tags{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wall{padding:20px 10px 12px}}
 @media (prefers-reduced-motion:reduce){.tag,.lantern div,.tag.hit{animation:none;transition:none}}
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=7">
+<link rel="stylesheet" href="shared/game-polish.css?v=8">
 <script src="shared/save-guard.js?v=1"></script>
-<script src="shared/game-interaction.js?v=1"></script>
+<script src="shared/game-interaction.js?v=2"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
 <script src="shared/game-guide.js?v=1"></script>
 <script src="shared/game-polish.js?v=6"></script>
@@ -293,14 +293,15 @@ html.frlock,html.frlock body{overflow:hidden}
     <div class="netbar" id="netbar" hidden></div>
     <p id="gpState" class="gp-state" role="status"></p><progress class="gp-progress" id="gpProgress" aria-label="ゲーム進行状況" max="100" value="0"></progress>
     <div class="board-top"><span class="turnno" id="turnno"></span><span class="roles" id="roles"></span></div>
-    <div class="scores" id="scores"></div>
+    
     <div class="wall">
       <div class="tags" id="tags"></div>
       <div class="lantern" id="lantern"></div>
     </div>
     <div class="act" id="act"></div>
-    <div class="panel" style="margin-top:16px"><h2>スコアボード</h2><div class="lsw"><table class="line" id="log"></table></div><p class="muted" style="margin:8px 0 0">数字＝その回に選んだ数字。<span style="color:var(--red);font-weight:900">赤</span>はハズレで1杯。「仕」は仕掛け役の回（飲んだら杯数も表示）。</p>
-      <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="quit">設定に戻る</button></div></div>
+    <details class="panel gp-battle-details" id="scoreDetails" open><summary>得点・参加者</summary><div class="scores" id="scores"></div></details>
+    <details class="panel gp-battle-details" id="battleHistory"><summary>ラウンド別スコアボード</summary><div class="lsw"><table class="line" id="log"></table></div><p class="muted" style="margin:8px 0 0">数字＝その回に選んだ数字。<span style="color:var(--red);font-weight:900">赤</span>はハズレで1杯。「仕」は仕掛け役の回（飲んだら杯数も表示）。</p>
+      </details><div class="gp-battle-exit"><button class="btn small" type="button" id="quit">設定に戻る</button></div>
   </section>
 </div>
 <div class="cover" id="cover" hidden><div><b id="coverT"></b><p id="coverP"></p><button class="btn" type="button" id="coverBtn"></button></div></div>
@@ -870,6 +871,7 @@ function renderBar(){const b=$("netbar");if(!S||!S.online||!NET.role){b.hidden=t
   b.innerHTML=`<span>部屋 ${esc(NET.room)}・${HOST()?"ホスト":"参加者"}</span><span>${ok?"● 接続OK":"○ "+esc(NET.status||"接続中…")}</span>${!ok&&GUEST()?'<button type="button" class="btn small" id="activeReconnect">この試合に再接続</button>':""}`;const r=$("activeReconnect");if(r){r.onclick=()=>{r.disabled=true;NET.reconnect();};}}
 function render(){if(!S)return;const focus=GameInteraction.captureFocus($("game"));if(HOST()&&S.online){const real=S;S=view(real,NET.me);try{renderG();}finally{S=real;}NET.sync();}else renderG();renderBar();GameInteraction.restoreFocus($("game"),focus);}
 function renderG(){
+  GameInteraction.battleDetails($("game"),S.uid,!!S.end,S.players.length);
   const stage=S.end?"決着":S.busy?"結果を公開中":S.phase==="trap"?"仕掛け":S.phase==="pick"?"札の選択":S.phase==="open"?"答え合わせ":S.phase==="result"?"ラウンド結果":"準備";
   const progress=$("gpProgress");progress.max=Math.max(1,S.maxR||1);progress.value=S.end?progress.max:Math.max(0,S.round-1);GameInteraction.text($("gpState"),unavailable()?"再接続中…":sending()?"操作を送信中…":stage+" · "+(S.end?"全ラウンド終了":S.round+" / "+S.maxR+" ラウンド"));
   UX.setScene(S.end?"end":S.busy||S.phase==="open"||S.players.some(p=>p.x>=S.outN-1||p.pt>=S.goal*.8)?"danger":"play");
@@ -877,8 +879,11 @@ function renderG(){
   const ph=S.phase,on=!!S.online,me=myI();
   const isCh=me>=0&&S.choosers.includes(me),myPick=on&&isCh&&S.picks[me]!=null?S.picks[me]:null;
   $("turnno").textContent=S.end?"決着":`${S.round} / ${S.maxR} ラウンド`;
-  $("roles").innerHTML=S.end?"":`仕掛け役 <em>${esc(P(S.setter).n)}</em>　選ぶ人 ${S.choosers.map(i=>esc(P(i).n)).join("・")}`;
+  $("roles").innerHTML=S.end?"":`仕掛け役 <em>${esc(P(S.setter).n)}</em>　選ぶ人 ${S.choosers.length}人`;
   const picked=new Set(Object.keys(S.picks).map(Number));
+  const role=ph==="trap"?(on?(me===S.setter?"あなたの番：仕掛ける":P(S.setter).n+"さんの仕込み待ち"):P(S.setter).n+"さんの番：仕掛ける"):ph==="pick"?(on?(isCh&&myPick==null?"あなたの番：札を選ぶ":"選択済み "+picked.size+" / "+S.choosers.length+" 人"):(P(curChooser()).n+"さんの番：札を選ぶ")):stage;
+  GameInteraction.text($("gpState"),unavailable()?"再接続中…":sending()?"操作を送信中…":S.busy?"結果を公開中":S.end?"決着":role);
+  $("game").dataset.phase=S.end?"end":ph;
   const active=S.end?null:(ph==="set"||ph==="trap")?S.setter:(ph==="pick"||ph==="pickwait")&&!on?curChooser():null;
   const isAct=i=>i===active||(on&&!S.end&&ph==="pick"&&S.choosers.includes(i)&&S.picks[i]==null);
   $("scores").innerHTML=S.players.map((p,i)=>`<div class="sc ${p.out?"out":""} ${isAct(i)?"setter":""}">
@@ -898,7 +903,7 @@ function renderG(){
     const canPick=ph==="trap"&&roleSelectable&&S.mode==="personal"?S.choosers.filter(c=>!P(c).used.includes(k)):null;
     const canHTML=canPick?`<span class="who">${canPick.length===S.choosers.length?'<span class="all">全員</span>':canPick.length?canPick.map(c=>`<span style="background:${P(c).c}">${esc(P(c).n.slice(0,2))}</span>`).join(""):''}</span>`:"";
     if(canPick&&!canPick.length)return `<button class="tag ghost" type="button" tabindex="-1" aria-hidden="true" aria-disabled="true" data-k="${k}"></button>`;
-    return `<button class="tag ${cls} ${selK===k||armed?"sel":""}" type="button" data-k="${k}" aria-disabled="${dead||!selectable}" tabindex="${dead||!selectable?-1:0}" aria-pressed="${selK===k||armed}" aria-label="${t.v}${dead?"（使用済み）":""}">${t.v}${dead?`<small>${mine?"選択済み":"使用済み"}</small>`:""}${who.length?`<span class="who">${who.map(chip).join("")}</span>`:canHTML}</button>`;}).join("");
+    return `<button class="tag ${cls} ${selK===k||armed?"sel":""}" type="button" data-k="${k}" aria-disabled="${dead||!selectable}" tabindex="${dead||!selectable?-1:0}" aria-pressed="${selK===k||armed}" aria-label="${t.v}${dead?"（使用済み）":""}${selK===k||armed?"（選択中）":""}">${t.v}${selK===k||armed?'<span class="gp-selected-mark" aria-hidden="true">✓</span>':""}${dead?`<small>${mine?"選択済み":"使用済み"}</small>`:""}${who.length?`<span class="who">${who.map(chip).join("")}</span>`:canHTML}</button>`;}).join("");
   const rem=ph==="result"?N()-(S.round%N()):N()-((S.round-1)%N());
   const act=$("act");act.dataset.phase=ph;const note=(S.notice&&!S.end?`<span class="notice">${esc(S.notice)}</span><br>`:"")+(S.reach!=null&&!S.end?`<span class="notice">${esc(P(S.reach).n)}さんが${S.goal}点到達！あと${rem}ラウンドで決着</span><br>`:"");
   const waitCh=S.choosers.filter(i=>S.picks[i]==null).map(i=>esc(P(i).n)).join("・");

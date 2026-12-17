@@ -20,8 +20,8 @@ test('focus is preserved only for still-enabled rebuilt button; never steals foc
  next.disabled=true;assert.equal(I.restoreFocus(container,snap),false);next.disabled=false;doc.activeElement=other;assert.equal(I.restoreFocus(container,snap),false);
 });
 test('all four pages include interaction helpers and mobile controls/styles are cached',()=>{
- for(const f of ['index.html','bappai.html','jirai.html','salary.html'])assert.ok(read(f).includes('shared/game-interaction.js?v=1'),f);
- assert.ok(read('sw.js').includes('./shared/game-interaction.js?v=1'));assert.ok(read('shared/game-polish.css').includes('#playArea[data-phase="mine"]{position:sticky'));
+ for(const f of ['index.html','bappai.html','jirai.html','salary.html'])assert.ok(read(f).includes('shared/game-interaction.js?v=2'),f);
+ assert.ok(read('sw.js').includes('./shared/game-interaction.js?v=2'));assert.ok(read('shared/game-polish.css').includes('#playArea[data-phase="mine"]{position:sticky'));
  assert.ok(read('salary.html').includes('grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.acts button'));
 });
 test('guest action integration for three host-authoritative games blocks rapid repeats and unlocks after acknowledgement',()=>{
@@ -37,4 +37,40 @@ test('guest action integration for three host-authoritative games blocks rapid r
   vm.runInContext(func+'({a:"pick"});'+func+'({a:"pick"});',ctx);assert.equal(vm.runInContext('sent',ctx),1,file);
   vm.runInContext(ack+';'+func+'({a:"pick"});',ctx);assert.equal(vm.runInContext('sent',ctx),2,file);
  }
+});
+test('battle disclosure keeps manual choice across routine renders and expands scores at conclusion',()=>{
+ const I=world(),summary={dataset:{},textContent:'参加者'},score={open:true,querySelector:()=>summary},history={open:true},container={dataset:{},querySelector:s=>s==='#scoreDetails'?score:history};
+ I.battleDetails(container,'round1',false,11);assert.equal(score.open,false);assert.equal(history.open,false);assert.equal(summary.textContent,'参加者（11人）');
+ score.open=true;history.open=true;I.battleDetails(container,'round1',false,11);assert.equal(score.open,true);assert.equal(history.open,true);
+ score.open=false;I.battleDetails(container,'round1',true,11);assert.equal(score.open,true);score.open=false;I.battleDetails(container,'round1',true,11);assert.equal(score.open,false);
+ I.battleDetails(container,'round2',false,2);assert.equal(score.open,true);assert.equal(history.open,false);
+});
+test('mine board follows current tile by changing only its own scroll when offscreen',()=>{
+ const I=world(),box={scrollTop:40,getBoundingClientRect:()=>({top:100,bottom:280})},tile=(top,bottom)=>({getBoundingClientRect:()=>({top,bottom})});
+ assert.equal(I.revealInScroll(box,tile(110,145)),false);assert.equal(box.scrollTop,40);
+ assert.equal(I.revealInScroll(box,tile(280,324)),true);assert.equal(box.scrollTop,92);
+ assert.equal(I.revealInScroll(box,tile(78,122)),true);assert.equal(box.scrollTop,62);
+ assert.equal(I.revealInScroll(box,null),false);
+});
+test('maxi selection never resolves until confirmation; draft, CPU, local and online all guard invalid input',()=>{
+ const h=read('index.html'),a=h.indexOf('function canDraftSelect('),b=h.indexOf('$("nextBtn").onclick',a);
+ const elements={},sent=[],moves=[],c={G:null,ORDER:['A','B'],maxiPaused:()=>false,sfx(){},render(){},other:x=>x==='A'?'B':'A',codes:()=>[],endKind:()=>'',codeOf:x=>x,ENG:{cpuCode:()=> 'b'},draftPick:x=>{moves.push(['draft',x]);c.G.sel=null;c.G.draft.pool=c.G.draft.pool.filter(y=>y!==x)},resolve:(a,b)=>moves.push([a,b]),coverFor:x=>moves.push(['cover',x]),send:m=>{sent.push(m);return true},maybeSendCard(){},$:id=>elements[id]||(elements[id]={addEventListener:(k,f)=>{elements[id][k]=f}})};
+ vm.createContext(c);vm.runInContext(h.slice(a,b),c);
+ const evt=id=>({target:{closest:()=>({dataset:{id},getAttribute:()=>'false'})}});
+ c.G={opp:'cpu',stage:'pick',you:'A',left:{A:['a','c'],B:['b']},sel:null,locks:{},pend:{}};
+ c.choose('a');assert.equal(moves.length,0);assert.equal(c.G.sel,'a');
+ c.choose('a');assert.equal(c.G.sel,null);elements.setBtn.onclick();assert.equal(moves.length,0);
+ c.choose('c');elements.setBtn.onclick();assert.deepEqual(moves,[['c','b']]);assert.equal(c.G.sel,null);
+ c.G={opp:'local',stage:'pick',chooser:'A',left:{A:['a'],B:['b']},locks:{},pend:{}};
+ c.choose('a');assert.equal(moves.length,1);elements.setBtn.onclick();assert.equal(c.G.pend.A,'a');assert.deepEqual(moves.at(-1),['cover','B']);
+ c.G={opp:'online',stage:'pick',you:'A',left:{A:['a'],B:['b']},locks:{},pend:{},turn:2};c.choose('a');assert.equal(sent.length,0);elements.setBtn.onclick();assert.equal(sent.length,1);elements.setBtn.onclick();assert.equal(sent.length,1);
+ c.G={opp:'online',stage:'draft',you:'A',draft:{k:0,pool:['a','b']},sel:null};
+ elements.pool.click(evt('b'));assert.equal(c.G.sel,'b');assert.equal(sent.length,1);elements.draftSetBtn.onclick();assert.equal(sent.length,2);assert.deepEqual(moves.at(-1),['draft','b']);elements.draftSetBtn.onclick();assert.equal(sent.length,2);
+});
+test('battle markup puts turn status and important controls before optional scores and histories',()=>{
+ for(const [file,action] of [['bappai.html','id="act"'],['jirai.html','id="playArea"']]){
+  const h=read(file),start=h.indexOf('<section id="game"'),end=h.indexOf('</section>',start),game=h.slice(start,end);
+  assert.ok(game.indexOf('id="gpState"')<game.indexOf(action));assert.ok(game.indexOf(action)<game.indexOf('id="scoreDetails"'));assert.ok(game.indexOf('id="scoreDetails"')<game.indexOf('id="battleHistory"'));assert.equal((game.match(/id="quit"/g)||[]).length,1);
+ }
+ const sf=read('salary.html');assert.ok(sf.includes('class="arena sf-battle-arena"'));assert.ok(sf.includes('本当にスキップ？'));assert.ok(sf.includes('if(B?.auto){B.auto=false;D.autoPref=false;'));
 });

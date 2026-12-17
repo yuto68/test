@@ -629,6 +629,18 @@ body.has-battle-controls{padding-bottom:110px;overflow-anchor:none}.has-battle-c
 <style id="sf-onboarding-settings">
 .sf-guide{border:2px solid var(--blue);background:var(--paper);color:var(--ink);padding:12px;margin-bottom:12px}.sf-guide p{margin:6px 0 10px}.sf-guide-target{outline:3px solid var(--gold)!important;outline-offset:4px;scroll-margin:90px}.sf-guide .row{flex-wrap:wrap}#sfFeedback{display:grid;gap:8px}#sfFeedback textarea{width:100%;box-sizing:border-box;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;resize:vertical}#sfThemeSelect{max-width:65%}
 </style>
+<style id="salary-battle-layout">
+.sf-battle-arena{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}
+.sf-battle-arena .ftr{height:100%;align-content:start;min-width:0;grid-template-columns:auto minmax(0,1fr)}
+.sf-battle-arena .mid{grid-column:1/-1;min-height:0;height:auto!important;max-height:130px;overflow:auto;overscroll-behavior:contain;padding:8px;background:var(--bg);border-radius:12px}
+.fighter-portrait{display:grid;justify-items:center;gap:4px;align-self:start}.fighter-side{font-size:12px;font-weight:900;color:var(--muted)}
+#fMe .fighter-side{color:var(--blue)}#fMe{border:1px solid var(--blue)}#fOp{border:1px solid var(--line)}
+.sf-battle-arena .ftr .sub{overflow-wrap:anywhere}.sf-battle-arena .ftr .nm{overflow-wrap:anywhere}
+.sf-battle-arena .lines{min-height:0;font-size:13px}.sf-battle-arena .vs{font-size:12px;gap:5px}
+.battle-controls{background:var(--bg);border-color:var(--line)}.battle-controls .btn{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.battle-action-status{border-left:4px solid var(--blue)}.acts button:disabled{opacity:.58}.acts button:disabled small{color:var(--muted)}
+@media(max-width:560px){.sf-battle-arena{gap:6px;padding:7px}.sf-battle-arena .ftr{grid-template-columns:1fr;padding:7px;gap:5px}.fighter-portrait{display:flex;align-items:center;justify-content:space-between;gap:3px}.fighter-portrait .ava,.fighter-portrait .avw,.fighter-portrait .avw .ava{width:44px!important;height:44px!important}.sf-battle-arena .ftr .nm{font-size:13px}.sf-battle-arena .ftr .sub{font-size:10px;line-height:1.3}.sf-battle-arena .pips,.sf-battle-arena .hpn{font-size:11px}.sf-battle-arena .mid{max-height:104px;padding:5px}.sf-battle-arena .benchrow{gap:3px}.sf-battle-arena .fighter-effect{font-size:10px}.battle-controls{display:flex;gap:5px;padding:6px}.battle-controls .btn{flex:1 1 0;font-size:12px;padding:5px 3px;min-height:46px}.battle-controls #autoB{font-size:13px}.battle-controls #skipB,.battle-controls #giveup{width:auto}body.has-battle-controls{padding-bottom:80px}body.has-battle-controls .wrap{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -653,7 +665,7 @@ body.has-battle-controls{padding-bottom:110px;overflow-anchor:none}.has-battle-c
   <main id="view" role="tabpanel" tabindex="-1"></main>
 </div>
 <script src="shared/save-guard.js?v=1"></script>
-<script src="shared/game-interaction.js?v=1"></script>
+<script src="shared/game-interaction.js?v=2"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
 <script src="shared/game-guide.js?v=1"></script>
 <script>
@@ -3198,7 +3210,7 @@ const affMark=(a,d)=>{const x=SF.aff(a,d);return x>1?`<span class="aff good">抜
 const weakTo=d=>SF.DEPT.filter(k=>SF.BEATS[k].includes(d));
 function ftrHTML(bt,s,id){const F=SF.cur(bt,s),O=SF.cur(bt,1-s),pct=Math.max(0,F.hp/F.hpMax*100),cls=pct<30?"lo":pct<60?"mid":"",it=SF.IT(F.item);
   const bench=bt.teams[s].map((x,i)=>`<span class="bench ${x.hp<=0?"ko":""} ${i===bt.act[s]?"now":""}" title="${esc(x.name)}">${avatar(x,26)}</span>`).join("");
-  return `<div class="ftr" id="${id}">${avatar(F,64)}<div><div class="nm">${esc(F.name)} ${rarB(F.rar)}</div><div class="sub">${esc(F.dept)} ${affMark(F.dept,O.dept)}・${it.e} ${it.n}・${esc(SF.TITLES[F.ti])}・<span title="${esc(SF.tacticOf(F).d)}">${esc(SF.tacticOf(F).n)}</span></div>
+  return `<div class="ftr" id="${id}"><div class="fighter-portrait"><span class="fighter-side">${id==="fMe"?"あなた":"相手"}</span>${avatar(F,64)}</div><div class="fighter-info"><div class="nm">${esc(F.name)} ${rarB(F.rar)}</div><div class="sub">${esc(F.dept)} ${affMark(F.dept,O.dept)}・${it.e} ${it.n}・${esc(SF.TITLES[F.ti])}・<span title="${esc(SF.tacticOf(F).d)}">${esc(SF.tacticOf(F).n)}</span></div>
     <div class="hp" role="meter" aria-label="${esc(F.name)}のHP" aria-valuemin="0" aria-valuemax="${F.hpMax}" aria-valuenow="${Math.max(0,F.hp)}"><i class="${cls}" style="width:${pct}%"></i></div>
     <div class="hpn"><span>HP ${Math.max(0,F.hp)} / ${F.hpMax}</span>${F.gc?`<span class="gcn">ぼうぎょ${F.gc}連続</span>`:""}</div>
     <div class="pips" aria-label="ため ${F.ch} / ${F.cmax}">ため ${Array.from({length:F.cmax},(_,i)=>`<i class="${i<F.ch?"on":""}"></i>`).join("")}</div>${F.timerDue>0?'<p class="fighter-effect">充電予約中：このターンを無被弾・無交代で終えるとため+2</p>':""}${F.pinchUntil>bt.t?'<p class="fighter-effect">代打：次の手の会心率+20ポイント</p>':""}<div class="benchrow">${bench}</div></div></div>`;}
@@ -3242,15 +3254,16 @@ function syncBattleControls(st){
   const active=!!(st&&!st.online&&B&&!B.bt.end&&!B.practice&&!B.paused),allowAuto=active&&(B.tut==null||B.tut>=4);let bar=$("battleControls");
   document.body.classList.toggle("has-battle-controls",active);
   document.body.classList.toggle("has-live-battle",!!(st&&((B&&!B.bt.end)||(typeof S!=="undefined"&&S&&!S.bt.end))));if(typeof syncNavKeyboard==="function")syncNavKeyboard();
-  if(!active){if(bar){bar.hidden=true;bar._battle=null;if(bar._resetSurrender)bar._resetSurrender();}clearTimeout(window.__autoT);return;}
+  if(!active){if(bar){bar.hidden=true;bar._battle=null;if(bar._resetSurrender)bar._resetSurrender();if(bar._resetSkip)bar._resetSkip();}clearTimeout(window.__autoT);return;}
   if(!bar){bar=document.createElement("div");bar.id="battleControls";bar.className="battle-controls";bar.setAttribute("role","group");bar.setAttribute("aria-label","試合の進行操作");
     bar.innerHTML='<button class="btn" type="button" id="autoB"></button><button class="btn" type="button" id="skipB">結果までスキップ</button><button class="btn" type="button" id="giveup">降参する</button>';document.body.appendChild(bar);
     $("autoB").onclick=()=>{if(!B||B.bt.end||B.practice||B.paused||B.tut!=null&&B.tut<4)return;B.auto=!B.auto;D.autoPref=B.auto;clearTimeout(window.__autoT);if(B.tournamentId)checkpointTournament();else if(B.leagueId)checkpointLeague();else if(B.chairmanRematchId)checkpointChairmanRematch();else saveD();sfx("tap");vFight();};
-    $("skipB").onclick=()=>{if(!B||B.bt.end||B.practice||B.paused||B.tut!=null&&B.tut<4)return;const bt=B.bt;B.auto=false;clearTimeout(window.__autoT);let n=0;while(!bt.end&&n++<400){SF.resolve(bt,SF.cpuPick(bt,0,4),SF.cpuPick(bt,1,B.cpu));if(B.tut!=null)B.tut++;}finishCPU();if(!bt.end){if(B.tournamentId)checkpointTournament();else if(B.leagueId)checkpointLeague();else if(B.chairmanRematchId)checkpointChairmanRematch();}shownT=bt.t;stopSfx();battleResultSfx(bt,0);vFight();};
-    let armedFor=null;bar._resetSurrender=()=>{armedFor=null;$("giveup").textContent="降参する";};$("giveup").onclick=()=>{if(!B||B.bt.end||B.practice||B.paused)return;const current=B;if(armedFor!==current){armedFor=current;B.auto=false;D.autoPref=false;clearTimeout(window.__autoT);if(B.tournamentId)checkpointTournament();else if(B.leagueId)checkpointLeague();else if(B.chairmanRematchId)checkpointChairmanRematch();else saveD();syncBattleControls(fightState());$("giveup").textContent="本当に降参する？";setTimeout(()=>{if(armedFor===current){armedFor=null;const b=$("giveup");if(b)b.textContent="降参する";}},3000);return;}
+    let skipArmed=null,skipTimer=null;bar._resetSkip=()=>{skipArmed=null;clearTimeout(skipTimer);$("skipB").textContent="結果までスキップ";};
+    $("skipB").onclick=()=>{if(!B||B.bt.end||B.practice||B.paused||B.tut!=null&&B.tut<4)return;if(skipArmed!==B){bar._resetSurrender();skipArmed=B;B.auto=false;D.autoPref=false;clearTimeout(window.__autoT);saveD();$("skipB").textContent="本当にスキップ？";skipTimer=setTimeout(bar._resetSkip,3500);syncBattleControls(fightState());return;}bar._resetSkip();const bt=B.bt;B.auto=false;clearTimeout(window.__autoT);let n=0;while(!bt.end&&n++<400){SF.resolve(bt,SF.cpuPick(bt,0,4),SF.cpuPick(bt,1,B.cpu));if(B.tut!=null)B.tut++;}finishCPU();if(!bt.end){if(B.tournamentId)checkpointTournament();else if(B.leagueId)checkpointLeague();else if(B.chairmanRematchId)checkpointChairmanRematch();}shownT=bt.t;stopSfx();battleResultSfx(bt,0);vFight();};
+    let armedFor=null;bar._resetSurrender=()=>{armedFor=null;$("giveup").textContent="降参する";};$("giveup").onclick=()=>{if(!B||B.bt.end||B.practice||B.paused)return;const current=B;if(armedFor!==current){bar._resetSkip();armedFor=current;B.auto=false;D.autoPref=false;clearTimeout(window.__autoT);if(B.tournamentId)checkpointTournament();else if(B.leagueId)checkpointLeague();else if(B.chairmanRematchId)checkpointChairmanRematch();else saveD();syncBattleControls(fightState());$("giveup").textContent="本当に降参する？";setTimeout(()=>{if(armedFor===current){armedFor=null;const b=$("giveup");if(b)b.textContent="降参する";}},3000);return;}
       armedFor=null;B.bt.end={w:1};finishCPU();stopSfx();battleResultSfx(B.bt,0);vFight();};
   }
-  if(bar._battle!==B){bar._resetSurrender();bar._battle=B;}bar.hidden=false;const ab=$("autoB"),sk=$("skipB");ab.hidden=sk.hidden=!allowAuto;ab.textContent=B.auto?"オート停止":"オートで進める";ab.className="btn "+(B.auto?"red":"blue");ab.setAttribute("aria-pressed",String(!!B.auto));
+  if(bar._battle!==B||bar._turn!==B.bt.t){bar._resetSurrender();bar._resetSkip();bar._battle=B;bar._turn=B.bt.t;}bar.hidden=false;const ab=$("autoB"),sk=$("skipB");ab.hidden=sk.hidden=!allowAuto;ab.textContent=B.auto?"オート停止":"オート開始";ab.className="btn "+(B.auto?"red":"blue");ab.setAttribute("aria-pressed",String(!!B.auto));
 }
 function vFight(){
   const focus=GameInteraction.captureFocus($("view"));const keepScroll=!!document.querySelector(".arena"),scrollY=window.scrollY||0,scrollX=window.scrollX||0;
@@ -3270,7 +3283,7 @@ function vFight(){
     const lab={T:["ためる",F.ch>=F.cmax?"もう満タン":`ため+1（最大${F.cmax}）`],A:["こうげき",F.ch?`威力×${[0,1,2.3,3.8,5.5][F.ch]}${F.ch>=3?"（大技）":""}`:"ためが必要"],
       G:["ぼうぎょ",F.gc>=1?`${F.gc+1}連続目は効きが落ちる`:"こうげきを止めて反撃"],X:[sk.n,sk.s+(sk.focus?`（土壇場の集中：ため${sk.cost}・この試合1回）`:"")]};
     const tu=B&&B.tut!=null?TUT[Math.min(B.tut,4)]:null;
-    act=(tu?`<div class="tutor"><b>練習試合</b>${esc(tu.h)}</div>`:"")+`<div class="battle-action-status"><span role="status">${!connected?"再接続中…":pending?"操作を送信中…":!can?"相手の選択を待っています…":B?.auto?"オート対戦中":st.online&&st.opPicked?"相手は選択済み · あなたの番":"行動を選んでください"}</span>${st.online?`<b id="tmr" class="tmr" aria-live="off"></b>`:""}</div><div class="acts" role="group" aria-label="手を選ぶ">${["T","A","G","X"].map(k=>`<button type="button" data-a="${k}" class="${k==="A"&&F.ch>=3?"sp":""} ${tu&&tu.rec===k?"rec":""}" ${!can||!ok.includes(k)?"disabled":""} aria-pressed="${st.picked===k||pending?.value===k}">${lab[k][0]}<small>${esc(lab[k][1])}</small></button>`).join("")}</div>
+    act=(tu?`<div class="tutor"><b>練習試合</b>${esc(tu.h)}</div>`:"")+`<div class="battle-action-status"><span role="status">${!connected?"再接続中…":pending?"操作を送信中…":!can?"相手の選択を待っています…":B?.auto?"オート対戦中（手動で停止）":st.online&&st.opPicked?"相手は選択済み · あなたの番":"行動を選んでください"}</span>${st.online?`<b id="tmr" class="tmr" aria-live="off"></b>`:""}</div><div class="acts" role="group" aria-label="手を選ぶ">${["T","A","G","X"].map(k=>`<button type="button" data-a="${k}" class="${k==="A"&&F.ch>=3?"sp":""} ${tu&&tu.rec===k?"rec":""}" ${!can||!ok.includes(k)?"disabled":""} aria-pressed="${st.picked===k||pending?.value===k}">${lab[k][0]}<small>${esc(lab[k][1])}</small></button>`).join("")}</div>
       ${(()=>{const sw=SF.swaps(bt,me);if(!sw.length)return"";return `<div class="swrow" role="group" aria-label="交代">${sw.map(k=>{const X=bt.teams[me][+k.slice(1)];return `<button type="button" class="swb" data-a="${k}" ${!can?"disabled":""} aria-pressed="${st.picked===k||pending?.value===k}">${avatar(X,34)}<span><b>${esc(X.name)}に交代</b><small>${esc(X.dept)} ${affMark(X.dept,O.dept)}・HP${X.hp}/${X.hpMax}・ため${X.ch}</small></span></button>`;}).join("")}</div>`;})()}
       <p class="rule3">${can?readHint(F,O):""}</p>
       <details class="rules"><summary>ルール</summary><ul>
@@ -3289,14 +3302,14 @@ function vFight(){
   let eventBanner=lesson?`<section class="tutor event-banner"><b>応用練習：${lesson.n}</b><p>${esc(lesson.hint)}</p><span class="chip">相手の予定手：${lesson.op}</span></section>`:tour?`<section class="panel event-banner"><div class="row"><b>${esc(TOURNAMENTS[tour.kind].n)} · ${B.tournamentRound+1}/3 回戦</b>${!bt.end&&!B.paused?'<button class="btn small" type="button" id="tourPause">中断して保存</button>':""}</div><p class="muted">この1試合を通常のCPU戦として精算します。勝利済みの売上は確定済みです。</p></section>`:league?`<section class="panel event-banner league-banner"><div class="row"><b>${LEAGUE_TIERS[league.kind].n} · ${LEAGUE_ROUNDS[B.leagueRound].n} (${B.leagueRound+1}/3)</b>${!bt.end&&!B.paused?'<button class="btn small" type="button" id="leaguePause">中断して保存</button>':""}</div><p>${LEAGUE_ROUNDS[B.leagueRound].hint}</p><p class="muted">2勝以上で制覇。試合では売上・通常の戦績・疲れ・年齢は進みません。</p></section>`:"";
   if(rematch)eventBanner=`<section class="panel event-banner"><div class="row"><b>会長室・再戦 · 固定の強敵3人</b>${!bt.end&&!B.paused?'<button class="btn small" type="button" id="chairmanRematchPause">中断して保存</button>':""}</div><p class="muted">初回勝利で突破章。現金報酬・通常戦績・育成・疲れ・年齢・決算の進行はありません。</p></section>`;
   const vsBan=st.online&&S&&S.cos?`<div class="vsban"><span><small>${esc((S.cos[op]||{}).r||"")}</small>${esc((S.cos[op]||{}).n||"相手の会社")}</span><b>VS</b><span><small>${esc((S.cos[me]||{}).r||"")}</small>${esc((S.cos[me]||{}).n||coName())}</span></div>`:"";
-  $("view").innerHTML=eventBanner+vsBan+`<div class="arena">${ftrHTML(bt,op,"fOp")}<div class="mid" aria-live="polite">${mid}</div>${ftrHTML(bt,me,"fMe")}</div>${act}
+  $("view").innerHTML=eventBanner+vsBan+`<div class="arena sf-battle-arena">${ftrHTML(bt,op,"fOp")}${ftrHTML(bt,me,"fMe")}<div class="mid" aria-live="polite" role="region" aria-label="直前の攻防">${mid}</div></div>${act}
     ${st.online?`<p class="muted" style="text-align:center;margin-top:10px">${esc(netLine())}</p>`:""}`;
   if(last&&bt.t!==shownT){shownT=bt.t;
     for(const e of last.ev){if(e.k==="hit"){const mine=bt.teams[me].some(x=>x.id===e.to);const el=$(mine?"fMe":"fOp");if(el){el.classList.add("shake");const d=document.createElement("span");d.className="dmg";d.textContent="-"+e.d;el.appendChild(d);}}}
     if(!B||!B.paused){const duration=battleSfx(last,bt,me),turn=bt.t,owner=D,epoch=SE_EPOCH;
       if(bt.end)setTimeout(()=>{if(battleSoundCurrent(bt,turn,owner,epoch))battleResultSfx(bt,me);},Math.max(200,duration));}}
   const activeTurn=bt.t;
-  $("view").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(!b.isConnected||b.disabled||bt.t!==activeTurn||fightState().bt!==bt||Date.now()-lastManualMove<230)return;lastManualMove=Date.now();choose(b.dataset.a);});
+  $("view").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(!b.isConnected||b.disabled||bt.t!==activeTurn||fightState().bt!==bt||Date.now()-lastManualMove<230)return;lastManualMove=Date.now();if(B?.auto){B.auto=false;D.autoPref=false;clearTimeout(window.__autoT);saveD();}choose(b.dataset.a);});
   const ag=$("again");if(ag){if(st.online&&(onlinePending()||NET.status!=="ok")){ag.disabled=true;ag.textContent=onlinePending()?"送信中…":"再接続中…";}if(rematch)ag.textContent="会長室に再挑戦";if(tour)ag.textContent=tour.status==="ready"?"次のラウンドへ":"大会一覧へ";ag.onclick=()=>{sfx("tap");if(st.online)act2({a:"again"});else if(B.practice){const k=B.practice;B=null;startPractice(k);}else if(B.tournamentId){B=null;if(tour&&tour.status==="ready")startTournamentRound();if(!B)render();}else if(B.leagueId){B=null;battleHubUI.mode="league";if(league&&league.status==="ready")startLeagueRound();if(!B)render();}else if(B.chairmanRematchId){B=null;startChairmanRematch();}else{const i=B.cpu,t=B.tut!=null;B=null;t?startTutorial():startCPU(i);}};}
   const bk=$("back");if(bk&&rematch)bk.textContent="CPU戦の一覧へ";if(bk)bk.onclick=()=>{sfx("tap");shownT=-1;if(st.online){if(HOST()){S=null;saveHost();NET.sync();}else{NET.leave();S=null;L=null;sv("salary-guest",null);}}else B=null;render();};
   const rt=$("reviewTrain");if(rt)rt.onclick=()=>{if(!B||!B.bt.end)return;const c=(B.ids||[]).map(byId).find(Boolean)||D.roster[0];if(!c)return;D.sel=c.id;lastTrain=null;clearTimeout(window.__autoT);B=null;shownT=-1;sfx("tap");go("train");};

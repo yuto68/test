@@ -245,9 +245,9 @@ html.frlock,html.frlock body{overflow:hidden}
 .frinv .btn:not(.frgo){background:#fff;color:#000;border-color:#fff}
 
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=7">
+<link rel="stylesheet" href="shared/game-polish.css?v=8">
 <script src="shared/save-guard.js?v=1"></script>
-<script src="shared/game-interaction.js?v=1"></script>
+<script src="shared/game-interaction.js?v=2"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
 <script src="shared/game-guide.js?v=1"></script>
 <script src="shared/game-polish.js?v=6"></script>
@@ -334,7 +334,7 @@ html.frlock,html.frlock body{overflow:hidden}
       <h2>ドラフト</h2>
       <div class="order" id="order"></div>
       <p class="status" id="dstatus" aria-live="polite"></p>
-      <div class="cards pool" id="pool"></div>
+      <div class="cards pool" id="pool"></div><div class="setbar" id="draftSetbar"><button class="btn primary" type="button" id="draftSetBtn" disabled>指名するカードを選ぶ</button></div>
       <div class="decks">
         <div><h3 style="color:var(--maxi)" id="dAname">先手のデッキ</h3><div class="mini" id="dA"></div></div>
         <div><h3 style="color:var(--native)" id="dBname">後手のデッキ</h3><div class="mini" id="dB"></div></div>
@@ -356,7 +356,7 @@ html.frlock,html.frlock body{overflow:hidden}
       <p class="muted" style="margin:0 0 10px" id="handnote"></p>
       <div class="cards" id="hand"></div>
       <div class="setbar" id="setbar" hidden><button class="btn primary" type="button" id="setBtn">このカードをセット</button></div>
-      <div style="margin-top:22px"><h3 id="oppTitle"></h3><div class="mini" id="opp"></div></div>
+      <details class="gp-battle-details gp-opponent" open><summary id="oppTitle">相手のデッキ</summary><div class="mini" id="opp"></div></details>
     </div>
     <div class="panel" id="replayPanel" hidden>
       <h2>振り返り</h2>
@@ -364,7 +364,7 @@ html.frlock,html.frlock body{overflow:hidden}
       <div class="chart" id="chart"></div>
       <ol class="replay" id="replay"></ol>
     </div>
-    <div class="panel hist"><h2>対戦の記録</h2><ol id="hist"></ol></div>
+    <details class="panel hist gp-battle-details" id="battleHistory"><summary>対戦の記録</summary><ol id="hist"></ol></details>
   </section>
 
   <section id="study" hidden>
@@ -837,7 +837,7 @@ function renderStats(){
   $("ttlCount2").textContent=`${EXTRA.filter(x=>stats.titles[x.id]).length} / ${EXTRA.length}`;
   $("secretNote").textContent=stats.secret?"裏カード：ピカチュウデッキ 解放済み":"裏カード：？？？（「マキシ殺しの殿堂」で解放）";
 }
-function showHome(){window.GamePolish?.homeSelect("play");UX.setScene("home");G=null;showFx(null);$("cover").hidden=true;$("game").hidden=true;$("study").hidden=true;$("home").hidden=false;syncHome();renderStats();window.scrollTo(0,0);}
+function showHome(){resetMaxiQuit();window.GamePolish?.homeSelect("play");UX.setScene("home");G=null;showFx(null);$("cover").hidden=true;$("game").hidden=true;$("study").hidden=true;$("home").hidden=false;syncHome();renderStats();window.scrollTo(0,0);}
 
 /* ---------- game ---------- */
 let G=null;
@@ -848,6 +848,7 @@ function sideName(s){return G.kind==="classic"?(s==="A"?"マキシ側":NK()+"側
 function whoName(s){if(G.opp==="local")return sideName(s);const me=s===G.you;
   return (me?"あなた":G.opp==="cpu"?"CPU "+LV[G.lv].n:"相手")+"（"+sideName(s)+"）";}
 function newGame(o){
+  resetMaxiQuit();$("battleHistory").open=false;
   pika=o.skin==="pika"&&!!stats.secret;
   G=Object.assign({kind:"classic",opp:"cpu",rule:"std",lv:"mid",you:"A",matchK:1,matchA:0},o,{
     uid:UX.uid(),deck:{A:[],B:[]},left:{A:[],B:[]},w:0,l:0,hist:[],winner:null,endBy:null,stage:"pick",chooser:"A",sel:null,pend:{},
@@ -874,7 +875,7 @@ function coverFor(s,after){G.stage="cover";G.chooser=s;render();
 /* draft */
 function draftPick(id){
   const d=G.draft,who=ORDER[d.k];if(!d.pool.includes(id))return;
-  d.pool=d.pool.filter(x=>x!==id);G.deck[who].push(id);d.k++;sfx("flip");
+  G.sel=null;d.pool=d.pool.filter(x=>x!==id);G.deck[who].push(id);d.k++;sfx("flip");
   if(d.k===10){const match=G;G.busy=true;render();setTimeout(()=>{if(G!==match)return;G.busy=false;G.left={A:G.deck.A.slice(),B:G.deck.B.slice()};G.stage="pick";
       if(G.opp==="local")coverFor("A");else render();},GameInteraction.delay(900,150,UX.prefs?.motion));return;}
   render();
@@ -884,22 +885,19 @@ function dcodes(s){return G.deck[s].map(id=>codeOf(id,G.rule)).sort();}
 function cpuDraftTurn(){const match=G;G.busy=true;render();setTimeout(()=>{if(G!==match||G.stage!=="draft")return;const d=G.draft;
   const c=ENG.cpuDraft(G.lv,d.k,dcodes("A"),dcodes("B"),d.pool.map(i=>codeOf(i,G.rule)).sort(),ORDER);
   const ids=d.pool.filter(i=>codeOf(i,G.rule)===c);G.busy=false;draftPick(ids[Math.floor(Math.random()*ids.length)]);},GameInteraction.delay(700,180,UX.prefs?.motion));}
-$("pool").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||b.getAttribute("aria-disabled")==="true")return;
-  const id=b.dataset.id;if(!G||maxiPaused()||G.stage!=="draft"||G.busy||!G.draft.pool.includes(id)||G.opp!=="local"&&ORDER[G.draft.k]!==G.you)return;if(G.opp==="online"){send({t:"pick",k:G.draft.k,id});}draftPick(id);});
+function canDraftSelect(id){return !!(G&&!maxiPaused()&&G.stage==="draft"&&!G.busy&&G.draft.pool.includes(id)&&(G.opp==="local"||ORDER[G.draft.k]===G.you));}
+$("pool").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||b.getAttribute("aria-disabled")==="true"||!canDraftSelect(b.dataset.id))return;sfx("tap");G.sel=G.sel===b.dataset.id?null:b.dataset.id;render();});
+$("draftSetBtn").onclick=()=>{if(!G||!canDraftSelect(G.sel))return;const id=G.sel;if(G.opp==="online"&&send({t:"pick",k:G.draft.k,id})===false)return;draftPick(id);};
 
 /* battle */
-function choose(id){
-  if(!G||maxiPaused()||G.busy||G.winner||G.stage!=="pick"||!G.left[G.opp==="local"?G.chooser:G.you].includes(id))return;
-  if(G.opp==="cpu"){const cs=other(G.you),c=ENG.cpuCode(G.lv,cs,codes("A"),codes("B"),G.w,G.l,endKind(),codeOf(id,G.rule));
-    const ids=G.left[cs].filter(i=>codeOf(i,G.rule)===c),cid=ids[Math.floor(Math.random()*ids.length)];
-    sfx("tap");return G.you==="A"?resolve(id,cid):resolve(cid,id);}
-  if(G.opp==="online"&&G.locks[G.you])return;
-  sfx("tap");G.sel=id;render();
-}
+function canChooseCard(id){return !!(G&&!maxiPaused()&&!G.busy&&!G.winner&&G.stage==="pick"&&G.left[G.opp==="local"?G.chooser:G.you].includes(id)&&!(G.opp==="online"&&G.locks[G.you]));}
+function choose(id){if(!canChooseCard(id))return;sfx("tap");G.sel=G.sel===id?null:id;render();}
 $("hand").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||b.getAttribute("aria-disabled")==="true")return;choose(b.dataset.id);});
-$("setBtn").onclick=()=>{if(!G||maxiPaused()||!G.sel||G.busy||G.winner||G.stage!=="pick"||G.opp==="online"&&G.locks[G.you])return;sfx("tap");
-  if(G.opp==="online"){G.locks[G.you]=true;G.myCard=G.sel;send({t:"lock",turn:G.turn});maybeSendCard();render();return;}
-  G.pend[G.chooser]=G.sel;G.sel=null;
+$("setBtn").onclick=()=>{if(!G||!canChooseCard(G.sel))return;const id=G.sel;sfx("tap");
+  if(G.opp==="cpu"){const cs=other(G.you),c=ENG.cpuCode(G.lv,cs,codes("A"),codes("B"),G.w,G.l,endKind(),codeOf(id,G.rule));
+    const ids=G.left[cs].filter(i=>codeOf(i,G.rule)===c),cid=ids[Math.floor(Math.random()*ids.length)];G.sel=null;return G.you==="A"?resolve(id,cid):resolve(cid,id);}
+  if(G.opp==="online"){G.locks[G.you]=true;G.myCard=id;send({t:"lock",turn:G.turn});maybeSendCard();render();return;}
+  G.pend[G.chooser]=id;G.sel=null;
   if(G.chooser==="A")coverFor("B");else{const a=G.pend.A,b=G.pend.B;G.pend={};resolve(a,b);}};
 $("nextBtn").onclick=()=>{sfx("tap");showFx(null);G.last=null;coverFor("A");};
 
@@ -977,7 +975,9 @@ function slot(el,id){if(!id){el.className="slotcard";el.textContent=G.stage==="d
 function render(){
   if(!G)return;const focus=GameInteraction.captureFocus($("game"));maxiStatus();
   const pr=$("gpProgress");pr.max=G.stage==="draft"?10:5;pr.value=G.stage==="draft"?G.draft.k:G.winner?5:G.hist.length;
-  GameInteraction.text($("gpState"),maxiPaused()?"再接続中…":G.winner?"決着":G.stage==="draft"?"ドラフト "+G.draft.k+" / 10":G.opp==="online"&&G.locks[G.you]?"相手の選択を待っています":G.busy?"カード公開中":"カードを選択");
+  const turnMine=G.stage==="draft"?(G.opp==="local"||ORDER[G.draft.k]===G.you):G.stage==="pick"&&(G.opp!=="online"||!G.locks[G.you]);
+  GameInteraction.text($("gpState"),maxiPaused()?"再接続中…":G.winner?"決着":G.busy?"処理中…":G.stage==="draft"?(turnMine?"カードを指名する":"相手の指名待ち")+" · "+G.draft.k+" / 10":G.stage==="reveal"?"カード公開・次のターンへ":G.stage==="cover"?"端末を渡してください":turnMine?"カードを選んでセットする":"相手の選択を待っています");
+  $("game").dataset.phase=G.winner?"end":G.stage;
   UX.setScene(G.winner?"end":G.w>=2||G.l>=2||G.hist.length>=3?"danger":"play");
   const hint=settings.hint,pvp=G.opp==="local",draftStage=G.stage==="draft";
   $("hintT").checked=hint;
@@ -1000,7 +1000,8 @@ function render(){
     let hv={};if(mine&&hint){const opts=ENG.draftOptions(d.k,dcodes("A"),dcodes("B"),d.pool.map(i=>codeOf(i,G.rule)).sort(),ORDER);opts.forEach(o=>hv[o.c]=who==="A"?o.v:1-o.v);}
     $("pool").innerHTML=POOL.map(id=>{const tk=!d.pool.includes(id),own=tk?(G.deck.A.includes(id)?"A":"B"):null;
       const h=!tk&&mine&&hint?`取ると ${pct(hv[codeOf(id,G.rule)])}`:"";
-      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${tk||!mine}" tabindex="${tk||!mine?-1:0}" aria-label="${nm(id)}${tk?"（取られました）":""}">${tileHTML(id,tk?"taken":"",h,own)}</button>`;}).join("");
+      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${tk||!mine}" tabindex="${tk||!mine?-1:0}" aria-pressed="${mine&&G.sel===id}" aria-label="${nm(id)}${tk?"（取られました）":""}">${tileHTML(id,(tk?"taken":"")+(mine&&G.sel===id?" sel":""),h,own)}</button>`;}).join("");
+    $("draftSetbar").hidden=!mine;$("draftSetBtn").disabled=!canDraftSelect(G.sel);$("draftSetBtn").textContent=mine&&G.sel?nm(G.sel)+" を指名する":"指名するカードを選ぶ";
     $("dAname").textContent=G.opp==="local"?"先手のデッキ":`${G.you==="A"?"あなた":"相手"}（先手）のデッキ`;
     $("dBname").textContent=G.opp==="local"?"後手のデッキ":`${G.you==="B"?"あなた":"相手"}（後手）のデッキ`;
     $("dA").innerHTML=G.deck.A.map(id=>`<span>${lab(id,G.rule)}</span>`).join("")||`<span class="muted" style="background:none;border:0">まだありません</span>`;
@@ -1014,7 +1015,7 @@ function render(){
   if(!$("handPanel").hidden){
     $("handTitle").textContent=pvp?`${sideName(hs)}の手札`:"あなたの手札";
     const waiting=!!(G.opp==="online"&&G.locks[G.you]);
-    $("handnote").textContent=G.winner?"対戦は終了しました。":waiting?"セットしました。相手のセットを待っています…":G.opp==="cpu"?"出すカードを選ぶと、CPUと同時に公開されます。":"出すカードを選んで「セット」を押してください。"+(G.opp==="online"&&G.locks[other(G.you)]?"相手はセット済みです。":"");
+    $("handnote").textContent=G.winner?"対戦は終了しました。":waiting?"セットしました。相手のセットを待っています…":"出すカードを選んで「セット」を押してください。"+(G.opp==="online"&&G.locks[other(G.you)]?"相手はセット済みです。":"");
     const lock=maxiPaused()||G.busy||!!G.winner||G.stage!=="pick"||waiting;
     const g=!G.winner&&hint&&G.stage==="pick"?ENG.G(codes("A"),codes("B"),G.w,G.l,endKind()):null;
     const cnt={};G.left[hs].forEach(id=>{const c=codeOf(id,G.rule);cnt[c]=(cnt[c]||0)+1;});
@@ -1022,7 +1023,7 @@ function render(){
       const p=g&&live?Math.round((hs==="A"?g.pa:g.pb)[c]/cnt[c]*100):null;
       const sel=G.sel===id||(waiting&&G.myCard===id);
       return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${!live||lock}" tabindex="${!live||lock?-1:0}" aria-pressed="${sel}" aria-label="${lab(id,G.rule)}${live?"":"（使用済み）"}">${tileHTML(id,(live?"":"gone")+(sel?" sel":""),p!==null?`推奨 ${p}%`:"")}</button>`;}).join("");
-    $("setbar").hidden=!(G.opp!=="cpu"&&G.stage==="pick"&&!G.winner&&!waiting);$("setBtn").disabled=!G.sel||maxiPaused()||G.busy;
+    $("setbar").hidden=!(G.stage==="pick"&&!G.winner&&!waiting);$("setBtn").disabled=!canChooseCard(G.sel);$("setBtn").textContent=G.sel?nm(G.sel)+" をセット":"セットするカードを選ぶ";
     const os=other(hs);$("oppTitle").textContent=`${pvp?sideName(os):"相手"}のデッキ（使ったカードは線で消えます）`;
     $("opp").innerHTML=G.deck[os].map(id=>`<span class="${G.left[os].includes(id)?"":"used"}">${lab(id,G.rule)}</span>`).join("");}
   $("nextbar").hidden=!(pvp&&G.stage==="reveal"&&!G.busy&&!G.winner);
@@ -1384,7 +1385,9 @@ $("studyQuit").onclick=showHome;
 /* ---------- wiring ---------- */
 segBind("kindSeg","kind");segBind("oppSeg","opp");segBind("sideSeg","side");segBind("lvSeg","lv");segBind("ruleSeg","rule");segBind("matchSeg","match");segBind("skinSeg","skin");
 $("startBtn").onclick=startFromCfg;
-$("quit").onclick=()=>{if(G&&G.opp==="online"){send({t:"bye"});netClose();$("netStatus").hidden=true;}showHome();};
+let maxiQuitGame=null,maxiQuitTimer=null;
+function resetMaxiQuit(){maxiQuitGame=null;clearTimeout(maxiQuitTimer);$("quit").textContent="メニューに戻る";}
+$("quit").onclick=()=>{if(G&&!G.winner&&maxiQuitGame!==G){maxiQuitGame=G;$("quit").textContent="本当に終了？（再度押す）";maxiQuitTimer=setTimeout(resetMaxiQuit,3500);return;}resetMaxiQuit();if(G&&G.opp==="online"){send({t:"bye"});netClose();$("netStatus").hidden=true;}showHome();};
 $("hintT").onchange=()=>{settings.hint=$("hintT").checked;saveSettings();render();};
 function syncSound(){$("soundQuick").textContent=settings.sound?"音あり":"音なし";$("soundQuick").setAttribute("aria-pressed",String(settings.sound));$("optSound").checked=settings.sound;$("optVib").checked=settings.vib;}
 $("soundQuick").onclick=()=>{settings.sound=!settings.sound;saveSettings();syncSound();UX.sync();sfx("tap");};
