@@ -139,11 +139,25 @@ function create(o){
   // Each standalone entry point can install the same offline shell.
   if(o.game!=="maxi"&&root.location?.protocol==="https:"&&!/claude/.test(root.location.hostname)){try{root.navigator.serviceWorker?.register("sw.js").catch(()=>{});}catch{}}
   const anchor=doc.getElementById(o.anchor);if(anchor){const b=button("設定",()=>open());b.id="gpSettings";b.className="btn small gp-settings";b.setAttribute("aria-label","音声・演出・成績の設定");anchor.after(b);}
-  const home=doc.getElementById(o.home);if(home){const sum=node("section",null,"panel gp-summary");sum.append(node("div","プレイ記録","gp-kicker"));const row=node("div",null,"gp-summary-row"),count=node("b","");count.id="gpSummaryCount";row.append(count,button("成績・実績を見る",()=>open("history")));sum.append(row);const a=node("a","ゲーム一覧・共通プロフィール","gp-portal-link");a.href="games.html";sum.append(a);home.append(sum);refreshSummary();}
+  const home=doc.getElementById(o.home);if(home){const sum=node("section",null,"panel gp-summary");sum.append(node("div","プレイ記録","gp-kicker"));const row=node("div",null,"gp-summary-row"),count=node("b","");count.id="gpSummaryCount";row.append(count,button("成績・実績を見る",()=>open("history")));sum.append(row);const a=node("a","ゲーム一覧・共通プロフィール","gp-portal-link");a.href="games.html";sum.append(a);home.append(sum);refreshSummary();if(typeof home.querySelectorAll==="function")mountHomeTabs(home,sum);}
   const gesture=()=>{if(!unlocked||blocked||ctx?.state==="suspended"||ctx?.state==="interrupted")unlock();};doc.addEventListener("pointerdown",gesture,{passive:true});doc.addEventListener("keydown",gesture);root.addEventListener("online",()=>{failedPath="";if(!doc.hidden)music();});
   doc.addEventListener("visibilitychange",()=>{if(doc.hidden){stopEffects();stopMusic();ctx?.suspend().catch(()=>{});}else if(unlocked){ctx?.resume().catch(()=>{});music();}});root.addEventListener("pagehide",()=>{stopEffects();stopMusic();ctx?.suspend().catch(()=>{});});root.addEventListener("pageshow",()=>{if(unlocked&&!doc.hidden){ctx?.resume().catch(()=>{});music();}});
  }
  return {mount,tone,noise,cue,buzz,setScene,record,uid,sync,prefs,open,totals,history,save};
 }
-root.GamePolish={create,uid,GAMES,statsFor,recent,common,saveCommon,clearCommon,profile,saveProfile};
+// Keep the same game controls in the DOM; only switch their containing panels.
+let homeSelect=()=>false;
+function mountHomeTabs(home,sum){
+ const doc=root.document;
+ const panes=Array.from(home.querySelectorAll(":scope > [data-gp-pane]"));if(!panes.length)return;
+ const nav=doc.createElement("nav");nav.className="gp-home-nav";nav.setAttribute("role","tablist");nav.setAttribute("aria-label","ゲームメニュー");
+ const tabs=panes.map(p=>{const key=p.dataset.gpPane,b=doc.createElement("button");b.type="button";b.textContent=p.dataset.label;b.id="gp-tab-"+key;b.setAttribute("role","tab");b.setAttribute("aria-controls","gp-pane-"+key);p.id="gp-pane-"+key;p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby",b.id);nav.append(b);return b;});
+ home.prepend(nav);
+ const history=panes.find(p=>p.dataset.gpPane==="history");if(history&&sum)history.prepend(sum);
+ const portal=sum?.querySelector(".gp-portal-link");if(portal){const footer=doc.createElement("div");footer.className="gp-home-footer";footer.append(portal);home.append(footer);}
+ homeSelect=(key,focus=false,scroll=false)=>{const i=panes.findIndex(p=>p.dataset.gpPane===key);if(i<0)return false;panes.forEach((p,j)=>{const active=j===i;p.hidden=!active;tabs[j].setAttribute("aria-selected",String(active));tabs[j].tabIndex=active?0:-1;});if(focus)tabs[i].focus();if(scroll)root.scrollTo(0,0);return true;};
+ tabs.forEach((b,i)=>{b.addEventListener("click",()=>homeSelect(panes[i].dataset.gpPane,false,true));b.addEventListener("keydown",e=>{let j=i;if(e.key==="ArrowRight")j=(i+1)%tabs.length;else if(e.key==="ArrowLeft")j=(i+tabs.length-1)%tabs.length;else if(e.key==="Home")j=0;else if(e.key==="End")j=tabs.length-1;else return;e.preventDefault();homeSelect(panes[j].dataset.gpPane,true,true);});});
+ homeSelect("play");
+}
+root.GamePolish={create,uid,GAMES,statsFor,recent,common,saveCommon,clearCommon,profile,saveProfile,homeSelect:(...args)=>homeSelect(...args),mountHomeTabs};
 })(typeof window!=="undefined"?window:globalThis);

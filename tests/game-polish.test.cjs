@@ -41,7 +41,7 @@ test("audio begins on gesture, only one BGM timer exists, background stops it, s
 test("all game HTMLs integrate shared CSS, audio UI, progress and presets without changing communication namespaces",()=>{
  for(const [file,prefix] of [["bappai.html","yuto68-bappai-"],["jirai.html","yuto68-jirai-"],["index.html","maxikoroshi-v3-"]]){
   const h=fs.readFileSync(path.join(__dirname,"..",file),"utf8");
-  for(const x of ["shared/game-polish.css?v=6","shared/game-polish.js?v=5",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
+  for(const x of ["shared/game-polish.css?v=7","shared/game-polish.js?v=6",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
   for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1])new vm.Script(m[1]);
  }
 });
@@ -90,4 +90,26 @@ test("music fallback is single, failed file is not repeatedly requested, zero vo
  f.ux.prefs.musicVol=0;f.ux.sync();assert.equal(f.timers.size,0);
  f.ux.prefs.musicVol=.5;f.ux.sync();assert.equal(f.timers.size,1);
  f.listeners.online();assert.equal(f.timers.size,0);assert.equal(f.clips.length,2);
+});
+
+test("home tabs preserve existing controls and provide accessible selection and keyboard navigation",()=>{
+ class Element{
+  constructor(key,label){this.dataset=key?{gpPane:key,label}:{};this.children=[];this.attrs={};this.listeners={};this.hidden=false;}
+  setAttribute(k,v){this.attrs[k]=v;}
+  append(x){if(x.parent)x.parent.children=x.parent.children.filter(e=>e!==x);this.children.push(x);x.parent=this;}
+  prepend(x){if(x.parent)x.parent.children=x.parent.children.filter(e=>e!==x);this.children.unshift(x);x.parent=this;}
+  querySelectorAll(){return this.children.filter(e=>e.dataset.gpPane);}
+  querySelector(sel){return this.children.find(e=>e.className===sel.slice(1));}
+  addEventListener(k,v){this.listeners[k]=v;}
+  focus(){this.focused=true;}
+ }
+ const doc={createElement:()=>new Element()},c={document:doc,scrollTo(){c.scrolled=true;}};vm.createContext(c);vm.runInContext(source,c);
+ const home=new Element(),play=new Element("play","対戦"),rules=new Element("rules","ルール設定"),history=new Element("history","成績"),sum=new Element(),portal=new Element(),room=new Element();
+ portal.className="gp-portal-link";play.append(room);sum.append(portal);for(const e of [play,rules,history,sum])home.append(e);
+ c.GamePolish.mountHomeTabs(home,sum);
+ const nav=home.children[0],tabs=nav.children;assert.equal(nav.attrs.role,"tablist");assert.equal(play.hidden,false);assert.equal(rules.hidden,true);assert.equal(history.hidden,true);assert.equal(history.children[0],sum);assert.equal(home.children.at(-1).children[0],portal);
+ tabs[1].listeners.click();assert.equal(rules.hidden,false);assert.equal(play.hidden,true);assert.equal(play.children[0],room);assert.equal(tabs[1].attrs["aria-selected"],"true");assert.equal(c.scrolled,true);
+ let prevented=false;tabs[1].listeners.keydown({key:"End",preventDefault(){prevented=true;}});assert.equal(prevented,true);assert.equal(history.hidden,false);assert.equal(tabs[2].focused,true);assert.equal(tabs[2].tabIndex,0);
+ c.GamePolish.homeSelect("play");assert.equal(play.hidden,false);assert.equal(history.hidden,true);
+ assert.equal(c.GamePolish.homeSelect("missing"),false);
 });

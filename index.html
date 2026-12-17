@@ -245,12 +245,12 @@ html.frlock,html.frlock body{overflow:hidden}
 .frinv .btn:not(.frgo){background:#fff;color:#000;border-color:#fff}
 
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=6">
+<link rel="stylesheet" href="shared/game-polish.css?v=7">
 <script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-interaction.js?v=1"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
 <script src="shared/game-guide.js?v=1"></script>
-<script src="shared/game-polish.js?v=5"></script>
+<script src="shared/game-polish.js?v=6"></script>
 </head>
 <body>
 <div class="wrap">
@@ -258,7 +258,7 @@ html.frlock,html.frlock body{overflow:hidden}
   <p class="sub">マキシデッキとネイティデッキの読み合いゲーム。CPU戦、1台で2人対戦、別々のスマホでオンライン対戦ができます。</p>
 
   <section id="home">
-    <div data-game-guide="maxi"></div>
+    <div data-gp-pane="play" data-label="対戦">
     <div class="panel">
       <div class="seg tabs" id="kindSeg"><button type="button" data-v="classic">元祖マキシ殺し</button><button type="button" data-v="draft">ドラフトマキシ</button><button type="button" data-v="study">早見表</button></div>
       <div id="playOpts">
@@ -287,20 +287,30 @@ html.frlock,html.frlock body{overflow:hidden}
       </div>
       <button class="btn primary wide" type="button" id="startBtn">対戦スタート</button>
     </div>
+    </div>
+    <div data-gp-pane="guide" data-label="遊び方">
+    <div data-game-guide="maxi"></div>
     <div class="panel"><h2>ルール</h2><div id="rulesText"></div></div>
+    </div>
+    <div data-gp-pane="history" data-label="成績">
     <div class="panel"><h2>通算成績</h2><div class="stgrid" id="statsBox"></div></div>
+    </div>
+    <div data-gp-pane="titles" data-label="称号">
     <div class="panel"><h2>称号コレクション <span class="muted" id="ttlCount"></span></h2>
       <p class="muted" style="margin:0 0 10px">CPU戦とオンラインはあなたが決めたときだけ、1台での2人対戦はどちらが決めても数えます。</p>
       <div class="titles" id="titles"></div>
       <h3 style="margin-top:16px">追加称号 <span class="muted" id="ttlCount2"></span></h3>
       <div class="titles" id="titles2"></div>
       <p class="muted" id="secretNote" style="margin:12px 0 0"></p></div>
+    </div>
+    <div data-gp-pane="settings" data-label="設定">
     <div class="panel"><h2>設定</h2>
       <label class="toggle"><input type="checkbox" id="optSound">効果音</label>
       <label class="toggle"><input type="checkbox" id="optVib">振動（対応するスマホのみ）</label>
       <h3 style="margin-top:14px">ホーム画面に追加</h3>
       <p class="muted" style="margin:0 0 8px">iPhoneはSafariの共有ボタンから「ホーム画面に追加」、Androidはメニューから「アプリをインストール」。アプリのように全画面で遊べて、通信のない場所でもCPU戦ができます。</p>
       <button class="btn" type="button" id="installBtn" hidden>この端末にインストール</button>
+    </div>
     </div>
   </section>
 
@@ -827,7 +837,7 @@ function renderStats(){
   $("ttlCount2").textContent=`${EXTRA.filter(x=>stats.titles[x.id]).length} / ${EXTRA.length}`;
   $("secretNote").textContent=stats.secret?"裏カード：ピカチュウデッキ 解放済み":"裏カード：？？？（「マキシ殺しの殿堂」で解放）";
 }
-function showHome(){UX.setScene("home");G=null;showFx(null);$("cover").hidden=true;$("game").hidden=true;$("study").hidden=true;$("home").hidden=false;syncHome();renderStats();window.scrollTo(0,0);}
+function showHome(){window.GamePolish?.homeSelect("play");UX.setScene("home");G=null;showFx(null);$("cover").hidden=true;$("game").hidden=true;$("study").hidden=true;$("home").hidden=false;syncHome();renderStats();window.scrollTo(0,0);}
 
 /* ---------- game ---------- */
 let G=null;
@@ -1385,15 +1395,15 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=
 $("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;$("installBtn").hidden=true;};
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}
 function routeHash(){const j=/^#j-(\d{4})$/.exec(location.hash);if(j){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}frJoin(j[1]);return;}
-  const m=/^#room-(\d{4})$/.exec(location.hash);if(!m)return;cfg.opp="online";if(cfg.kind==="study")cfg.kind="classic";syncHome();$("joinCode").value=m[1];
+  const m=/^#room-(\d{4})$/.exec(location.hash);if(!m)return;window.GamePolish?.homeSelect("play");cfg.opp="online";if(cfg.kind==="study")cfg.kind="classic";syncHome();$("joinCode").value=m[1];
   netStatus(`ルーム ${m[1]} に招待されています。「入る」を押すと参加します。`);}
 window.addEventListener("hashchange",routeHash);
 window.__mk={G:()=>G,onNet:m=>onNet(m),hook:f=>{sendHook=f;},startOnline:o=>startOnline(o),NET};
 function frJoin(r){if(G&&G.opp==="online"){FR.toast("対戦中は参加できません");return;}if(NET.host&&NET.code){FR.toast("ルームを作っている間は参加できません");return;}
-  if(G)showHome();cfg.opp="online";if(cfg.kind==="study")cfg.kind="classic";syncHome();FR.close();joinRoom(r);}
+  if(G)showHome();window.GamePolish?.homeSelect("play");cfg.opp="online";if(cfg.kind==="study")cfg.kind="classic";syncHome();FR.close();joinRoom(r);}
 function frRoom(){if(G&&G.opp==="online")return Promise.reject("対戦中は招待できません");
-  if(NET.host&&NET.code&&!NET.conn)return FR.waitFor(()=>NET.peer&&NET.peer.open&&NET.code,15000);
-  if(G)showHome();cfg.opp="online";if(cfg.kind==="study")cfg.kind="classic";syncHome();hostRoom();
+  if(NET.host&&NET.code&&!NET.conn){window.GamePolish?.homeSelect("play");return FR.waitFor(()=>NET.peer&&NET.peer.open&&NET.code,15000);}
+  if(G)showHome();window.GamePolish?.homeSelect("play");cfg.opp="online";if(cfg.kind==="study")cfg.kind="classic";syncHome();hostRoom();
   return FR.waitFor(()=>NET.host&&NET.peer&&NET.peer.open&&NET.code,15000);}
 createFriends({game:"maxi",room:frRoom,join:frJoin}).mount($("soundQuick"));
 UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b)return;if(NET.code){netClose();$("netStatus").hidden=true;}cfg.opp="cpu";cfg.kind="classic";cfg.match=b.dataset.preset==="challenge"?"2":"1";cfg.lv=b.dataset.preset==="challenge"?"hard":b.dataset.preset==="practice"?"easy":"mid";cfg.rule=b.dataset.preset==="practice"?"even":"std";settings.hint=b.dataset.preset==="practice";saveSettings();saveCfg();syncHome();};

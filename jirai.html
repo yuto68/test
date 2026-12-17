@@ -190,25 +190,29 @@ html.frlock,html.frlock body{overflow:hidden}
 @media (max-width:520px){.tiles{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}.tile{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.tile.tick,.lantern div{animation:none}}
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=6">
+<link rel="stylesheet" href="shared/game-polish.css?v=7">
 <script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-interaction.js?v=1"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
 <script src="shared/game-guide.js?v=1"></script>
-<script src="shared/game-polish.js?v=5"></script>
+<script src="shared/game-polish.js?v=6"></script>
 </head>
 <body>
 <div class="wrap">
   <div class="head"><h1>地雷<span>カウント</span></h1><button class="btn small" type="button" id="snd" aria-label="音の切り替え"></button></div>
 
   <section id="setup">
-    <div class="panel"><h2>遊び方</h2><div data-game-guide="jirai"></div><ol class="rules" id="rulesList"></ol></div>
+    <div data-gp-pane="play" data-label="対戦">
     <div class="panel" id="netPanel"></div>
     <div class="panel" id="pPanel">
       <h2>参加者</h2>
       <div class="plist" id="plist"></div>
       <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="addP">＋ 1人追加</button><span class="muted" id="pcount"></span></div>
     </div>
+    <button class="btn red wide" type="button" id="start">ゲーム開始</button>
+    <p class="wait" id="waitMsg" hidden></p>
+    </div>
+    <div data-gp-pane="rules" data-label="ルール設定">
     <div class="panel" id="oPanel">
       <h2>ルール設定</h2>
       <div class="gp-presets" id="gpPresets"><button class="btn small" type="button" data-preset="quick">短時間</button><button class="btn small" type="button" data-preset="normal">おすすめ</button><button class="btn small" type="button" data-preset="challenge">読み合い重視</button><button class="btn small" type="button" data-preset="danger">激戦（自分の地雷も有効）</button></div>
@@ -225,8 +229,12 @@ html.frlock,html.frlock body{overflow:hidden}
         <label class="check" id="chainRow"><input type="checkbox" id="oChain">連鎖地雷：通過した地雷も発動（1台対戦限定）</label>
       </details>
     </div>
-    <button class="btn red wide" type="button" id="start">ゲーム開始</button>
-    <p class="wait" id="waitMsg" hidden></p>
+      <p class="panel gp-host-note">オンライン対戦のルールはホストが設定します。現在のルールは「遊び方」で確認できます。</p>
+    </div>
+    <div data-gp-pane="guide" data-label="遊び方">
+    <div class="panel"><h2>遊び方</h2><div data-game-guide="jirai"></div><ol class="rules" id="rulesList"></ol></div>
+    </div>
+    <div data-gp-pane="history" data-label="成績"></div>
   </section>
 
   <section id="game" hidden>
@@ -755,7 +763,7 @@ function newGame(start){
   S.order=base;
   saveState();show();
 }
-function show(){if(!S)UX.setScene("home");$("setup").hidden=!!S;$("game").hidden=!S;$("cover").hidden=true;if(S){if(S.busy&&!GUEST())S.busy=false;render();resume();}else renderSetup();resetQuit();window.scrollTo(0,0);}
+function show(){if(!S){UX.setScene("home");window.GamePolish?.homeSelect("play");}$("setup").hidden=!!S;$("game").hidden=!S;$("cover").hidden=true;if(S){if(S.busy&&!GUEST())S.busy=false;render();resume();}else renderSetup();resetQuit();window.scrollTo(0,0);}
 function resume(){if(S.end_||S.online)return;if(S.phase==="minewait")coverMine();else if(S.phase==="startwait")coverStart();}
 function cover(t,p,btn,fn,extra){$("coverT").textContent=t;$("coverP").textContent=p;$("coverX").innerHTML=extra||"";$("coverBtn").textContent=btn;$("cover").hidden=false;
   $("coverBtn").onclick=()=>{sfx("tap");$("cover").hidden=true;fn();saveState();render();};}
@@ -899,7 +907,7 @@ function recEnd(){if(!S||!S.online)return;const me=myI();if(me<0)return;const fs
 const myName=()=>conf.myName||FR.name()||"ゲスト";
 function frJoin(r){if(HOST()){toast("部屋を作っている間は参加できません。部屋を閉じてからもう一度");return;}if(GUEST())NET.leave(true);conf.net="online";saveConf();S=null;L=null;NET.join(r,myName());FR.close();show();}
 function frRoom(){if(GUEST())return Promise.reject("ほかの部屋に参加中です。部屋を出てから招待してください");
-  if(HOST()){if(S)return Promise.reject("ゲーム中は招待できません。ロビーに戻ってから招待してください");return FR.waitFor(()=>NET.status==="ok"&&NET.room,15000);}
+  if(HOST()){if(S)return Promise.reject("ゲーム中は招待できません。ロビーに戻ってから招待してください");window.GamePolish?.homeSelect("play");return FR.waitFor(()=>NET.status==="ok"&&NET.room,15000);}
   conf.net="online";const n=myName();conf.myName=n;S=null;save("jirai-state",null);NET.host(n);countChanged();saveConf();show();return FR.waitFor(()=>NET.status==="ok"&&NET.room,15000);}
 createFriends({game:"jirai",room:frRoom,join:frJoin}).mount($("snd"));
 UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b||GUEST())return;countChanged();conf.ownSafe=b.dataset.preset!=="danger";conf.random=false;if(b.dataset.preset==="danger"){conf.random=true;conf.mines=Math.min(6,Math.max(1,Math.floor((conf.end-2)/names().length)),conf.mines+1);}else if(b.dataset.preset==="quick"){conf.end=Math.max(20,Math.ceil(conf.end*.75));conf.mines=Math.min(conf.mines,Math.max(1,Math.floor((conf.end-2)/names().length)));}else if(b.dataset.preset==="challenge"){conf.mines=Math.min(6,Math.floor((conf.end-2)/names().length),conf.mines+1);conf.random=true;}saveConf();renderSetup();toast("ルール設定を反映しました");};
