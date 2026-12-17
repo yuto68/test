@@ -1,0 +1,13 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),R=require('../shared/board-rules');
+const source=fs.readFileSync(path.join(__dirname,'../shared/board-ui.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../board.html'),'utf8');
+function fixture(game,store=new Map()){
+ const node=()=>({children:[],classes:new Set(),attrs:{},hidden:false,disabled:false,textContent:'',style:{setProperty(){}},classList:{add(){},toggle(){}},append(n){this.children.push(n)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this[k]=f},click(){if(!this.disabled)(this.onclick||this.clickHandler)?.()},});
+ const make=()=>{const n=node();n.addEventListener=function(k,f){if(k==='click')this.clickHandler=f;};return n;};
+ const ids=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],make()]));
+ const document={getElementById:k=>ids[k],createElement:make},navigator={},location={search:'?game='+game};let job=null;
+ const window={BoardRules:R};vm.runInNewContext(source,{window,document,location,navigator,URLSearchParams,Object,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},setTimeout:f=>{job=f;return 1;},clearTimeout:()=>{job=null;},confirm:()=>true});
+ return {ids,store,read:()=>JSON.parse(store.get('yuto-board-'+game+'-v1')),run:()=>{const f=job;job=null;f?.();}};
+}
+test('reversi UI legal move, scheduled CPU reply, and reload restores board',()=>{const f=fixture('reversi');assert.equal(f.ids.board.children.length,64);f.ids.board.children[19].click();assert.equal(f.read().log.length,1);assert.match(f.ids.status.textContent,/CPU/);f.run();assert.equal(f.read().log.length,2);const g=fixture('reversi',f.store);assert.equal(g.read().log.length,2);assert.match(g.ids.status.textContent,/あなた/);});
+test('connect-four local UI switches mode and column buttons alternate turns',()=>{const f=fixture('four');f.ids.local.click();assert.equal(f.read().mode,'local');f.ids['column-controls'].children[1].click();f.ids['column-controls'].children[2].click();assert.deepEqual(f.read().log,[1,2]);assert.equal(f.ids.board.children.length,42);});
+test('shogi UI selecting piece then legal destination saves a move and renders hands',()=>{const f=fixture('shogi');assert.equal(f.ids.board.children.length,25);f.ids.local.click();f.ids.board.children[15].click();f.ids.board.children[10].click();assert.equal(f.read().log.length,1);assert.equal(f.read().log[0].from,15);assert.equal(f.read().log[0].to,10);assert.equal(f.ids['hand-a'].hidden,false);assert.match(f.ids.status.textContent,/後手/);});

@@ -1,0 +1,21 @@
+(function(root){"use strict";
+const GAMES={salary:"サラリーファイト",bappai:"罰杯ナンバー",jirai:"地雷カウント",maxi:"マキシ殺し"};
+const count=n=>Number.isSafeInteger(n)&&n>=0?Math.min(n,1e9):0;
+function rankings(list,filter="all",mine=""){
+ if(!Array.isArray(list))return [];
+ const games=filter==="all"?Object.keys(GAMES):Object.hasOwn(GAMES,filter)?[filter]:[];const seen=new Set();
+ return list.flatMap(f=>{
+ if(!f||typeof f.f!=="string"||!/^[A-Z0-9]{6}$/.test(f.f)||f.f===mine||seen.has(f.f))return [];
+ seen.add(f.f);let w=0,l=0,d=0;for(const g of games){const r=f.rec?.[g];w+=count(r?.w);l+=count(r?.l);d+=count(r?.d);}
+ return [{code:f.f,name:typeof f.n==="string"&&f.n.trim()?f.n.slice(0,10):"フレンド",w,l,d,n:w+l+d,rate:w+l+d?l/(w+l+d):null}];
+ }).sort((a,b)=>Number(b.n>0)-Number(a.n>0)||b.l-a.l||(b.rate??-1)-(a.rate??-1)||b.n-a.n||a.code.localeCompare(b.code));
+}
+if(typeof module==="object"&&module.exports)module.exports={rankings};if(!root.document)return;
+const $=id=>document.getElementById(id),filter=$("friend-ranking-filter"),body=$("friend-ranking-body"),empty=$("friend-ranking-empty");if(!filter||!body)return;
+function refresh(){let list=[],mine="";try{list=JSON.parse(localStorage.getItem("fr-list")||"[]");mine=JSON.parse(localStorage.getItem("fr-id")||'""');}catch{}
+ const rows=rankings(list,filter.value,mine);body.replaceChildren();let rank=0,last=-1,played=0;
+ for(const r of rows){const tr=document.createElement("tr");if(r.n){played++;if(r.l!==last){rank=played;last=r.l;}}const vals=[r.n?rank:"—",r.name,r.n,r.w,r.l,r.d,r.rate===null?"—":(100*r.rate).toFixed(0)+"%"];for(let i=0;i<vals.length;i++){const cell=document.createElement(i===1?"th":"td");if(i===1)cell.scope="row";cell.textContent=vals[i];tr.append(cell);}body.append(tr);}
+ empty.hidden=rows.length>0;empty.textContent="フレンドを登録すると表示されます。";$("friend-ranking-table").hidden=!rows.length;
+}
+filter.addEventListener("change",refresh);root.addEventListener("pageshow",refresh);root.addEventListener("storage",e=>{if(e.key==="fr-list"||e.key==="fr-id")refresh();});refresh();
+})(typeof window!=="undefined"?window:globalThis);

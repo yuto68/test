@@ -1,13 +1,15 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../shared/number-merge.js'),'utf8'),markup=fs.readFileSync(path.join(__dirname,'../2048.html'),'utf8');
 const KEY='yuto-number-merge-v1';
-function fixture(storage=new Map()){
+function fixture(storage=new Map(),visual=false){
+ const frames=[],pending=[];
  const el=()=>({dataset:{},children:[],attributes:{},events:{},classList:{toggle(){}},textContent:'',hidden:false,open:false,append(x){this.children.push(x)},setAttribute(k,v){this.attributes[k]=v},addEventListener(k,f){this.events[k]=f},focus(){},setPointerCapture(){},showModal(){this.open=true},close(){this.open=false},closest(){return null},fire(k,e={}){this.events[k]?.(e)}});
- const ids=Object.fromEntries([...markup.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],el()]));const directions=['left','up','down','right'].map(d=>Object.assign(el(),{dataset:{dir:d}}));
- const document=Object.assign(el(),{getElementById:k=>ids[k],createElement:el,querySelectorAll:()=>directions,documentElement:el()});
+ const element=()=>{const x=el();if(visual){x.style={};x.classes=new Set();x.classList={add:k=>x.classes.add(k),remove:k=>x.classes.delete(k),toggle(){}};x.getBoundingClientRect=()=>({left:x.index*40||0,top:0,width:x===ids?.board?160:40,height:40});x.append=function(child){child.parent=this;child.index=this.children.length;this.children.push(child);};x.remove=function(){this.parent.children=this.parent.children.filter(c=>c!==this);};x.animate=(keyframes,opts)=>{frames.push({keyframes,opts});return{finished:new Promise(r=>pending.push(r))};};}return x;};
+ const ids=Object.fromEntries([...markup.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],element()]));const directions=['left','up','down','right'].map(d=>Object.assign(el(),{dataset:{dir:d}}));
+ const document=Object.assign(el(),{getElementById:k=>ids[k],createElement:element,querySelectorAll:()=>directions,documentElement:el()});
  const win=Object.assign(el(),{document,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},navigator:{},location:{href:'https://example.com/test/2048.html'}});
- const ctx={window:win,document,navigator:win.navigator,location:win.location,Math:Object.assign(Object.create(Math),{random:()=>0})};vm.runInNewContext(source,ctx);
- return {ids,directions,document,win,storage,state:()=>JSON.parse(storage.get(KEY))};
+ const ctx={window:win,document,navigator:win.navigator,location:win.location,setTimeout:()=>0,Math:Object.assign(Object.create(Math),{random:()=>0})};vm.runInNewContext(source,ctx);
+ return {ids,directions,document,win,storage,frames,pending,state:()=>JSON.parse(storage.get(KEY))};
 }
 const initial=()=>new Map([[KEY,JSON.stringify({board:[2,2,0,0,...Array(12).fill(0)],score:0,best:10,won:false})]]);
 test('UI renders grid rows, score, handles keyboard and saves before reload',()=>{
@@ -23,4 +25,11 @@ test('swipe, direction buttons, reset confirmation/cancel and persisted theme/so
 });
 test('game over disables directions and allows restart',()=>{
  const s=initial();s.set(KEY,JSON.stringify({board:[2,4,2,4,4,2,4,2,2,4,2,4,4,2,4,2],score:42,best:42,won:false}));const f=fixture(s);assert.ok(f.directions.every(x=>x.disabled));assert.equal(f.ids.continue.hidden,false);assert.equal(f.ids.status.textContent,'ゲームオーバー');f.ids.continue.fire('click');assert.ok(f.directions.every(x=>!x.disabled));assert.equal(f.state().best,42);
+});
+
+test('drag previews moving tiles without committing, then animates exact remaining distance and commits once',async()=>{
+ const f=fixture(initial(),true),b=f.ids.board;
+ b.fire('pointerdown',{isPrimary:true,button:0,pointerId:1,clientX:150,clientY:80});b.fire('pointermove',{pointerId:1,clientX:90,clientY:80});assert.equal(f.state().score,0);assert.equal(b.classes.has('sliding'),true);assert.equal(b.children.length,6);assert.ok(b.children.slice(4).some(x=>x.style.transform.includes('-')));
+ b.fire('pointerup',{pointerId:1,clientX:20,clientY:80});assert.equal(f.state().score,4);assert.equal(f.frames.length,2);assert.ok(f.frames.some(x=>x.keyframes[1].transform.includes('-40px')));assert.equal(b.classes.has('sliding'),true);
+ f.pending.forEach(r=>r());await new Promise(r=>setImmediate(r));assert.equal(b.classes.has('sliding'),false);assert.equal(b.children.length,4);assert.equal(f.ids.score.textContent,'4');
 });

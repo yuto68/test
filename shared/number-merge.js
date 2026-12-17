@@ -18,6 +18,19 @@ function move(board,dir){
  }
  return {board:out,score,changed:out.some((n,i)=>n!==board[i])};
 }
+function slideTrace(board,dir){
+ if(!DIRS.includes(dir))return [];
+ const result=[];
+ for(let lane=0;lane<SIZE;lane++){
+  const indices=Array.from({length:SIZE},(_,i)=>dir==="left"?lane*SIZE+i:dir==="right"?lane*SIZE+SIZE-1-i:dir==="up"?i*SIZE+lane:(SIZE-1-i)*SIZE+lane);
+  const packed=indices.filter(i=>board[i]);let target=0;
+  for(let i=0;i<packed.length;i++,target++){
+   const from=packed[i],to=indices[target];result.push({from,to,value:board[from]});
+   if(board[from]===board[packed[i+1]]&&board[from]<MAX_TILE){i++;result.push({from:packed[i],to,value:board[from]});}
+  }
+ }
+ return result;
+}
 function spawn(board,random=Math.random){
  const choices=board.flatMap((n,i)=>n===0?[i]:[]);const next=board.slice();if(!choices.length)return next;
  const index=choices[Math.min(choices.length-1,Math.max(0,Math.floor(random()*choices.length)))];next[index]=random()<.9?2:4;return next;
@@ -35,7 +48,7 @@ function advance(state,dir,random=Math.random){
  const board=spawn(m.board,random),score=Math.min(Number.MAX_SAFE_INTEGER,state.score+m.score),wonNow=!state.won&&board.some(n=>n>=2048);
  return {state:{board,score,best:Math.max(score,state.best),won:state.won||wonNow},changed:true,gain:m.score,wonNow};
 }
-const api={KEY,mergeLine,move,spawn,fresh,restore,advance,gameOver};if(typeof module==="object"&&module.exports)module.exports=api;
+const api={KEY,mergeLine,move,slideTrace,spawn,fresh,restore,advance,gameOver};if(typeof module==="object"&&module.exports)module.exports=api;
 if(!root.document)return;
 const $=id=>root.document.getElementById(id),boardEl=$("board"),status=$("status"),scoreEl=$("score"),bestEl=$("best"),hint=$("offline"),soundBtn=$("sound"),themeBtn=$("theme"),restart=$("restart"),dialog=$("restart-dialog"),continueBtn=$("continue");
 let state,muted=false,theme="dark",audio=null,notice="",storageOK=true;
@@ -57,27 +70,61 @@ function settings(){document.documentElement.dataset.theme=theme;soundBtn.textCo
 function beep(gain,win){
  if(muted)return;try{const AC=root.AudioContext||root.webkitAudioContext;if(!AC)return;audio??=new AC();if(audio.state==="suspended")audio.resume().catch(()=>{});const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.setValueAtTime(win?660:gain?440:220,t);o.frequency.exponentialRampToValueAtTime(win?990:gain?660:300,t+.09);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.13);}catch{}
 }
+let animating=false,queued=null,animToken=0,ghosts=[],previewDir=null,previewProgress=0;
+function clearGhosts(){for(const g of ghosts)g.remove();ghosts=[];previewDir=null;previewProgress=0;boardEl.classList.remove?.("sliding");}
+function makeGhosts(before,dir){
+ const rect=boardEl.getBoundingClientRect();
+ for(const item of slideTrace(before,dir)){
+  const a=cells[item.from].getBoundingClientRect(),b=cells[item.to].getBoundingClientRect(),g=document.createElement("div");
+  g.className="tile moving-tile";g.dataset.level=String(Math.min(12,Math.log2(item.value)));g.dataset.digits=String(item.value).length;g.textContent=item.value;g.setAttribute("aria-hidden","true");
+  Object.assign(g.style,{left:(a.left-rect.left)+"px",top:(a.top-rect.top)+"px",width:a.width+"px",height:a.height+"px"});
+  g.slideX=b.left-a.left;g.slideY=b.top-a.top;boardEl.append(g);ghosts.push(g);
+ }
+ boardEl.classList.add("sliding");
+}
+const translate=(g,p)=>"translate("+g.slideX*p+"px,"+g.slideY*p+"px)";
+function preview(dir,distance){
+ if(animating||!boardEl.getBoundingClientRect||!cells[0].animate||root.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+ if(!move(state.board,dir).changed){clearGhosts();return;}
+ try{if(previewDir!==dir){clearGhosts();makeGhosts(state.board,dir);previewDir=dir;}
+  const unit=Math.max(1,boardEl.getBoundingClientRect().width/4);previewProgress=Math.min(.72,distance/unit*.55);
+  for(const g of ghosts)g.style.transform=translate(g,previewProgress);
+ }catch{clearGhosts();}
+}
+function finishVisual(before,result,token){if(token!==animToken||!animating)return;clearGhosts();animating=false;render(before);const next=queued;queued=null;if(next)play(next);}
+function slideVisual(before,dir,result){
+ if(!boardEl.getBoundingClientRect||!cells[0].animate||root.matchMedia?.("(prefers-reduced-motion: reduce)").matches){clearGhosts();render(before);return;}
+ const token=++animToken;animating=true;const animations=[];
+ try{
+ if(previewDir!==dir){clearGhosts();makeGhosts(before,dir);}
+ const from=previewProgress;previewDir=null;previewProgress=0;
+ for(const g of ghosts)animations.push(g.animate([{transform:translate(g,from)},{transform:translate(g,1)}],{duration:Math.max(80,145*(1-from)),easing:"cubic-bezier(.18,.75,.3,1)",fill:"forwards"}).finished);
+ Promise.allSettled(animations).then(()=>finishVisual(before,result,token));setTimeout(()=>finishVisual(before,result,token),200);
+ }catch{finishVisual(before,result,token);}
+}
 function play(dir){
- if(dialog.open||gameOver(state.board))return;const before=state.board,result=advance(state,dir);if(!result.changed)return;
- state=result.state;notice=result.wonNow?"2048達成！ そのまま続けられます":result.gain?"+"+result.gain.toLocaleString("ja-JP"):"";publish();render(before);beep(result.gain,result.wonNow);
+ if(dialog.open||gameOver(state.board)){if(!animating)clearGhosts();return;}if(animating){queued=dir;return;}const before=state.board,result=advance(state,dir);if(!result.changed){clearGhosts();return;}
+ state=result.state;notice=result.wonNow?"2048達成！ そのまま続けられます":result.gain?"+"+result.gain.toLocaleString("ja-JP"):"";publish();slideVisual(before,dir,result);beep(result.gain,result.wonNow);
 }
 const keys={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
 document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||dialog.open||!keys[e.key])return;if(e.target.closest("input,textarea,select,[contenteditable]"))return;e.preventDefault();play(keys[e.key]);});
 document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>play(b.dataset.dir)));
 let gesture=null;
-boardEl.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};try{boardEl.setPointerCapture(e.pointerId);}catch{}});
-boardEl.addEventListener("pointerup",e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;play(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));});
-boardEl.addEventListener("pointercancel",()=>gesture=null);boardEl.addEventListener("lostpointercapture",()=>gesture=null);
-function reset(){state=fresh(state.best);notice="";publish();render();boardEl.focus();}
+boardEl.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0||animating)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};try{boardEl.setPointerCapture(e.pointerId);}catch{}});
+const swipeDir=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
+boardEl.addEventListener("pointermove",e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y,d=Math.max(Math.abs(dx),Math.abs(dy));if(d<12){clearGhosts();return;}preview(swipeDir(dx,dy),d);});
+boardEl.addEventListener("pointerup",e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.max(Math.abs(dx),Math.abs(dy))<22){clearGhosts();return;}play(swipeDir(dx,dy));});
+boardEl.addEventListener("pointercancel",()=>{gesture=null;if(!animating)clearGhosts();});boardEl.addEventListener("lostpointercapture",()=>{if(gesture){gesture=null;if(!animating)clearGhosts();}});
+function reset(){animToken++;animating=false;queued=null;clearGhosts();state=fresh(state.best);notice="";publish();render();boardEl.focus();}
 restart.addEventListener("click",()=>{if(gameOver(state.board)||state.score===0&&state.board.filter(Boolean).length===2)reset();else if(dialog.showModal)dialog.showModal();else if(root.confirm("現在のゲームを終了して新しく始めますか？"))reset();});
 continueBtn.addEventListener("click",reset);$("confirm-restart").addEventListener("click",()=>{dialog.close();reset();});$("cancel-restart").addEventListener("click",()=>dialog.close());
 soundBtn.addEventListener("click",()=>{muted=!muted;save(KEY+"-muted",String(muted));settings();if(!muted)beep(1,false);});
 themeBtn.addEventListener("click",()=>{theme=theme==="dark"?"light":"dark";save(KEY+"-theme",theme);settings();});
-root.addEventListener("storage",e=>{if(e.key!==KEY)return;const next=restore(e.newValue);if(next){state=next;notice="";render();}});
+root.addEventListener("storage",e=>{if(e.key!==KEY)return;const next=restore(e.newValue);if(next){animToken++;animating=false;queued=null;clearGhosts();state=next;notice="";render();}});
 settings();publish();render();
 async function offlineStatus(){
  if(!("serviceWorker" in navigator)||!("caches" in root)){hint.textContent="オフライン保存 非対応";return;}
- try{const scope=new URL("./",location.href),urls=["2048.html","shared/number-merge.js?v=1","shared/number-merge.css?v=1","games.html"].map(p=>new URL(p,scope).href);
+ try{const scope=new URL("./",location.href),urls=["2048.html","shared/number-merge.js?v=2","shared/number-merge.css?v=2","games.html"].map(p=>new URL(p,scope).href);
   const cacheKeys=await caches.keys();let ready=false;for(const key of cacheKeys.filter(k=>k.startsWith("maxi-"))){const c=await caches.open(key);if((await Promise.all(urls.map(u=>c.match(u)))).every(Boolean)){ready=true;break;}}
   hint.textContent=ready&&navigator.serviceWorker.controller?(navigator.onLine?"オフライン準備完了":"オフラインでプレイ中"):(navigator.onLine?"オフライン準備中":"オフライン保存 未確認");
  }catch{hint.textContent="オフライン保存 未確認";}
