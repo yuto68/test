@@ -31,16 +31,16 @@ test('cached navigation falls back on server error but prefers a fresh successfu
 
 test('number puzzle and portal depend only on precached core resources, including canonical offline query navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./2048.html','./shared/number-merge.js?v=3','./shared/number-merge.css?v=3','./games.html','./shared/game-portal.js?v=9','./shared/game-portal.css?v=8'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./2048.html','./shared/number-merge.js?v=3','./shared/number-merge.css?v=3','./games.html','./shared/game-portal.js?v=9','./shared/game-portal.css?v=9'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/2048.html';f.cached.set(url,new Response('puzzle'));f.events.fetch({request:new Request(url+'?from=portal'),respondWith:r=>p=r});assert.equal(await(await p).text(),'puzzle');
 });
 
 test('three offline board variants share a precached shell and preserve URL query on navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./board.html','./shared/board-sound.js?v=1','./shared/board-rules.js?v=6','./shared/board-ui.js?v=9','./shared/board-online.js?v=5','./shared/board-ui.css?v=9','./shared/friend-ranking.js?v=4'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./board.html','./shared/board-sound.js?v=1','./shared/board-rules.js?v=6','./shared/board-ui.js?v=10','./shared/board-online.js?v=5','./shared/board-ui.css?v=9','./shared/friend-ranking.js?v=4'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/board.html';f.cached.set(url,new Response('board'));for(const game of ['reversi','shogi','four']){f.events.fetch({request:new Request(url+'?game='+game),respondWith:r=>p=r});assert.equal(await(await p).text(),'board');}
 });
-test('8-seat holdem shell and all its scripts are precached including room-link navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const path of ['./holdem.html','./shared/holdem-table.js?v=4','./shared/holdem-room.js?v=3','./shared/holdem-ui.js?v=5','./shared/holdem-table.css?v=3'])assert.ok(f.hits[0].includes(path),path);const url='https://example.com/test/holdem.html';f.cached.set(url,new Response('holdem'));f.events.fetch({request:new Request(url+'?room=ABC123'),respondWith:r=>p=r});assert.equal(await(await p).text(),'holdem');});
+test('8-seat holdem shell and all its scripts are precached including room-link navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const path of ['./holdem.html','./shared/holdem-table.js?v=4','./shared/holdem-room.js?v=3','./shared/holdem-ui.js?v=6','./shared/holdem-table.css?v=3'])assert.ok(f.hits[0].includes(path),path);const url='https://example.com/test/holdem.html';f.cached.set(url,new Response('holdem'));f.events.fetch({request:new Request(url+'?room=ABC123'),respondWith:r=>p=r});assert.equal(await(await p).text(),'holdem');});
 
 test("shared return navigation styles are available offline",async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes("./shared/game-navigation.css?v=1"));});
 
@@ -54,5 +54,5 @@ test('all six board artworks are cached, while CSS grid stays independent',async
   f.events.fetch({request:new Request(url),respondWith:r=>p=r});assert.equal(await(await p).text(),'art');
  }
 });
-test('common records module is in core offline cache',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/player-records.js?v=1'));});
-test('full backup validator and all its dependencies are in offline core',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const k of ['all-game-transfer.js?v=1','party-transfer.js','save-guard.js?v=1','board-rules.js?v=6','board-online.js?v=5','holdem-table.js?v=4'])assert.ok(f.hits[0].includes('./shared/'+k),k);});
+test('common records module is in core offline cache',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/player-records.js?v=2'));});
+test('full backup validator and all its dependencies are in offline core',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const k of ['all-game-transfer.js?v=2','party-transfer.js','save-guard.js?v=1','board-rules.js?v=6','board-online.js?v=5','holdem-table.js?v=4'])assert.ok(f.hits[0].includes('./shared/'+k),k);});
