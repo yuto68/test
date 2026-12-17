@@ -46,8 +46,15 @@ function validView(v,seat){
  for(let i=0;i<n;i++){if(l.best[i]){if(!l.showdown||v.folded[i]||l.hands[i].some(c=>c===null)||l.best[i].some(c=>!l.community.includes(c)&&!l.hands[i].includes(c)))return false;}else if(l.showdown&&!v.folded[i])return false;}
  }return true;
 }
-function choose(s,i,level="normal",random=Math.random){const l=legal(s,i);if(!l)return null;const h=s.hands[i],community=board(s),r=h.map(R.pokerRank),pair=r[0]===r[1];let eq=level==="easy"?random():community.length>=3?Math.min(.97,.18+R.pokerHand(R.bestPoker([...h,...community])).rank[0]*.16):pair?.65:(r[0]+r[1])/42+(R.pokerSuit(h[0])===R.pokerSuit(h[1])?.08:0);
- if(level==="hard"){const known=[...h,...community],unseen=range(52).filter(c=>!known.includes(c)),count=s.folded.filter(x=>!x).length-1;let wins=0;for(let t=0;t<32;t++){const pool=unseen.slice(),draw=()=>pool.splice(Math.min(pool.length-1,Math.floor(random()*pool.length)),1)[0],b=community.slice();while(b.length<5)b.push(draw());const own=R.bestPoker([...h,...b]);let tie=1,lose=false;for(let j=0;j<count;j++){const cmp=compare(own,R.bestPoker([draw(),draw(),...b]));if(cmp<0)lose=true;else if(!cmp)tie++;}if(!lose)wins+=1/tie;}eq=wins/32;}
- const pot=sum(s.total);if(l.fold&&eq<Math.min(.45,l.call/(pot+l.call)*.85))return {type:"fold"};if(l.raise&&eq>(level==="hard"?.5:level==="normal"?.72:.86)){const b=l.raise;return {type:"raise",amount:Math.min(b.max,Math.max(b.min,l.call+Math.floor(pot*(eq>.85?1:.5))))};}return {type:"call"};}
+function equity(s,i,random,samples){const h=s.hands[i],community=board(s),known=[...h,...community],unseen=range(52).filter(c=>!known.includes(c)),count=s.folded.filter(x=>!x).length-1;let wins=0;
+ for(let t=0;t<samples;t++){const pool=unseen.slice(),draw=()=>pool.splice(Math.min(pool.length-1,Math.floor(random()*pool.length)),1)[0],b=community.slice();while(b.length<5)b.push(draw());const own=R.pokerStrength([...h,...b]);let tie=1,lose=false;for(let j=0;j<count;j++){const opp=R.pokerStrength([draw(),draw(),...b]);if(opp>own)lose=true;else if(opp===own)tie++;}if(!lose)wins+=1/tie;}return wins/samples;}
+function choose(s,i,level="normal",random=Math.random){const l=legal(s,i);if(!l)return null;const pot=sum(s.total),odds=l.call/(pot+l.call||1),opponents=s.folded.filter(x=>!x).length-1;
+ if(level==="easy"){const r=random();if(l.fold&&r<.18)return {type:"fold"};if(l.raise&&r>.86)return {type:"raise",amount:l.raise.min};return {type:"call"};}
+ // Account for multiway split equity and current price to call, not just the category of the hand.
+ const hard=level==="hard",eq=equity(s,i,random,hard?96:24),fair=1/(opponents+1),margin=hard?.025:.06;
+ if(l.fold&&eq+margin<odds)return {type:"fold"};
+ if(l.raise&&eq>Math.max(fair+.12,odds+.18,hard?.26:.38)){const b=l.raise,frac=eq>.75?.9:eq>fair+.30?.65:.35;return {type:"raise",amount:Math.min(b.max,Math.max(b.min,l.call+Math.floor(pot*frac)))};}
+ return {type:"call"};}
 const api={init,begin,play,next,view,board,legal,bounds,choose,settle,sum,validView};if(typeof module==="object"&&module.exports)module.exports=api;else root.HoldemTable=api;
 })(typeof window!=="undefined"?window:globalThis);
+
