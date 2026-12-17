@@ -37,6 +37,6 @@ test('number puzzle and portal depend only on precached core resources, includin
 
 test('three offline board variants share a precached shell and preserve URL query on navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./board.html','./shared/board-rules.js?v=4','./shared/board-ui.js?v=4','./shared/board-online.js?v=3','./shared/board-ui.css?v=4','./shared/friend-ranking.js?v=3'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./board.html','./shared/board-rules.js?v=4','./shared/board-ui.js?v=5','./shared/board-online.js?v=3','./shared/board-ui.css?v=5','./shared/friend-ranking.js?v=3'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/board.html';f.cached.set(url,new Response('board'));for(const game of ['reversi','shogi','four']){f.events.fetch({request:new Request(url+'?game='+game),respondWith:r=>p=r});assert.equal(await(await p).text(),'board');}
 });
