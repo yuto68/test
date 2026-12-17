@@ -21,3 +21,6 @@ button{font:inherit;font-size:13px;font-weight:800;color:#f2f7ff;min-height:44px
 #board-settings .options{margin:8px 0 2px}
 #board-settings .modes{margin:8px 0}
 @media(max-width:480px){main{padding-top:10px}header{margin-bottom:6px}.scoreboard{margin:6px 0;gap:6px}.scoreboard>div{padding:6px 8px;font-size:12px}.scoreboard strong{font-size:18px}#status{margin:6px 0}.hand{min-height:35px;padding:3px 2px}#column-controls button{min-height:36px}}
+
+
+.live-reconnect{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;margin:8px 0;background:#43351e;border:1px solid #e6be70;border-radius:9px;color:#ffe3ac;font-size:13px}.live-reconnect button{flex:none;min-height:44px}
