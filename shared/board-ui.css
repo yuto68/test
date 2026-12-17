@@ -35,3 +35,18 @@ button{font:inherit;font-size:13px;font-weight:800;color:#f2f7ff;min-height:44px
 @keyframes board-lose{0%,100%{opacity:1}35%{opacity:.65}}
 @keyframes board-draw{0%{outline:2px solid #90c9ff}100%{outline:2px solid transparent}}
 @media(prefers-reduced-motion:reduce){.board-fx-win,.board-fx-lose,.board-fx-draw{animation:none}}
+
+/* Generated board artwork is decorative; native grid cells remain the hit targets. */
+.board.reversi{background:#143e2d url("../assets/board/reversi.webp") center/100% 100% no-repeat;padding:clamp(10px,3vw,17px);border-color:#438261}
+.reversi .cell{background:rgba(37,126,86,.35);box-shadow:inset 0 0 0 1px #091e17a0}
+.board.shogi{background:#c28c4f url("../assets/board/shogi.webp") center/100% 100% no-repeat;padding:clamp(12px,3vw,18px);border-color:#87582f}
+.shogi .cell,.shogi .cell:nth-child(-n+5),.shogi .cell:nth-child(n+21){background:rgba(255,221,165,.22);box-shadow:inset 0 0 0 1px #895c33bb}
+.shogi .cell.king-threat{background:#fb9a85;box-shadow:inset 0 0 0 2px #ffead3}
+.board.four{background:#15293f url("../assets/board/four.webp") center/100% 100% no-repeat;padding:clamp(17px,4.4vw,27px);border-color:#547b9e;gap:5px}
+.four .cell{background:#081b2d;box-shadow:inset 0 2px 6px #000b,0 0 0 1px #7996b25e}
+.board-fx-win,.board-fx-lose{position:relative;isolation:isolate}
+.board-fx-win::before,.board-fx-lose::before{content:"";position:absolute;pointer-events:none;z-index:-1;left:50%;top:50%;width:min(250px,90vw);aspect-ratio:1;background:center/contain no-repeat;opacity:0;animation:board-art-burst 1.3s ease-out both}
+.board-fx-win::before{background-image:url("../assets/board/win.webp")}
+.board-fx-lose::before{background-image:url("../assets/board/lose.webp")}
+@keyframes board-art-burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}22%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.board-fx-win::before,.board-fx-lose::before{display:none;animation:none}}
