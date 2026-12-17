@@ -19,3 +19,43 @@ main{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px
 @media(max-width:400px){.achievement-grid{grid-template-columns:1fr}.player-title strong{font-size:16px}}
 
 .record-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0}.record-filters label{display:grid;gap:4px;font-size:12px}.record-filters select{width:100%;min-width:0}#record-history span{font-size:12px;overflow-wrap:anywhere}
+
+/* Compact launcher: one view at a time, stable controls, all nine games on a single grid. */
+main{width:min(100%,1090px);padding-top:12px}
+header{padding:4px 0 12px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+header h1{font-size:clamp(22px,4vw,32px);margin:0;font-weight:850}
+.main-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#172439;border:1px solid #35465f;padding:4px;border-radius:12px;margin-bottom:12px;position:sticky;top:0;z-index:5}
+.main-nav a,.game-filters a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:5px 6px;color:#cbd9ee;text-decoration:none;font-size:14px;font-weight:750;border-radius:8px;white-space:nowrap}
+.main-nav a[aria-current=page]{background:#b5d3ff;color:#11243a}
+.game-filters{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+.game-filters a{min-height:40px;padding:5px 11px;border:1px solid #3f5575;background:#18263b;font-size:13px}
+.game-filters a[aria-current=true]{color:#10243b;background:#d9e8fc;border-color:#d9e8fc}
+#game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+.game-tile{position:relative;min-width:0;display:flex}
+.game-tile .game{display:flex;flex:1;min-width:0;min-height:126px;width:100%;grid-column:auto;align-items:flex-end;justify-content:flex-start;position:relative;overflow:hidden;padding:13px 13px 12px;border-radius:13px;background:linear-gradient(180deg,#10182835,#101828e8),var(--art) center/cover}
+.game-tile .game>div:first-child{position:relative;z-index:1;max-width:100%}
+.game-tile .game h2{font-size:clamp(14px,2.1vw,19px);line-height:1.25;margin:0 0 5px}
+.game-tile .game p{font-size:12px;line-height:1.35;margin:0 0 5px}
+.game-tile .game span{font-size:12px;line-height:1.3}
+.game-tile .board-icon,.game-tile .merge-art{position:absolute;right:8px;top:8px;opacity:.18;pointer-events:none;z-index:0}
+.game-tile .merge-art{width:68px;transform:rotate(-8deg);margin:0;gap:3px}
+.game-tile .merge-art i{font-size:15px}
+.favorite{position:absolute;right:4px;top:4px;width:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid #647a98;background:#152238e8;color:#e3edff;z-index:2;font-size:23px;line-height:1}
+.favorite[aria-pressed=true]{color:#ffdc78;border-color:#b99a54}
+.empty-state{padding:24px 12px;border:1px dashed #526783;border-radius:12px;text-align:center;color:#c5d5eb}
+.panel[data-pane]{margin-top:12px}
+#records details{scroll-margin-top:64px}
+@media(max-width:600px){
+ main{padding:8px 10px calc(20px + env(safe-area-inset-bottom,0px))}
+ header h1{font-size:22px}.brand{font-size:11px;letter-spacing:.1em}
+ .main-nav{margin-bottom:9px}.main-nav a{font-size:12px}
+ .game-filters{gap:4px;margin-bottom:8px}.game-filters a{font-size:11px;padding:4px 7px;min-height:36px}
+ #game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .game-tile .game{min-height:110px;padding:12px 9px 9px}
+ .game-tile .game h2{font-size:15px}.game-tile .game p{font-size:11px}.game-tile .game span{font-size:11px}
+ .favorite{width:44px;min-height:44px;right:2px;top:2px}
+ footer{margin-top:12px;font-size:11px}
+}
+@media(max-width:350px){.game-tile .game h2{font-size:14px}.game-tile .game p{font-size:10px}}
+.game-tile .game{padding-top:46px}
+@media(max-width:600px){.game-tile .game{padding-top:44px;min-height:116px}}
