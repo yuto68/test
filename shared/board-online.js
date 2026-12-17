@@ -1,6 +1,6 @@
 /* P2P host-authoritative board rooms; no paid relay or backend. */
 (function(root){"use strict";
-const CODE=/^[A-Z0-9]{6}$/,MATCH=/^[a-f0-9]{24}$/,GAMES=["reversi","shogi","four","poker"],MAX=1500;
+const CODE=/^[A-Z0-9]{6}$/,MATCH=/^[a-f0-9]{24}$/,GAMES=["reversi","shogi","four","holdem"],MAX=1500;
 const own=(o,k)=>Object.hasOwn(o||{},k),safeName=n=>typeof n==="string"?n.trim().slice(0,10):"",validGame=g=>GAMES.includes(g);
 function randomHex(){const a=new Uint8Array(12);root.crypto.getRandomValues(a);return [...a].map(n=>n.toString(16).padStart(2,"0")).join("");}
 function code(){const a=new Uint8Array(6);root.crypto.getRandomValues(a);return [...a].map(n=>"ACDEFHJKMNPRTWXY34679"[n%21]).join("");}
@@ -15,7 +15,7 @@ function record(game,id,opponent,result){if(!validGame(game)||!MATCH.test(id)||!
 }
 function addFriend(f,n){if(!CODE.test(f)||f===profile().f)return false;const list=friends();if(list.some(x=>x.f===f))return true;const rec={};for(const g of GAMES){const r=read("yuto-online-"+g+"-v1",{}).by?.[f];if(r)rec[g]=r;}list.push({f,n:safeName(n)||"フレンド",rec,t:Date.now()});return write("fr-list",list);}
 function replay(rules,game,seed,log){if(!validGame(game)||!Number.isSafeInteger(seed)||seed<0||seed>0xffffffff||!Array.isArray(log)||log.length>MAX)return null;let state=rules[game].init(seed);for(const m of log){if(!validMove(game,m))return null;const next=rules[game].play(state,m);if(!next)return null;state=next;}return state;}
-function validMove(game,m){if(game==="poker")return m==="show"||m==="fold";if(game!=="shogi")return Number.isInteger(m)&&m>=0&&m<(game==="four"?7:64);
+function validMove(game,m){if(game==="holdem")return Number.isInteger(m)&&m>=0&&m<=2;if(game!=="shogi")return Number.isInteger(m)&&m>=0&&m<(game==="four"?7:64);
  if(!m||typeof m!=="object"||Array.isArray(m)||!Number.isInteger(m.to)||m.to<0||m.to>=25)return false;
  return own(m,"drop")?["P","S","G","B","R"].includes(m.drop)&&Object.keys(m).length===2:Number.isInteger(m.from)&&m.from>=0&&m.from<25&&typeof m.promote==="boolean"&&Object.keys(m).length===3;
 }
