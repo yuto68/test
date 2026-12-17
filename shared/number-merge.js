@@ -57,7 +57,7 @@ function save(k,v){try{root.localStorage.setItem(k,v);}catch{storageOK=false;}}
 state=restore(load(KEY))||fresh();muted=load(KEY+"-muted")==="true";theme=load(KEY+"-theme")==="light"?"light":"dark";
 const rows=Array.from({length:4},()=>{const row=document.createElement("div");row.className="board-row";row.setAttribute("role","row");boardEl.append(row);return row;});
 const cells=Array.from({length:16},(_,i)=>{const cell=root.document.createElement("div");cell.className="tile";cell.setAttribute("role","gridcell");cell.setAttribute("aria-rowindex",String(Math.floor(i/4)+1));cell.setAttribute("aria-colindex",String(i%4+1));rows[Math.floor(i/4)].append(cell);return cell;});
-function publish(){save(KEY,JSON.stringify(state));}
+function publish(){save(KEY,JSON.stringify(state));root.PlayerRecords?.noteTile(state.board);}
 function render(previous=null){
  scoreEl.textContent=state.score.toLocaleString("ja-JP");bestEl.textContent=state.best.toLocaleString("ja-JP");
  cells.forEach((cell,i)=>{const n=state.board[i];cell.textContent=n||"";cell.dataset.level=n?String(Math.min(12,Math.log2(n))):"0";cell.dataset.digits=String(n).length;cell.setAttribute("aria-label",n?String(n):"空");cell.classList.toggle("changed",!!previous&&previous[i]!==n&&n>0);});
@@ -135,3 +135,4 @@ if("serviceWorker" in navigator){
 }else offlineStatus();
 root.addEventListener("online",offlineStatus);root.addEventListener("offline",offlineStatus);
 })(typeof window!=="undefined"?window:globalThis);
+
