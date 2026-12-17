@@ -31,12 +31,12 @@ test('cached navigation falls back on server error but prefers a fresh successfu
 
 test('number puzzle and portal depend only on precached core resources, including canonical offline query navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./2048.html','./shared/number-merge.js?v=2','./shared/number-merge.css?v=2','./games.html','./shared/game-portal.js?v=4','./shared/game-portal.css?v=5'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./2048.html','./shared/number-merge.js?v=2','./shared/number-merge.css?v=2','./games.html','./shared/game-portal.js?v=5','./shared/game-portal.css?v=6'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/2048.html';f.cached.set(url,new Response('puzzle'));f.events.fetch({request:new Request(url+'?from=portal'),respondWith:r=>p=r});assert.equal(await(await p).text(),'puzzle');
 });
 
 test('three offline board variants share a precached shell and preserve URL query on navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./board.html','./shared/board-rules.js?v=1','./shared/board-ui.js?v=1','./shared/board-ui.css?v=1','./shared/friend-ranking.js?v=1'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./board.html','./shared/board-rules.js?v=2','./shared/board-ui.js?v=2','./shared/board-online.js?v=1','./shared/board-ui.css?v=2','./shared/friend-ranking.js?v=2'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/board.html';f.cached.set(url,new Response('board'));for(const game of ['reversi','shogi','four']){f.events.fetch({request:new Request(url+'?game='+game),respondWith:r=>p=r});assert.equal(await(await p).text(),'board');}
 });

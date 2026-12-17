@@ -1,5 +1,5 @@
 (function(root){"use strict";
-const GAMES={salary:"サラリーファイト",bappai:"罰杯ナンバー",jirai:"地雷カウント",maxi:"マキシ殺し"};
+const GAMES={salary:"サラリーファイト",bappai:"罰杯ナンバー",jirai:"地雷カウント",maxi:"マキシ殺し",reversi:"リバーシ",shogi:"5五将棋",four:"コネクトフォー",poker:"インディアンポーカー"};
 const count=n=>Number.isSafeInteger(n)&&n>=0?Math.min(n,1e9):0;
 function rankings(list,filter="all",mine=""){
  if(!Array.isArray(list))return [];
