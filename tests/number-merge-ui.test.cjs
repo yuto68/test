@@ -1,0 +1,26 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../shared/number-merge.js'),'utf8'),markup=fs.readFileSync(path.join(__dirname,'../2048.html'),'utf8');
+const KEY='yuto-number-merge-v1';
+function fixture(storage=new Map()){
+ const el=()=>({dataset:{},children:[],attributes:{},events:{},classList:{toggle(){}},textContent:'',hidden:false,open:false,append(x){this.children.push(x)},setAttribute(k,v){this.attributes[k]=v},addEventListener(k,f){this.events[k]=f},focus(){},setPointerCapture(){},showModal(){this.open=true},close(){this.open=false},closest(){return null},fire(k,e={}){this.events[k]?.(e)}});
+ const ids=Object.fromEntries([...markup.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],el()]));const directions=['left','up','down','right'].map(d=>Object.assign(el(),{dataset:{dir:d}}));
+ const document=Object.assign(el(),{getElementById:k=>ids[k],createElement:el,querySelectorAll:()=>directions,documentElement:el()});
+ const win=Object.assign(el(),{document,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},navigator:{},location:{href:'https://example.com/test/2048.html'}});
+ const ctx={window:win,document,navigator:win.navigator,location:win.location,Math:Object.assign(Object.create(Math),{random:()=>0})};vm.runInNewContext(source,ctx);
+ return {ids,directions,document,win,storage,state:()=>JSON.parse(storage.get(KEY))};
+}
+const initial=()=>new Map([[KEY,JSON.stringify({board:[2,2,0,0,...Array(12).fill(0)],score:0,best:10,won:false})]]);
+test('UI renders grid rows, score, handles keyboard and saves before reload',()=>{
+ const f=fixture(initial());assert.equal(f.ids.board.children.length,4);assert.equal(f.ids.board.children.flatMap(x=>x.children).length,16);
+ let prevented=false;f.document.fire('keydown',{key:'ArrowLeft',target:f.ids.board,preventDefault(){prevented=true}});assert.ok(prevented);assert.equal(f.state().score,4);assert.equal(f.ids.score.textContent,'4');
+ const reload=fixture(f.storage);assert.deepEqual(reload.state(),f.state());assert.equal(reload.ids.best.textContent,'10');assert.equal(reload.ids.score.textContent,'4');
+});
+test('swipe, direction buttons, reset confirmation/cancel and persisted theme/sound',()=>{
+ const f=fixture(initial());f.ids.board.fire('pointerdown',{isPrimary:true,button:0,pointerId:1,clientX:150,clientY:80});f.ids.board.fire('pointerup',{pointerId:1,clientX:20,clientY:80});assert.equal(f.state().score,4);
+ const before=f.state();f.directions.find(x=>x.dataset.dir==='down').fire('click');assert.notDeepEqual(f.state(),before);
+ const current=f.state();f.ids.restart.fire('click');assert.equal(f.ids['restart-dialog'].open,true);f.ids['cancel-restart'].fire('click');assert.deepEqual(f.state(),current);f.ids.restart.fire('click');f.ids['confirm-restart'].fire('click');assert.equal(f.state().score,0);assert.equal(f.state().best,10);
+ f.ids.sound.fire('click');f.ids.theme.fire('click');const reload=fixture(f.storage);assert.equal(reload.ids.sound.textContent,'効果音 OFF');assert.equal(reload.document.documentElement.dataset.theme,'light');
+});
+test('game over disables directions and allows restart',()=>{
+ const s=initial();s.set(KEY,JSON.stringify({board:[2,4,2,4,4,2,4,2,2,4,2,4,4,2,4,2],score:42,best:42,won:false}));const f=fixture(s);assert.ok(f.directions.every(x=>x.disabled));assert.equal(f.ids.continue.hidden,false);assert.equal(f.ids.status.textContent,'ゲームオーバー');f.ids.continue.fire('click');assert.ok(f.directions.every(x=>!x.disabled));assert.equal(f.state().best,42);
+});

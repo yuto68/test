@@ -5,3 +5,5 @@ main{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px
 .panel,.game,.metrics div,form>*{min-width:0;overflow-wrap:anywhere}
 .game>div{max-width:100%}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:380px){.panel{padding:12px}.metrics{gap:5px}.metrics strong{font-size:22px}.metrics span{font-size:11px}form#profile input{flex:1 1 100%}form#profile button{width:100%}}
+
+.number-merge{--art:linear-gradient(130deg,#125966,#233f6f);position:relative;overflow:hidden;grid-column:1/-1;align-items:center;justify-content:space-between;gap:16px}.number-merge .merge-art{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;flex:0 0 116px;transform:rotate(-6deg);margin-right:6px}.merge-art i{display:grid;place-items:center;aspect-ratio:1;border-radius:9px;background:#c3e4f6;color:#102234;font-size:22px;font-weight:900;font-style:normal;box-shadow:0 3px 8px #0003}.merge-art i:nth-child(2){background:#93cee9}.merge-art i:nth-child(3){background:#7accc3}.merge-art i:nth-child(4){background:#38b9a8}@media(max-width:560px){.number-merge .merge-art{flex-basis:90px;gap:4px}.merge-art i{font-size:19px}}

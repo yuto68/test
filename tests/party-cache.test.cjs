@@ -28,3 +28,9 @@ test('cached navigation falls back on server error but prefers a fresh successfu
  let p;f.events.fetch({request:new Request(url),respondWith:r=>p=r});assert.equal(await (await p).text(),'old');
  f.c.fetch=async()=>new Response('new');f.events.fetch({request:new Request(url),respondWith:r=>p=r});assert.equal(await (await p).text(),'new');
 });
+
+test('number puzzle and portal depend only on precached core resources, including canonical offline query navigation',async()=>{
+ const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
+ for(const path of ['./2048.html','./shared/number-merge.js?v=1','./shared/number-merge.css?v=1','./games.html','./shared/game-portal.js?v=3','./shared/game-portal.css?v=4'])assert.ok(f.hits[0].includes(path),path);
+ const url='https://example.com/test/2048.html';f.cached.set(url,new Response('puzzle'));f.events.fetch({request:new Request(url+'?from=portal'),respondWith:r=>p=r});assert.equal(await(await p).text(),'puzzle');
+});
