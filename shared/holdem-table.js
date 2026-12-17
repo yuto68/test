@@ -46,15 +46,29 @@ function validView(v,seat){
  for(let i=0;i<n;i++){if(l.best[i]){if(!l.showdown||v.folded[i]||l.hands[i].some(c=>c===null)||l.best[i].some(c=>!l.community.includes(c)&&!l.hands[i].includes(c)))return false;}else if(l.showdown&&!v.folded[i])return false;}
  }return true;
 }
-function equity(s,i,random,samples){const h=s.hands[i],community=board(s),known=[...h,...community],unseen=range(52).filter(c=>!known.includes(c)),count=s.folded.filter(x=>!x).length-1;let wins=0;
- for(let t=0;t<samples;t++){const pool=unseen.slice(),draw=()=>pool.splice(Math.min(pool.length-1,Math.floor(random()*pool.length)),1)[0],b=community.slice();while(b.length<5)b.push(draw());const own=R.pokerStrength([...h,...b]);let tie=1,lose=false;for(let j=0;j<count;j++){const opp=R.pokerStrength([draw(),draw(),...b]);if(opp>own)lose=true;else if(opp===own)tie++;}if(!lose)wins+=1/tie;}return wins/samples;}
-function choose(s,i,level="normal",random=Math.random){const l=legal(s,i);if(!l)return null;const pot=sum(s.total),odds=l.call/(pot+l.call||1),opponents=s.folded.filter(x=>!x).length-1;
- if(level==="easy"){const r=random();if(l.fold&&r<.18)return {type:"fold"};if(l.raise&&r>.86)return {type:"raise",amount:l.raise.min};return {type:"call"};}
- // Account for multiway split equity and current price to call, not just the category of the hand.
- const hard=level==="hard",eq=equity(s,i,random,hard?96:24),fair=1/(opponents+1),margin=hard?.025:.06;
- if(l.fold&&eq+margin<odds)return {type:"fold"};
- if(l.raise&&eq>Math.max(fair+.12,odds+.18,hard?.26:.38)){const b=l.raise,frac=eq>.75?.9:eq>fair+.30?.65:.35;return {type:"raise",amount:Math.min(b.max,Math.max(b.min,l.call+Math.floor(pot*frac)))};}
+// Soft range weighting based only on publicly committed chips, never on the real hidden hand.
+function rangeWeight(s,j,hand,community){const a=s.action,aggressive=a?.by===j&&["raise","bet"].includes(a.type),committed=s.paid[j]||0;if(!aggressive&&committed<=2)return 1;
+ let strength;if(community.length>=3){const rank=R.pokerStrength([...hand,...community]),category=Math.floor(rank/15**5);strength=Math.min(1,category*.22+(rank%15**5)/15**5*.20);}else{const [x,y]=hand.map(R.pokerRank);strength=x===y?.72+Math.max(x,y)/50:(x+y)/32+(R.pokerSuit(hand[0])===R.pokerSuit(hand[1])?.08:0);strength=Math.min(1,strength);}
+ const pressure=aggressive?Math.min(.85,.3+(a.amount||0)/Math.max(8,sum(s.total))):.18;
+ return (1-pressure)+pressure*(.25+1.5*strength);
+}
+function equity(s,i,random,samples,hard=false){const h=s.hands[i],community=board(s),known=[...h,...community],unseen=range(52).filter(c=>!known.includes(c)),opponents=range(s.players.length).filter(j=>j!==i&&!s.folded[j]);let wins=0,weightSum=0;
+ if(hard&&community.length===5&&opponents.length===1){const own=R.pokerStrength([...h,...community]);for(let a=0;a<unseen.length;a++)for(let b=a+1;b<unseen.length;b++){const hand=[unseen[a],unseen[b]],opp=R.pokerStrength([...hand,...community]),w=rangeWeight(s,opponents[0],hand,community);wins+=w*(own>opp?1:own===opp?.5:0);weightSum+=w;}return wins/weightSum;}
+ for(let t=0;t<samples;t++){const pool=unseen.slice(),draw=()=>pool.splice(Math.min(pool.length-1,Math.floor(random()*pool.length)),1)[0],b=community.slice();while(b.length<5)b.push(draw());const own=R.pokerStrength([...h,...b]);let tie=1,lose=false,w=1;for(const j of opponents){const hand=[draw(),draw()],opp=R.pokerStrength([...hand,...b]);if(hard)w*=rangeWeight(s,j,hand,community);if(opp>own)lose=true;else if(opp===own)tie++;}if(!lose)wins+=w/tie;weightSum+=w;}return wins/weightSum;}
+function choose(s,i,level="normal",random=Math.random){const l=legal(s,i);if(!l)return null;const pot=sum(s.total),opponents=s.folded.filter(x=>!x).length-1;
+ // No private opponent cards are read. Beginners have a simple hand-aware tendency, with deliberate mistakes.
+ if(level==="easy"){const r=random(),h=s.hands[i],ranks=h.map(R.pokerRank),pair=ranks[0]===ranks[1],good=pair||Math.max(...ranks)>=12;if(l.fold&&r<(good?.10:.25))return {type:"fold"};if(l.raise&&r>(good?.79:.94))return {type:"raise",amount:l.raise.min};return {type:"call"};}
+ const hard=level==="hard",eq=equity(s,i,random,hard?144:28,hard),fair=1/(opponents+1);
+ // Cap hard AI's call odds to the pot it can actually contest. Contributions to inaccessible side pots cannot justify a call.
+ const ownCap=s.total[i]+l.call,contest=hard?s.total.reduce((a,x)=>a+Math.min(x,ownCap),0):pot,odds=l.call/(contest+l.call||1);
+ const pressure=l.call>0?l.call/(contest||1):0,priceMargin=hard?(pressure>.45?.045:.012):-.045;
+ if(l.fold&&eq<Math.max(.04,odds+priceMargin))return {type:"fold"};
+ const threshold=hard?Math.max(fair+.15,odds+.19,.26):Math.max(fair+.17,odds+.21,.38);
+ if(l.raise&&eq>threshold){const b=l.raise,frac=hard?(eq>.85?.85:eq>fair+.30?.60:.35):(eq>.75?.75:.35);
+  // Keep subpremium raises proportional to the contestable pot, not the entire available stack.
+  const amount=Math.min(b.max,Math.max(b.min,l.call+Math.floor((hard?contest:pot)*frac)));return {type:"raise",amount};}
  return {type:"call"};}
-const api={init,begin,play,next,view,board,legal,bounds,choose,settle,sum,validView};if(typeof module==="object"&&module.exports)module.exports=api;else root.HoldemTable=api;
+const api={init,begin,play,next,view,board,legal,bounds,choose,equity,settle,sum,validView};if(typeof module==="object"&&module.exports)module.exports=api;else root.HoldemTable=api;
 })(typeof window!=="undefined"?window:globalThis);
+
 
