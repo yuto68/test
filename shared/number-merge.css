@@ -15,3 +15,6 @@ button{font:inherit;font-size:14px;font-weight:700;min-height:44px;background:va
 @media (min-width:650px) and (max-height:820px){main{max-width:440px;padding-top:12px}.board{gap:6px}header{margin-bottom:10px}}
 
 .board{position:relative}.board.sliding .board-row .tile{background:var(--empty)!important;color:transparent!important;box-shadow:none!important;animation:none!important}.moving-tile{position:absolute;z-index:2;pointer-events:none;animation:none!important;will-change:transform}.board.sliding{overflow:hidden}
+
+.header-tools{display:grid;justify-items:end;gap:4px;flex-shrink:0}
+@media(max-width:380px){header{margin-bottom:10px;gap:4px}.header-tools{gap:2px}.offline{padding:3px 6px;font-size:10px}h1 span{display:block;margin:4px 0 0}.toolbar{gap:4px}.toolbar button{padding-inline:4px;font-size:12px}.metric{padding:7px 10px}}
