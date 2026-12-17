@@ -166,3 +166,37 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{max-width:100%}
 }
 @media(max-width:340px){:root[data-gp-game="maxi"] #game .cards:not(.pool){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-height:500px) and (orientation:landscape){:root[data-gp-game="jirai"] #game .tiles{max-height:38dvh}:root[data-gp-game="maxi"] #game .slotcard{width:min(74px,100%)}}
+
+/* Mobile battle HUD: keep turn guidance visible without covering the playable board. */
+#game .gp-state{scroll-margin-top:64px}
+#game .tag,#game .tile,#game .cardbtn,#game .step,#game .btn{scroll-margin-block:64px 20px}
+#game #tags:focus-visible,#game .road .tiles:focus-visible{outline:3px solid var(--gp-accent);outline-offset:3px}
+:root[data-gp-game="bappai"] #game .tag:has(.who) .who{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+:root[data-gp-game="maxi"] #game .cardbtn[aria-pressed="true"] .tile::after{content:"✓";position:absolute;z-index:2;top:4px;right:4px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;color:#fff;background:#17263c;border:2px solid #fff;font:900 13px system-ui;pointer-events:none}
+:root[data-gp-game="maxi"] #game .cardbtn .tile .badge{overflow:hidden;text-overflow:ellipsis}
+:root[data-gp-game="jirai"] #game .step:disabled{opacity:.66}
+@media(max-width:560px){
+ #game .gp-state{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 3px 8px #0002;margin-block:4px 6px;padding:8px 10px;font-size:14px;line-height:1.35}
+ #game .gp-progress{margin-block:4px 8px}
+ :root[data-gp-game="bappai"] #game .board-top{padding:8px;gap:4px}
+ :root[data-gp-game="bappai"] #game .tags{gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px;scroll-padding-block:8px}
+ :root[data-gp-game="bappai"] #game[data-phase="trap"] .tags:has(.tag:nth-child(21)),:root[data-gp-game="bappai"] #game[data-phase="pick"] .tags:has(.tag:nth-child(21)){max-height:min(44dvh,360px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+ :root[data-gp-game="bappai"] #game .tag{aspect-ratio:auto;min-height:54px;font-size:24px}
+ :root[data-gp-game="bappai"] #game .tag:has(.who){min-height:72px}
+ :root[data-gp-game="bappai"] #game .act{padding:7px 9px;margin-block:7px 10px}
+ :root[data-gp-game="bappai"] #game .act p{margin-block:4px 8px}
+ :root[data-gp-game="jirai"] #game #playArea[data-phase="mine"]{position:static;padding:7px;margin-block:4px 6px}
+ :root[data-gp-game="jirai"] #game #playArea[data-phase="mine"] .act p{margin-block:4px 8px}
+ :root[data-gp-game="jirai"] #game #playArea[data-phase="play"] .steps{gap:5px}
+ :root[data-gp-game="jirai"] #game #playArea[data-phase="play"] .act{margin-block:4px 7px}
+ :root[data-gp-game="maxi"] #game .topbar{margin-block:4px 6px}
+ :root[data-gp-game="maxi"] #game .score{padding:5px 8px}
+ :root[data-gp-game="maxi"] #game .panel{padding:8px;margin-bottom:7px}
+ :root[data-gp-game="maxi"] #game .order{gap:3px}
+ :root[data-gp-game="maxi"] #game .order span{font-size:10px;padding:3px 5px}
+ :root[data-gp-game="maxi"] #game .setbar{margin-top:10px}
+ :root[data-gp-game="maxi"] #game .slotcard{width:min(82px,100%)}
+ :root[data-gp-game="maxi"] #game .gp-opponent{margin-top:8px}
+}
+@media(min-width:380px) and (max-width:560px){:root[data-gp-game="bappai"] #game .tags{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-height:500px) and (orientation:landscape){#game .gp-state{position:static}}

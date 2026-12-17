@@ -640,6 +640,23 @@ body.has-battle-controls{padding-bottom:110px;overflow-anchor:none}.has-battle-c
 .battle-controls{background:var(--bg);border-color:var(--line)}.battle-controls .btn{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 .battle-action-status{border-left:4px solid var(--blue)}.acts button:disabled{opacity:.58}.acts button:disabled small{color:var(--muted)}
 @media(max-width:560px){.sf-battle-arena{gap:6px;padding:7px}.sf-battle-arena .ftr{grid-template-columns:1fr;padding:7px;gap:5px}.fighter-portrait{display:flex;align-items:center;justify-content:space-between;gap:3px}.fighter-portrait .ava,.fighter-portrait .avw,.fighter-portrait .avw .ava{width:44px!important;height:44px!important}.sf-battle-arena .ftr .nm{font-size:13px}.sf-battle-arena .ftr .sub{font-size:10px;line-height:1.3}.sf-battle-arena .pips,.sf-battle-arena .hpn{font-size:11px}.sf-battle-arena .mid{max-height:104px;padding:5px}.sf-battle-arena .benchrow{gap:3px}.sf-battle-arena .fighter-effect{font-size:10px}.battle-controls{display:flex;gap:5px;padding:6px}.battle-controls .btn{flex:1 1 0;font-size:12px;padding:5px 3px;min-height:46px}.battle-controls #autoB{font-size:13px}.battle-controls #skipB,.battle-controls #giveup{width:auto}body.has-battle-controls{padding-bottom:80px}body.has-battle-controls .wrap{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}}
+
+/* On small screens prioritise the four actions and keep combat figures readable. */
+.sf-battle-arena .hp{height:16px}.sf-battle-arena .hpn{flex-wrap:wrap;gap:2px 4px;font-variant-numeric:tabular-nums}
+.sf-battle-arena .pips{flex-wrap:wrap}.sf-battle-arena .mid:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.acts button[aria-pressed="true"] small{color:inherit}
+.acts button,.swb{scroll-margin-block:15px 92px}
+@media(max-width:560px){
+ body.has-live-battle #view .sf-battle-arena{margin-bottom:6px}
+ body.has-live-battle #view .battle-action-status{margin-top:5px;padding:7px 9px}
+ body.has-live-battle #view .acts{margin-top:6px;gap:6px}
+ body.has-live-battle #view .acts button{min-height:60px;padding:7px 4px;line-height:1.2}
+ body.has-live-battle #view .swrow{margin-top:6px}
+ body.has-live-battle #view .sf-battle-arena .mid{max-height:88px}
+ body.has-live-battle #view .sf-battle-arena .ftr .sub{font-size:11px;line-height:1.25}
+ body.has-live-battle #view .sf-battle-arena .ftr .hp{margin-top:4px}
+ body.has-battle-controls .battle-controls{bottom:calc(5px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
 </head>
@@ -666,7 +683,7 @@ body.has-battle-controls{padding-bottom:110px;overflow-anchor:none}.has-battle-c
   <main id="view" role="tabpanel" tabindex="-1"></main>
 </div>
 <script src="shared/save-guard.js?v=1"></script>
-<script src="shared/game-interaction.js?v=2"></script>
+<script src="shared/game-interaction.js?v=3"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
 <script src="shared/game-guide.js?v=1"></script>
 <script>
@@ -3267,7 +3284,7 @@ function syncBattleControls(st){
   if(bar._battle!==B||bar._turn!==B.bt.t){bar._resetSurrender();bar._resetSkip();bar._battle=B;bar._turn=B.bt.t;}bar.hidden=false;const ab=$("autoB"),sk=$("skipB");ab.hidden=sk.hidden=!allowAuto;ab.textContent=B.auto?"オート停止":"オート開始";ab.className="btn "+(B.auto?"red":"blue");ab.setAttribute("aria-pressed",String(!!B.auto));
 }
 function vFight(){
-  const focus=GameInteraction.captureFocus($("view"));const keepScroll=!!document.querySelector(".arena"),scrollY=window.scrollY||0,scrollX=window.scrollX||0;
+  const focus=GameInteraction.captureFocus($("view"));const oldArena=document.querySelector(".sf-battle-arena"),keepScroll=!!oldArena,scrollY=window.scrollY||0,scrollX=window.scrollX||0;const oldMid=oldArena?.querySelector(".mid"),oldMidScroll=oldMid?.scrollTop||0,oldTurn=oldArena?.dataset.turn,oldRules=keepScroll&&shownT>=0&&!!$("view").querySelector(".rules")?.open;
   try{BGM.play(bgmScene());if(B&&B.paused)stopSfx();}catch(e){}
   $("money").innerHTML=moneyHTML();
   const st=fightState(),bt=st.bt,me=st.me,op=1-me,lesson=!st.online&&B.practice?PRACTICE[B.practice]:null,tour=!st.online&&B.tournamentId?tournamentState().run:null,league=!st.online&&B.leagueId?leagueState().run:null,rematch=!st.online&&B.chairmanRematchId?chairmanRematchState().run:null;
@@ -3303,8 +3320,9 @@ function vFight(){
   let eventBanner=lesson?`<section class="tutor event-banner"><b>応用練習：${lesson.n}</b><p>${esc(lesson.hint)}</p><span class="chip">相手の予定手：${lesson.op}</span></section>`:tour?`<section class="panel event-banner"><div class="row"><b>${esc(TOURNAMENTS[tour.kind].n)} · ${B.tournamentRound+1}/3 回戦</b>${!bt.end&&!B.paused?'<button class="btn small" type="button" id="tourPause">中断して保存</button>':""}</div><p class="muted">この1試合を通常のCPU戦として精算します。勝利済みの売上は確定済みです。</p></section>`:league?`<section class="panel event-banner league-banner"><div class="row"><b>${LEAGUE_TIERS[league.kind].n} · ${LEAGUE_ROUNDS[B.leagueRound].n} (${B.leagueRound+1}/3)</b>${!bt.end&&!B.paused?'<button class="btn small" type="button" id="leaguePause">中断して保存</button>':""}</div><p>${LEAGUE_ROUNDS[B.leagueRound].hint}</p><p class="muted">2勝以上で制覇。試合では売上・通常の戦績・疲れ・年齢は進みません。</p></section>`:"";
   if(rematch)eventBanner=`<section class="panel event-banner"><div class="row"><b>会長室・再戦 · 固定の強敵3人</b>${!bt.end&&!B.paused?'<button class="btn small" type="button" id="chairmanRematchPause">中断して保存</button>':""}</div><p class="muted">初回勝利で突破章。現金報酬・通常戦績・育成・疲れ・年齢・決算の進行はありません。</p></section>`;
   const vsBan=st.online&&S&&S.cos?`<div class="vsban"><span><small>${esc((S.cos[op]||{}).r||"")}</small>${esc((S.cos[op]||{}).n||"相手の会社")}</span><b>VS</b><span><small>${esc((S.cos[me]||{}).r||"")}</small>${esc((S.cos[me]||{}).n||coName())}</span></div>`:"";
-  $("view").innerHTML=eventBanner+vsBan+`<div class="arena sf-battle-arena">${ftrHTML(bt,op,"fOp")}${ftrHTML(bt,me,"fMe")}<div class="mid" aria-live="polite" role="region" aria-label="直前の攻防">${mid}</div></div>${act}
+  $("view").innerHTML=eventBanner+vsBan+`<div class="arena sf-battle-arena" data-turn="${bt.t}">${ftrHTML(bt,op,"fOp")}${ftrHTML(bt,me,"fMe")}<div class="mid" aria-live="polite" role="region" aria-label="直前の攻防" tabindex="0">${mid}</div></div>${act}
     ${st.online?`<p class="muted" style="text-align:center;margin-top:10px">${esc(netLine())}</p>`:""}`;
+  const rules=$("view").querySelector(".rules"),newMid=$("view").querySelector(".sf-battle-arena .mid");if(rules&&oldRules)rules.open=true;if(newMid&&oldTurn===String(bt.t))newMid.scrollTop=oldMidScroll;
   if(last&&bt.t!==shownT){shownT=bt.t;
     for(const e of last.ev){if(e.k==="hit"){const mine=bt.teams[me].some(x=>x.id===e.to);const el=$(mine?"fMe":"fOp");if(el){el.classList.add("shake");const d=document.createElement("span");d.className="dmg";d.textContent="-"+e.d;el.appendChild(d);}}}
     if(!B||!B.paused){const duration=battleSfx(last,bt,me),turn=bt.t,owner=D,epoch=SE_EPOCH;

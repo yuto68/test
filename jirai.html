@@ -190,9 +190,9 @@ html.frlock,html.frlock body{overflow:hidden}
 @media (max-width:520px){.tiles{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}.tile{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.tile.tick,.lantern div{animation:none}}
 </style>
-<link rel="stylesheet" href="shared/game-polish.css?v=8">
+<link rel="stylesheet" href="shared/game-polish.css?v=9">
 <script src="shared/save-guard.js?v=1"></script>
-<script src="shared/game-interaction.js?v=2"></script>
+<script src="shared/game-interaction.js?v=3"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
 <script src="shared/game-guide.js?v=1"></script>
 <script src="shared/game-polish.js?v=7"></script>
@@ -783,16 +783,16 @@ function renderBar(){const b=$("netbar");if(!S||!S.online||!NET.role){b.hidden=t
 function render(){if(!S)return;const focus=GameInteraction.captureFocus($("game"));if(HOST()&&S.online){const real=S;S=view(real,NET.me);try{renderG();}finally{S=real;}NET.sync();}else renderG();renderBar();GameInteraction.restoreFocus($("game"),focus);}
 function renderG(){
   GameInteraction.battleDetails($("game"),S.uid,!!S.end_,S.players.length);
-  const progress=$("gpProgress");progress.max=Math.max(1,S.end);progress.value=S.cur;GameInteraction.text($("gpState"),unavailable()?"再接続中…":sending()?"操作を送信中…":S.end_?"決着":S.phase==="mine"||S.phase==="minewait"?"地雷の準備":S.busy?"進行中":"残り "+(S.end-S.cur)+" マス");
+  const progress=$("gpProgress");progress.max=Math.max(1,S.end);progress.value=S.cur;
   UX.setScene(S.end_?"end":S.cur>=S.end*.7?"danger":"play");
   if(S.end_&&S.uid){const me=myI(),w=leaders(S),min=S.players[w[0]].cups;UX.record({id:S.uid,mode:S.online?"online":"local",result:S.online&&me>=0?(w.includes(me)?"最少失点":"対戦完了"):"対戦完了",detail:S.players.length+"人 · "+S.end+"マス · 最少 "+min+"杯",win:S.online&&me>=0&&w.includes(me),special:S.players.some(p=>p.dobon===0),replay:S.log.map(l=>S.players[l.p].n+"："+l.from+"〜"+l.to+" "+(l.end?"最後の数字"+(l.boom?" ＋ ドボン×"+l.boom:""):l.boom?"ドボン×"+l.boom:"セーフ"))});}
   const ph=S.phase,cp=curP(),on=!!S.online,me=myI();
   const picking=ph==="mine"&&(!on||(me>=0&&!P(me).ready)),selA=on?SEL:S.sel;
   $("scoreDetails").hidden=ph==="mine"&&!on;$("scores").hidden=ph==="mine"&&!on; $("game").dataset.phase=S.end_?"end":ph;$("now").hidden=ph==="mine"&&!on;
-  $("scores").innerHTML=(ph==="mine"?S.players.map((p,i)=>i):S.order).map(i=>[S.players[i],i]).map(([p,i])=>`<div class="sc ${!S.end_&&(ph==="mine"?(on?!p.ready:i===S.mi):(ph==="play"&&i===cp))?"active":""}"><div class="nm"><i style="background:${p.c}"></i>${esc(p.n)}${on&&!memberOn(p.id)?'<span class="offl">通信切れ</span>':""}</div><div class="meta">${on&&ph==="mine"?`<span>${p.ready?"準備OK":"地雷を選択中…"}</span>`:`<span>ドボン <b>${p.dobon}</b></span><span><b>${p.cups}</b>杯</span>`}</div></div>`).join("");
+  GameInteraction.html($("scores"),(ph==="mine"?S.players.map((p,i)=>i):S.order).map(i=>[S.players[i],i]).map(([p,i])=>`<div class="sc ${!S.end_&&(ph==="mine"?(on?!p.ready:i===S.mi):(ph==="play"&&i===cp))?"active":""}"><div class="nm"><i style="background:${p.c}"></i>${esc(p.n)}${on&&!memberOn(p.id)?'<span class="offl">通信切れ</span>':""}</div><div class="meta">${on&&ph==="mine"?`<span>${p.ready?"準備OK":"地雷を選択中…"}</span>`:`<span>ドボン <b>${p.dobon}</b></span><span><b>${p.cups}</b>杯</span>`}</div></div>`).join(""));
   $("cur").innerHTML=ph==="mine"?`<small>地雷を置く</small>`:`${S.cur}<small>/ ${S.end}で負け</small>`;
   const waitN=S.players.filter(p=>!p.ready).map(p=>esc(p.n)).join("・");
-  if(ph==="play"&&!S.end_&&!unavailable()&&!sending()&&!S.busy)GameInteraction.text($("gpState"),(on?(cp===me?"あなたの番":P(cp).n+"さんの番"):P(cp).n+"さんの番")+" · 残り "+(S.end-S.cur)+" マス");
+  const turnLabel=ph==="play"?(on&&cp===me?"あなたの番":P(cp).n+"さんの番"):"";GameInteraction.text($("gpState"),unavailable()?"再接続中…":sending()?"操作を送信中…":S.end_?"決着":ph==="mine"||ph==="minewait"?"地雷の準備":S.busy?"進行中":ph==="play"?turnLabel+" · 残り "+(S.end-S.cur)+" マス":"準備中");
   $("who").innerHTML=S.end_?"決着":ph==="mine"?(on?(picking?"あなたの地雷をえらんでください":`${waitN}さんを待っています`):`${nameHTML(S.mi)}さんが地雷を選択中`):ph==="play"?(on&&cp===me?`<span style="color:var(--red)">あなたの番</span>`:`${nameHTML(cp)}さんの番`):"";
   // tiles
   const showAll=!!S.end_;
@@ -806,7 +806,7 @@ function renderG(){
     else if(boom&&S.showOwner)own=`<span class="own">${boom.map(i=>`<i style="background:${P(i).c}"></i>`).join("")}</span>`;
     const cls=boom?"boom":said?"said":isEnd?"end":"",mm=on&&me>=0&&!showAll&&P(me).mines.includes(k)?"mineme":"";
     h+=`<span class="tile ${cls} ${mm} ${k===S.cur?"cur":""} ${showAll&&own&&!boom?"boom":""}" data-k="${k}" style="${said?`--c:${P(S.saidBy[k]).c}`:""}">${k}${own}</span>`;}
-  const tiles=$("tiles");tiles.innerHTML=h;
+  const tiles=$("tiles");GameInteraction.html(tiles,h);
   const key=S.uid+":"+ph+":"+(ph==="mine"?S.mi:S.cur);
   if(tiles.dataset.boardKey!==key){tiles.dataset.boardKey=key;if(ph==="play"&&!S.end_)GameInteraction.revealInScroll(tiles,tiles.querySelector(`[data-k="${Math.max(1,S.cur)}"]`));else if(ph==="mine"&&!on)tiles.scrollTop=0;}
   // action area
@@ -823,7 +823,7 @@ function renderG(){
     A.querySelectorAll(".step").forEach(b=>b.onclick=()=>{if(on){if(sending()||unavailable())return;sfx("tap");act({a:"step",s:+b.dataset.s});}else advance(+b.dataset.s);});const ob=$("ownBtn");if(ob)ob.onclick=()=>{sfx("tap");coverOwn();};}
   else A.innerHTML="";
   if(sending()||unavailable())A.querySelectorAll("button").forEach(b=>b.disabled=true);
-  $("log").innerHTML=S.log.length?S.log.slice().reverse().map(l=>`<li><span>${nameHTML(l.p)}：${l.from+1===l.to?l.to:`${l.from+1}〜${l.to}`}</span><span class="r ${l.boom||l.end?"hit":""}">${l.end?`${S.end}を言った！${1+(Number(l.boom)||0)}杯`:l.boom?`ドボン！${l.boom===true?1:l.boom}杯`:"セーフ"}</span></li>`).join(""):`<li class="muted">まだ記録はありません。</li>`;
+  GameInteraction.html($("log"),S.log.length?S.log.slice().reverse().map(l=>`<li><span>${nameHTML(l.p)}：${l.from+1===l.to?l.to:`${l.from+1}〜${l.to}`}</span><span class="r ${l.boom||l.end?"hit":""}">${l.end?`${S.end}を言った！${1+(Number(l.boom)||0)}杯`:l.boom?`ドボン！${l.boom===true?1:l.boom}杯`:"セーフ"}</span></li>`).join(""):`<li class="muted">まだ記録はありません。</li>`);
 }
 $("tiles").addEventListener("click",e=>{if(!S||S.phase!=="mine"||sending()||unavailable())return;const b=e.target.closest(".tile.pick");if(!b)return;sfx("tap");const A=S.online?SEL:S.sel,k=+b.dataset.k;
   if(!GameInteraction.toggleLimited(A,k,S.M)){toast("選んだ数字をもう一度押すと解除できます");return;}render();});

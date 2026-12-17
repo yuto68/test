@@ -27,6 +27,9 @@ function restoreFocus(container,snapshot){
  if(!el)return false;try{el.focus({preventScroll:true});return true;}catch{return false;}
 }
 function text(el,value){if(el&&el.textContent!==value)el.textContent=value;}
+// For render-owned containers: identical markup keeps DOM, focus and scroll intact.
+const markup=new WeakMap();
+function html(el,value){if(!el||markup.get(el)===value)return false;el.innerHTML=value;markup.set(el,value);return true;}
 function delay(normal,reduced,motion){return motion===false||root.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?reduced:normal;}
 function toggleLimited(list,value,limit){const i=list.indexOf(value);if(i>=0){list.splice(i,1);return true;}if(list.length>=limit)return false;list.push(value);return true;}
 // Reset optional panels only for a different match, not after a routine render.
@@ -44,5 +47,5 @@ function revealInScroll(container,target){
  if(b.bottom>a.bottom){container.scrollTop+=b.bottom-a.bottom+8;return true;}
  return false;
 }
-root.GameInteraction={createGate,captureFocus,restoreFocus,text,delay,toggleLimited,battleDetails,revealInScroll};
+root.GameInteraction={createGate,captureFocus,restoreFocus,text,delay,toggleLimited,battleDetails,revealInScroll,html};
 })(typeof window!=="undefined"?window:globalThis);
