@@ -59,3 +59,6 @@ header h1{font-size:clamp(22px,4vw,32px);margin:0;font-weight:850}
 @media(max-width:350px){.game-tile .game h2{font-size:14px}.game-tile .game p{font-size:10px}}
 .game-tile .game{padding-top:46px}
 @media(max-width:600px){.game-tile .game{padding-top:44px;min-height:116px}}
+
+
+.game.chinchiro{--art:radial-gradient(ellipse at 75% 18%,#e2c48a,#805734 36%,#312519 90%)}.game.sugoroku{--art:radial-gradient(ellipse at 75% 18%,#87c995,#366b48 46%,#162e26 90%)}@media(min-width:850px){#game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
