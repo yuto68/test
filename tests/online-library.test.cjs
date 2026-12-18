@@ -22,15 +22,16 @@ test('room and friend discovery share one pending library request', async () => 
 });
 test('a library request that never completes expires and can be retried', async () => {
   const h = setup(), stalled = h.load(), error = stalled.catch(e => e.message);
-  const job = [...h.timers.values()][0]; assert.equal(job.ms, 12000); job.fn();
-  assert.equal(await error, 'peer-library-timeout'); assert.equal(h.scripts[0].removed, true);
-  const retry = h.load(); assert.notEqual(stalled, retry); assert.equal(h.scripts.length, 2);
-  h.ctx.Peer = function Peer() {}; h.scripts[1].onload(); await retry;
+  const job = [...h.timers.values()][0]; assert.equal(job.ms, 6000); job.fn();
+  assert.match(h.scripts[1].src,/jsdelivr/); [...h.timers.values()][0].fn();
+  assert.equal(await error, 'peer-library-load'); assert.equal(h.scripts[0].removed, true);
+  const retry = h.load(); assert.notEqual(stalled, retry); assert.equal(h.scripts.length, 3);
+  h.ctx.Peer = function Peer() {}; h.scripts[2].onload(); await retry;
 });
 test('a loaded script without Peer and a network error both release the retry lock', async () => {
   const h = setup(), missing = h.load(), firstError = missing.catch(e => e.message);
-  h.scripts[0].onload(); assert.equal(await firstError, 'peer-library-unavailable');
+  h.scripts[0].onload(); h.scripts[1].onload(); assert.equal(await firstError, 'peer-library-load');
   const failed = h.load(), nextError = failed.catch(e => e.message);
-  h.scripts[1].onerror(); assert.equal(await nextError, 'peer-library-load');
-  const retry = h.load(); h.ctx.Peer = function Peer() {}; h.scripts[2].onload(); await retry;
+  h.scripts[2].onerror(); h.scripts[3].onerror(); assert.equal(await nextError, 'peer-library-load');
+  const retry = h.load(); h.ctx.Peer = function Peer() {}; h.scripts[4].onload(); await retry;
 });

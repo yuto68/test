@@ -51,7 +51,7 @@ test('auto stop is the same DOM button across turns and cancels the scheduled tu
   assert.equal(g.context.B.auto, false);
   assert.equal(g.context.D.autoPref, false);
   assert.ok(g.cleared.includes(73));
-  assert.equal(button.textContent, 'オートで進める');
+  assert.equal(button.textContent, 'オート開始');
   assert.equal(button.attributes['aria-pressed'], 'false');
 });
 
@@ -94,6 +94,8 @@ test('skipping cancels old effects and sends a draw through the shared result so
     resolve: bt => { bt.t++; bt.end = {w: -1}; }
   };
   g.sync({online: false});
+  g.nodes.get('skipB').onclick();
+  assert.equal(g.calls.finished, 0, 'First tap asks for confirmation');
   g.nodes.get('skipB').onclick();
   assert.equal(g.calls.finished, 1);
   assert.equal(g.calls.stoppedSounds, 1);

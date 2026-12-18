@@ -129,8 +129,8 @@ function audioHarness(options = {}) {
   const navigator = { userActivation: { hasBeenActive: true, isActive: true } };
   class ClockDate extends Date { static now() { return clock; } }
   const ctx = vm.createContext({
-    console, document, navigator, Audio, AudioContext, Date: ClockDate,
-    window: { AudioContext, webkitAudioContext: AudioContext },
+    console, document, navigator, Audio, AudioContext, AbortController, Date: ClockDate,
+    window: Object.assign(new Events(), { AudioContext, webkitAudioContext: AudioContext }),
     D: { co: { n: '音声検証会社' }, sound: true, vol: 0.8, bgm: options.bgm !== false, bgmVol: 0.5 },
     B: null, S: null, tab: 'home', hireReveal: null, ON: () => false,
     SE_DATA: embedded,
@@ -152,13 +152,13 @@ function audioHarness(options = {}) {
 
   async function flush() {
     // Fetch and decode Promise chains finish independently of browser event timers.
-    for (let n = 0; n < 8; n++) await Promise.resolve();
+    for (let n = 0; n < 24; n++) await Promise.resolve();
     let runs = 0;
     while (timeouts.size) {
       assert.ok(runs++ < 100, 'Audio event handlers must not create a zero-delay loop');
       const [id, task] = [...timeouts].sort((a, b) => a[1].at - b[1].at)[0];
       timeouts.delete(id); clock = Math.max(clock, task.at); task.fn();
-      for (let n = 0; n < 8; n++) await Promise.resolve();
+      for (let n = 0; n < 24; n++) await Promise.resolve();
     }
   }
   async function gesture(type = 'pointerdown') { playbackAllowed = true; document.dispatch(type); await flush(); }
@@ -255,12 +255,14 @@ test('a delayed effect is discarded after a screen or battle identity change', a
     g.ctx.tab = 'battle'; g.ctx.B = { bt: { t: 1, end: null } };
     g.player.sfx('hit'); await g.flush();
     assert.ok(g.decodes.some(x => !x.done));
+    const before = g.starts.length;
+    assert.ok(before > 0, 'Cold cue provides immediate feedback');
     if (change === 'screen') g.ctx.tab = 'home';
     else g.ctx.B = { bt: { t: 1, end: null } };
     await g.decodeAll();
-    assert.equal(g.starts.length, 0, 'The old ' + change + ' request cannot play after loading');
+    assert.equal(g.starts.length, before, 'The old ' + change + ' request cannot play again after loading');
     g.player.sfx('hit'); await g.flush();
-    assert.equal(g.starts.length, 1, 'A fresh action in the new state can still use the decoded sample');
+    assert.equal(g.starts.length, before + 1, 'A fresh action in the new state can still use the decoded sample');
   }
 });
 
@@ -277,8 +279,9 @@ test('decode callback and promise failures are both handled, with fallback and l
   g.player.sfx('hit'); await g.flush();
   assert.ok(g.starts.length > before, 'Repeating the action after a decode failure still gives feedback');
   const other = g.starts.length;
-  g.player.sfx('coin'); await g.flush(); await g.decodeAll();
-  assert.equal(g.starts.length, other + 1, 'One failed sample does not disable another valid sample');
+  g.player.sfx('coin'); await g.flush(); const cold = g.starts.length; await g.decodeAll();
+  assert.ok(cold > other); assert.equal(g.starts.length, cold, 'No late duplicate for another sample');
+  g.player.sfx('coin'); await g.flush(); assert.equal(g.starts.length, cold + 1, 'One failed sample does not disable another valid sample');
   assert.equal(g.starts.at(-1).kind, 'buffer');
 });
 
@@ -311,26 +314,26 @@ test('stopping effects cancels pending work and active sources, but allows a new
   const g = audioHarness({ bgm: false });
   g.player.sfx('hit'); await g.flush();
   assert.ok(g.decodes.some(x => !x.done));
-  g.player.stopSfx(); await g.decodeAll();
-  assert.equal(g.starts.length, 0, 'The cancelled request does not survive decoding');
+  const before = g.starts.length; g.player.stopSfx(); await g.decodeAll();
+  assert.equal(g.starts.length, before, 'The cancelled request does not survive decoding');
   g.player.sfx('hit'); await g.flush();
-  assert.equal(g.starts.length, 1);
-  const playing = g.starts[0];
+  assert.equal(g.starts.length, before + 1);
+  const playing = g.starts.at(-1);
   assert.equal(playing.stoppedAt, undefined);
   g.player.stopSfx();
   assert.ok(Number.isFinite(playing.stoppedAt), 'The currently playing source is stopped');
   assert.equal(playing.connections.length, 0);
   g.player.sfx('hit'); await g.flush();
-  assert.equal(g.starts.length, 2, 'Cancelling old work does not permanently disable effects');
+  assert.equal(g.starts.length, before + 2, 'Cancelling old work does not permanently disable effects');
 });
 
 test('a stale decode cannot play an effect long after its original action', async () => {
   const g = audioHarness({ bgm: false });
   g.player.sfx('hit'); await g.flush();
-  g.advance(1000); await g.decodeAll();
-  assert.equal(g.starts.length, 0);
+  const before = g.starts.length; g.advance(1000); await g.decodeAll();
+  assert.equal(g.starts.length, before);
   g.player.sfx('hit'); await g.flush();
-  assert.equal(g.starts.length, 1, 'The cached sample remains usable by a fresh action');
+  assert.equal(g.starts.length, before + 1, 'The cached sample remains usable by a fresh action');
 });
 
 test('paused battles stay silent through gestures and tab return, then resume the correct scene', async () => {

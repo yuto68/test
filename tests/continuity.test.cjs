@@ -131,6 +131,7 @@ function appFixture(data = {}, storage = {}) {
 
 function onlineFixture({ role = 'host', data = {}, storage = {} } = {}) {
   const f = appFixture(data, storage);
+  f.ctx.window=f.ctx; f.run(fs.readFileSync(path.join(__dirname,"../shared/game-interaction.js"),"utf8"));
   f.run(section('let NET=null,S=null', 'function act2(') +
     section('function hostAct(', 'function netLine(') +
     section('function onlineEnd(', 'NET=createNet(') +
@@ -473,7 +474,7 @@ test('readiness synchronizes only on a meaningful change and permits rematch aft
   host.setState(state); host.run('onlineEnd();');
   guest.receive(state);
   const ready = guest.calls.sends.at(-1);
-  assert.deepEqual(ready, { a: 'ready', ready: true, protocol: 4 });
+  assert.deepEqual(ready, { a: 'ready', ready: true, protocol: 5 });
   guest.receive(state); guest.run('syncBusinessReady();');
   assert.equal(guest.calls.sends.length, 1, 'A state echo does not create a ready/sync loop');
   host.ctx.message = ready; host.run('hostAct("guest",message);');

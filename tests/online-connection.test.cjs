@@ -121,6 +121,7 @@ function client(id, network, timer, { saved = {}, hash = '' } = {}) {
     setInterval: timer.interval, clearInterval: timer.clear });
   ctx.window = ctx;
   const run = code => vm.runInContext(code, ctx);
+  run(fs.readFileSync(path.join(__dirname,"../shared/game-interaction.js"),"utf8"));
   run(section('function createNet(o){', '/* lobby panel shared') + section('const SF=(()=>{', 'if(typeof module!==') + '\nglobalThis.SF=SF;');
   const D = { roster: [employee(id + '-1'), employee(id + '-2'), employee(id + '-3')], per: { n: 1 }, onlineSettlements: [], score: 0, myName: id };
   Object.assign(ctx, { D, calls, pending: false, tab: 'battle', shownT: -1, B: null,
@@ -331,7 +332,7 @@ test('connection reports show transport progress without identities, room codes 
   pc.emit('icecandidate', { candidate: { type: 'host', address: '203.0.113.15' } });
   pc.iceConnectionState = 'connected'; pc.iceGatheringState = 'complete'; pc.connectionState = 'connected';
   pc.emit('iceconnectionstatechange'); const report = guest.net.connectionReport();
-  assert.equal(report.version, 4); assert.equal(report.channelOpen, true); assert.equal(report.candidates, 1); assert.equal(report.ice, 'connected');
+  assert.equal(report.version, 5); assert.equal(report.channelOpen, true); assert.equal(report.candidates, 1); assert.equal(report.ice, 'connected');
   assert.deepEqual(Object.keys(report).sort(), ['version', 'role', 'stage', 'serverOpen', 'channelOpen', 'ice', 'gathering', 'candidates'].sort());
   assert.ok(!JSON.stringify(report).includes('203.0.113.15'));
   guest.net.leave(); pc.emit('icecandidate', { candidate: { type: 'relay' } });

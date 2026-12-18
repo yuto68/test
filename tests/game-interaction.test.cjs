@@ -20,8 +20,8 @@ test('focus is preserved only for still-enabled rebuilt button; never steals foc
  next.disabled=true;assert.equal(I.restoreFocus(container,snap),false);next.disabled=false;doc.activeElement=other;assert.equal(I.restoreFocus(container,snap),false);
 });
 test('all four pages include interaction helpers and mobile controls/styles are cached',()=>{
- for(const f of ['maxi.html','bappai.html','jirai.html','salary.html'])assert.ok(read(f).includes('shared/game-interaction.js?v=2'),f);
- assert.ok(read('sw.js').includes('./shared/game-interaction.js?v=2'));assert.ok(read('shared/game-polish.css').includes('#playArea[data-phase="mine"]{position:sticky'));
+ for(const f of ['maxi.html','bappai.html','jirai.html','salary.html'])assert.ok(read(f).includes('shared/game-interaction.js?v=3'),f);
+ assert.ok(read('sw.js').includes('./shared/game-interaction.js?v=3'));assert.ok(read('shared/game-polish.css').includes('#playArea[data-phase="mine"]{position:sticky'));
  assert.ok(read('salary.html').includes('grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.acts button'));
 });
 test('guest action integration for three host-authoritative games blocks rapid repeats and unlocks after acknowledgement',()=>{
