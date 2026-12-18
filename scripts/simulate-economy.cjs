@@ -32,7 +32,7 @@ const appScript = new vm.Script([
   section('function doTrain(', '/* ---------- 採用'),
   section('let hhDept=', '/* ---------- ショップ'),
   section('function normalizeWeaponProgress(', '/* ---------- 対戦'),
-  section('function loginBonus()', 'function render('),
+  section('function giftChar(rar,why)', 'function render('),
   section('function settle(', '/* ---------- 社員イベント')
 ].join('\n'));
 
