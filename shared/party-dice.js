@@ -118,10 +118,10 @@ function chinHand(d,spill=false){
  if(a[0]===a[1]||a[1]===a[2]){const n=a[0]===a[1]?a[2]:a[0];return {label:n+"の目",rank:n,mult:1,loss:1,kind:"normal"};}
  return {label:"目なし",rank:-1,mult:1,loss:1,kind:"none"};
 }
-function chinCompare(parent,child){const parentWins=parent.rank>=child.rank,w=parentWins?parent:child,l=parentWins?child:parent;return {parentWins,multiplier:Math.max(w.mult,l.loss),tie:parent.rank===child.rank};}
+function chinCompare(parent,child,childWinNoPenalty=false){const parentWins=parent.rank>=child.rank,w=parentWins?parent:child,l=parentWins?child:parent;return {parentWins,multiplier:!parentWins&&childWinNoPenalty?0:Math.max(w.mult,l.loss),tie:parent.rank===child.rank};}
 function chinCreate(names,o={}){
- if(!create("chinchiro",names,3)||![1,3,5,10].includes(o.cycles)||typeof o.spill!=="boolean")return null;
- return {game:"chinchiro",version:4,names:[...names],options:{cycles:o.cycles,spill:o.spill},parent:0,turn:0,cycle:1,phase:"play",hands:names.map(()=>null),results:[],attempts:[],pending:null,finished:false,log:[],actions:[]};
+ if(!create("chinchiro",names,3)||![1,3,5,10].includes(o.cycles)||typeof o.spill!=="boolean"||(o.childWinNoPenalty!==undefined&&typeof o.childWinNoPenalty!=="boolean"))return null;
+ return {game:"chinchiro",version:4,names:[...names],options:{cycles:o.cycles,spill:o.spill,...(o.childWinNoPenalty?{childWinNoPenalty:true}:{})},parent:0,turn:0,cycle:1,phase:"play",hands:names.map(()=>null),results:[],attempts:[],pending:null,finished:false,log:[],actions:[]};
 }
 function chinReplay(names,o,actions){let s=chinCreate(names,o);if(!s||!Array.isArray(actions)||actions.length>4096)return null;for(const a of actions){if(a?.type==="undo")return null;s=chinAction(s,a);if(!s)return null;}return s;}
 function chinAction(s,a){
@@ -133,7 +133,7 @@ function chinAction(s,a){
   const attempts=[...s.attempts,[...a.dice]],h=chinHand(a.dice,a.spill);return add({...s,attempts,pending:{...h,ready:h.kind!=="none"||attempts.length===3}});}
  if(a.type==="commit"&&s.phase==="play"&&s.pending?.ready){
   const hands=[...s.hands],t=s.turn;hands[t]={...s.pending,dice:s.attempts.at(-1)};
-  const results=t===s.parent?s.results:[...s.results,{child:t,...chinCompare(hands[s.parent],hands[t])}];
+  const results=t===s.parent?s.results:[...s.results,{child:t,...chinCompare(hands[s.parent],hands[t],s.options.childWinNoPenalty)}];
   const next=(t+1)%s.names.length,done=next===s.parent;
   return add({...s,hands,results,turn:next,phase:done?"summary":"play",attempts:[],pending:null,log:[...s.log,{turn:t,dice:s.attempts,label:s.pending.label,parent:s.parent,cycle:s.cycle,spill:s.pending.kind==="spill"}]});
  }
@@ -151,7 +151,7 @@ const $=id=>document.getElementById(id),query=new URLSearchParams(location.searc
 $("quick-guide").textContent=ch?"丼にサイコロ3個を投げ、親と子の役を比べる。2〜8人。":"ダイスを振る → お題・効果を確認 → 結果確定。最初にゴールした人が勝ち！";
 const guide=$("guide-content");
 function guidance(title,items,collapse=false){const section=document.createElement(collapse?"details":"section");section.className="guide-section";const h=document.createElement(collapse?"summary":"h3");h.textContent=title;section.append(h);const dl=document.createElement("dl");for(const [k,v] of items){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}section.append(dl);guide.append(section);}
-if(ch){guidance("進め方",[["親が振る","最大3投。目なしだけ振り直し、役が出たら確定。"],["子が順番に振る","親と比較。同じ強さなら親の勝ち。ゾロ目の2〜6は同じ強さ。"],["全員の結果を確認","誰が誰に何倍で勝ったか表示。次の親へ進むと対戦結果をリセット。"],["倍率","勝ち役の倍率と負け役の倍率の大きい方を適用（掛け合わせない）。倍率はゲーム内表示のみ。"]]);guidance("役一覧（強い順）",[["ピンゾロ（111）","勝ち5倍"],["ゾロ目（222〜666）","勝ち3倍・同格"],["シゴロ（456）","勝ち2倍"],["通常の目（6〜1）","同じ2個以外の1個が目。1倍"],["目なし","3投して役なし。1倍"],["ヒフミ（123）","負け2倍"],["ションベン","設定ON時のみ約0.2%／投。丼の外に出て最弱、負け1倍"]]);}
+if(ch){guidance("進め方",[["親が振る","最大3投。目なしだけ振り直し、役が出たら確定。"],["子が順番に振る","親と比較。同じ強さなら親の勝ち。ゾロ目の2〜6は同じ強さ。"],["全員の結果を確認","誰が誰に何倍で勝ったか表示。次の親へ進むと対戦結果をリセット。"],["倍率","勝ち役の倍率と負け役の倍率の大きい方を適用（掛け合わせない）。倍率はゲーム内表示のみ。「子が勝ったらなし」をONにすると子の勝ちは倍率なし（親へのペナルティなし）。親の勝ち・同格時は通常通り。"]]);guidance("役一覧（強い順）",[["ピンゾロ（111）","勝ち5倍"],["ゾロ目（222〜666）","勝ち3倍・同格"],["シゴロ（456）","勝ち2倍"],["通常の目（6〜1）","同じ2個以外の1個が目。1倍"],["目なし","3投して役なし。1倍"],["ヒフミ（123）","負け2倍"],["ションベン","設定ON時のみ約0.2%／投。丼の外に出て最弱、負け1倍"]]);}
 else{
  guidance("基本の進め方",[["1. サイコロを振る","出た目の分だけ進む。着地マスと移動先は結果欄に表示。"],["2. お題・選択","着地マスの効果を確認。会話系は任意、移動や持ち越し効果は自動処理。マスをタップすると詳細を読めます。"],["3. 結果を確定","次のプレイヤーへ。追加移動先のマス効果は再発動しません。1台プレイは直前の確定を取り消せます。"],["4. ゴール","最初にゴールした人（チーム戦では組）が勝利。ちょうどゴールONなら必要な出目を超えた場合はその場に留まります。"]]);
  guidance("時限爆弾のルール",[["💣 獲得","爆弾マスに止まると1つだけ出現。すでに存在する場合は増えません。"],["偶数なら譲渡","持ち主の手番で最終出目が2・4・6なら、好きな相手を選んで渡せます。奇数では渡せません。"],["爆発まで秘密","持ち主の手番を確定するたび1回分消費。途中で渡してもタイマーは変わりません。爆発した瞬間の持ち主にお題が出ます。"],["💥 爆発","全員を褒めるお題（パス可）。爆弾は消え、ゲーム終了時には残っていても解除されます。"]]);
@@ -191,7 +191,7 @@ function completeMotion(m){if(motion!==m)return;cancelMotion();render();clack(0,
 function advanceJourney(m){if(motion!==m)return;const steps=journeyFor(s);if(m.index>=steps.length-1){completeMotion(m);return;}m.index++;paintJourney(s,m.index);clack(0,.023);motionTimer=setTimeout(()=>advanceJourney(m),90);}
 function startMotion(previous,n){if(!previous||!n||previous.turn!==n.turn||previous.log.length!==n.log.length||n.attempts.length!==previous.attempts.length+1||!n.pending||noMotion())return false;const m={key:rollKey(n),phase:"roll",index:0};cancelMotion();motion=m;rollSound();pulse([20,90,15,100,15]);motionTimer=setTimeout(()=>{if(motion!==m)return;if(!ch&&journeyFor(s).length>1){m.phase="move";render();motionTimer=setTimeout(()=>advanceJourney(m),90);}else completeMotion(m);},980);return true;}
 function present(previous,n){if(motion&&motion.key!==rollKey(n))cancelMotion();if(!motion){const animated=startMotion(previous,n);if(!animated&&noMotion()&&previous&&n&&previous.turn===n.turn&&previous.log.length===n.log.length&&n.attempts.length===previous.attempts.length+1)clack(0,.06);}render();}
-function chinSettings(){return {cycles:Number($("rounds").value),spill:$("spill-setting").checked};}
+function chinSettings(){return {cycles:Number($("rounds").value),spill:$("spill-setting").checked,childWinNoPenalty:$("child-win-no-penalty").checked};}
 function settings(){return {size:Number($("length").value),theme:$("theme").value,seed:root.crypto?.getRandomValues(new Uint32Array(1))[0]??Math.floor(Math.random()*2**32),custom:$("custom").value.split(/\r?\n/).map(x=>x.trim().slice(0,80)).filter(Boolean).slice(0,8),exact:$("exact").checked,catchup:$("catchup").checked,missions:$("missions").checked,zone:$("zone").checked,teams:$("teams").checked};}
 for(let i=2;i<=8;i++)$("count").append(node("option",String(i)));$("count").value="4";
 function names(){const old=[...$("names").querySelectorAll("input")].map(x=>x.value);$("names").replaceChildren();for(let i=0;i<Number($("count").value);i++){const l=node("label","P"+(i+1)),input=node("input");input.maxLength=24;input.value=old[i]||"プレイヤー"+(i+1);input.autocomplete="off";l.append(input);$("names").append(l);}}names();$("count").onchange=names;
@@ -199,29 +199,29 @@ function myTurn(){return !online||netInfo?.ready&&netInfo.self===s?.turn;}
 function visible(id,show,enabled=true){$(id).hidden=!show;$(id).disabled=!enabled;}
 function renderChin(){
  const t=s.turn,parent=s.parent,p=motion?null:s.pending,d=s.attempts.at(-1),summary=s.phase!=="play",own=myTurn()&&!motion;
- $("progress").textContent="第"+s.cycle+"周 / "+s.options.cycles+"周 · 親 "+(parent+1)+" / "+s.names.length;
+ $("progress").textContent="第"+s.cycle+"周 / "+s.options.cycles+"周 · 親 "+(parent+1)+" / "+s.names.length+(s.options.childWinNoPenalty?" · 子勝ちなし":"");
  $("turn").textContent=s.finished?"全員の親番が終了":summary?"親番の結果":s.names[t]+" の番（"+(t===parent?"親":"子")+"）"+(online&&own?" · あなた":"");
  $("roll-count").textContent=summary?"今回の親："+s.names[parent]:d?"第 "+s.attempts.length+" 投 / 最大3投":"第1投 / 最大3投";
  diceVisual(d);$("dice-stage").classList.toggle("spill",s.pending?.kind==="spill");$("dice-stage").hidden=summary;
  $("throw-hint").hidden=summary||!!motion||!!p?.ready;
- const versus=t!==parent&&p?.ready?chinCompare(s.hands[parent],p):null;
+ const versus=t!==parent&&p?.ready?chinCompare(s.hands[parent],p,s.options.childWinNoPenalty):null;
  $("result-card").dataset.tone=motion||!p?"neutral":p.kind==="spill"||p.kind==="hifumi"?"loss":versus&&!versus.parentWins||["pin","triple","shigoro"].includes(p.kind)?"win":"neutral";
  $("result-card").dataset.effect=motion?"":p?.kind||"";
  $("outcome-kicker").textContent=motion?"投球中":summary?"親："+s.names[parent]:p?(p.ready?"役が決まりました":"目なし · 振り直し"):"親："+s.names[parent];
  $("result").textContent=motion?"サイコロを振っています…":summary?(s.finished?"全親番終了 · お疲れさま！":"全員の勝負が終了。結果を確認してください。"):p?p.label+(p.ready?"":" · あと"+(3-s.attempts.length)+"投"):own?"丼をタップして投げよう":"相手の操作を待っています";
- $("move-path").textContent=versus?(versus.parentWins?s.names[parent]:s.names[t])+" の勝ち · "+versus.multiplier+"倍"+(versus.tie?"（同格のため親勝ち）":""):!summary&&t!==parent?"親の役："+s.hands[parent]?.label:"";
+ $("move-path").textContent=versus?(versus.parentWins?s.names[parent]:s.names[t])+" の勝ち · "+(versus.multiplier===0?"なし（親へのペナルティなし）":versus.multiplier+"倍")+(versus.tie?"（同格のため親勝ち）":""):!summary&&t!==parent?"親の役："+s.hands[parent]?.label:"";
  visible("roll",!summary&&(!p?.ready||!!motion),own);$("roll").textContent=motion?"振っています…":p?"もう一度振る":"サイコロを投げる";$("tray-trigger").disabled=summary||!own||!!p?.ready;
  visible("next",!s.finished&&(summary||!!p?.ready),own);$("next").textContent=summary?(s.cycle===s.options.cycles&&parent===s.names.length-1?"終了する":"次の親へ · 結果リセット"):"役を確定・次の人へ";
  visible("undo",!online,!motion&&["commit","advance"].includes(s.actions.at(-1)?.type));visible("reset",!online,!motion);
  for(const id of ["reroll","choice-a","choice-b","claim","insurance","bomb-controls","rule-controls","target-controls","bomb-alert","turn-rules","move-strip","mission-box","effects","track","board-heading","awards"])$(id).hidden=true;
  $("players").replaceChildren(...s.names.map((name,i)=>{const r=node("div",undefined,"player"+(!summary&&i===t?" active":"")+(i===parent?" dealer":"")),n=node("span",name+(i===parent?" · 親":" · 子"),"player-name"),h=s.hands[i];r.append(n,node("strong",h?h.label:!summary&&i===t?"投球中":"未投球"));return r;}));
- const result=$("chin-results");result.hidden=!s.results.length&&!summary;const rows=s.results.map(r=>{const w=r.parentWins?parent:r.child,l=r.parentWins?r.child:parent,row=node("div",undefined,"match-line");row.append(node("span",s.names[w]+" → "+s.names[l]),node("strong",r.multiplier+"倍"),node("small",s.hands[parent].label+" vs "+s.hands[r.child].label+(r.tie?" · 親勝ち":"")));return row;});
+ const result=$("chin-results");result.hidden=!s.results.length&&!summary;const rows=s.results.map(r=>{const w=r.parentWins?parent:r.child,l=r.parentWins?r.child:parent,row=node("div",undefined,"match-line");row.append(node("span",r.multiplier===0?s.names[w]+" の勝ち":s.names[w]+" → "+s.names[l]),node("strong",r.multiplier===0?"なし":r.multiplier+"倍"),node("small",s.hands[parent].label+" vs "+s.hands[r.child].label+(r.tie?" · 親勝ち":"")));return row;});
  result.replaceChildren(node("h3",summary?"親番の対戦結果":"今回の対戦結果"),...rows);
  $("log").replaceChildren(...s.log.filter(e=>e.parent===parent&&e.cycle===s.cycle).slice(-8).reverse().map(e=>node("li",s.names[e.turn]+" · "+e.label+" ／ "+e.dice.map(d=>d.join("・")).join(" → "))));
 }
 function renderAwards(v){const box=$("awards");box.hidden=!v.finished;if(!v.finished)return;const sorted=v.names.map((name,i)=>({name,pos:v.positions[i],i})).sort((a,b)=>b.pos-a.pos||a.i-b.i);const entries=sorted.map((r,i)=>{const rank=sorted.findIndex(x=>x.pos===r.pos)+1;return node("div",(rank===1?"🏆 ":"")+rank+"位 · "+r.name+" · "+r.pos+"マス","award-line");});box.replaceChildren(node("h3","ゴール！ 最終順位"),...entries);}
 
-function render(){const playing=!!s;$("setup").hidden=playing||online;$("play").hidden=!playing;document.body.classList.toggle("playing",playing);$("quick-guide").hidden=playing;$("online-panel").hidden=playing&&!online;$("online-name").disabled=online;$("room-code").disabled=online;visible("host",!online);visible("join",!online);visible("retry",online);visible("leave",online);$("online-lobby").hidden=!online||!netInfo;$("room-label").textContent=netInfo?.room||"";$("members").textContent=netInfo?.lobby.members.map(m=>m.name+(m.connected?"":"（切断中）")).join(" / ")||"";visible("begin",online&&netInfo?.role==="host"&&!netInfo?.state,netInfo?.ready&&netInfo.lobby.members.length>=2);visible("share",online&&!!netInfo?.room);if(!s)return;
+function render(){const playing=!!s;$("setup").hidden=playing||online;$("play").hidden=!playing;document.body.classList.toggle("playing",playing);$("quick-guide").hidden=playing;$("online-panel").hidden=playing&&!online;$("online-name").disabled=online;$("room-code").disabled=online;visible("host",!online);visible("join",!online);visible("retry",online);visible("leave",online);$("online-lobby").hidden=!online||!netInfo;$("room-label").textContent=netInfo?.room||"";$("members").textContent=netInfo?.lobby.members.map(m=>m.name+(m.connected?"":"（切断中）")).join(" / ")||"";visible("begin",online&&netInfo?.role==="host"&&!netInfo?.state,netInfo?.ready&&netInfo.lobby.members.length>=2);visible("share",online&&!!netInfo?.room);$("lobby-rule").hidden=!ch||!online||!netInfo?.lobby;$("lobby-rule").textContent=ch&&netInfo?.lobby?"子が親に勝った場合："+(netInfo.lobby.childWinNoPenalty?"なし（親へのペナルティなし）":"通常倍率"):"";if(!s)return;
  $("legacy-note").hidden=ch||s.version===3;$("chin-results").hidden=true;$("dice-stage").hidden=false;$("throw-hint").hidden=!!motion||!!s.pending||s.finished;renderAwards(s);
  if(isChin(s)){renderChin();return;}
  const p=motion?null:s.pending,d=s.attempts.at(-1),adv=isAdvanced(s),size=adv?s.options.size:goal,own=myTurn()&&!motion,t=s.turn,active=online?netInfo?.self:t;
