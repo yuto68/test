@@ -66,3 +66,5 @@ button{font:inherit;font-size:13px;font-weight:800;color:#f2f7ff;min-height:44px
   #column-controls button{min-height:44px;font-size:16px}
   #shogi-alert{padding:6px;font-size:14px;margin:4px 0}
 }
+
+.review-board{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:2px;max-width:340px;margin:8px auto}.review-cell{display:grid;place-items:center;aspect-ratio:1;background:#21364b;border:1px solid #4b6780;border-radius:4px;font-weight:700}.review-cell.reverse{transform:rotate(180deg)}

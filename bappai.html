@@ -235,7 +235,7 @@ html.frlock,html.frlock body{overflow:hidden}
 <script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-interaction.js?v=3"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
-<script src="shared/game-guide.js?v=1"></script>
+<script src="shared/game-guide.js?v=2"></script>
 <script src="shared/game-polish.js?v=7"></script>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
 </head>
@@ -1027,7 +1027,7 @@ $("quit").onclick=()=>{sfx("tap");if(S&&(!S.end||GUEST())&&!quitArmed){quitArmed
 $("start").onclick=()=>{sfx("tap");if(HOST()&&(NET.status!=="ok"||NET.members.length<2||NET.members.some(m=>m.on===false)))return;newGame();};
 function lobby(){return{room:NET.room,members:NET.members.map(m=>({id:m.id,n:m.n,on:m.on!==false})),
   conf:{n:pn(),tags:conf.tags,traps:conf.traps,goal:conf.goal,laps:conf.laps,out:conf.out,mode:conf.mode,instant:!!conf.instant,best:conf.best!==false,steal:!!conf.steal,allSafe:!!conf.allSafe,losers:!!conf.losers,online:true}};}
-function guestState(m){const prev=S;S=m.S||null;L=m.L||null;if(prev&&S&&!prev.end&&S.end)recEnd();
+function guestState(m){const prev=S;S=m.S||null;L=m.L||null;if(S?.end&&(!prev||prev.uid!==S.uid||!prev.end))recEnd();
   if(S&&(!prev||prev.uid!==S.uid||prev.round!==S.round||prev.phase!==S.phase||!!prev.end!==!!S.end)){TSEL=[];PSEL=null;}
   if(!!prev!==!!S||(prev&&S&&(prev.uid!==S.uid||prev.end&&!S.end)))show();else if(S)render();else renderSetup();}
 function acceptRoomState(m){
@@ -1054,7 +1054,7 @@ const netUI=netPanel(NET,$("netPanel"),{mode:()=>conf.net==="online"?"online":"l
   join:(c,n)=>{sfx("tap");conf.myName=n;if(!FR.name())FR.setName(n);saveConf();S=null;L=null;NET.join(c,n);renderSetup();},
   close:()=>{NET.leave();S=null;save("bappai-state",null);show();},
   leave:()=>{NET.leave();S=null;L=null;show();},msg:toast});
-function recEnd(){if(!S||!S.online||!S.end)return;const me=myI();if(me<0)return;const fs=S.players.filter((p,i)=>i!==me&&p.f).map(p=>p.f);if(!fs.length)return;FR.record("bappai",fs,S.end.w.includes(me)?"w":"l");}
+function recEnd(){if(!S||!S.online||!S.end||!S.uid||(()=>{try{return JSON.parse(localStorage.getItem("game-polish-bappai-seen")||"[]").includes(S.uid);}catch{return false;}})())return;const me=myI();if(me<0)return;const a=S.players[me];for(const [i,b] of S.players.entries()){if(i===me||!b.f)continue;const cmp=Number(!a.out)-Number(!b.out)||a.pt-b.pt;FR.record("bappai",[b.f],cmp>0?"w":cmp<0?"l":"d");}}
 const myName=()=>conf.myName||FR.name()||"ゲスト";
 function frJoin(r){if(HOST()){toast("部屋を作っている間は参加できません。部屋を閉じてからもう一度");return;}if(GUEST())NET.leave(true);conf.net="online";saveConf();S=null;L=null;NET.join(r,myName());FR.close();show();}
 function frRoom(){if(GUEST())return Promise.reject("ほかの部屋に参加中です。部屋を出てから招待してください");

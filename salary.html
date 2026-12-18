@@ -417,6 +417,7 @@ h1{font-size:clamp(25px,5.4vw,38px)}h2{letter-spacing:-.02em}
 .roster-searchbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:0 0 14px}.roster-searchbar .roster-search{margin:0}.roster-searchbar .btn{min-height:44px;padding:9px 12px}.rfbar{grid-template-columns:repeat(5,minmax(0,1fr))}.roster-count{margin:0 0 12px;font-size:13px;color:var(--muted)}
 .finance-panel>summary{display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer;font-size:16px;font-weight:900}.finance-panel>summary::after{content:"＋";color:var(--blue)}.finance-panel[open]>summary::after{content:"−"}.finance-panel>summary b{margin-left:auto;font-size:14px}.finance-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.finance-table th,.finance-table td{padding:9px 0;border-bottom:1px solid var(--line)}.finance-table th{text-align:left;font-weight:700}.finance-table td{text-align:right;font-weight:900;white-space:nowrap}.finance-table small{display:block;color:var(--muted);font-size:11px;font-weight:400}.finance-table .finance-total th,.finance-table .finance-total td{border-bottom:0;font-weight:900}.finance-note{font-size:12px;color:var(--muted);line-height:1.8;margin:12px 0 0}.finance-hint{font-size:13px;border-radius:8px;padding:10px;background:var(--blue2);margin:10px 0 0}
 @media(max-width:740px){.rfbar{grid-template-columns:repeat(2,minmax(0,1fr))}.roster-searchbar{grid-template-columns:minmax(0,1fr) auto}.roster-searchbar .clear-search{grid-column:1/-1;justify-self:start;min-height:36px;font-size:12px}}
+html.sf-reduce *,html.sf-reduce *::before,html.sf-reduce *::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 <style id="salary-training-ux">
@@ -685,7 +686,7 @@ body.has-battle-controls{padding-bottom:110px;overflow-anchor:none}.has-battle-c
 <script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-interaction.js?v=3"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
-<script src="shared/game-guide.js?v=1"></script>
+<script src="shared/game-guide.js?v=2"></script>
 <script>
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}
 /* Shared loader: a stalled CDN request can be retried without duplicating PeerJS. */
@@ -1608,6 +1609,7 @@ function bindRecoveryEmployee(c,isCurrent){const owner=D,live=typeof isCurrent==
 let D=ld("salary-save",null);
 /* 会社設立前の古いデータは引き継がず、採用（ガチャ）からやり直す */
 if(!D||!Array.isArray(D.roster)||!D.co){const o=D||{};D={money:150,roster:[],sel:null,sound:o.sound!==false,cleared:{},tab:"gacha",first:true};if(o.vol!=null)D.vol=o.vol;if(o.bgm!=null)D.bgm=o.bgm;if(o.bgmVol!=null)D.bgmVol=o.bgmVol;if(o.vib!=null)D.vib=o.vib;}
+const commonAtLaunch=ld("game-polish-common",null);applyCommonAudio(D,commonAtLaunch);if(commonAtLaunch?.motion===false)document.documentElement.classList.add("sf-reduce");
 /* save migration from v1 */
 D.cap=Math.max(D.cap||0,CAP0);if(D.free10==null)D.free10=D.roster.length===0;D.roster.forEach(c=>{if(c.yr==null){c.age0+=(c.bt||0);c.yr=0;}});if(D.co&&D.co.name&&!D.co.body){D.co={body:D.co.name,kabu:"none",boss:D.co.boss};}
 D.items=D.items||{};D.per=D.per||{n:1,games:0,sales:0,w:0,l:0,spend:0};D.team=Array.isArray(D.team)?D.team:[];D.cleared=D.cleared||{};
@@ -2240,7 +2242,7 @@ function sfGuide(){
 }
 function applyCommonAudio(target,c){if(!target||!c||typeof c.music!=="boolean"||typeof c.vib!=="boolean"||typeof c.musicVol!=="number"||!Number.isFinite(c.musicVol)||typeof c.seVol!=="number"||!Number.isFinite(c.seVol))return false;target.bgm=c.music;target.bgmVol=Math.max(0,Math.min(1,c.musicVol));target.vol=Math.max(0,Math.min(1,c.seVol));target.vib=c.vib;return true;}
 function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.round((D.bgmVol==null?.5:D.bgmVol)*100),tracks={home:"ホーム",battle:"通常バトル",league:"企業対抗リーグ",chairman:"会長室・再戦"},cues={hireSR:"SR採用",hireSSR:"SSR採用",hireUR:"UR採用",weaponUp:"装備強化",leagueStart:"リーグ開幕",leagueClear:"リーグ制覇",branchOpen:"支社開設",chairmanWin:"会長室・再戦突破"};
-  $("view").innerHTML=`<div class="panel"><h2>ゲーム一覧</h2><a class="gp-portal-link" href="games.html">← ゲーム一覧</a><p class="muted">他のゲームで使っている共通音量・振動設定をサラリーファイトに取り込めます。セーブデータや会社の成績は変更しません。</p><button class="btn" type="button" id="sfCommonAudio">共通音声設定を取り込む</button></div><div class="panel"><h2>表示設定</h2><div class="setrow"><label for="sfThemeSelect">画面テーマ</label><select id="sfThemeSelect" class="hhs"><option value="auto">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div><button class="btn" type="button" id="sfGuideReset">はじめてガイドを再表示</button></div>
+  $("view").innerHTML=`<div class="panel"><h2>ゲーム一覧</h2><a class="gp-portal-link" href="games.html">← ゲーム一覧</a><p class="muted">共通音量・振動設定はゲームを開いたときに適用されます。この画面でも再取り込みできます。セーブデータや会社の成績は変更しません。</p><button class="btn" type="button" id="sfCommonAudio">共通音声設定を取り込む</button></div><div class="panel"><h2>表示設定</h2><div class="setrow"><label for="sfThemeSelect">画面テーマ</label><select id="sfThemeSelect" class="hhs"><option value="auto">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div><button class="btn" type="button" id="sfGuideReset">はじめてガイドを再表示</button></div>
     <div class="panel"><h2>ご意見・不具合報告</h2><p class="muted">入力後、メールアプリで内容を確認して送信してください。セーブデータは自動送信しません。</p><form id="sfFeedback"><label for="sfFeedbackKind">種類</label><select class="hhs" id="sfFeedbackKind"><option>不具合報告</option><option>新機能の要望</option><option>ゲームバランス</option><option>UI・操作性</option><option>その他</option></select><label for="sfFeedbackText">内容（必須）</label><textarea id="sfFeedbackText" required maxlength="1500" rows="5" placeholder="困ったことや改善してほしいこと"></textarea><button class="btn blue" type="submit">メールを作成する</button></form></div>
     <div class="panel"><h2>音と振動</h2><p class="muted" style="margin:-4px 0 4px;font-size:12px">BGMは画面のどこかを一度タップすると流れ始めます。</p>
       <div class="setrow"><span>効果音</span><button class="sw" type="button" id="sSound" role="switch" aria-checked="${!!D.sound}">${D.sound?"ON":"OFF"}</button></div>
@@ -2256,7 +2258,7 @@ function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.
     ${transferHTML().replace('<details class="panel more">','<details class="panel more" open>')}
     <div class="panel"><h2>最初から始める</h2><p class="muted" style="margin:0 0 10px">社員・お金・会社・OB・社史・実績がすべて消え、会社設立と無料10人採用からやり直せます。音の設定は残ります。</p>
       <button class="btn" type="button" id="resetAll" style="width:100%;border-color:var(--red);color:var(--red)">最初から始める</button></div>`;
-  $("sfCommonAudio").onclick=()=>{if(!applyCommonAudio(D,ld("game-polish-common",null))){toast("先にゲーム一覧で共通設定を保存してください");return;}stopSfx();saveD();BGM.setVol();vSettings();toast("共通音声設定を取り込みました");};
+  $("sfCommonAudio").onclick=()=>{if(!applyCommonAudio(D,ld("game-polish-common",null))){toast("先にゲーム一覧で共通設定を保存してください");return;}document.documentElement.classList.toggle("sf-reduce",ld("game-polish-common",null)?.motion===false);stopSfx();saveD();BGM.setVol();vSettings();toast("共通音声設定を取り込みました");};
   $("sfThemeSelect").value=sfTheme();$("sfThemeSelect").onchange=e=>{try{localStorage.setItem("salary-theme",e.target.value);}catch(err){toast("設定を保存できませんでした");return;}sfApplyTheme();};
   $("sfGuideReset").onclick=()=>{D.guideSkip=false;D.guideDone=false;D.guideRoster=!!D.guideRoster;saveD();if(D.games>0){go("help");toast("初戦を終えているため遊び方を表示します");}else{go("home");toast("現在の進行状況に合わせてガイドを再表示します");}};
   $("sfFeedback").onsubmit=e=>{e.preventDefault();const body=$("sfFeedbackText").value.trim();if(!body){toast("内容を入力してください");return;}location.href="mailto:utoi0608@gmail.com?subject="+encodeURIComponent("サラリーファイト："+$("sfFeedbackKind").value)+"&body="+encodeURIComponent(body);};

@@ -28,7 +28,7 @@ function create(doc=root.document){
  doc.addEventListener("keydown",unlock,true);
  doc.addEventListener("visibilitychange",()=>{if(doc.hidden)stop();else syncMusic();});
  root.addEventListener?.("pagehide",stop);
- return {observe(next,target){const cue=cueFor(old,next);if(!old||old.key!==next.key||next.seq>=old.seq)old={...next};if(!cue)return; sound(cue);if(common?.vib!==false&&common?.motion!==false)try{root.navigator?.vibrate?.(next.outcome?[25,40,25]:15);}catch{}if(target&&next.outcome&&common?.motion!==false){target.classList.remove("board-fx-win","board-fx-lose","board-fx-draw");target.classList.add("board-fx-"+next.outcome);}},reset(){old=null;pause(effect);effect=null;}};
+ return {observe(next,target){const cue=cueFor(old,next);if(!old||old.key!==next.key||next.seq>=old.seq)old={...next};if(!cue)return; sound(cue);if(common?.vib!==false)try{root.navigator?.vibrate?.(next.outcome?[25,40,25]:15);}catch{}if(target&&next.outcome&&common?.motion!==false){target.classList.remove("board-fx-win","board-fx-lose","board-fx-draw");target.classList.add("board-fx-"+next.outcome);}},reset(){old=null;pause(effect);effect=null;}};
 }
 const api={create,cueFor};if(typeof module!=="undefined")module.exports=api;else root.BoardSound=api;
 })(typeof window!=="undefined"?window:globalThis);

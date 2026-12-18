@@ -249,7 +249,7 @@ html.frlock,html.frlock body{overflow:hidden}
 <script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-interaction.js?v=3"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
-<script src="shared/game-guide.js?v=1"></script>
+<script src="shared/game-guide.js?v=2"></script>
 <script src="shared/game-polish.js?v=7"></script>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
 </head>
@@ -335,7 +335,7 @@ html.frlock,html.frlock body{overflow:hidden}
       <h2>ドラフト</h2>
       <div class="order" id="order"></div>
       <p class="status" id="dstatus" aria-live="polite"></p>
-      <div class="cards pool" id="pool"></div><div class="setbar" id="draftSetbar"><button class="btn primary" type="button" id="draftSetBtn" disabled>指名するカードを選ぶ</button></div>
+      <div class="cards pool" id="pool"></div><div class="setbar" id="draftSetbar"><button class="btn primary" type="button" id="draftSetBtn" disabled>指名するカードを選ぶ</button><button class="btn" type="button" id="draftClearBtn" disabled>選択解除</button></div>
       <div class="decks">
         <div><h3 style="color:var(--maxi)" id="dAname">先手のデッキ</h3><div class="mini" id="dA"></div></div>
         <div><h3 style="color:var(--native)" id="dBname">後手のデッキ</h3><div class="mini" id="dB"></div></div>
@@ -356,7 +356,7 @@ html.frlock,html.frlock body{overflow:hidden}
       <h2 id="handTitle">あなたの手札</h2>
       <p class="muted" style="margin:0 0 10px" id="handnote"></p>
       <div class="cards" id="hand"></div>
-      <div class="setbar" id="setbar" hidden><button class="btn primary" type="button" id="setBtn">このカードをセット</button></div>
+      <div class="setbar" id="setbar" hidden><button class="btn primary" type="button" id="setBtn">このカードをセット</button><button class="btn" type="button" id="clearCardBtn" disabled>選択解除</button></div>
       <details class="gp-battle-details gp-opponent" open><summary id="oppTitle">相手のデッキ</summary><div class="mini" id="opp"></div></details>
     </div>
     <div class="panel" id="replayPanel" hidden>
@@ -888,6 +888,7 @@ function cpuDraftTurn(){const match=G;G.busy=true;render();setTimeout(()=>{if(G!
   const ids=d.pool.filter(i=>codeOf(i,G.rule)===c);G.busy=false;draftPick(ids[Math.floor(Math.random()*ids.length)]);},GameInteraction.delay(700,180,UX.prefs?.motion));}
 function canDraftSelect(id){return !!(G&&!maxiPaused()&&G.stage==="draft"&&!G.busy&&G.draft.pool.includes(id)&&(G.opp==="local"||ORDER[G.draft.k]===G.you));}
 $("pool").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||b.getAttribute("aria-disabled")==="true"||!canDraftSelect(b.dataset.id))return;sfx("tap");G.sel=G.sel===b.dataset.id?null:b.dataset.id;render();});
+$("draftClearBtn").onclick=()=>{if(G&&canDraftSelect(G.sel)){G.sel=null;render();}};$("clearCardBtn").onclick=()=>{if(G&&canChooseCard(G.sel)){G.sel=null;render();}};
 $("draftSetBtn").onclick=()=>{if(!G||!canDraftSelect(G.sel))return;const id=G.sel;if(G.opp==="online"&&send({t:"pick",k:G.draft.k,id})===false)return;draftPick(id);};
 
 /* battle */
@@ -1002,7 +1003,7 @@ function render(){
     GameInteraction.html($("pool"),POOL.map(id=>{const tk=!d.pool.includes(id),own=tk?(G.deck.A.includes(id)?"A":"B"):null;
       const h=!tk&&mine&&hint?`取ると ${pct(hv[codeOf(id,G.rule)])}`:"";
       return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${tk||!mine}" tabindex="${tk||!mine?-1:0}" aria-pressed="${mine&&G.sel===id}" aria-label="${nm(id)}${tk?"（取られました）":""}">${tileHTML(id,(tk?"taken":"")+(mine&&G.sel===id?" sel":""),h,own)}</button>`;}).join(""));
-    $("draftSetbar").hidden=!mine;$("draftSetBtn").disabled=!canDraftSelect(G.sel);$("draftSetBtn").textContent=mine&&G.sel?nm(G.sel)+" を指名する":"指名するカードを選ぶ";
+    $("draftSetbar").hidden=!mine;$("draftSetBtn").disabled=!canDraftSelect(G.sel);$("draftClearBtn").disabled=!canDraftSelect(G.sel);$("draftSetBtn").textContent=mine&&G.sel?nm(G.sel)+" を指名する":"指名するカードを選ぶ";
     $("dAname").textContent=G.opp==="local"?"先手のデッキ":`${G.you==="A"?"あなた":"相手"}（先手）のデッキ`;
     $("dBname").textContent=G.opp==="local"?"後手のデッキ":`${G.you==="B"?"あなた":"相手"}（後手）のデッキ`;
     $("dA").innerHTML=G.deck.A.map(id=>`<span>${lab(id,G.rule)}</span>`).join("")||`<span class="muted" style="background:none;border:0">まだありません</span>`;
@@ -1024,7 +1025,7 @@ function render(){
       const p=g&&live?Math.round((hs==="A"?g.pa:g.pb)[c]/cnt[c]*100):null;
       const sel=G.sel===id||(waiting&&G.myCard===id);
       return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${!live||lock}" tabindex="${!live||lock?-1:0}" aria-pressed="${sel}" aria-label="${lab(id,G.rule)}${live?"":"（使用済み）"}">${tileHTML(id,(live?"":"gone")+(sel?" sel":""),p!==null?`推奨 ${p}%`:"")}</button>`;}).join(""));
-    $("setbar").hidden=!(G.stage==="pick"&&!G.winner&&!waiting);$("setBtn").disabled=!canChooseCard(G.sel);$("setBtn").textContent=G.sel?nm(G.sel)+" をセット":"セットするカードを選ぶ";
+    $("setbar").hidden=!(G.stage==="pick"&&!G.winner&&!waiting);$("setBtn").disabled=!canChooseCard(G.sel);$("clearCardBtn").disabled=!canChooseCard(G.sel);$("setBtn").textContent=G.sel?nm(G.sel)+" をセット":"セットするカードを選ぶ";
     const os=other(hs);$("oppTitle").textContent=`${pvp?sideName(os):"相手"}のデッキ（使ったカードは線で消えます）`;
     GameInteraction.html($("opp"),G.deck[os].map(id=>`<span class="${G.left[os].includes(id)?"":"used"}">${lab(id,G.rule)}</span>`).join(""));}
   $("nextbar").hidden=!(pvp&&G.stage==="reveal"&&!G.busy&&!G.winner);
