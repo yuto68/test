@@ -52,22 +52,22 @@ for(const file of ['bappai.html','jirai.html']){
   });
 }
 test('maxi guest tolerates slow ICE, retries hello, ignores duplicate first start and accepts rematch',async()=>{
-  const {c,peers,step,flush}=environment('index.html','maxi');await c.joinRoom('1234');await flush();const p=peers[0];p.opened();const ch=p.dials[0];step(15000);assert.equal(p.dials.length,1);ch.opened();step(3000);assert.equal(ch.sent.filter(m=>m.t==='fid').length,2);
+  const {c,peers,step,flush}=environment('maxi.html','maxi');await c.joinRoom('1234');await flush();const p=peers[0];p.opened();const ch=p.dials[0];step(15000);assert.equal(p.dials.length,1);ch.opened();step(3000);assert.equal(ch.sent.filter(m=>m.t==='fid').length,2);
   const m={t:'start',initial:true,g:{kind:'classic',rule:'std',hostSide:'A',matchK:1}};ch.emit('data',m);ch.emit('data',m);assert.equal(c.gameStarts,1);assert.equal(ch.sent.at(-1).t,'ack');ch.emit('data',{...m,initial:false});assert.equal(c.gameStarts,1);c.G.winner='A';ch.emit('data',{...m,initial:false,g:{...m.g,mid:'second'}});assert.equal(c.gameStarts,2);
   ch.close();assert.equal(c.net.code,null);assert.equal(c.G,null);
 });
 test('maxi host releases failed negotiation, starts exactly once, re-sends initial without resetting game',async()=>{
-  const {c,peers,step,flush}=environment('index.html','maxi');await c.hostRoom();await flush();const p=peers[0];p.opened();
+  const {c,peers,step,flush}=environment('maxi.html','maxi');await c.hostRoom();await flush();const p=peers[0];p.opened();
   const a=new Channel();p.emit('connection',a);step(26000);assert.equal(c.net.conn,null);
   const b=new Channel();p.emit('connection',b);b.opened();b.emit('data',{t:'fid',f:'GUEST1',ready:1});assert.equal(c.gameStarts,1);
   b.emit('data',{t:'fid',f:'GUEST1',ready:1});assert.equal(c.gameStarts,1);assert.equal(b.sent.filter(m=>m.t==='start').length,2);b.emit('data',{t:'ack'});assert.equal(c.net.awaitAck,false);
   a.emit('close');assert.equal(c.net.conn,b);b.peerConnection.iceConnectionState='failed';b.peerConnection.emit('iceconnectionstatechange');assert.equal(c.net.conn,null);assert.equal(c.G,null);
 });
 test('maxi guest automatically retries missing room and cancellation stops pending callbacks',async()=>{
-  const {c,peers,step,flush}=environment('index.html','maxi');await c.joinRoom('1234');await flush();const p=peers[0];p.opened();p.emit('error',{type:'peer-unavailable'});step(3000);assert.equal(p.dials.length,2);c.netClose();step(30000);await flush();assert.equal(c.net.code,null);assert.equal(p.dials.length,2);
+  const {c,peers,step,flush}=environment('maxi.html','maxi');await c.joinRoom('1234');await flush();const p=peers[0];p.opened();p.emit('error',{type:'peer-unavailable'});step(3000);assert.equal(p.dials.length,2);c.netClose();step(30000);await flush();assert.equal(c.net.code,null);assert.equal(p.dials.length,2);
 });
 test('maxi paired clients reject stale match messages, synchronize locks/cards, and accept a lock during final draft animation',async()=>{
-  const a=environment('index.html','maxi').c,b=environment('index.html','maxi').c;
+  const a=environment('maxi.html','maxi').c,b=environment('maxi.html','maxi').c;
   const make=(you)=>({opp:'online',netMatch:'match-2',you,turn:0,stage:'pick',left:{A:['maxi','dojo'],B:['nati','mimi']},locks:{},cards:{},sent:false,myCard:null,winner:null});
   const packet=[];
   for(const c of [a,b]){c.G=make(c===a?'A':'B');c.render=()=>{};c.resolve=(x,y)=>{c.G.resolved=[x,y]};}
@@ -85,7 +85,7 @@ test('maxi paired clients reject stale match messages, synchronize locks/cards, 
 for(const file of ['bappai.html','jirai.html'])test(file+' guest manual reconnect during active game restores same room and participant without resetting host',async()=>{const {c,peers,flush}=environment(file,'multi');let state=0;const n=c.make({key:'test',prefix:'p-',onChange(){},onState(){state++},started:()=>true});n.join('ABCD','guest');await flush();const p=peers[0];p.opened();const ch=p.dials[0];ch.opened();ch.emit('data',{t:'st'});assert.equal(state,1);const id=n.me;assert.equal(n.reconnect(),true);await flush();const ch2=p.dials[1];ch2.opened();assert.equal(ch2.sent.at(-1).id,id);assert.equal(n.room,'ABCD');ch2.emit('data',{t:'st'});assert.equal(state,2);assert.equal(n.status,'ok');});
 
 async function maxiPair(){
-  const host=environment('index.html','maxi'),guest=environment('index.html','maxi');
+  const host=environment('maxi.html','maxi'),guest=environment('maxi.html','maxi');
   for(const e of [host,guest]){
     e.c.crypto={randomUUID:require('node:crypto').randomUUID};
     e.c.render=()=>{};e.c.resolve=(a,b)=>{e.c.G.resolutions.push([a,b]);};
@@ -151,7 +151,7 @@ test('maxi resume waits for lost initial ACK and retransmits exactly one initial
 });
 
 function reloadFixture(){
-  const e=environment('index.html','maxi'), c=e.c, bag=new Map();
+  const e=environment('maxi.html','maxi'), c=e.c, bag=new Map();
   const store={getItem:k=>bag.get(k)??null,setItem:(k,v)=>bag.set(k,v),removeItem:k=>bag.delete(k)};
   function configure(x,type='reload'){
     x.sessionStorage=store;x.performance={getEntriesByType:()=>[{type}]};x.POOL=['dojo','kyuu','maxi','utsu','zeni','rio','char','nati','mimi','pamo'];
@@ -164,21 +164,21 @@ function reloadFixture(){
 }
 test('maxi clean page reload retains selected hidden card, sequence queue and room, then reopens peer',async()=>{
   const {e,bag,configure}=reloadFixture();e.c.maxiCheckpoint();assert.ok(bag.has('maxi-reload-v1'));
-  const next=environment('index.html','maxi');configure(next.c);
+  const next=environment('maxi.html','maxi');configure(next.c);
   assert.equal(next.c.maxiRestore(),true);assert.equal(next.c.G.myCard,'maxi');assert.equal(next.c.G.locks.A,true);assert.equal(next.c.net.tx,2);assert.equal(next.c.net.out[0].n,2);assert.equal(next.c.net.auth,false);assert.equal(next.c.maxiPaused(),true);assert.equal(bag.size,0);
   await next.flush();assert.equal(next.peers.length,1);next.peers[0].opened();const ch=next.peers[0].dials[0];ch.opened();assert.equal(ch.sent.at(-1).resume,'guest-key-123456789');
 });
 test('maxi checkpoint rejects expired, malformed and new-tab navigation; explicit exit clears checkpoint',()=>{
   const {e,bag,configure}=reloadFixture();const c=e.c;c.maxiCheckpoint();const saved=bag.get('maxi-reload-v1');
   for(const mutate of [s=>s.at-=181000,s=>s.n.out[0].n=99,s=>s.g.left.A=['invalid']]){
-    const s=JSON.parse(saved);mutate(s);bag.set('maxi-reload-v1',JSON.stringify(s));const x=environment('index.html','maxi').c;configure(x);assert.equal(x.maxiRestore(),false);assert.equal(bag.size,0);
+    const s=JSON.parse(saved);mutate(s);bag.set('maxi-reload-v1',JSON.stringify(s));const x=environment('maxi.html','maxi').c;configure(x);assert.equal(x.maxiRestore(),false);assert.equal(bag.size,0);
   }
-  bag.set('maxi-reload-v1',saved);const x=environment('index.html','maxi').c;configure(x,'navigate');assert.equal(x.maxiRestore(),false);
+  bag.set('maxi-reload-v1',saved);const x=environment('maxi.html','maxi').c;configure(x,'navigate');assert.equal(x.maxiRestore(),false);
   c.maxiCheckpoint();c.netClose();assert.equal(bag.size,0);
 });
 test('maxi finishes final draft animation on reload without replaying a move',()=>{
   const {e,configure}=reloadFixture();const c=e.c;c.G.kind='draft';c.G.stage='draft';c.G.draft={k:10,pool:[]};c.G.left={A:[],B:[]};c.G.locks={};c.G.myCard=null;c.G.busy=true;c.maxiCheckpoint();
-  const x=environment('index.html','maxi').c;configure(x);assert.equal(x.maxiRestore(),true);assert.equal(x.G.busy,false);assert.equal(x.G.stage,'pick');assert.equal(x.G.left.A.length,5);assert.equal(x.G.turn,0);
+  const x=environment('maxi.html','maxi').c;configure(x);assert.equal(x.maxiRestore(),true);assert.equal(x.G.busy,false);assert.equal(x.G.stage,'pick');assert.equal(x.G.left.A.length,5);assert.equal(x.G.turn,0);
 });
 
 for(const file of ['bappai.html','jirai.html','salary.html'])test(file+' rejects forged room identity, malformed packets and action flood while genuine reconnect succeeds',async()=>{
@@ -195,7 +195,7 @@ for(const file of ['bappai.html','jirai.html','salary.html'])test(file+' rejects
   const again=add();again.emit('data',hi);assert.equal(g.open,false);again.emit('data',{t:'act',a:'pick'});assert.equal(actions,31);assert.equal(n.members.length,2);
 });
 test('maxi malformed start and action values cannot enter the state machine',async()=>{
- const {c,peers,flush}=environment('index.html','maxi');await c.joinRoom('1234');await flush();peers[0].opened();const ch=peers[0].dials[0];ch.opened();
+ const {c,peers,flush}=environment('maxi.html','maxi');await c.joinRoom('1234');await flush();peers[0].opened();const ch=peers[0].dials[0];ch.opened();
  const m={t:'start',initial:true,g:{kind:'classic',rule:'std',hostSide:'A',matchK:1,mid:'match'}};
  for(const g of [{...m.g,matchK:Infinity},{...m.g,hostSide:{}},{...m.g,rule:'invalid'}])ch.emit('data',{...m,g});
  assert.equal(c.gameStarts,0);ch.emit('data',m);assert.equal(c.gameStarts,1);assert.equal(c.maxiPacket({t:'rp',n:1,m:{t:'card',turn:0,id:{}}}),false);

@@ -130,7 +130,7 @@ root.addEventListener("storage",e=>{if(e.key!==KEY)return;const next=restore(e.n
 settings();publish();render();showScoreHistory();
 async function offlineStatus(){
  if(!("serviceWorker" in navigator)||!("caches" in root)){hint.textContent="オフライン保存 非対応";return;}
- try{const scope=new URL("./",location.href),urls=["2048.html","shared/number-merge.js?v=6","shared/number-merge.css?v=4","games.html"].map(p=>new URL(p,scope).href);
+ try{const scope=new URL("./",location.href),urls=["2048.html","shared/number-merge.js?v=7","shared/number-merge.css?v=4","index.html"].map(p=>new URL(p,scope).href);
   const cacheKeys=await caches.keys();let ready=false;for(const key of cacheKeys.filter(k=>k.startsWith("maxi-"))){const c=await caches.open(key);if((await Promise.all(urls.map(u=>c.match(u)))).every(Boolean)){ready=true;break;}}
   hint.textContent=ready&&navigator.serviceWorker.controller?(navigator.onLine?"オフライン準備完了":"オフラインでプレイ中"):(navigator.onLine?"オフライン準備中":"オフライン保存 未確認");
  }catch{hint.textContent="オフライン保存 未確認";}

@@ -195,10 +195,10 @@ html.frlock,html.frlock body{overflow:hidden}
 <script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-interaction.js?v=3"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
-<script src="shared/game-guide.js?v=3"></script>
-<script src="shared/game-polish.js?v=7"></script>
+<script src="shared/game-guide.js?v=4"></script>
+<script src="shared/game-polish.js?v=8"></script>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
-</head>
+<meta name="description" content="地雷カウントをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="地雷カウント"><meta property="og:description" content="地雷カウントをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/jirai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"></head>
 <body>
 <div class="wrap">
   <div class="head"><h1>地雷<span>カウント</span></h1><button class="btn small" type="button" id="snd" aria-label="音の切り替え"></button></div>
@@ -496,7 +496,7 @@ function netPanel(N,el,o){
 }
 /* FRIENDS: shared friend list + presence + invites for マキシ殺し・罰杯ナンバー・地雷カウント (same site, shared storage) */
 function createFriends(o){
-  const GAMES={maxi:{t:"マキシ殺し",u:""},bappai:{t:"罰杯ナンバー",u:"bappai.html"},jirai:{t:"地雷カウント",u:"jirai.html"},salary:{t:"サラリーファイト",u:"salary.html"}};
+  const GAMES={maxi:{t:"マキシ殺し",u:"maxi.html"},bappai:{t:"罰杯ナンバー",u:"bappai.html"},jirai:{t:"地雷カウント",u:"jirai.html"},salary:{t:"サラリーファイト",u:"salary.html"}};
   const ld=(k,d)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}};
   const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

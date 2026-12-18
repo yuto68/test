@@ -46,7 +46,7 @@ test('jirai rejects stale, malformed and out-of-range steps; hides private mines
  for(const x of [0,4,'2',NaN])act(c,0,{a:'step',s:x});assert.equal(S.cur,0);act(c,0,{a:'step',s:2},{moves:99});assert.equal(S.cur,0);act(c,0,{a:'step',s:2});c.flush();assert.equal(S.cur,2);assert.deepEqual(plain(c.view(S,'1').revealed[2]),[null,null]);assert.equal(S.players[0].cups,2);
  act(c,1,{a:'step',s:1},{matchId:'old'});assert.equal(S.cur,2);});
 test('maxi actual solver and resolution: both rules, classic and draft, legal cards consumed once and bounded outcomes',()=>{
- const h=read('index.html'),timer=[],c={G:null,stats:{},pika:false,nm:x=>x,NK:()=> 'ネイティ',sfx(){},buzz(){},render(){},showFx(){},checkTitles(){return[]},countFx(){},finishGame(){c.finished++},finished:0,setTimeout:f=>timer.push(f)};
+ const h=read('maxi.html'),timer=[],c={G:null,stats:{},pika:false,nm:x=>x,NK:()=> 'ネイティ',sfx(){},buzz(){},render(){},showFx(){},checkTitles(){return[]},countFx(){},finishGame(){c.finished++},finished:0,setTimeout:f=>timer.push(f)};
  vm.createContext(c);vm.runInContext(slice(h,'const ENG=','if(typeof module')+slice(h,'const ORDER=','const POOL=')+'\nthis.classic=CLASSIC;this.engine=ENG;'+slice(h,'const codeOf=','const nm=')+slice(h,'const endKind=','function whoName')+slice(h,'function effect(a,b,r)','function countFx')+slice(h,'function resolve(a,b)','function finishGame'),c);
  const engine=c.engine;assert.equal(engine.cmp('X','K'),'KB');assert.equal(engine.cmp('K','X'),'KA');
  let seed=11;const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);

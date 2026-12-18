@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>マキシ殺し</title>
+<meta name="theme-color" content="#1F5FBF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="マキシ殺し">
+<link rel="manifest" href="manifest.webmanifest">
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#E9EDF3; --surface:#FFFFFF; --ink:#000000; --muted:#5B6372; --line:#C9D0DB; --chip:#F3F5F9;
+  --maxi:#1F5FBF; --native:#7A3FB8; --danger:#D13B3B; --cpu:#4B5363; --onaccent:#FFFFFF;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151C; --surface:#1C212B; --ink:#F2F4F8; --muted:#9AA3B2; --line:#323946; --chip:#252B37;
+    --maxi:#5B8EE6; --native:#A57AD9; --danger:#F06A6A; --cpu:#AEB6C4; --onaccent:#0B0E14; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151C; --surface:#1C212B; --ink:#F2F4F8; --muted:#9AA3B2; --line:#323946; --chip:#252B37;
+  --maxi:#5B8EE6; --native:#A57AD9; --danger:#F06A6A; --cpu:#AEB6C4; --onaccent:#0B0E14; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400;font-size:clamp(32px,8vw,48px);line-height:1.1;margin:8px 0 4px}
+h2{font-size:18px;margin:0 0 8px;font-weight:900}
+h3{font-size:14px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.muted{color:var(--muted);font-size:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.btn{font:inherit;font-weight:700;padding:11px 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--maxi);border-color:var(--maxi);color:var(--onaccent)}
+.btn.nat{background:var(--native);border-color:var(--native);color:var(--onaccent)}
+.btn:focus-visible,.cardbtn:focus-visible,.seg button:focus-visible{outline:3px solid var(--maxi);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.rules{font-size:14px;margin:0;padding-left:1.2em}
+.rules li{margin:3px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.seg button{font:inherit;font-size:14px;font-weight:700;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.lvdesc{font-size:13px;color:var(--muted);margin:-4px 0 12px;min-height:1.5em}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;cursor:pointer;user-select:none}
+.toggle input{width:18px;height:18px;accent-color:var(--maxi)}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cardbtn{all:unset;box-sizing:border-box;cursor:pointer;display:block;border-radius:10px}
+.tile{position:relative;border-radius:10px;border:2px solid transparent;transition:transform .15s ease,border-color .15s ease}
+.tile img{display:block;width:100%;aspect-ratio:260/366;object-fit:cover;border-radius:8px;background:var(--chip)}
+.tile .badge{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-family:"Dela Gothic One",sans-serif;font-size:13px;line-height:1;padding:4px 8px;border-radius:999px;background:var(--ink);color:var(--surface);white-space:nowrap}
+.tile.X .badge{background:var(--maxi);color:var(--onaccent)} .tile.K .badge{background:var(--native);color:var(--onaccent)}
+.cardbtn:hover .tile{transform:translateY(-3px)}
+.cardbtn[aria-disabled="true"]{cursor:default}
+.cardbtn[aria-disabled="true"]:hover .tile{transform:none}
+.tile.gone{opacity:.22;filter:grayscale(1)}
+.tile.sel{border-color:var(--ink);transform:translateY(-4px)}
+.hint{display:block;text-align:center;font-size:11px;font-weight:900;margin-top:12px;padding:1px 0;border-radius:6px;background:var(--chip)}
+.mini{display:flex;flex-wrap:wrap;gap:6px}
+.mini span{font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;background:var(--chip);border:1px solid var(--line)}
+.mini span.used{opacity:.3;text-decoration:line-through}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+.score .who{font-size:13px;font-weight:700}
+.score .pts{font-family:"Dela Gothic One",sans-serif;font-size:clamp(34px,9vw,48px);line-height:1}
+.score .mid{font-size:13px;color:var(--muted)}
+.wp{margin-top:12px}
+.wpbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--native)}
+.wpbar span{background:var(--maxi);transition:width .35s ease}
+.wpt{display:flex;justify-content:space-between;font-size:13px;margin-top:4px;color:var(--muted)}
+.wpt b{color:var(--ink)}
+.arena{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:4px 0 8px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px}
+.slot .lbl{font-size:12px;font-weight:700}
+.slotcard{width:min(140px,34vw);aspect-ratio:260/366;border-radius:10px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;text-align:center;padding:6px}
+.slotcard img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.slotcard.filled{border:0;padding:0}
+.slotcard.flip img{animation:flip .5s ease both}
+.slot:last-child .slotcard.flip img{animation-delay:.1s}
+@keyframes flip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
+.vs{font-family:"Dela Gothic One",sans-serif;font-size:20px;color:var(--muted)}
+.verdict{text-align:center;font-weight:900;min-height:1.6em}
+.fx{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:2}
+.fx.show{display:flex}
+.fx div{text-align:center;background:color-mix(in srgb,var(--surface) 92%,transparent);padding:8px 18px 10px;border-radius:14px;border:3px solid var(--c);animation:pop .65s cubic-bezier(.2,1.6,.4,1) both;transform-origin:center}
+.fx b{display:block;font-family:"Dela Gothic One",sans-serif;font-size:clamp(28px,8vw,54px);line-height:1.15;color:var(--c);white-space:nowrap}
+.fx small{display:block;font-size:13px;font-weight:700;color:var(--ink)}
+@keyframes pop{0%{transform:scale(.3) rotate(-10deg);opacity:0}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+.endbox{text-align:center;padding:14px;border-radius:12px;margin-top:10px;font-weight:900;font-size:18px;background:var(--chip)}
+.endbox .row{justify-content:center;margin-top:10px}
+.hist ol{margin:0;padding:0;list-style:none}
+.hist li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.hist li:first-child{border-top:0}
+.hist li em{font-style:normal;font-weight:900}
+.cover{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.cover .inner{max-width:420px}
+.cover b{display:block;font-family:"Dela Gothic One",sans-serif;font-size:clamp(26px,7vw,40px);line-height:1.2;margin-bottom:10px}
+.cover p{margin:0 0 18px;color:var(--muted)}
+.setbar{display:flex;justify-content:center;margin-top:20px}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table.st{border-collapse:collapse;width:100%;font-size:14px}
+table.st th,table.st td{padding:6px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+table.st th:first-child,table.st td:first-child{text-align:left}
+table.st thead th{border-top:0;color:var(--muted);font-size:12px;font-weight:700}
+.titles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ttl{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--chip)}
+.ttl b{display:block;font-size:14px;line-height:1.3}
+.ttl span{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
+.ttl i{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:4px;color:var(--muted)}
+.ttl.got{background:var(--surface);border:2px solid var(--maxi)}
+.ttl.got b{color:var(--maxi)}
+.ttl.locked{opacity:.55}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,420px)}
+.toast{background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;text-align:center;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;width:100%}
+.toast small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.newttl{margin-top:8px;font-size:14px;font-weight:700;color:var(--maxi)}
+@media (max-width:520px){.stgrid{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+@media (max-width:520px){.cards{gap:5px}.tile .badge{font-size:11px;padding:3px 6px}}
+@media (prefers-reduced-motion:reduce){.tile,.wpbar span{transition:none}.slotcard.flip img,.fx div{animation:none}}
+
+.scroll{overflow-x:auto}
+.apphead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.btn.small{padding:7px 12px;font-size:13px}
+.btn.wide{width:100%;margin-top:6px}
+.seg.tabs button{font-size:15px;padding:10px 14px}
+.balance{font-size:14px;margin:4px 0 12px;min-height:1.5em}
+.netcols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:6px 0 4px}
+.netcols p{margin:0 0 8px}
+.joinrow{display:flex;gap:8px}
+.joinrow input{font:inherit;font-size:20px;font-weight:700;letter-spacing:.2em;width:7.5em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.joinrow input:focus-visible{outline:3px solid var(--maxi);outline-offset:2px}
+.netstatus{margin-top:12px;padding:12px;border-radius:12px;background:var(--chip);font-size:14px}
+.netstatus .code{display:block;font-family:"Dela Gothic One",sans-serif;font-size:clamp(36px,10vw,54px);letter-spacing:.12em;line-height:1.1;color:var(--maxi)}
+.netstatus a{color:var(--maxi);overflow-wrap:anywhere}
+.matchbar{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;font-weight:700;flex-wrap:wrap}
+.matchbar i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--maxi)}
+.matchbar i.on{background:var(--maxi)}
+.matchbar i.lost{border-color:var(--native);background:var(--native)}
+.order{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 2px}
+.order span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--muted)}
+.order span.done{opacity:.4}
+.order span.now{background:var(--ink);color:var(--surface);border-color:var(--ink);opacity:1}
+.status{font-weight:700;margin:10px 0 12px;min-height:1.6em}
+.pool{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tile .owner{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;color:var(--onaccent);white-space:nowrap}
+.tile .owner.A{background:var(--maxi)}
+.tile .owner.B{background:var(--native)}
+.tile.taken img{opacity:.35}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.chart{position:relative;height:200px;margin:4px 0 8px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart svg text{font-size:12px;fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px}
+.replay{margin:0;padding:0;list-style:none}
+.replay li{padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.replay li b{font-weight:900}
+.replay .delta{font-variant-numeric:tabular-nums;white-space:nowrap}
+.replay .better{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.meter-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.side{font-weight:700;font-size:14px}
+.side.m{color:var(--maxi)}
+.side.n{color:var(--native)}
+.big{font-family:"Dela Gothic One",sans-serif;font-size:clamp(34px,9vw,52px);line-height:1}
+.result{margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:700;text-align:center;background:var(--chip)}
+.result:empty{display:none}
+.sh{margin:20px 0 8px}
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hands .panel{margin-bottom:0}
+.prow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.prow:first-of-type{border-top:0}
+.prow b{font-variant-numeric:tabular-nums}
+.prow .track{grid-column:1/3;height:6px;border-radius:3px;background:var(--chip);overflow:hidden}
+.prow .track i{display:block;height:100%}
+.prow.used{opacity:.35}
+.grid-scroll{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:4px;width:100%;min-width:440px}
+table.mx th{font-size:12px;font-weight:700;padding:4px;line-height:1.3}
+table.mx th.col{color:var(--native)}
+table.mx th.row{color:var(--maxi);text-align:left;white-space:nowrap}
+table.mx td{padding:0}
+table.mx td button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:10px;cursor:pointer;font-variant-numeric:tabular-nums;color:var(--ink);border:1px solid var(--line);text-align:center}
+table.mx td button:focus-visible{outline:3px solid var(--maxi);outline-offset:2px}
+table.mx td button .v{font-weight:900;font-size:16px}
+table.mx td button .r{font-size:11px;color:var(--muted)}
+table.mx td button.kill{background:color-mix(in srgb,var(--danger) 22%,var(--surface));border-color:var(--danger)}
+table.mx td button.kill .v{font-size:13px}
+.modal{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--bg) 70%,transparent);display:flex;align-items:center;justify-content:center;padding:16px}
+.modalbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:460px;width:100%;max-height:92vh;overflow:auto}
+.modalbox img{display:block;width:100%;border-radius:10px;margin:8px 0 12px;border:1px solid var(--line)}
+.modalbox a.btn{text-decoration:none;display:inline-block}
+.endbox .sub2{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-top:4px}
+@media (max-width:560px){.netcols{grid-template-columns:1fr}.hands{grid-template-columns:1fr}.decks{grid-template-columns:1fr}.pool{gap:5px}}
+
+/* FRCSS */
+.frwrap{display:flex;gap:8px;align-items:center;flex:none}
+.frbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;white-space:nowrap}
+.frn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--safe,#1E7F45);color:#fff;font-size:12px;font-weight:900}
+html.frlock,html.frlock body{overflow:hidden}
+.frsheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(24px + env(safe-area-inset-bottom,0px))}
+.frsheet[hidden]{display:none}
+.frbox{width:100%;max-width:520px;background:var(--bg,#fff);color:var(--ink,#000);border-radius:18px;padding:16px 16px 8px;font-size:15px;line-height:1.55}
+.frhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.frhead h2{margin:0;font-size:22px;font-weight:900}
+.frsec{padding:12px 0;border-top:1px solid var(--line,#ddd)}
+.frhead+.frsec{border-top:0}
+.frlab{display:block;font-size:13px;font-weight:700;color:var(--muted,#555);margin-bottom:4px}
+.frin{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--bg,#fff);color:var(--ink,#000);width:100%;max-width:16em}
+.frcodein{width:7.5em;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.frrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.frme{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.frme>div:first-child{flex:1 1 14em}
+.frcode{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:36px;line-height:1.1;letter-spacing:.1em;color:var(--red,#C8261C)}
+.frqr{background:#fff;padding:6px;border-radius:10px;width:132px;height:132px;flex:none}
+.frqr img,.frqr canvas{display:block;width:120px;height:120px}
+.frmuted{color:var(--muted,#555);font-size:13px;margin:6px 0 0}
+.frmsg{margin:6px 0 0;color:var(--red,#C8261C);font-weight:700;font-size:14px}
+.frmsg:empty{display:none}
+.fritem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line,#ddd)}
+.fritem:first-child{border-top:0}
+.frinfo{min-width:0;display:flex;flex-direction:column}
+.frinfo b{font-size:16px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frst{font-size:13px;font-weight:700;color:var(--muted,#555)}
+.frrec{font-size:12px;color:var(--muted,#555)}
+.frdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#999;margin-right:6px;vertical-align:1px}
+.frdot.on{background:var(--safe,#1E7F45)}
+.fract{display:flex;gap:6px;flex:none}
+.frgo{background:var(--safe,#1E7F45)!important;border-color:var(--safe,#1E7F45)!important;color:#fff!important}
+.frgo:disabled{opacity:.35}
+.frtoast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;z-index:60;max-width:calc(100vw - 32px)}
+.frinv{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:55;display:flex;justify-content:center}
+.frinv>div{background:#000;color:#fff;border-radius:16px;padding:14px 16px;max-width:480px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.frinv b{display:block;font-size:16px;margin-bottom:10px;line-height:1.5}
+.frinv .btn:not(.frgo){background:#fff;color:#000;border-color:#fff}
+
+</style>
+<link rel="stylesheet" href="shared/game-polish.css?v=9">
+<script src="shared/save-guard.js?v=1"></script>
+<script src="shared/game-interaction.js?v=3"></script>
+<link rel="stylesheet" href="shared/game-guide.css?v=1">
+<script src="shared/game-guide.js?v=4"></script>
+<script src="shared/game-polish.js?v=8"></script>
+<link rel="stylesheet" href="shared/game-navigation.css?v=1">
+<meta name="description" content="マキシ殺しをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="マキシ殺し"><meta property="og:description" content="マキシ殺しをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/maxi.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"></head>
+<body>
+<div class="wrap">
+  <header class="apphead"><h1>マキシ殺し</h1><button class="btn small" type="button" id="soundQuick" aria-pressed="true">音あり</button></header>
+  <p class="sub">マキシデッキとネイティデッキの読み合いゲーム。CPU戦、1台で2人対戦、別々のスマホでオンライン対戦ができます。</p>
+
+  <section id="home">
+    <div data-gp-pane="play" data-label="対戦">
+    <div class="panel">
+      <div class="seg tabs" id="kindSeg"><button type="button" data-v="classic">元祖マキシ殺し</button><button type="button" data-v="draft">ドラフトマキシ</button><button type="button" data-v="study">早見表</button></div>
+      <div id="playOpts">
+        <div class="gp-presets" id="gpPresets"><button class="btn small" type="button" data-preset="practice">練習</button><button class="btn small" type="button" data-preset="normal">王道勝負</button><button class="btn small" type="button" data-preset="challenge">上級チャレンジ</button></div>
+        <h3>対戦相手</h3>
+        <div class="seg" id="oppSeg"><button type="button" data-v="cpu">CPU</button><button type="button" data-v="local">2人（1台）</button><button type="button" data-v="online">オンライン（別々のスマホ）</button></div>
+        <div id="sideBox"><h3 id="sideTitle">あなたのデッキ</h3><div class="seg" id="sideSeg"><button type="button" data-v="A"></button><button type="button" data-v="B"></button></div></div>
+        <div id="lvBox"><h3>CPUの強さ</h3>
+          <div class="seg" id="lvSeg"><button type="button" data-v="easy">初級</button><button type="button" data-v="mid">中級</button><button type="button" data-v="hard">上級</button><button type="button" data-v="master">ポケモンマスター</button></div>
+          <p class="lvdesc" id="lvdesc"></p></div>
+        <div id="matchBox"><h3>試合形式</h3>
+          <div class="seg" id="matchSeg"><button type="button" data-v="1">1本勝負</button><button type="button" data-v="2">マッチ：マキシ側は2連勝が必要</button><button type="button" data-v="3">マッチ：3連勝が必要</button></div></div>
+      </div>
+      <h3>ルール</h3>
+      <div class="seg" id="ruleSeg"><button type="button" data-v="std">通常ルール</button><button type="button" data-v="even">五分ルール（ゼニガメ40）</button></div>
+      <div id="skinOpts" hidden><h3>ネイティデッキの見た目 <span class="muted" style="font-weight:400">裏カード</span></h3>
+        <div class="seg" id="skinSeg"><button type="button" data-v="native">ネイティデッキ</button><button type="button" data-v="pika">ピカチュウデッキ</button></div></div>
+      <p class="balance" id="balance"></p>
+      <div id="onlineBox" hidden>
+        <div class="netcols">
+          <div><h3>ルームを作る</h3><p class="muted">今の設定で部屋を作ります。デッキ選択はあなたの側です。</p><button class="btn primary" type="button" id="hostBtn">ルームを作る</button></div>
+          <div><h3>ルームに入る</h3><p class="muted">相手から聞いた4桁のコードを入力します。</p>
+            <form id="joinForm" class="joinrow"><input id="joinCode" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234" aria-label="ルームコード"><button class="btn" type="submit">入る</button></form></div>
+        </div>
+        <div id="netStatus" class="netstatus" aria-live="polite" hidden></div>
+      </div>
+      <button class="btn primary wide" type="button" id="startBtn">対戦スタート</button>
+    </div>
+    </div>
+    <div data-gp-pane="guide" data-label="遊び方">
+    <div data-game-guide="maxi"></div>
+    <div class="panel"><h2>ルール</h2><div id="rulesText"></div></div>
+    </div>
+    <div data-gp-pane="history" data-label="成績">
+    <div class="panel"><h2>通算成績</h2><div class="stgrid" id="statsBox"></div></div>
+    </div>
+    <div data-gp-pane="titles" data-label="称号">
+    <div class="panel"><h2>称号コレクション <span class="muted" id="ttlCount"></span></h2>
+      <p class="muted" style="margin:0 0 10px">CPU戦とオンラインはあなたが決めたときだけ、1台での2人対戦はどちらが決めても数えます。</p>
+      <div class="titles" id="titles"></div>
+      <h3 style="margin-top:16px">追加称号 <span class="muted" id="ttlCount2"></span></h3>
+      <div class="titles" id="titles2"></div>
+      <p class="muted" id="secretNote" style="margin:12px 0 0"></p></div>
+    </div>
+    <div data-gp-pane="settings" data-label="設定">
+    <div class="panel"><h2>設定</h2>
+      <label class="toggle"><input type="checkbox" id="optSound">効果音</label>
+      <label class="toggle"><input type="checkbox" id="optVib">振動（対応するスマホのみ）</label>
+      <h3 style="margin-top:14px">ホーム画面に追加</h3>
+      <p class="muted" style="margin:0 0 8px">iPhoneはSafariの共有ボタンから「ホーム画面に追加」、Androidはメニューから「アプリをインストール」。アプリのように全画面で遊べて、通信のない場所でもCPU戦ができます。</p>
+      <button class="btn" type="button" id="installBtn" hidden>この端末にインストール</button>
+    </div>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <div class="netstatus" id="maxiLive" hidden><span id="maxiLiveText" role="status"></span> <button class="btn" type="button" id="maxiLiveRetry" hidden>再接続する</button></div>
+    <p id="gpState" class="gp-state" role="status"></p><progress class="gp-progress" id="gpProgress" aria-label="ゲーム進行状況" max="5" value="0"></progress>
+    <div class="topbar">
+      <label class="toggle"><input type="checkbox" id="hintT">ヒント（勝率と最適な出し方）</label>
+      <button class="btn" type="button" id="quit">メニューに戻る</button>
+    </div>
+    <div class="panel">
+      <div class="matchbar" id="matchbar" hidden></div>
+      <div class="score">
+        <div><div class="who" id="lname" style="color:var(--maxi)"></div><div class="pts" id="lpts">0</div></div>
+        <div class="mid" id="turn"></div>
+        <div><div class="who" id="rname" style="color:var(--native)"></div><div class="pts" id="rpts">0</div></div>
+      </div>
+      <div class="wp" id="wp" hidden></div>
+    </div>
+    <div class="panel" id="draftPanel" hidden>
+      <h2>ドラフト</h2>
+      <div class="order" id="order"></div>
+      <p class="status" id="dstatus" aria-live="polite"></p>
+      <div class="cards pool" id="pool"></div><div class="setbar" id="draftSetbar"><button class="btn primary" type="button" id="draftSetBtn" disabled>指名するカードを選ぶ</button><button class="btn" type="button" id="draftClearBtn" disabled>選択解除</button></div>
+      <div class="decks">
+        <div><h3 style="color:var(--maxi)" id="dAname">先手のデッキ</h3><div class="mini" id="dA"></div></div>
+        <div><h3 style="color:var(--native)" id="dBname">後手のデッキ</h3><div class="mini" id="dB"></div></div>
+      </div>
+    </div>
+    <div class="panel" id="arenaPanel">
+      <div class="arena">
+        <div class="slot"><span class="lbl" style="color:var(--maxi)" id="alabel"></span><div class="slotcard" id="sA">未公開</div></div>
+        <div class="vs">VS</div>
+        <div class="slot"><span class="lbl" style="color:var(--native)" id="blabel"></span><div class="slotcard" id="sB">未公開</div></div>
+        <div class="fx" id="fx"></div>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <div id="endbox"></div>
+      <div class="setbar" id="nextbar" hidden><button class="btn primary" type="button" id="nextBtn">次のターンへ</button></div>
+    </div>
+    <div class="panel" id="handPanel">
+      <h2 id="handTitle">あなたの手札</h2>
+      <p class="muted" style="margin:0 0 10px" id="handnote"></p>
+      <div class="cards" id="hand"></div>
+      <div class="setbar" id="setbar" hidden><button class="btn primary" type="button" id="setBtn">このカードをセット</button><button class="btn" type="button" id="clearCardBtn" disabled>選択解除</button></div>
+      <details class="gp-battle-details gp-opponent" open><summary id="oppTitle">相手のデッキ</summary><div class="mini" id="opp"></div></details>
+    </div>
+    <div class="panel" id="replayPanel" hidden>
+      <h2>振り返り</h2>
+      <p class="muted" id="replayLead" style="margin:0 0 6px"></p>
+      <div class="chart" id="chart"></div>
+      <ol class="replay" id="replay"></ol>
+    </div>
+    <details class="panel hist gp-battle-details" id="battleHistory"><summary>対戦の記録</summary><ol id="hist"></ol></details>
+  </section>
+
+  <section id="study" hidden>
+    <div class="topbar"><span class="muted" id="studyRule"></span><button class="btn" type="button" id="studyQuit">メニューに戻る</button></div>
+    <div class="panel">
+      <div class="meter-top">
+        <div><div class="side m">マキシ側の勝率</div><div class="big" id="svm" style="color:var(--maxi)"></div></div>
+        <div style="text-align:right"><div class="side n" id="snlabel">ネイティ側の勝率</div><div class="big" id="svn" style="color:var(--native)"></div></div>
+      </div>
+      <div class="wpbar" style="margin:12px 0 8px"><span id="sbar"></span></div>
+      <div class="wpt"><span id="sturn"></span><span>勝ち星 マキシ <b id="ssw">0</b> − <b id="ssl">0</b></span></div>
+      <div class="result" id="sresult"></div>
+    </div>
+    <h2 class="sh">この局面の最適な出し方</h2>
+    <div class="hands">
+      <div class="panel"><h3 style="color:var(--maxi)">マキシデッキ</h3><div id="shA"></div></div>
+      <div class="panel"><h3 style="color:var(--native)" id="shBname">ネイティデッキ</h3><div id="shB"></div></div>
+    </div>
+    <h2 class="sh">組み合わせ別の勝率表</h2>
+    <p class="muted" style="margin:0 0 8px">数字は、その組み合わせが出た後のマキシ側の勝率です。マスを押すとそのターンを記録します。</p>
+    <div class="grid-scroll"><table id="smx" class="mx"></table></div>
+    <div class="panel hist" style="margin-top:14px"><h2>記録</h2><ol id="shist"></ol>
+      <div class="row" style="margin-top:10px"><button class="btn" type="button" id="sundo">1ターン戻す</button><button class="btn" type="button" id="sreset">最初から</button></div></div>
+  </section>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="cover" id="cover" hidden><div class="inner"><b id="coverT"></b><p id="coverP"></p><button class="btn primary" type="button" id="coverBtn"></button></div></div>
+<div class="modal" id="modal" hidden><div class="modalbox"><h2>結果画像</h2><p class="muted" id="modalNote"></p><img id="modalImg" alt="対戦結果の画像"><div class="row"><a class="btn primary" id="modalDl" download="maxi-koroshi.png">画像を保存</a><button class="btn" type="button" id="modalClose">閉じる</button></div></div></div>
+
+<script>
+const IMG={"ウツボット":"assets/maxi/normal-01-91f723fdfc8c.jpg","ゼニガメ":"assets/maxi/normal-02-971d8082725e.jpg","パモット":"assets/maxi/normal-03-e6193638e4f2.jpg","ネイティ":"assets/maxi/normal-04-1b519b091d6d.jpg","チャーレム":"assets/maxi/normal-05-a5bce6ccc0d4.jpg","ドジョッチ":"assets/maxi/normal-06-af26ceae7c1f.jpg","ミミズズ":"assets/maxi/normal-07-8b4e73a1ec46.jpg","マキシ":"assets/maxi/normal-08-4977491b9d47.jpg","キュウコン":"assets/maxi/normal-09-df700d7c33fe.jpg","リオル":"assets/maxi/normal-10-4ea2efe3e6d2.jpg","P80":"assets/maxi/alt-01-0e2c5865d8a8.jpg","P50":"assets/maxi/alt-02-a86c35fbcf9c.jpg","Pex":"assets/maxi/alt-03-2d58430b2522.jpg","Pdet":"assets/maxi/alt-04-7017a8a57d25.jpg","Pget":"assets/maxi/alt-05-f503cc2a5401.jpg"};
+/* PeerJS loader shared by rooms and friend presence. */
+function loadPeerLibrary(){
+  if(window.Peer)return Promise.resolve();if(window.__gamePeerLoad)return window.__gamePeerLoad;
+  const urls=["https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js","https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"];
+  const pending=new Promise((resolve,reject)=>{
+    function attempt(i){
+      if(window.Peer){resolve();return;}if(i>=urls.length){reject(new Error("peer-library-load"));return;}
+      const s=document.createElement("script");let done=false;
+      const finish=()=>{if(done)return;done=true;clearTimeout(timer);s.onload=s.onerror=null;if(window.Peer){resolve();return;}s.remove();attempt(i+1);};
+      const timer=setTimeout(finish,6000);s.src=urls[i];s.onload=s.onerror=finish;
+      try{document.head.appendChild(s);}catch(e){finish();}
+    }attempt(0);
+  });
+  window.__gamePeerLoad=pending;pending.catch(()=>{if(window.__gamePeerLoad===pending)window.__gamePeerLoad=null;});return pending;
+}
+function gamePeerOptions(){const q=new URLSearchParams(location.search);const h=q.get("peerhost");
+  const config={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"},{urls:"stun:stun1.l.google.com:19302"}]};
+  return h?{host:h,port:+q.get("peerport")||9000,path:"/",secure:location.protocol==="https:",debug:0,config}:{debug:0,config};
+}
+/* FRIENDS: shared friend list + presence + invites for マキシ殺し・罰杯ナンバー・地雷カウント (same site, shared storage) */
+function createFriends(o){
+  const GAMES={maxi:{t:"マキシ殺し",u:"maxi.html"},bappai:{t:"罰杯ナンバー",u:"bappai.html"},jirai:{t:"地雷カウント",u:"jirai.html"},salary:{t:"サラリーファイト",u:"salary.html"}};
+  const ld=(k,d)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d;}catch(e){return d;}};
+  const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const CH="ACDEFHJKMNPRTWXY34679";
+  let fid=ld("fr-id",null);if(!fid){fid=Array.from({length:6},()=>CH[Math.floor(Math.random()*CH.length)]).join("");sv("fr-id",fid);}
+  const PFX="yuto68-u-";
+  const F={id:fid};
+  let list=ld("fr-list",[]);if(!Array.isArray(list))list=[];
+  const saveList=()=>sv("fr-list",list);
+  const reload=()=>{const l=ld("fr-list",[]);if(Array.isArray(l))list=l;};
+  F.name=()=>ld("fr-name","")||"";
+  F.setName=n=>sv("fr-name",String(n||"").trim().slice(0,10));
+  const find=f=>list.find(x=>x.f===f);
+  const st=new Map();      // f -> {on,g,t}
+  const conns=new Map();   // f -> conn
+  const pending=new Map(); // f -> {add:true,cb}
+  let peer=null,started=false,pollT=null,libP=null,open=false;
+  const dir=location.pathname.replace(/[^/]*$/,"");
+  const urlOf=g=>location.origin+dir+GAMES[g].u+location.search;
+  function lib(){return loadPeerLibrary();}
+  function popts(){return gamePeerOptions();}
+  function toast(t){const d=document.createElement("div");d.className="frtoast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3600);}
+  F.toast=toast;
+  F.waitFor=(fn,ms)=>new Promise((res,rej)=>{const t0=Date.now();const k=()=>{let v;try{v=fn();}catch(e){}if(v)return res(v);if(Date.now()-t0>ms)return rej("部屋の準備に時間がかかっています。電波を確認してください");setTimeout(k,250);};k();});
+  /* ---------- presence ---------- */
+  async function start(){
+    if(started)return;started=true;
+    if(typeof RTCPeerConnection==="undefined"){started=false;return;}
+    try{await lib();}catch(e){started=false;setTimeout(()=>{if(list.length)start();},15000);return;}
+    mkPeer(PFX+fid);
+  }
+  function mkPeer(id){
+    if(peer){try{peer.destroy();}catch(e){}}
+    const p=id?new Peer(id,popts()):new Peer(popts());peer=p;open=false;
+    p.on("open",()=>{if(peer!==p)return;open=true;poll();});
+    p.on("connection",c=>{c.on("data",m=>onData(c,m));c.on("close",()=>closed(c));c.on("error",()=>{});});
+    p.on("disconnected",()=>{if(peer===p&&!p.destroyed)setTimeout(()=>{try{p.reconnect();}catch(e){}},2000);});
+    p.on("error",e=>{if(peer!==p)return;
+      if(e.type==="peer-unavailable"){const m=/yuto68-u-([A-Z0-9]{6})/.exec(String(e.message||""));if(m){const f=m[1];setOn(f,false);const pd=pending.get(f);if(pd){pending.delete(f);pd.cb&&pd.cb(false);}}}
+      else if(e.type==="unavailable-id"){mkPeer(null);setTimeout(()=>{if(peer===p||!open)return;},0);}
+      else if(["network","server-error","socket-error","socket-closed"].includes(e.type)){open=false;setTimeout(()=>{if(peer===p){try{p.destroyed?mkPeer(PFX+fid):p.reconnect();}catch(x){mkPeer(PFX+fid);}}},5000);}});
+  }
+  function hello(add){return{t:"hi",f:fid,n:F.name()||"名前なし",g:o.game,add:!!add};}
+  function dial(f,add){
+    if(!peer||!open)return false;
+    let c;try{c=peer.connect(PFX+f,{reliable:true});}catch(e){return false;}if(!c)return false;c.expectedF=f;
+    c.on("open",()=>{try{c.send(hello(add));}catch(e){}});
+    c.on("data",m=>onData(c,m));c.on("close",()=>closed(c));c.on("error",()=>{});
+    return true;
+  }
+  function setOn(f,on,g){const s=st.get(f)||{};const ch=s.on!==on||(g&&s.g!==g);s.on=on;if(g)s.g=g;s.t=Date.now();st.set(f,s);if(ch)paint();}
+  function closed(c){if(c.ff&&conns.get(c.ff)===c){conns.delete(c.ff);setOn(c.ff,false);}}
+  function onData(c,m){
+    if(!m||typeof m!=="object"||Array.isArray(m)||!["hi","pg","inv","no","ok"].includes(m.t)||m.f!=null&&typeof m.f!=="string"||m.n!=null&&typeof m.n!=="string"||m.g!=null&&(typeof m.g!=="string"||!Object.hasOwn(GAMES,m.g)))return;
+    const f=m.f||c.ff||"";if(c.ff&&c.ff!==f||c.expectedF&&c.expectedF!==f)return;if(!/^[A-Z0-9]{6}$/.test(f)||f===fid)return;
+    if(m.t==="hi"){
+      reload();let fr=find(f);
+      const pd=pending.get(f);
+      if(!fr&&(m.add||pd)){fr={f,n:String(m.n||"").slice(0,10)||"フレンド",rec:{},t:Date.now()};list.push(fr);saveList();toast(`${fr.n}さんとフレンドになりました`);}
+      if(!fr){try{c.close();}catch(e){}return;}
+      fr.n=String(m.n||fr.n).slice(0,10);saveList();
+      c.ff=f;conns.set(f,c);setOn(f,true,m.g);
+      if(!c.greeted){c.greeted=true;if(!m.re)try{c.send(Object.assign(hello(false),{re:true}));}catch(e){}}
+      if(pd){pending.delete(f);pd.cb&&pd.cb(true);}
+      paint();return;}
+    if(c.ff!==f||conns.get(f)!==c||!find(f))return;
+    const s=st.get(f);if(s){s.t=Date.now();}
+    if(m.t==="pg"){if(m.g)setOn(f,true,m.g);}
+    else if(m.t==="inv")invited(f,m);
+    else if(m.t==="no")toast(`${find(f).n}さんは今は参加できないようです`);
+    else if(m.t==="ok")toast(`${find(f).n}さんが参加します`);
+  }
+  function poll(){
+    clearTimeout(pollT);pollT=setTimeout(poll,25000);
+    if(!open)return;reload();
+    for(const fr of list){const c=conns.get(fr.f);if(c&&c.open){try{c.send({t:"pg",f:fid,g:o.game});}catch(e){}continue;}dial(fr.f,false);}
+    const now=Date.now();for(const[f,s]of st){if(s.on&&now-(s.t||0)>60000)setOn(f,false);}
+  }
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&started){if(peer&&peer.disconnected){try{peer.reconnect();}catch(e){}}poll();}});
+  /* ---------- invites ---------- */
+  async function invite(f){
+    const fr=find(f),c=conns.get(f);if(!fr)return;
+    if(!c||!c.open){toast(`${fr.n}さんはオフラインです`);return;}
+    let code;try{code=await o.room();}catch(e){toast(typeof e==="string"?e:"招待できませんでした");return;}
+    try{c.send({t:"inv",f:fid,g:o.game,r:String(code),n:F.name()});F.close();toast(`${fr.n}さんを招待しました。参加を待っています`);}catch(e){toast("送れませんでした");}
+  }
+  function invited(f,m){
+    const g=typeof m.g==="string"&&Object.hasOwn(GAMES,m.g)?m.g:null,r=typeof m.r==="string"?m.r.toUpperCase():"";if(!g||!/^[A-Z0-9]{4}$/.test(r))return;
+    const fr=find(f),box=document.createElement("div");box.className="frinv";box.setAttribute("role","dialog");box.setAttribute("aria-label","招待");
+    box.innerHTML=`<div><b>${esc(fr.n)}さんから「${GAMES[g].t}」に招待されました</b><div class="frrow"><button class="btn frgo" type="button">参加する</button><button class="btn" type="button">あとで</button></div></div>`;
+    document.body.appendChild(box);
+    const [go,no]=box.querySelectorAll("button");
+    const reply=t=>{const c=conns.get(f);try{c&&c.open&&c.send({t,f:fid});}catch(e){}};
+    no.onclick=()=>{reply("no");box.remove();};
+    go.onclick=()=>{box.remove();if(!F.name()){F.open(true);toast("先に名前を入れてください");return;}reply("ok");
+      if(g===o.game)o.join(r);else location.href=urlOf(g)+"#j-"+r;};
+    setTimeout(()=>{if(box.isConnected)box.remove();},60000);
+  }
+  /* ---------- records ---------- */
+  F.record=(g,fs,res)=>{reload();let ch=false;for(const f of fs){const fr=find(f);if(!fr)continue;fr.rec=fr.rec||{};const r=fr.rec[g]=fr.rec[g]||{n:0,w:0,l:0,d:0};r.n++;if(res==="w")r.w++;else if(res==="l")r.l++;else if(res==="d")r.d++;ch=true;}if(ch){saveList();paint();}};
+  const recText=fr=>{const r=fr.rec||{},out=[];
+    if(r.maxi)out.push(`マキシ殺し ${r.maxi.w}勝${r.maxi.l}敗${r.maxi.d?r.maxi.d+"分":""}`);
+    if(r.bappai)out.push(`罰杯ナンバー ${r.bappai.n}回（勝ち${r.bappai.w}）`);
+    if(r.jirai)out.push(`地雷カウント ${r.jirai.n}回（最少杯${r.jirai.w}）`);
+    if(r.salary)out.push(`サラリーファイト ${r.salary.w}勝${r.salary.l}敗${r.salary.d?r.salary.d+"分":""}`);
+    return out.length?out.join("・"):"まだ一緒に遊んでいません";};
+  /* ---------- UI ---------- */
+  let sheet=null,btn=null,qrDone=false;
+  F.mount=anchor=>{const w=document.createElement("div");w.className="frwrap";anchor.parentNode.insertBefore(w,anchor);
+    btn=document.createElement("button");btn.type="button";btn.className="btn small frbtn";btn.onclick=()=>F.open();w.append(btn,anchor);paint();};
+  function onlineN(){return list.filter(fr=>(st.get(fr.f)||{}).on).length;}
+  function paintBtn(){if(!btn)return;const n=onlineN();btn.innerHTML=`フレンド${n?`<span class="frn">${n}</span>`:""}`;btn.setAttribute("aria-label",n?`フレンド（${n}人オンライン）`:"フレンド");}
+  function paint(){paintBtn();if(sheet&&!sheet.hidden)renderList();}
+  F.open=focusName=>{
+    if(!sheet){sheet=document.createElement("div");sheet.className="frsheet";sheet.hidden=true;sheet.setAttribute("role","dialog");sheet.setAttribute("aria-label","フレンド");document.body.appendChild(sheet);
+      sheet.addEventListener("click",e=>{if(e.target===sheet)F.close();});}
+    reload();
+    sheet.innerHTML=`<div class="frbox"><div class="frhead"><h2>フレンド</h2><button class="btn small" type="button" id="frClose">閉じる</button></div>
+      <div class="frsec"><label class="frlab" for="frName">あなたの名前</label><input id="frName" class="frin" maxlength="10" autocomplete="nickname" value="${esc(F.name())}"></div>
+      <div class="frsec frme"><div><span class="frlab">あなたのフレンドコード</span><b class="frcode">${fid}</b>
+        <p class="frmuted">相手にQRを読んでもらうか、このコードを入れてもらうとフレンドになれます。お互いにアプリを開いているときだけ追加できます。</p></div><div class="frqr" id="frQR"></div></div>
+      <div class="frsec"><span class="frlab">フレンドを追加</span><div class="frrow"><input id="frAdd" class="frin frcodein" maxlength="6" placeholder="コード" aria-label="相手のフレンドコード" autocapitalize="characters" autocomplete="off"><button class="btn" type="button" id="frAddBtn">追加</button></div><p class="frmsg" id="frMsg" role="status"></p></div>
+      <div class="frsec"><span class="frlab">フレンド一覧</span><div id="frList"></div>
+      <p class="frmuted">招待を押すと部屋を作って相手に知らせます。相手もいずれかのゲームを開いている必要があります。</p></div></div>`;
+    sheet.hidden=false;document.documentElement.classList.add("frlock");
+    const nm=sheet.querySelector("#frName");nm.oninput=()=>F.setName(nm.value);
+    sheet.querySelector("#frClose").onclick=F.close;
+    const ai=sheet.querySelector("#frAdd");ai.oninput=()=>{ai.value=ai.value.toUpperCase();};
+    sheet.querySelector("#frAddBtn").onclick=()=>F.add(ai.value.trim().toUpperCase());
+    renderList();qr();start();
+    if(focusName)nm.focus();
+  };
+  F.close=()=>{if(sheet)sheet.hidden=true;document.documentElement.classList.remove("frlock");};
+  function msg(t){const m=sheet&&sheet.querySelector("#frMsg");if(m)m.textContent=t;else toast(t);}
+  F.add=async c=>{
+    if(!F.name()){msg("先にあなたの名前を入れてください");const n=sheet&&sheet.querySelector("#frName");n&&n.focus();return;}
+    if(!/^[A-Z0-9]{6}$/.test(c)){msg("6文字のフレンドコードを入れてください");return;}
+    if(c===fid){msg("自分のコードです");return;}
+    if(find(c)){msg("すでにフレンドです");return;}
+    msg("相手を探しています…");await start();
+    try{await F.waitFor(()=>open,15000);}catch(e){msg("通信の準備ができませんでした。電波を確認してください");return;}
+    pending.set(c,{add:true,cb:ok=>{msg(ok?"":"相手が見つかりません。相手もアプリを開いているか確認してください");if(ok){const a=sheet&&sheet.querySelector("#frAdd");if(a)a.value="";}}});
+    dial(c,true);
+    setTimeout(()=>{const pd=pending.get(c);if(pd){pending.delete(c);pd.cb(false);}},12000);
+  };
+  function renderList(){const el=sheet&&sheet.querySelector("#frList");if(!el)return;
+    if(!list.length){el.innerHTML=`<p class="frmuted" style="margin:4px 0 8px">まだフレンドがいません。</p>`;paintBtn();return;}
+    const sorted=list.slice().sort((a,b)=>((st.get(b.f)||{}).on?1:0)-((st.get(a.f)||{}).on?1:0));
+    el.innerHTML=sorted.map(fr=>{const s=st.get(fr.f)||{};const on=!!s.on;
+      return `<div class="fritem"><div class="frinfo"><b><i class="frdot ${on?"on":""}"></i>${esc(fr.n)}</b><span class="frst">${on?`オンライン${s.g&&GAMES[s.g]?`・${GAMES[s.g].t}を開いています`:""}`:"オフライン"}</span><span class="frrec">${esc(recText(fr))}</span></div>
+        <div class="fract"><button class="btn small frgo" type="button" data-inv="${fr.f}" ${on?"":"disabled"}>招待</button><button class="btn small" type="button" data-del="${fr.f}">削除</button></div></div>`;}).join("");
+    el.querySelectorAll("[data-inv]").forEach(b=>b.onclick=()=>invite(b.dataset.inv));
+    el.querySelectorAll("[data-del]").forEach(b=>{let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent="本当に削除";setTimeout(()=>{armed=false;b.textContent="削除";},3000);return;}
+      reload();list=list.filter(x=>x.f!==b.dataset.del);saveList();const c=conns.get(b.dataset.del);conns.delete(b.dataset.del);try{c&&c.close();}catch(e){}renderList();};});
+    paintBtn();}
+  function qr(){const box=sheet.querySelector("#frQR");if(!box)return;const text=location.origin+location.pathname+"#f-"+fid;
+    const draw=()=>{box.innerHTML="";try{new QRCode(box,{text,width:120,height:120,correctLevel:QRCode.CorrectLevel.M});}catch(e){box.hidden=true;}};
+    if(window.QRCode)return draw();
+    const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";s.onload=draw;s.onerror=()=>{box.hidden=true;};document.head.appendChild(s);}
+  /* boot: #f-CODE opens the add flow; #j-CODE is handled by each game */
+  F.boot=()=>{
+    const m=/^#f-([A-Z0-9]{6})$/i.exec(location.hash||"");
+    if(m){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+      F.open(!F.name());const c=m[1].toUpperCase();const ai=sheet.querySelector("#frAdd");ai.value=c;
+      if(F.name())F.add(c);else msg("名前を入れてから「追加」を押してください");}
+    if(list.length)start();paintBtn();
+  };
+  window.FR=F;
+  return F;
+}
+
+const ENG=(()=>{
+const EPS=1e-9;
+function simplexGame(A){
+  const m=A.length,n=A[0].length;
+  let mn=Infinity;for(const r of A)for(const v of r)if(v<mn)mn=v;
+  const s=1-mn,cols=n+m+1,T=[];
+  for(let i=0;i<m;i++){const row=new Float64Array(cols);for(let j=0;j<n;j++)row[j]=A[i][j]+s;row[n+i]=1;row[cols-1]=1;T.push(row);}
+  const obj=new Float64Array(cols);for(let j=0;j<n;j++)obj[j]=-1;T.push(obj);
+  const basis=[];for(let i=0;i<m;i++)basis.push(n+i);
+  for(let it=0;it<500;it++){
+    let e=-1;for(let j=0;j<cols-1;j++)if(obj[j]<-EPS){e=j;break;}
+    if(e<0)break;
+    let r=-1,best=Infinity;
+    for(let i=0;i<m;i++){const a=T[i][e];if(a>EPS){const q=T[i][cols-1]/a;if(q<best-EPS||(Math.abs(q-best)<=EPS&&basis[i]<basis[r])){best=q;r=i;}}}
+    if(r<0)break;
+    const pr=T[r],pv=pr[e];for(let j=0;j<cols;j++)pr[j]/=pv;
+    for(let i=0;i<=m;i++){if(i===r)continue;const ri=T[i],f=ri[e];if(Math.abs(f)>EPS)for(let j=0;j<cols;j++)ri[j]-=f*pr[j];}
+    basis[r]=e;
+  }
+  const val=1/obj[cols-1];
+  const y=new Array(n).fill(0);for(let i=0;i<m;i++)if(basis[i]<n)y[basis[i]]=T[i][cols-1]*val;
+  const x=new Array(m).fill(0);for(let i=0;i<m;i++)x[i]=Math.max(0,obj[n+i]*val);
+  return{v:val-s,x,y};
+}
+function equalize(p,rows){
+  const done=new Set();
+  for(let i=0;i<rows.length;i++){if(done.has(i))continue;
+    const g=[];for(let k=i;k<rows.length;k++)if(rows[k].every((v,j)=>Math.abs(v-rows[i][j])<1e-9))g.push(k);
+    const s=g.reduce((a,k)=>a+p[k],0);g.forEach(k=>{p[k]=s/g.length;done.add(k);});}
+  return p;
+}
+const cv=c=>c==="X"?999:c==="K"?50:+c;
+function cmp(a,b){if(a==="X"&&b==="K")return"KB";if(a==="K"&&b==="X")return"KA";const d=cv(a)-cv(b);return d>0?"A":d<0?"B":"D";}
+const rm=(arr,c)=>{const r=arr.slice();r.splice(r.indexOf(c),1);return r;};
+const ins=(arr,c)=>arr.concat([c]).sort();
+const uniq=a=>[...new Set(a)];
+function term(a,b,w,l,end){if(w>=3)return 1;if(l>=3)return 0;if(!a.length)return end==="draft"?(w>l?1:w<l?0:.5):(w>l?1:0);return null;}
+const GM=new Map();
+function V(a,b,w,l,end){const t=term(a,b,w,l,end);return t!==null?t:G(a,b,w,l,end).v;}
+function childV(a,b,w,l,end,ca,cb){const r=cmp(ca,cb);if(r==="KA")return 1;if(r==="KB")return 0;return V(rm(a,ca),rm(b,cb),w+(r==="A"),l+(r==="B"),end);}
+function G(a,b,w,l,end){
+  const key=end+"|"+a.join()+"|"+b.join()+"|"+w+"|"+l;
+  let g=GM.get(key);if(g)return g;
+  const ua=uniq(a),ub=uniq(b);
+  const M=ua.map(ca=>ub.map(cb=>childV(a,b,w,l,end,ca,cb)));
+  const s=simplexGame(M);
+  const x=equalize(s.x,M),y=equalize(s.y,ub.map((_,j)=>M.map(r=>1-r[j])));
+  const nx=x.reduce((p,q)=>p+q,0)||1,ny=y.reduce((p,q)=>p+q,0)||1;
+  g={v:s.v,ua,ub,M,pa:Object.fromEntries(ua.map((c,i)=>[c,x[i]/nx])),pb:Object.fromEntries(ub.map((c,j)=>[c,y[j]/ny]))};
+  GM.set(key,g);return g;
+}
+const DM=new Map();
+function D(k,a,b,pool,order){
+  if(k===order.length)return V(a,b,0,0,"draft");
+  const key=order+"|"+k+"|"+a.join()+"|"+b.join()+"|"+pool.join();
+  let v=DM.get(key);if(v!==undefined)return v;
+  const who=order[k];v=who==="A"?-1:2;
+  for(const c of uniq(pool)){const p=rm(pool,c);
+    const x=who==="A"?D(k+1,ins(a,c),b,p,order):D(k+1,a,ins(b,c),p,order);
+    v=who==="A"?Math.max(v,x):Math.min(v,x);}
+  DM.set(key,v);return v;
+}
+function draftOptions(k,a,b,pool,order){
+  const who=order[k];
+  return uniq(pool).map(c=>({c,v:who==="A"?D(k+1,ins(a,c),b,rm(pool,c),order):D(k+1,a,ins(b,c),rm(pool,c),order)}));
+}
+const strength=c=>c==="X"?1000:c==="K"?-1:+c;
+function sample(d){let r=Math.random(),last=null;for(const[k,p]of d){last=k;r-=p;if(r<0)return k;}return last;}
+function pickRandom(a){return a[Math.floor(Math.random()*a.length)];}
+/* CPU battle choice. side = CPU side. human = human's code (for master peek). */
+function cpuCode(lv,side,a,b,w,l,end,human){
+  const g=G(a,b,w,l,end),own=side==="A"?g.pa:g.pb,codes=Object.keys(own);
+  if(lv==="master"&&human!=null){const q=end==="draft"?.92:(side==="A"?.95:.9);
+    if(Math.random()<q){const val=c=>{const v=side==="A"?childV(a,b,w,l,end,c,human):childV(a,b,w,l,end,human,c);return side==="A"?v:1-v;};
+      const best=Math.max(...codes.map(val));return pickRandom(codes.filter(c=>Math.abs(val(c)-best)<1e-9));}}
+  let d=codes.map(c=>[c,own[c]]);
+  if(lv==="easy"||lv==="mid"){const bias=lv==="easy"?.7:.3;const first=codes.slice().sort((p,q)=>strength(q)-strength(p))[0];
+    d=d.map(([c,p])=>[c,(1-bias)*p+(c===first?bias:0)]);}
+  return sample(d);
+}
+function cpuDraft(lv,k,a,b,pool,order){
+  const who=order[k],opts=draftOptions(k,a,b,pool,order);
+  const best=who==="A"?Math.max(...opts.map(o=>o.v)):Math.min(...opts.map(o=>o.v));
+  const opt=()=>pickRandom(opts.filter(o=>Math.abs(o.v-best)<5e-4)).c;
+  if(lv==="hard"||lv==="master")return opt();
+  if(lv==="mid")return Math.random()<.6?opt():pickRandom(opts).c;
+  if(Math.random()<.7)return opts.map(o=>o.c).sort((p,q)=>strength(q)-strength(p))[0];
+  return pickRandom(opts).c;
+}
+return{G,V,D,cmp,childV,draftOptions,cpuCode,cpuDraft,uniq,rm,ins,strength,cv};
+})();
+if(typeof module!=="undefined")module.exports=ENG;
+
+{
+const $=id=>document.getElementById(id);
+const pct=(x,d=1)=>(x*100).toFixed(d)+"%";
+const other=s=>s==="A"?"B":"A";
+const LVS=["easy","mid","hard","master"];
+const LV={easy:{n:"初級",d:"強いカードから順に出しがちなクセ持ち。クセを読めば大勝ちできます。"},
+ mid:{n:"中級",d:"ときどき強いカードから出すクセが出る、そこそこの相手です。"},
+ hard:{n:"上級",d:"全局面を計算する公平な上級AI。あなたの選んだカードは先読みしません。"},
+ master:{n:"ポケモンマスター",d:"超高難度。一定確率であなたが選んだカードを先読みします。公平な読み合いは上級がおすすめです。"}};
+const ORDER="ABBAABABBA";
+const CLASSIC={A:["dojo","kyuu","maxi","utsu","zeni"],B:["rio","char","nati","mimi","pamo"]};
+const POOL=["maxi","nati","dojo","zeni","rio","pamo","kyuu","char","utsu","mimi"];
+const CARD={dojo:{n:"ドジョッチ"},kyuu:{n:"キュウコン"},maxi:{n:"マキシ"},utsu:{n:"ウツボット"},zeni:{n:"ゼニガメ"},
+ rio:{n:"リオル",pn:"ピカチュウ",pi:"P80"},char:{n:"チャーレム",pn:"ピカチュウex",pi:"Pex"},nati:{n:"ネイティ",pn:"ピカチュウ",pi:"P50"},
+ mimi:{n:"ミミズズ",pn:"ダァ〜シュッ！",pi:"Pget"},pamo:{n:"パモット",pn:"名探偵ピカチュウ",pi:"Pdet"}};
+
+/* ---------- storage ---------- */
+function load(k,d){return GameSave.read(k,d);}
+function save(k,v){return GameSave.write(k,v);}
+function merge(a,b){for(const k of Object.keys(b)){if(["__proto__","constructor","prototype"].includes(k))continue;const v=b[k],d=a[k];if(d&&typeof d==="object"){if(v&&typeof v==="object"&&!Array.isArray(v))merge(d,v);}else if(d===undefined||typeof v===typeof d&&v!==null)a[k]=v;}return a;}
+function blank(){const cpu={},dc={};for(const k of LVS){cpu[k]={M:{w:0,l:0},N:{w:0,l:0}};dc[k]={w:0,l:0,d:0};}
+  return{cpu,pvp:{M:0,N:0},fx:{},streak:0,titles:{},secret:false,draftCpu:dc,draftPvp:{A:0,B:0,D:0},online:{w:0,l:0,d:0},match:{w:0,l:0,local:0},evenHard:0,draftHard:0,studyTurns:0};}
+let stats=merge(blank(),load("maxi-stats-v2",{}));
+const saveStats=()=>save("maxi-stats-v2",stats);
+let settings=Object.assign({sound:true,vib:true,hint:false},load("maxi-settings",{}));
+const saveSettings=()=>save("maxi-settings",settings);
+const UX=GamePolish.create({game:"maxi",anchor:"soundQuick",home:"home",getSound:()=>settings.sound,setSound:v=>{settings.sound=v;saveSettings();syncSound();},getVib:()=>settings.vib,setVib:v=>{settings.vib=v;saveSettings();syncSound();}});
+let cfg=Object.assign({kind:"classic",opp:"cpu",side:"A",lv:"mid",rule:"std",match:"1",skin:"native"},load("maxi-cfg",{}));
+const saveCfg=()=>save("maxi-cfg",cfg);
+
+/* ---------- cards ---------- */
+let pika=false;
+const codeOf=(id,rule)=>({dojo:"60",kyuu:"110",maxi:"X",utsu:"150",zeni:rule==="even"?"40":"80",rio:"80",char:"120",nati:"K",mimi:"150",pamo:"90"})[id];
+const nm=id=>pika&&CARD[id].pn?CARD[id].pn:CARD[id].n;
+const imgOf=id=>IMG[pika&&CARD[id].pi?CARD[id].pi:CARD[id].n];
+const badge=c=>c==="X"?"マキシ":c==="K"?"50":c;
+const lab=(id,rule)=>id==="maxi"?nm(id):nm(id)+" "+badge(codeOf(id,rule));
+const NK=()=>pika?"ピカチュウ":"ネイティ";
+
+/* ---------- sound & vibration ---------- */
+function tone(...args){UX.tone(...args);}
+const SFX={tap:()=>tone(700,0,.05,"triangle",.06),flip:()=>tone(280,0,.12,"triangle",.1,620),
+ win:()=>[523,659,784].forEach((f,i)=>tone(f,.12+i*.08,.18,"triangle",.13)),lose:()=>[392,311].forEach((f,i)=>tone(f,.12+i*.13,.24,"sine",.12)),
+ draw:()=>tone(440,.12,.16,"sine",.09),fx:()=>[784,1047,1319].forEach((f,i)=>tone(f,.15+i*.06,.14,"square",.05)),
+ kill:()=>{tone(130,.05,.6,"sawtooth",.18,45);[880,1175,1568,2093].forEach((f,i)=>tone(f,.25+i*.07,.28,"square",.06));},
+ title:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.24,"triangle",.11)),
+ end:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.3,"triangle",.11))};
+function sfx(n){if(!settings.sound)return;UX.cue(n,()=>{try{SFX[n]();if(n==="kill")UX.noise();}catch(e){}});}
+function buzz(p){if(settings.vib)UX.buzz(p);}
+
+/* ---------- titles ---------- */
+const fxc=k=>stats.fx[k]||0;
+const cw=(lv,s)=>stats.cpu[lv][s].w;
+const cpuWins=()=>LVS.reduce((t,k)=>t+cw(k,"M")+cw(k,"N")+stats.draftCpu[k].w,0);
+const pvpGames=()=>stats.pvp.M+stats.pvp.N+stats.draftPvp.A+stats.draftPvp.B+stats.draftPvp.D+stats.online.w+stats.online.l+stats.online.d;
+const TITLES=[
+ {id:"apprentice",n:"見習いトレーナー",d:"CPU初級に勝つ",ok:()=>cw("easy","M")+cw("easy","N")>0},
+ {id:"elite",n:"エリートトレーナー",d:"CPU中級に勝つ",ok:()=>cw("mid","M")+cw("mid","N")>0},
+ {id:"gym",n:"ジムリーダー",d:"CPU上級に勝つ",ok:()=>cw("hard","M")+cw("hard","N")>0},
+ {id:"master",n:"ポケモンマスター",d:"CPUポケモンマスターに勝つ",ok:()=>cw("master","M")+cw("master","N")>0},
+ {id:"dual",n:"二刀流",d:"上級以上のCPUに、両方のデッキで勝つ",ok:()=>(cw("hard","M")+cw("master","M"))>0&&(cw("hard","N")+cw("master","N"))>0},
+ {id:"streak",n:"連勝街道",d:"上級以上のCPUに3連勝",ok:()=>stats.streak>=3,p:()=>[Math.min(stats.streak,3),3]},
+ {id:"hunter",n:"マキシハンター",d:"マキシ殺しを決める",ok:()=>fxc("kill")>=1},
+ {id:"killer",n:"マキシ殺しの達人",d:"マキシ殺しを10回決める",ok:()=>fxc("kill")>=10,p:()=>[Math.min(fxc("kill"),10),10]},
+ {id:"dojo",n:"ドジョッチ使い",d:"ネイティキラーを決める",ok:()=>fxc("nk")>=1},
+ {id:"pamo",n:"器用貧乏",d:"器用貧乏パモットを決める",ok:()=>fxc("pamo")>=1},
+ {id:"kyuu",n:"キュウコンキラー",d:"キュウコンキラーを決める",ok:()=>fxc("kyuu")>=1},
+ {id:"top",n:"頂上決戦の目撃者",d:"頂上決戦が起きる",ok:()=>fxc("top")>=1},
+ {id:"nira",n:"にらめっこ名人",d:"80の睨み合いが起きる",ok:()=>fxc("nira")>=1},
+ {id:"netsu",n:"熱血マキシ",d:"マキシの熱血を10回決める",ok:()=>fxc("netsu")>=10,p:()=>[Math.min(fxc("netsu"),10),10]},
+ {id:"mikiri",n:"見切り上手",d:"ネイティを空振りさせる",ok:()=>fxc("miss")>=1},
+ {id:"nige",n:"逃げ足名人",d:"逃げネイティで勝つ",ok:()=>fxc("escape")>=1},
+ {id:"hantei",n:"判定勝ちの職人",d:"判定勝ちで勝つ",ok:()=>fxc("decision")>=1},
+ {id:"kanpu",n:"完封勝利",d:"完封で勝つ",ok:()=>fxc("shutout")>=1},
+ {id:"rival",n:"仲良しライバル",d:"人と10試合遊ぶ（1台・オンライン）",ok:()=>pvpGames()>=10,p:()=>[Math.min(pvpGames(),10),10]},
+ {id:"hyaku",n:"百戦錬磨",d:"CPUに通算30勝",ok:()=>cpuWins()>=30,p:()=>[Math.min(cpuWins(),30),30]},
+ {id:"hall",n:"マキシ殺しの殿堂",d:"ほかの称号をすべて集める",ok:()=>TITLES.filter(x=>x.id!=="hall").every(x=>stats.titles[x.id])}];
+const EXTRA=[
+ {id:"online1",n:"オンラインデビュー",d:"オンライン対戦で勝つ",ok:()=>stats.online.w>0},
+ {id:"draft1",n:"ドラフト巧者",d:"ドラフトでCPU上級以上に勝つ",ok:()=>stats.draftHard>0},
+ {id:"match1",n:"マッチ制覇",d:"CPUかオンラインのマッチ戦に勝つ",ok:()=>stats.match.w>0},
+ {id:"even1",n:"五分の勝負師",d:"五分ルールでCPU上級以上に勝つ",ok:()=>stats.evenHard>0},
+ {id:"study1",n:"研究熱心",d:"早見表で20ターン分を記録する",ok:()=>stats.studyTurns>=20,p:()=>[Math.min(stats.studyTurns,20),20]}];
+function checkTitles(){const got=[];
+  for(let pass=0;pass<2;pass++)for(const x of TITLES.concat(EXTRA))if(!stats.titles[x.id]&&x.ok()){stats.titles[x.id]=Date.now();got.push(x);}
+  if(stats.titles.hall&&!stats.secret){stats.secret=true;got.push({n:"裏カード解放",d:"ピカチュウデッキが使えるようになりました",secret:true});}
+  if(got.length){saveStats();sfx("title");buzz([30,40,30]);got.forEach((x,k)=>setTimeout(()=>toast(x),k*650));}
+  return got;}
+function toast(x){const el=document.createElement("div");el.className="toast";
+  const b=document.createElement("div");b.textContent=x.secret?x.n+"！":"称号獲得！「"+x.n+"」";const s=document.createElement("small");s.textContent=x.d;
+  el.append(b,s);$("toasts").appendChild(el);setTimeout(()=>el.remove(),3800);}
+
+/* ---------- home ---------- */
+function segBind(id,key,after){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sfx("tap");cfg[key]=b.dataset.v;if(key==="opp"&&cfg.opp!=="online"&&NET.code){netClose();$("netStatus").hidden=true;}saveCfg();syncHome();if(after)after();});}
+function syncHome(){
+  if(!stats.secret)cfg.skin="native";
+  pika=cfg.skin==="pika";
+  for(const[id,key]of[["kindSeg","kind"],["oppSeg","opp"],["sideSeg","side"],["lvSeg","lv"],["ruleSeg","rule"],["matchSeg","match"],["skinSeg","skin"]])
+    $(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===cfg[key])));
+  const study=cfg.kind==="study",draft=cfg.kind==="draft";
+  $("playOpts").hidden=study;
+  $("sideBox").hidden=cfg.opp==="local";
+  $("lvBox").hidden=cfg.opp!=="cpu";
+  $("matchBox").hidden=draft;
+  $("skinOpts").hidden=!stats.secret;
+  $("sideTitle").textContent=draft?"あなたの手番":cfg.opp==="online"?"あなた（ルームを作る側）のデッキ":"あなたのデッキ";
+  const sb=$("sideSeg").querySelectorAll("button");
+  sb[0].textContent=draft?"先手":"マキシデッキ";sb[1].textContent=draft?"後手":(pika?"ピカチュウデッキ":"ネイティデッキ");
+  $("matchSeg").querySelectorAll("button")[0].textContent="1本勝負";
+  $("lvdesc").textContent=LV[cfg.lv].d;
+  const online=!study&&cfg.opp==="online";
+  $("onlineBox").hidden=!online;$("startBtn").hidden=online;
+  $("startBtn").textContent=study?"早見表を開く":"対戦スタート";
+  renderBalance();renderRules();
+}
+function renderBalance(){
+  const el=$("balance");
+  if(cfg.kind==="draft"){el.textContent="計算中…";setTimeout(()=>{if(cfg.kind!=="draft")return;
+      const v=ENG.D(0,[],[],POOL.map(i=>codeOf(i,cfg.rule)).sort(),ORDER);el.textContent=`両者が最適に指名して打つと、先手の勝率は${pct(v)}です。`;},30);return;}
+  const v=ENG.V(CLASSIC.A.map(i=>codeOf(i,cfg.rule)).sort(),CLASSIC.B.map(i=>codeOf(i,cfg.rule)).sort(),0,0,"classic");
+  const k=+cfg.match;
+  el.textContent=`両者が最適に打つと、マキシ側の勝率は${pct(v)}`+(cfg.kind==="classic"&&k>1?`、${k}連勝が必要なマッチでは${pct(v**k)}です。`:"です。");
+}
+function renderRules(){
+  const z=cfg.rule==="even"?40:80;
+  const deck=`マキシデッキ：ドジョッチ60、キュウコン110、マキシ、ウツボット150、ゼニガメ${z}。${pika?"ピカチュウデッキ：ピカチュウ80、ピカチュウex120、ピカチュウ50、ダァ〜シュッ！150、名探偵ピカチュウ90":"ネイティデッキ：リオル80、チャーレム120、ネイティ50、ミミズズ150、パモット90"}。`;
+  const core=["毎ターン1枚ずつ伏せてセットし、同時に公開。数字が高い方の勝ち。同じ数字は引き分けです。","マキシはネイティ以外のすべてに勝ちます。ネイティがマキシに当たると、それまでの勝敗に関係なくネイティを出した側の一本勝ち（マキシ殺し）。"];
+  let items;
+  if(cfg.kind==="draft")items=["上の10枚を「先→後→後→先→先→後→先→後→後→先」の順で1枚ずつ取り合い、5枚ずつのデッキを作ります。",...core,"先に3勝した方の勝ち。5ターンで決まらなければ勝ち星の多い方、同数なら引き分け。"];
+  else items=[deck,...core,"マキシ側から先にセットします。先に3勝した方の勝ち。5ターン終わって決まらなければ勝ち星の多い方の勝ち。同数なら逃げネイティでネイティ側の勝ち。","マッチ戦では、マキシ側は指定の回数だけ連続で勝つ必要があります。ネイティ側は1回勝てばマッチの勝ちです。"];
+  if(cfg.kind==="draft")items.unshift(deck);
+  if(cfg.rule==="even")items.push("五分ルールではゼニガメが40になり、両者最適でちょうど五分になります。");
+  const ol=document.createElement("ol");ol.className="rules";items.forEach(t=>{const li=document.createElement("li");li.textContent=t;ol.appendChild(li);});
+  $("rulesText").replaceChildren(ol);
+}
+function renderStats(){
+  const wl=r=>`${r.w}勝${r.l}敗`;
+  const t1=`<table class="st"><thead><tr><th>元祖・CPU</th><th>マキシで</th><th>ネイティで</th></tr></thead><tbody>${LVS.map(k=>`<tr><td>${LV[k].n}</td><td>${wl(stats.cpu[k].M)}</td><td>${wl(stats.cpu[k].N)}</td></tr>`).join("")}</tbody></table>`;
+  const t2=`<table class="st"><thead><tr><th>ドラフト・CPU</th><th>勝敗</th><th>引分</th></tr></thead><tbody>${LVS.map(k=>`<tr><td>${LV[k].n}</td><td>${wl(stats.draftCpu[k])}</td><td>${stats.draftCpu[k].d}</td></tr>`).join("")}</tbody></table>`;
+  const n=stats.pvp.M+stats.pvp.N,dn=stats.draftPvp.A+stats.draftPvp.B+stats.draftPvp.D;
+  const t3=`<table class="st"><thead><tr><th>2人（1台）</th><th>勝数</th><th>勝率</th></tr></thead><tbody>
+   <tr><td>元祖 マキシ側</td><td>${stats.pvp.M}</td><td>${n?Math.round(stats.pvp.M/n*100)+"%":"−"}</td></tr>
+   <tr><td>元祖 ネイティ側</td><td>${stats.pvp.N}</td><td>${n?Math.round(stats.pvp.N/n*100)+"%":"−"}</td></tr>
+   <tr><td>ドラフト 先手</td><td>${stats.draftPvp.A}</td><td>${dn?Math.round(stats.draftPvp.A/dn*100)+"%":"−"}</td></tr>
+   <tr><td>ドラフト 後手</td><td>${stats.draftPvp.B}</td><td>${dn?Math.round(stats.draftPvp.B/dn*100)+"%":"−"}</td></tr></tbody></table>`;
+  const t4=`<table class="st"><thead><tr><th>オンライン・マッチ</th><th>勝敗</th><th>引分</th></tr></thead><tbody>
+   <tr><td>オンライン</td><td>${wl(stats.online)}</td><td>${stats.online.d}</td></tr>
+   <tr><td>マッチ戦（CPU・オンライン）</td><td>${wl(stats.match)}</td><td>−</td></tr></tbody></table>`;
+  $("statsBox").innerHTML=`<div class="scroll">${t1}</div><div class="scroll">${t2}</div><div class="scroll">${t3}</div><div class="scroll">${t4}</div>`;
+  const card=x=>{const g=!!stats.titles[x.id];const p=!g&&x.p?x.p():null;return `<div class="ttl ${g?"got":"locked"}"><b>${x.n}</b><span>${x.d}</span>${p?`<i>${p[0]} / ${p[1]}</i>`:g?"<i>獲得済み</i>":""}</div>`;};
+  $("titles").innerHTML=TITLES.map(card).join("");$("titles2").innerHTML=EXTRA.map(card).join("");
+  $("ttlCount").textContent=`${TITLES.filter(x=>stats.titles[x.id]).length} / ${TITLES.length}`;
+  $("ttlCount2").textContent=`${EXTRA.filter(x=>stats.titles[x.id]).length} / ${EXTRA.length}`;
+  $("secretNote").textContent=stats.secret?"裏カード：ピカチュウデッキ 解放済み":"裏カード：？？？（「マキシ殺しの殿堂」で解放）";
+}
+function showHome(){resetMaxiQuit();window.GamePolish?.homeSelect("play");UX.setScene("home");G=null;showFx(null);$("cover").hidden=true;$("game").hidden=true;$("study").hidden=true;$("home").hidden=false;syncHome();renderStats();window.scrollTo(0,0);}
+
+/* ---------- game ---------- */
+let G=null;
+const endKind=()=>G.kind==="classic"?"classic":"draft";
+const codes=s=>G.left[s].map(id=>codeOf(id,G.rule)).sort();
+const valA=()=>G.winner?(G.winner==="A"?1:G.winner==="B"?0:.5):ENG.V(codes("A"),codes("B"),G.w,G.l,endKind());
+function sideName(s){return G.kind==="classic"?(s==="A"?"マキシ側":NK()+"側"):(s==="A"?"先手":"後手");}
+function whoName(s){if(G.opp==="local")return sideName(s);const me=s===G.you;
+  return (me?"あなた":G.opp==="cpu"?"CPU "+LV[G.lv].n:"相手")+"（"+sideName(s)+"）";}
+function newGame(o){
+  resetMaxiQuit();$("battleHistory").open=false;
+  pika=o.skin==="pika"&&!!stats.secret;
+  G=Object.assign({kind:"classic",opp:"cpu",rule:"std",lv:"mid",you:"A",matchK:1,matchA:0},o,{
+    uid:UX.uid(),deck:{A:[],B:[]},left:{A:[],B:[]},w:0,l:0,hist:[],winner:null,endBy:null,stage:"pick",chooser:"A",sel:null,pend:{},
+    anim:false,busy:false,last:null,locks:{},cards:{},sent:false,myCard:null,turn:0,draft:null,matchOver:null,newTitles:null,waitAgain:false});
+  if(G.opp==="local")G.you=null;
+  if(G.kind==="classic"){G.deck={A:CLASSIC.A.slice(),B:CLASSIC.B.slice()};G.left={A:CLASSIC.A.slice(),B:CLASSIC.B.slice()};}
+  else{G.draft={k:0,pool:POOL.slice()};G.stage="draft";}
+  $("home").hidden=true;$("study").hidden=true;$("game").hidden=false;showFx(null);window.scrollTo(0,0);
+  render();
+  if(G.stage==="draft"&&G.opp==="cpu"&&ORDER[0]!==G.you)cpuDraftTurn();
+  if(G.stage==="pick"&&G.opp==="local")coverFor("A");
+}
+function startFromCfg(){
+  if(NET.code)netClose();
+  sfx("tap");
+  if(cfg.kind==="study")return openStudy();
+  newGame({kind:cfg.kind,opp:cfg.opp,rule:cfg.rule,lv:cfg.lv,you:cfg.side,matchK:cfg.kind==="classic"?+cfg.match:1,matchA:0,skin:cfg.skin});
+}
+function coverFor(s,after){G.stage="cover";G.chooser=s;render();
+  const t=`${sideName(s)}の番`,p=`スマホを${sideName(s)}に渡してください。${sideName(other(s))}は画面を見ないでください。`;
+  $("coverT").textContent=t;$("coverP").textContent=p;$("coverBtn").textContent=`${sideName(s)}：手札を見る`;$("cover").hidden=false;
+  $("coverBtn").onclick=()=>{sfx("tap");$("cover").hidden=true;G.stage="pick";G.chooser=s;if(after)after();render();};}
+
+/* draft */
+function draftPick(id){
+  const d=G.draft,who=ORDER[d.k];if(!d.pool.includes(id))return;
+  G.sel=null;d.pool=d.pool.filter(x=>x!==id);G.deck[who].push(id);d.k++;sfx("flip");
+  if(d.k===10){const match=G;G.busy=true;render();setTimeout(()=>{if(G!==match)return;G.busy=false;G.left={A:G.deck.A.slice(),B:G.deck.B.slice()};G.stage="pick";
+      if(G.opp==="local")coverFor("A");else render();},GameInteraction.delay(900,150,UX.prefs?.motion));return;}
+  render();
+  if(G.opp==="cpu"&&ORDER[d.k]!==G.you)cpuDraftTurn();
+}
+function dcodes(s){return G.deck[s].map(id=>codeOf(id,G.rule)).sort();}
+function cpuDraftTurn(){const match=G;G.busy=true;render();setTimeout(()=>{if(G!==match||G.stage!=="draft")return;const d=G.draft;
+  const c=ENG.cpuDraft(G.lv,d.k,dcodes("A"),dcodes("B"),d.pool.map(i=>codeOf(i,G.rule)).sort(),ORDER);
+  const ids=d.pool.filter(i=>codeOf(i,G.rule)===c);G.busy=false;draftPick(ids[Math.floor(Math.random()*ids.length)]);},GameInteraction.delay(700,180,UX.prefs?.motion));}
+function canDraftSelect(id){return !!(G&&!maxiPaused()&&G.stage==="draft"&&!G.busy&&G.draft.pool.includes(id)&&(G.opp==="local"||ORDER[G.draft.k]===G.you));}
+$("pool").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||b.getAttribute("aria-disabled")==="true"||!canDraftSelect(b.dataset.id))return;sfx("tap");G.sel=G.sel===b.dataset.id?null:b.dataset.id;render();});
+$("draftClearBtn").onclick=()=>{if(G&&canDraftSelect(G.sel)){G.sel=null;render();}};$("clearCardBtn").onclick=()=>{if(G&&canChooseCard(G.sel)){G.sel=null;render();}};
+$("draftSetBtn").onclick=()=>{if(!G||!canDraftSelect(G.sel))return;const id=G.sel;if(G.opp==="online"&&send({t:"pick",k:G.draft.k,id})===false)return;draftPick(id);};
+
+/* battle */
+function canChooseCard(id){return !!(G&&!maxiPaused()&&!G.busy&&!G.winner&&G.stage==="pick"&&G.left[G.opp==="local"?G.chooser:G.you].includes(id)&&!(G.opp==="online"&&G.locks[G.you]));}
+function choose(id){if(!canChooseCard(id))return;sfx("tap");G.sel=G.sel===id?null:id;render();}
+$("hand").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||b.getAttribute("aria-disabled")==="true")return;choose(b.dataset.id);});
+$("setBtn").onclick=()=>{if(!G||!canChooseCard(G.sel))return;const id=G.sel;sfx("tap");
+  if(G.opp==="cpu"){const cs=other(G.you),c=ENG.cpuCode(G.lv,cs,codes("A"),codes("B"),G.w,G.l,endKind(),codeOf(id,G.rule));
+    const ids=G.left[cs].filter(i=>codeOf(i,G.rule)===c),cid=ids[Math.floor(Math.random()*ids.length)];G.sel=null;return G.you==="A"?resolve(id,cid):resolve(cid,id);}
+  if(G.opp==="online"){G.locks[G.you]=true;G.myCard=id;send({t:"lock",turn:G.turn});maybeSendCard();render();return;}
+  G.pend[G.chooser]=id;G.sel=null;
+  if(G.chooser==="A")coverFor("B");else{const a=G.pend.A,b=G.pend.B;G.pend={};resolve(a,b);}};
+$("nextBtn").onclick=()=>{sfx("tap");showFx(null);G.last=null;coverFor("A");};
+
+function effect(a,b,r){
+  const has=id=>a===id||b===id,win=r==="A"||r==="KA"?a:r==="B"||r==="KB"?b:null,lose=win===a?b:win===b?a:null;
+  const ow=win===a?"A":"B";
+  if(r==="KA"||r==="KB")return{k:"kill",b:r==="KA"?"A":"B",t:"マキシ殺し！",s:`${nm("nati")}がマキシを撃破、一本勝ち`,c:"var(--danger)"};
+  if(win==="dojo"&&lose==="nati")return{k:"nk",b:ow,t:`${NK()}キラー`,s:`ドジョッチが${nm("nati")}を撃破`,c:"var(--maxi)"};
+  if(win==="pamo"&&lose==="zeni")return{k:"pamo",b:ow,t:pika?"名探偵の推理":"器用貧乏パモット",s:`${nm("pamo")}がゼニガメを撃破`,c:"var(--native)"};
+  if(win==="char"&&lose==="kyuu")return{k:"kyuu",b:ow,t:"キュウコンキラー",s:`${nm("char")}がキュウコンを撃破`,c:"var(--native)"};
+  if(r==="D"&&has("utsu")&&has("mimi"))return{k:"top",b:"both",t:"頂上決戦",s:"150同士で引き分け",c:"var(--ink)"};
+  if(r==="D"&&has("zeni")&&has("rio"))return{k:"nira",b:"both",t:"80の睨み合い",s:`ゼニガメと${nm("rio")}で引き分け`,c:"var(--ink)"};
+  if(win==="maxi")return{k:"netsu",b:ow,t:"マキシの熱血",s:"マキシが勝利",c:"var(--maxi)"};
+  if(lose==="nati")return{k:"miss",b:ow,t:`${NK()}空振り`,s:"マキシに当たらず",c:"var(--maxi)"};
+  return null;}
+function endEffect(){
+  const w=G.winner;
+  if(G.endBy==="escape")return{k:"escape",b:"B",t:`逃げ${NK()}`,s:`勝ち星で並び、${sideName("B")}の勝ち`,c:"var(--native)"};
+  if(G.endBy==="decision")return{k:"decision",b:w,t:"判定勝ち",s:`勝ち星の多い${sideName(w)}の勝ち`,c:w==="A"?"var(--maxi)":"var(--native)"};
+  if(G.endBy==="three"&&((w==="A"&&G.l===0)||(w==="B"&&G.w===0)))return{k:"shutout",b:w,t:"完封",s:`${sideName(w)}が無傷の3連勝`,c:w==="A"?"var(--maxi)":"var(--native)"};
+  if(G.endBy==="draw")return{k:"tie",b:"both",t:"引き分け",s:"勝ち星が並びました",c:"var(--ink)"};
+  return null;}
+function countFx(f){if(!f||f.k==="tie")return;if(G.opp!=="local"&&f.b!=="both"&&f.b!==G.you)return;stats.fx[f.k]=(stats.fx[f.k]||0)+1;}
+
+function resolve(a,b){
+  const match=G,revealTurn=G.hist.length+1;const end=endKind(),ca=codes("A"),cb=codes("B"),w=G.w,l=G.l;
+  const vBefore=ENG.V(ca,cb,w,l,end),xa=codeOf(a,G.rule),xb=codeOf(b,G.rule);
+  const altA=[...new Set(G.left.A)].filter((id,i,arr)=>arr.findIndex(z=>codeOf(z,G.rule)===codeOf(id,G.rule))===i).map(id=>({id,v:ENG.childV(ca,cb,w,l,end,codeOf(id,G.rule),xb)}));
+  const altB=G.left.B.filter((id,i,arr)=>arr.findIndex(z=>codeOf(z,G.rule)===codeOf(id,G.rule))===i).map(id=>({id,v:ENG.childV(ca,cb,w,l,end,xa,codeOf(id,G.rule))}));
+  const r=ENG.cmp(xa,xb);
+  G.left.A=G.left.A.filter(x=>x!==a);G.left.B=G.left.B.filter(x=>x!==b);
+  if(r==="A")G.w++;if(r==="B")G.l++;
+  const f=effect(a,b,r);countFx(f);
+  const res=r==="KA"||r==="KB"?"マキシ殺し":r==="D"?"引き分け":`${sideName(r)}の勝ち`;
+  if(r==="KA"){G.winner="A";G.endBy="kill";}else if(r==="KB"){G.winner="B";G.endBy="kill";}
+  else if(G.w>=3){G.winner="A";G.endBy="three";}else if(G.l>=3){G.winner="B";G.endBy="three";}
+  else if(!G.left.A.length){if(G.w>G.l){G.winner="A";G.endBy="decision";}else if(G.w<G.l){G.winner="B";G.endBy="decision";}
+    else if(G.kind==="classic"){G.winner="B";G.endBy="escape";}else{G.winner="D";G.endBy="draw";}}
+  const vAfter=valA();
+  G.hist.push({a,b,r,res,fx:f&&f.t,vBefore,vAfter,altA,altB});G.last={a,b,res,f};
+  if(G.winner)finishGame();
+  G.stage="reveal";G.anim=true;G.busy=true;render();showFx(f);
+  sfx("flip");
+  const mine=G.you?(r==="D"?"draw":(r===G.you||r==="K"+G.you)?"win":"lose"):"draw";
+  if(f&&f.k==="kill"){sfx("kill");buzz([120,60,240]);}else{if(f)sfx("fx");sfx(mine);if(f)buzz(40);}
+  setTimeout(()=>{if(G!==match||G.hist.length!==revealTurn)return;G.busy=false;G.anim=false;
+    if(G.winner){const e=endEffect();if(e){showFx(e);}sfx(G.you?(G.winner===G.you?"end":G.winner==="D"?"draw":"lose"):"end");G.newTitles=checkTitles();}
+    else{checkTitles();if(G.opp!=="local")G.stage="pick";}
+    render();},typeof GameInteraction==="undefined"?(f&&f.k==="kill"?1500:f?1300:800):GameInteraction.delay(f&&f.k==="kill"?1500:f?1300:800,180,UX.prefs?.motion));
+}
+function finishGame(){
+  const W=G.winner,me=G.you;countFx(endEffect());
+  UX.record({id:G.uid,mode:G.opp,result:W==="D"?"引き分け":me?(W===me?"勝利":"敗北"):"対戦完了",detail:(G.kind==="draft"?"ドラフト":"元祖")+" · "+G.w+" − "+G.l+" · "+G.hist.length+"ターン",win:!!me&&W===me,special:G.endBy==="kill"||G.endBy==="escape",replay:G.hist.map((h,i)=>(i+1)+"T "+lab(h.a,G.rule)+" 対 "+lab(h.b,G.rule)+"： "+h.res+(h.fx?" · "+h.fx:"")+" · 最適勝率 "+pct(h.vBefore,0)+" → "+pct(h.vAfter,0)),cards:me?G.hist.map(h=>({name:nm(me==="A"?h.a:h.b),win:h.r===me||h.r==="K"+me})):[]});
+  if(G.opp==="cpu"){const win=W===me;
+    if(G.kind==="classic")stats.cpu[G.lv][me==="A"?"M":"N"][win?"w":"l"]++;else stats.draftCpu[G.lv][W==="D"?"d":win?"w":"l"]++;
+    if(G.lv==="hard"||G.lv==="master"){if(W!=="D")stats.streak=win?stats.streak+1:0;if(win&&G.rule==="even")stats.evenHard++;if(win&&G.kind==="draft")stats.draftHard++;}}
+  else if(G.opp==="local"){if(G.kind==="classic")stats.pvp[W==="A"?"M":"N"]++;else stats.draftPvp[W]++;}
+  else{stats.online[W==="D"?"d":W===me?"w":"l"]++;if(NET.peerF)FR.record("maxi",[NET.peerF],W==="D"?"d":W===me?"w":"l");}
+  if(G.kind==="classic"&&G.matchK>1){if(W==="A"){G.matchA++;if(G.matchA>=G.matchK)G.matchOver="A";}else G.matchOver="B";
+    if(G.matchOver){if(G.opp==="local")stats.match.local++;else stats.match[G.matchOver===me?"w":"l"]++;}}
+  saveStats();
+}
+function nextGame(swap){
+  if(maxiPaused())return;
+  const o={kind:G.kind,opp:G.opp,rule:G.rule,lv:G.lv,you:swap?other(G.you):G.you,matchK:G.matchK,matchA:G.matchOver?0:G.matchA,skin:cfg.skin};
+  if(G.opp==="online"){if(NET.host){o.matchA=G.matchOver?0:G.matchA;startOnline(o);}else{if(G.waitAgain)return;if(send({t:"again",swap:!!swap,cont:!G.matchOver})===false){G.againError="再戦リクエストを送れませんでした。再接続後にお試しください。";render();return;}const game=G;G.againError="";G.waitAgain=true;render();setTimeout(()=>{if(G!==game||!game.waitAgain)return;game.waitAgain=false;game.againError="開始を確認できませんでした。もう一度送信できます。";render();},5000);}return;}
+  newGame(o);
+}
+
+/* ---------- render ---------- */
+function tileHTML(id,cls,hint,owner){const c=codeOf(id,G?G.rule:cfg.rule);
+  return `<div class="tile ${c==="X"||c==="K"?c:""} ${cls}"><img src="${imgOf(id)}" decoding="async" alt="${nm(id)}" onerror="this.style.objectFit='contain';this.style.fontSize='12px'">${owner?`<span class="owner ${owner}">${owner==="A"?"先手":"後手"}</span>`:""}<span class="badge">${badge(c)}</span></div><span class="hint"${hint?"":" style=\"visibility:hidden\""}>${hint||"-"}</span>`;}
+function slot(el,id){if(!id){el.className="slotcard";el.textContent=G.stage==="draft"?"":"未公開";return;}
+  el.className="slotcard filled"+(G.anim?" flip":"");el.innerHTML=`<img src="${imgOf(id)}" decoding="async" alt="${nm(id)}" onerror="this.style.objectFit='contain';this.style.fontSize='12px'">`;}
+function render(){
+  if(!G)return;const focus=GameInteraction.captureFocus($("game"));maxiStatus();
+  const pr=$("gpProgress");pr.max=G.stage==="draft"?10:5;pr.value=G.stage==="draft"?G.draft.k:G.winner?5:G.hist.length;
+  const turnMine=G.stage==="draft"?(G.opp==="local"||ORDER[G.draft.k]===G.you):G.stage==="pick"&&(G.opp!=="online"||!G.locks[G.you]);
+  GameInteraction.text($("gpState"),maxiPaused()?"再接続中…":G.winner?"決着":G.busy?"処理中…":G.stage==="draft"?(turnMine?"カードを指名する":"相手の指名待ち")+" · "+G.draft.k+" / 10":G.stage==="reveal"?"カード公開・次のターンへ":G.stage==="cover"?"端末を渡してください":turnMine?"カードを選んでセットする":"相手の選択を待っています");
+  $("game").dataset.phase=G.winner?"end":G.stage;
+  UX.setScene(G.winner?"end":G.w>=2||G.l>=2||G.hist.length>=3?"danger":"play");
+  const hint=settings.hint,pvp=G.opp==="local",draftStage=G.stage==="draft";
+  $("hintT").checked=hint;
+  $("lname").textContent=whoName("A");$("rname").textContent=whoName("B");
+  $("alabel").textContent=G.kind==="classic"?"マキシデッキ":"先手";$("blabel").textContent=G.kind==="classic"?(pika?"ピカチュウデッキ":"ネイティデッキ"):"後手";
+  $("lpts").textContent=G.w;$("rpts").textContent=G.l;
+  $("turn").textContent=draftStage?"ドラフト中":G.winner?"決着":`${G.hist.length+(G.stage==="reveal"?0:1)}ターン目 / 5`;
+  const mb=$("matchbar");mb.hidden=!(G.kind==="classic"&&G.matchK>1);
+  if(!mb.hidden){let dots="";for(let i=0;i<G.matchK;i++)dots+=`<i class="${i<G.matchA?"on":G.matchOver==="B"&&i===G.matchA?"lost":""}"></i>`;
+    mb.innerHTML=`<span>マッチ：マキシ側 ${G.matchK}連勝で勝ち</span>${dots}`;}
+  if(hint&&!draftStage){const v=valA();$("wp").hidden=false;
+    $("wp").innerHTML=`<div class="wpbar"><span style="width:${v*100}%"></span></div><div class="wpt"><span>${sideName("A")} <b>${pct(v)}</b></span><span>${sideName("B")} <b>${pct(1-v)}</b></span></div>`;}
+  else $("wp").hidden=true;
+  // draft panel
+  $("draftPanel").hidden=!draftStage;
+  if(draftStage){const d=G.draft,who=ORDER[d.k]||"A";
+    $("order").innerHTML=[...ORDER].map((s,k)=>`<span class="${k<d.k?"done":""} ${k===d.k?"now":""}">${k+1} ${s==="A"?"先手":"後手"}${G.you===s?"（あなた）":""}</span>`).join("");
+    const mine=d.k<10&&!maxiPaused()&&!G.busy&&(pvp||who===G.you);
+    $("dstatus").textContent=d.k>=10?"ドラフト終了。対戦に進みます…":pvp?`${sideName(who)}の番です。取るカードを選んでください。`:mine?"あなたの番です。取るカードを選んでください。":G.opp==="cpu"?"CPUが選んでいます…":"相手が選んでいます…";
+    let hv={};if(mine&&hint){const opts=ENG.draftOptions(d.k,dcodes("A"),dcodes("B"),d.pool.map(i=>codeOf(i,G.rule)).sort(),ORDER);opts.forEach(o=>hv[o.c]=who==="A"?o.v:1-o.v);}
+    GameInteraction.html($("pool"),POOL.map(id=>{const tk=!d.pool.includes(id),own=tk?(G.deck.A.includes(id)?"A":"B"):null;
+      const h=!tk&&mine&&hint?`取ると ${pct(hv[codeOf(id,G.rule)])}`:"";
+      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${tk||!mine}" tabindex="${tk||!mine?-1:0}" aria-pressed="${mine&&G.sel===id}" aria-label="${nm(id)}${tk?"（取られました）":""}">${tileHTML(id,(tk?"taken":"")+(mine&&G.sel===id?" sel":""),h,own)}</button>`;}).join(""));
+    $("draftSetbar").hidden=!mine;$("draftSetBtn").disabled=!canDraftSelect(G.sel);$("draftClearBtn").disabled=!canDraftSelect(G.sel);$("draftSetBtn").textContent=mine&&G.sel?nm(G.sel)+" を指名する":"指名するカードを選ぶ";
+    $("dAname").textContent=G.opp==="local"?"先手のデッキ":`${G.you==="A"?"あなた":"相手"}（先手）のデッキ`;
+    $("dBname").textContent=G.opp==="local"?"後手のデッキ":`${G.you==="B"?"あなた":"相手"}（後手）のデッキ`;
+    $("dA").innerHTML=G.deck.A.map(id=>`<span>${lab(id,G.rule)}</span>`).join("")||`<span class="muted" style="background:none;border:0">まだありません</span>`;
+    $("dB").innerHTML=G.deck.B.map(id=>`<span>${lab(id,G.rule)}</span>`).join("")||`<span class="muted" style="background:none;border:0">まだありません</span>`;}
+  $("arenaPanel").hidden=draftStage;
+  slot($("sA"),G.last&&G.last.a);slot($("sB"),G.last&&G.last.b);
+  $("verdict").textContent=G.last&&!G.anim?G.last.res:"";
+  // hand
+  const hs=pvp?G.chooser:G.you;
+  $("handPanel").hidden=draftStage||(pvp&&G.stage!=="pick");
+  if(!$("handPanel").hidden){
+    $("handTitle").textContent=pvp?`${sideName(hs)}の手札`:"あなたの手札";
+    const waiting=!!(G.opp==="online"&&G.locks[G.you]);
+    $("handnote").textContent=G.winner?"対戦は終了しました。":waiting?"セットしました。相手のセットを待っています…":"出すカードを選んで「セット」を押してください。"+(G.opp==="online"&&G.locks[other(G.you)]?"相手はセット済みです。":"");
+    const lock=maxiPaused()||G.busy||!!G.winner||G.stage!=="pick"||waiting;
+    const g=!G.winner&&hint&&G.stage==="pick"?ENG.G(codes("A"),codes("B"),G.w,G.l,endKind()):null;
+    const cnt={};G.left[hs].forEach(id=>{const c=codeOf(id,G.rule);cnt[c]=(cnt[c]||0)+1;});
+    GameInteraction.html($("hand"),G.deck[hs].map(id=>{const live=G.left[hs].includes(id),c=codeOf(id,G.rule);
+      const p=g&&live?Math.round((hs==="A"?g.pa:g.pb)[c]/cnt[c]*100):null;
+      const sel=G.sel===id||(waiting&&G.myCard===id);
+      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${!live||lock}" tabindex="${!live||lock?-1:0}" aria-pressed="${sel}" aria-label="${lab(id,G.rule)}${live?"":"（使用済み）"}">${tileHTML(id,(live?"":"gone")+(sel?" sel":""),p!==null?`推奨 ${p}%`:"")}</button>`;}).join(""));
+    $("setbar").hidden=!(G.stage==="pick"&&!G.winner&&!waiting);$("setBtn").disabled=!canChooseCard(G.sel);$("clearCardBtn").disabled=!canChooseCard(G.sel);$("setBtn").textContent=G.sel?nm(G.sel)+" をセット":"セットするカードを選ぶ";
+    const os=other(hs);$("oppTitle").textContent=`${pvp?sideName(os):"相手"}のデッキ（使ったカードは線で消えます）`;
+    GameInteraction.html($("opp"),G.deck[os].map(id=>`<span class="${G.left[os].includes(id)?"":"used"}">${lab(id,G.rule)}</span>`).join(""));}
+  $("nextbar").hidden=!(pvp&&G.stage==="reveal"&&!G.busy&&!G.winner);
+  GameInteraction.html($("hist"),G.hist.length?G.hist.map((x,k)=>`<li><span>${k+1}. ${lab(x.a,G.rule)} 対 ${lab(x.b,G.rule)}</span><span>${x.fx?`<em>${x.fx}</em> / `:""}${x.res}</span></li>`).join(""):`<li class="muted">まだ対戦していません。</li>`);
+  renderEnd();renderReplay();GameInteraction.restoreFocus($("game"),focus);
+}
+function renderEnd(){
+  const box=$("endbox");
+  if(!G.winner||G.busy){box.innerHTML="";return;}
+  const W=G.winner,me=G.you,online=G.opp==="online";
+  let msg=W==="D"?"引き分け":me?(W===me?"あなたの勝ち！":G.opp==="cpu"?"CPUの勝ち":"相手の勝ち"):`${sideName(W)}の勝ち！`;
+  let sub="";
+  if(G.kind==="classic"&&G.matchK>1){if(G.matchOver)sub=G.matchOver===me?"マッチもあなたの勝ち！":me?"マッチは相手の勝ち":`マッチは${sideName(G.matchOver)}の勝ち`;
+    else sub=`マッチ続行中：マキシ側 ${G.matchA} / ${G.matchK} 連勝`;}
+  const nt=G.newTitles&&G.newTitles.length?`<div class="newttl">${G.newTitles.filter(x=>!x.secret).map(x=>"「"+x.n+"」").join("")}${G.newTitles.some(x=>!x.secret)?"を獲得":""}${G.newTitles.some(x=>x.secret)?"<br>裏カード解放！メニューからピカチュウデッキが選べます":""}</div>`:"";
+  const cont=G.kind==="classic"&&G.matchK>1&&!G.matchOver;
+  let btns="";
+  if(maxiPaused())btns='<p class="muted">再接続後に次の試合へ進めます。</p>';
+  else if(G.waitAgain)btns=`<p class="muted">再戦リクエスト送信済み。開始を待っています…</p>`;
+  else if(cont)btns=`<button class="btn primary" type="button" data-act="next">次のゲームへ</button>`;
+  else btns=`<button class="btn primary" type="button" data-act="again">もう一度</button>${G.opp!=="local"?`<button class="btn" type="button" data-act="swap">${G.kind==="classic"?"デッキを交代":"手番を交代"}</button>`:""}`;
+  if(G.againError&&!G.waitAgain&&!maxiPaused())btns+=`<p class="rematch-note" role="status">${G.againError}</p>`;
+  btns+=`<button class="btn" type="button" data-act="image">結果を画像で保存</button>`;
+  box.innerHTML=`<div class="endbox">${msg}${sub?`<span class="sub2">${sub}</span>`:""}${nt}<div class="row">${btns}</div></div>`;
+}
+$("endbox").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;sfx("tap");const a=b.dataset.act;
+  if(a==="next"||a==="again")nextGame(false);else if(a==="swap")nextGame(true);else if(a==="image")makeImage();});
+
+/* replay */
+function renderReplay(){
+  const p=$("replayPanel");p.hidden=!(G.winner&&!G.busy);if(p.hidden)return;
+  const persp=G.you||"A",f=v=>persp==="A"?v:1-v;
+  $("replayLead").textContent=`${G.you?"あなた":sideName("A")}の勝率が、各ターンでどう動いたか。両者が最適に打つ前提の勝率です。`;
+  const pts=[f(G.hist[0].vBefore),...G.hist.map(h=>f(h.vAfter))];
+  drawChart(pts);
+  $("replay").innerHTML=G.hist.map((h,i)=>{
+    const before=f(h.vBefore),after=f(h.vAfter),d=after-before;
+    const lines=[];
+    for(const s of (G.you?[G.you]:["A","B"])){const alts=s==="A"?h.altA:h.altB,played=s==="A"?h.a:h.b;
+      const val=x=>s==="A"?x.v:1-x.v;const pv=val(alts.find(x=>codeOf(x.id,G.rule)===codeOf(played,G.rule)));
+      const best=alts.reduce((m,x)=>val(x)>val(m)?x:m,alts[0]);
+      if(val(best)>pv+.005)lines.push(`${G.you?"":sideName(s)+"は"}${lab(best.id,G.rule)}を出していれば ${pct(val(best),0)}（実際は ${pct(pv,0)}）`);}
+    return `<li><b>${i+1}.</b> ${lab(h.a,G.rule)} 対 ${lab(h.b,G.rule)}：${h.res}${h.fx?`（${h.fx}）`:""} <span class="delta">${pct(before,0)} → ${pct(after,0)}</span>${lines.map(t=>`<span class="better">${t}</span>`).join("")||`<span class="better">このターンは最善の一手でした</span>`}</li>`;}).join("");
+}
+function drawChart(pts){
+  const box=$("chart"),W=box.clientWidth||600,H=box.clientHeight||200,L=38,R=40,T=14,B=26;
+  const x=i=>L+(W-L-R)*(pts.length>1?i/(pts.length-1):0),y=v=>T+(H-T-B)*(1-v);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="勝率の推移">`;
+  for(const g of [0,.5,1])s+=`<line x1="${L}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" stroke-width="1"${g===.5?' stroke-dasharray="4 4"':""}/><text x="${L-6}" y="${y(g)+4}" text-anchor="end">${g*100}%</text>`;
+  pts.forEach((v,i)=>{s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${i===0?"開始":i}</text>`;});
+  s+=`<polyline fill="none" stroke="var(--maxi)" stroke-width="2" stroke-linejoin="round" points="${pts.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;
+  pts.forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--maxi)" stroke="var(--surface)" stroke-width="2"><title>${i===0?"開始時":i+"ターン目の後"}：${pct(v)}</title></circle>`;});
+  const lv=pts[pts.length-1];s+=`<text x="${x(pts.length-1)+8}" y="${y(lv)+4}" style="fill:var(--ink);font-weight:700">${pct(lv,0)}</text></svg>`;
+  box.innerHTML=s;
+}
+let rsT=null;window.addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(G&&G.winner&&!G.busy)renderReplay();},150);});
+
+/* effects overlay */
+function showFx(f){const el=$("fx");if(!f){el.classList.remove("show");el.innerHTML="";return;}
+  el.innerHTML='<div><b></b><small></small></div>';el.firstElementChild.style.setProperty("--c",typeof f.c==="string"&&/^(#[0-9a-f]{3,8}|var\(--[a-z-]+\))$/i.test(f.c)?f.c:"var(--maxi)");el.querySelector("b").textContent=f.t;el.querySelector("small").textContent=f.s;
+  el.classList.remove("show");void el.offsetWidth;el.classList.add("show");}
+
+/* result image */
+function loadImg(src){return new Promise(r=>{const i=new Image();let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);i.onload=i.onerror=null;r(v);};const timer=setTimeout(()=>finish(null),3000);i.onload=()=>finish(i);i.onerror=()=>finish(null);i.src=src;});}
+let imageTask=null,resultURL=null;
+function closeResultImage(){$("modal").hidden=true;$("modalImg").removeAttribute("src");$("modalDl").removeAttribute("href");if(resultURL){URL.revokeObjectURL(resultURL);resultURL=null;}}
+async function makeImage(){
+  if(!G?.winner||imageTask===G)return;const game=G;imageTask=game;try{
+  const cw=1080,rowH=190,ch=420+G.hist.length*rowH+120,c=document.createElement("canvas");c.width=cw;c.height=ch;const x=c.getContext("2d");
+  const F='"Zen Kaku Gothic New","Hiragino Sans",sans-serif',D='"Dela Gothic One","Hiragino Sans",sans-serif';
+  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2000))]);}catch(e){}if(G!==game)return;
+  x.fillStyle="#E9EDF3";x.fillRect(0,0,cw,ch);
+  x.fillStyle="#1F5FBF";x.fillRect(0,0,cw,16);x.fillStyle="#7A3FB8";x.fillRect(cw/2,0,cw/2,16);
+  x.fillStyle="#000";x.font=`64px ${D}`;x.fillText("マキシ殺し",60,110);
+  x.font=`700 28px ${F}`;x.fillStyle="#5B6372";
+  const mode=(G.kind==="classic"?"元祖":"ドラフト")+"・"+(G.opp==="cpu"?"CPU "+LV[G.lv].n:G.opp==="local"?"2人対戦":"オンライン")+(G.rule==="even"?"・五分ルール":"");
+  x.fillText(mode,60,160);
+  const W=G.winner,me=G.you;const msg=W==="D"?"引き分け":me?(W===me?"あなたの勝ち！":"相手の勝ち"):`${sideName(W)}の勝ち！`;
+  x.fillStyle=W==="A"?"#1F5FBF":W==="B"?"#7A3FB8":"#000";x.font=`72px ${D}`;x.fillText(msg,60,270);
+  x.fillStyle="#000";x.font=`700 34px ${F}`;x.fillText(`${sideName("A")} ${G.w} − ${G.l} ${sideName("B")}`,60,330);
+  const fx=G.hist.filter(h=>h.fx).map(h=>h.fx);const e=endEffect();if(e&&e.k!=="tie")fx.push(e.t);
+  if(fx.length){x.font=`700 26px ${F}`;x.fillStyle="#5B6372";x.fillText("エフェクト："+[...new Set(fx)].join("、"),60,380);}
+  const cardPairs=await Promise.all(G.hist.map(h=>Promise.all([loadImg(imgOf(h.a)),loadImg(imgOf(h.b))])));if(G!==game)return;
+  for(let i=0;i<G.hist.length;i++){const h=G.hist[i],top=420+i*rowH;
+    x.fillStyle="#FFFFFF";x.beginPath();x.roundRect?x.roundRect(40,top,cw-80,rowH-20,18):x.rect(40,top,cw-80,rowH-20);x.fill();
+    x.fillStyle="#000";x.font=`44px ${D}`;x.fillText(String(i+1),70,top+100);
+    const [ia,ib]=cardPairs[i];
+    if(ia)x.drawImage(ia,140,top+12,104,146);if(ib)x.drawImage(ib,300,top+12,104,146);
+    x.fillStyle="#5B6372";x.font=`700 22px ${F}`;x.fillText("vs",256,top+92);
+    x.fillStyle="#000";x.font=`700 30px ${F}`;x.fillText(`${lab(h.a,G.rule)} 対 ${lab(h.b,G.rule)}`,440,top+70);
+    x.fillStyle=h.r==="KA"||h.r==="KB"?"#D13B3B":"#000";x.font=`900 30px ${F}`;x.fillText(h.res+(h.fx?`（${h.fx}）`:""),440,top+120);}
+  x.fillStyle="#5B6372";x.font=`700 24px ${F}`;const d=new Date();
+  x.fillText(`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`+(location.protocol.startsWith("http")&&!/claude/.test(location.hostname)?"  "+location.host+location.pathname:""),60,ch-50);
+  const blob=await new Promise(r=>c.toBlob(r,"image/png"));if(G!==game)return;if(!blob)throw Error("image export failed");
+  try{const file=new File([blob],"maxi-koroshi.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"マキシ殺し"});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+  if(G!==game)return;closeResultImage();resultURL=URL.createObjectURL(blob);$("modalImg").src=resultURL;$("modalDl").href=resultURL;$("modalNote").textContent="保存できないときは、画像を長押しして保存してください。";$("modal").hidden=false;
+  }catch(e){if(G===game)toast("結果画像を作成できませんでした。もう一度お試しください。");}finally{if(imageTask===game)imageTask=null;}
+}
+$("modalClose").onclick=closeResultImage;
+
+/* ---------- online ---------- */
+const NET={peer:null,conn:null,host:false,code:null,peerF:"",seq:0,retry:null,pending:false,at:0,ready:false,started:false,info:null,last:0,modern:false,initialGame:null,awaitAck:false,key:"",session:"",resume:false,paused:0,tx:0,rx:0,acked:0,out:[],auth:false};
+const MAXI_WAIT=25000,MAXI_ACTIVE_WAIT=60000,MAXI_RESUME_WAIT=180000,MAXI_STALE=25000,MAXI_PREFIX="maxikoroshi-v3-";
+// Store only on a clean page departure; never resume an old checkpoint after an abrupt crash.
+const MAXI_CHECKPOINT="maxi-reload-v1";
+const maxiSnapshotFields=["host","code","peerF","key","session","initialGame","awaitAck","paused","tx","rx","acked","out"];
+function maxiClearCheckpoint(){try{window.sessionStorage?.removeItem(MAXI_CHECKPOINT);}catch(e){}}
+function maxiCheckpoint(){
+  if(!NET.resume||!NET.started||G?.opp!=="online"){maxiClearCheckpoint();return;}
+  try{const n={};for(const k of maxiSnapshotFields)n[k]=NET[k];
+    window.sessionStorage?.setItem(MAXI_CHECKPOINT,JSON.stringify({v:1,at:Date.now(),n,g:G}));
+  }catch(e){maxiClearCheckpoint();}
+}
+function maxiValidCheckpoint(s){
+  const n=s?.n,g=s?.g,now=Date.now(),int=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+  if(s?.v!==1||!int(s.at,0,now)||now-s.at>MAXI_RESUME_WAIT||!n||!g||typeof n.host!=="boolean"||!/^\d{4}$/.test(n.code)||!maxiKey(n.key)||!maxiKey(n.session)||!n.initialGame||typeof n.awaitAck!=="boolean"||!int(n.paused,0,now)||n.paused&&now-n.paused>MAXI_RESUME_WAIT||!int(n.tx,0,1e6)||!int(n.rx,0,1e6)||!int(n.acked,0,n.tx)||!Array.isArray(n.out)||n.out.length>128||n.out.length!==n.tx-n.acked)return false;
+  if(!n.out.every((p,i)=>p?.t==="rp"&&p.n===n.acked+i+1&&["start","pick","lock","card","again","bye"].includes(p.m?.t)))return false;
+  if(g.opp!=="online"||!["A","B"].includes(g.you)||!["classic","draft"].includes(g.kind)||!["std","even"].includes(g.rule)||!["pick","draft","reveal"].includes(g.stage)||typeof g.netMatch!=="string"||!g.netMatch||typeof g.uid!=="string"||!int(g.turn,0,5)||!Array.isArray(g.hist)||g.hist.length!==g.turn||!int(g.w,0,5)||!int(g.l,0,5)||!int(g.matchK,1,3)||!int(g.matchA,0,3)||!g.locks||!g.cards)return false;
+  for(const side of ["A","B"]){if(!Array.isArray(g.deck?.[side])||!Array.isArray(g.left?.[side])||g.deck[side].length>5||!g.deck[side].every(id=>POOL.includes(id))||!g.left[side].every(id=>g.deck[side].includes(id)))return false;}
+  if(g.stage==="draft"&&(!g.draft||!int(g.draft.k,0,10)||!Array.isArray(g.draft.pool)||g.draft.pool.length!==10-g.draft.k||!g.draft.pool.every(id=>POOL.includes(id))))return false;
+  if(!g.hist.every(h=>h&&POOL.includes(h.a)&&POOL.includes(h.b))||g.winner!=null&&!["A","B","D"].includes(g.winner))return false;
+  return true;
+}
+function maxiRestore(){
+  let s;try{const raw=window.sessionStorage?.getItem(MAXI_CHECKPOINT);maxiClearCheckpoint();if(!raw||window.performance?.getEntriesByType("navigation")[0]?.type!=="reload")return false;s=JSON.parse(raw);}catch(e){return false;}
+  if(!maxiValidCheckpoint(s))return false;
+  for(const k of maxiSnapshotFields)NET[k]=s.n[k];
+  NET.started=NET.resume=NET.modern=NET.registered=true;NET.auth=false;NET.paused=NET.paused||s.at;NET.at=Date.now();
+  G=s.g;G.anim=G.busy=false;
+  if(G.stage==="draft"&&G.draft.k===10){G.left={A:G.deck.A.slice(),B:G.deck.B.slice()};G.stage="pick";}
+  if(G.stage==="reveal"&&!G.winner)G.stage="pick";
+  pika=G.skin==="pika"&&!!stats.secret;
+  $("home").hidden=true;$("study").hidden=true;$("game").hidden=false;showFx(null);
+  if(G.stage==="reveal"&&G.winner&&!G.newTitles)G.newTitles=checkTitles();else checkTitles();
+  render();openMaxiPeer();return true;
+}
+window.addEventListener?.("pagehide",maxiCheckpoint);
+
+function netStatus(html){const el=$("netStatus");el.hidden=false;el.innerHTML=html;}
+function netReport(){return {serverOpen:!!NET.peer?.open,channelOpen:!!NET.conn?.open,ice:NET.info?.ice||"none",gathering:NET.info?.gathering||"none",candidates:NET.info?.candidates||0};}
+function netLobby(message){
+  netStatus(message+'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button type="button" id="maxiRetry">接続し直す</button><button type="button" id="maxiCancel">キャンセル</button><button type="button" id="maxiCheck">通信状況を確認</button></div><pre id="maxiReport" hidden style="white-space:pre-wrap;font-size:12px"></pre>');
+  $("maxiRetry").onclick=()=>beginRoom(NET.host,NET.code);
+  $("maxiCancel").onclick=()=>{netClose();$("netStatus").hidden=true;};
+  $("maxiCheck").onclick=()=>{const d=$("maxiReport");d.hidden=false;d.textContent=JSON.stringify(netReport(),null,2);};
+}
+function dropMaxiConn(){const c=NET.conn;NET.conn=null;NET.info=null;NET.auth=false;NET.ready=false;try{c?.close();}catch(e){}}
+function maxiPaused(){return !!(G?.opp==="online"&&NET.resume&&(!NET.auth||NET.awaitAck||NET.paused));}
+function maxiStatus(){const el=$("maxiLive");el.hidden=!G||G.opp!=="online";if(el.hidden)return;
+  const paused=maxiPaused();$("maxiLiveText").textContent=paused?"通信を復旧中… 試合を保持しています（最大3分）。":NET.resume?"接続中 · 自動再接続対応":"接続中 · 旧バージョンとの対戦";
+  $("maxiLiveRetry").hidden=!paused;}
+function maxiRefresh(){maxiStatus();if(G?.opp==="online"&&typeof render==="function")render();}
+function maxiRaw(m){try{if(NET.conn?.open){NET.conn.send(m);return true;}}catch(e){}return false;}
+function maxiAck(n){if(!Number.isSafeInteger(n)||n<NET.acked||n>NET.tx)return false;NET.acked=n;NET.out=NET.out.filter(p=>p.n>n);return true;}
+function maxiFlush(){if(!NET.auth||NET.awaitAck)return;for(const p of NET.out){if(!maxiRaw(p))break;}}
+function maxiRecovered(){NET.auth=true;NET.paused=0;NET.last=Date.now();maxiRefresh();maxiFlush();}
+function maxiPause(){if(!NET.paused)NET.paused=Date.now();dropMaxiConn();maxiRefresh();retryMaxi(maxiReconnect,1000);}
+function maxiReconnect(){if(!NET.code||NET.conn)return;if(NET.peer?.open){if(!NET.host)dialMaxi();}else if(NET.peer?.disconnected&&!NET.peer.destroyed){try{NET.peer.reconnect();NET.pending=true;NET.at=Date.now();}catch(e){openMaxiPeer();}}else openMaxiPeer();}
+function maxiHello(){maxiRaw({t:"fid",f:FR.id,ready:1,resume:NET.key||undefined});}
+function maxiKey(v){return typeof v==="string"&&/^[a-zA-Z0-9-]{16,80}$/.test(v);}
+function netClose(){maxiClearCheckpoint();++NET.seq;clearTimeout(NET.retry);NET.retry=null;const p=NET.peer;NET.peer=null;NET.pending=false;NET.started=false;dropMaxiConn();try{p?.destroy();}catch(e){}NET.code=null;NET.host=false;NET.peerF="";NET.modern=false;NET.initialGame=null;NET.awaitAck=false;NET.key="";NET.session="";NET.resume=false;NET.paused=0;NET.tx=NET.rx=NET.acked=0;NET.out=[];}
+function retryMaxi(fn,ms=2000){clearTimeout(NET.retry);const seq=NET.seq;NET.retry=setTimeout(()=>{NET.retry=null;if(NET.seq===seq&&NET.code)fn();},ms);}
+function roomWaiting(){const code=NET.code,link=location.origin+location.pathname+location.search+"#room-"+code;
+  netLobby(`<span class="code">${code}</span>このコードを相手に伝えて「ルームに入る」から参加してください。<br>相手が入ると自動で始まります。`);const a=document.createElement("a");a.href=link;a.textContent="招待リンク";$("netStatus").appendChild(a);}
+function netErr(e){return e?.type==="peer-unavailable"?"部屋が見つかりません。コードとホストの画面を確認してください（再試行中）":"通信に失敗しました。回線をご確認ください（再試行中）";}
+function hostRoom(){return beginRoom(true,String(Math.floor(1000+Math.random()*9000)));}
+function joinRoom(code){if(!/^\d{4}$/.test(code)){netStatus("4桁の数字を入力してください。");return;}return beginRoom(false,code);}
+async function beginRoom(host,code){
+  netClose();
+  if(typeof RTCPeerConnection==="undefined"){netStatus("この画面ではオンライン対戦が使えません。GitHub版のURLをブラウザで開いて遊んでください。");return;}
+  NET.host=host;NET.code=code;NET.key=!host&&window.crypto?.randomUUID?window.crypto.randomUUID():"";NET.registered=false;NET.pending=true;NET.at=Date.now();const seq=NET.seq;
+  netLobby("通信の準備中…");
+  try{await loadPeerLibrary();}catch(e){if(seq!==NET.seq)return;NET.pending=false;netLobby("通信の部品を読み込めませんでした（再試行中）");retryMaxi(openMaxiPeer,4000);return;}
+  if(seq!==NET.seq)return;openMaxiPeer();
+}
+async function openMaxiPeer(){
+  if(!NET.code||NET.conn?.open)return;const seq=NET.seq;NET.pending=true;NET.at=Date.now();
+  try{await loadPeerLibrary();}catch(e){if(seq!==NET.seq)return;NET.pending=false;netLobby("通信の部品を読み込めませんでした（再試行中）");retryMaxi(openMaxiPeer,4000);return;}
+  if(seq!==NET.seq)return;
+  const old=NET.peer;NET.peer=null;dropMaxiConn();try{old?.destroy();}catch(e){}
+  let p;try{p=NET.host?new Peer(MAXI_PREFIX+NET.code,gamePeerOptions()):new Peer(gamePeerOptions());}catch(e){NET.pending=false;netLobby(netErr(e));retryMaxi(openMaxiPeer);return;}NET.peer=p;
+  const current=()=>NET.peer===p&&NET.seq===seq;
+  if(!NET.started)netLobby("通信サーバーへ接続中…");
+  p.on("open",()=>{if(!current())return;NET.pending=false;clearTimeout(NET.retry);NET.retry=null;if(NET.host){NET.registered=true;if(!NET.conn&&!NET.started)roomWaiting();}else dialMaxi();});
+  p.on("connection",c=>{if(!current()||!NET.host||NET.conn||NET.started&&!NET.resume){try{c.close();}catch(e){}return;}bind(c);});
+  p.on("disconnected",()=>{if(!current())return;if(!NET.conn?.open){if(!NET.started)netLobby("通信サーバーへ再接続中…");retryMaxi(maxiReconnect);}});
+  p.on("error",e=>{if(!current())return;NET.pending=false;if(NET.started){if(NET.conn?.open)return;if(NET.resume){maxiPause();}else netLost("通信が切れました。再度ルームを作って対戦してください。");return;}
+    if(e.type==="unavailable-id"&&NET.host&&!NET.registered){hostRoom();return;}
+    if(e.type==="browser-incompatible"){netClose();netStatus("このブラウザはオンライン対戦に対応していません。");return;}
+    if(e.type==="peer-unavailable"&&!NET.host){dropMaxiConn();netLobby(netErr(e));retryMaxi(dialMaxi,3000);return;}
+    if(NET.conn?.open)return;netLobby(netErr(e));retryMaxi(openMaxiPeer,3000);
+  });
+}
+function dialMaxi(){
+  if(NET.host||!NET.code||NET.conn||NET.started&&!NET.resume)return;const p=NET.peer;if(!p?.open){openMaxiPeer();return;}
+  if(!NET.started)netLobby("相手と接続中…");let c;try{c=p.connect(MAXI_PREFIX+NET.code,{reliable:true});}catch(e){}if(!c){retryMaxi(dialMaxi);return;}bind(c);
+}
+function maxiChannelFailed(c){
+  if(NET.conn!==c)return;if(NET.started){if(NET.resume)maxiPause();else netLost("相手との接続が切れました。試合は同期を保てないため終了しました。");return;}
+  dropMaxiConn();if(NET.host){if(NET.peer?.open)roomWaiting();else retryMaxi(openMaxiPeer);}else{netLobby("相手との接続に失敗しました。別の回線もお試しください（再試行中）");retryMaxi(dialMaxi);}
+}
+function maxiPacket(m){
+  if(!m||typeof m!=="object"||Array.isArray(m))return false;
+  const text=(v,n)=>typeof v==="string"&&v.length<=n;
+  const opt=(v,n)=>v==null||text(v,n);
+  const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+  if(m.t==="fid")return opt(m.f,6)&&(m.ready==null||m.ready===1||m.ready===true)&&opt(m.resume,80);
+  if(m.t==="start"){const g=m.g;return !!g&&["classic","draft"].includes(g.kind)&&["std","even"].includes(g.rule)&&["A","B"].includes(g.hostSide)&&integer(g.matchK,1,3)&&(g.matchA==null||integer(g.matchA,0,2))&&opt(g.mid,100)&&opt(m.resume,80)&&opt(m.session,80);}
+  if(m.t==="ack")return opt(m.key,80);
+  if(m.t==="resume")return maxiKey(m.key)&&maxiKey(m.session)&&integer(m.a,0,1e6)&&opt(m.f,6);
+  if(m.t==="rack")return integer(m.a,0,1e6);
+  if(m.t==="rp")return integer(m.n,1,1e6)&&m.m&&["start","pick","lock","card","again","bye"].includes(m.m.t)&&maxiPacket(m.m);
+  if(m.t==="pick")return integer(m.k,0,9)&&text(m.id,12)&&opt(m.mid,100);
+  if(m.t==="lock"||m.t==="card")return integer(m.turn,0,4)&&(m.t==="lock"||text(m.id,12))&&opt(m.mid,100);
+  if(m.t==="again")return (m.swap==null||typeof m.swap==="boolean")&&(m.cont==null||typeof m.cont==="boolean")&&opt(m.mid,100);
+  return m.t==="pg"||m.t==="bye";
+}
+function bind(c){
+  NET.conn=c;NET.at=NET.last=Date.now();NET.auth=false;NET.ready=false;
+  const info={ice:"new",gathering:"new",candidates:0};NET.info=info;
+  const active=()=>NET.conn===c;
+  const opened=()=>{if(!active())return;if(!NET.host)maxiHello();else if(!NET.started)maxiRaw({t:"fid",f:FR.id,ready:1});if(!NET.started)netLobby("相手と接続しました。対戦開始を待っています…");};
+  c.on("open",opened);c.on("data",m=>{
+    if(!active()||!maxiPacket(m))return;
+    if(m.t==="fid"){
+      if(NET.host){
+        if(NET.started&&NET.resume&&m.resume!==NET.key){maxiChannelFailed(c);return;}
+        if(!NET.started){
+          onNet(m);NET.modern=!!m.ready;NET.resume=maxiKey(m.resume)&&!!m.ready&&!!window.crypto?.randomUUID;NET.key=NET.resume?m.resume:"";NET.session=NET.resume?window.crypto.randomUUID():"";NET.started=true;NET.auth=true;NET.awaitAck=!!m.ready;NET.at=Date.now();
+          // Host identity precedes the start packet on the same ordered channel.
+          maxiRaw({t:"fid",f:FR.id,ready:1});
+          startOnline({kind:cfg.kind==="study"?"classic":cfg.kind,rule:cfg.rule,you:cfg.side,matchK:cfg.kind==="classic"?+cfg.match:1,matchA:0},true);
+        }else if(NET.awaitAck&&NET.initialGame)maxiRaw({t:"start",g:NET.initialGame,initial:true,resume:NET.resume?NET.key:undefined,session:NET.session});
+        else if(NET.resume){maxiRaw({t:"resume",key:NET.key,session:NET.session,a:NET.rx,f:FR.id});maxiRecovered();}
+      }else if(!NET.started)onNet(m);
+      NET.last=Date.now();return;
+    }
+    if(m.t==="start"&&!NET.host&&!NET.started){
+      if(!m.g||!["classic","draft"].includes(m.g.kind))return;
+      NET.started=true;NET.modern=!!m.initial;NET.resume=!!NET.key&&m.resume===NET.key&&maxiKey(m.session);NET.session=NET.resume?m.session:"";NET.initialGame=m.g;NET.auth=true;onNet(m);maxiRaw({t:"ack",key:NET.resume?NET.key:undefined});maxiRecovered();return;
+    }
+    if(NET.resume){
+      if(m.t==="ack"&&NET.host&&NET.awaitAck&&m.key===NET.key){NET.awaitAck=false;maxiRecovered();return;}
+      if(!NET.host&&m.t==="start"&&m.initial&&m.resume===NET.key&&m.session===NET.session&&m.g?.mid===NET.initialGame?.mid){maxiRaw({t:"ack",key:NET.key});maxiRecovered();return;}
+      if(!NET.host&&m.t==="resume"&&m.key===NET.key&&m.session===NET.session&&maxiAck(m.a)){onNet({t:"fid",f:m.f});maxiRecovered();return;}
+      if(!NET.auth||NET.awaitAck)return;
+      if(m.t==="rack"&&maxiAck(m.a)){NET.last=Date.now();return;}
+      if(m.t==="rp"&&Number.isSafeInteger(m.n)&&m.n>0&&m.m&&["start","pick","lock","card","again","bye"].includes(m.m.t)){
+        NET.last=Date.now();
+        if(m.n===NET.rx+1){NET.rx=m.n;if(!(NET.host&&m.m.t==="start")&&!(!NET.host&&m.m.t==="again"))onNet(m.m);}
+        maxiRaw({t:"rack",a:NET.rx});return;
+      }
+      return;
+    }
+    NET.last=Date.now();
+    if(m.t==="ack"){NET.awaitAck=false;return;}
+    if(m.t==="pg")return;
+    if(m.t==="start"&&!NET.host&&m.initial){maxiRaw({t:"ack"});return;}
+    if(NET.started&&m.t!=="start")onNet(m);else if(NET.started&&!NET.host)onNet(m);
+  });
+  c.on("close",()=>maxiChannelFailed(c));c.on("error",()=>maxiChannelFailed(c));
+  const pc=c.peerConnection;if(pc?.addEventListener){const update=()=>{if(!active())return;info.ice=pc.iceConnectionState||"new";info.gathering=pc.iceGatheringState||"new";if(info.ice==="failed"||pc.connectionState==="failed")maxiChannelFailed(c);};for(const e of ["iceconnectionstatechange","icegatheringstatechange","connectionstatechange"])pc.addEventListener(e,update);pc.addEventListener("icecandidate",e=>{if(active()&&e.candidate)info.candidates++;});update();}
+  if(c.open)opened();
+}
+function maxiTick(){
+  if(!NET.code)return;const now=Date.now();
+  if(NET.started&&NET.resume){
+    if(NET.paused&&now-NET.paused>MAXI_RESUME_WAIT){netLost("再接続の待機時間が終了しました。ルームを作り直してください。");return;}
+    if(NET.conn){
+      if(!NET.auth||NET.awaitAck){if(now-NET.at>=MAXI_WAIT){maxiPause();return;}if(NET.conn.open){if(!NET.host)maxiHello();else if(NET.awaitAck&&NET.initialGame)maxiRaw({t:"start",g:NET.initialGame,initial:true,resume:NET.key,session:NET.session});}return;}
+      if(now-NET.last>MAXI_STALE){maxiPause();return;}
+      maxiRaw({t:"rack",a:NET.rx});maxiFlush();return;
+    }
+    if(!NET.retry&&(!NET.pending||now-NET.at>=MAXI_WAIT)){if(NET.pending){NET.pending=false;openMaxiPeer();}else maxiReconnect();}return;
+  }
+  if(NET.started){if(NET.awaitAck&&now-NET.at>=MAXI_WAIT){netLost("対戦開始を確認できませんでした。ルームを作り直してください。");return;}if(NET.modern){if(now-NET.last>MAXI_ACTIVE_WAIT){netLost("相手との通信が途切れました。試合は同期を保てないため終了しました。");return;}maxiRaw({t:"pg"});}return;}
+  if(NET.conn){if(now-NET.at>=MAXI_WAIT){maxiChannelFailed(NET.conn);return;}if(!NET.host&&NET.conn.open)maxiHello();return;}
+  if(NET.retry)return;
+  if(NET.pending&&now-NET.at<MAXI_WAIT)return;
+  if(!NET.peer?.open){openMaxiPeer();return;}if(!NET.host)dialMaxi();
+}
+setInterval(maxiTick,3000);
+function maxiWake(){if(document.visibilityState!=="visible"||!NET.code)return;maxiTick();}
+document.addEventListener("visibilitychange",maxiWake);
+window.addEventListener?.("online",maxiWake);window.addEventListener?.("pageshow",maxiWake);
+$("maxiLiveRetry").onclick=()=>{if(NET.resume&&NET.started&&maxiPaused()){maxiPause();clearTimeout(NET.retry);NET.retry=null;maxiReconnect();}};
+let sendHook=null;
+function send(m){
+  if(G?.netMatch&&["pick","lock","card","again"].includes(m.t))m=Object.assign({},m,{mid:G.netMatch});
+  if(sendHook){sendHook(JSON.parse(JSON.stringify(m)));return;}
+  if(NET.resume&&["start","pick","lock","card","again","bye"].includes(m.t)&&!m.initial){
+    if(NET.out.length>=128){setTimeout(()=>netLost("同期できる操作数を超えました。"),0);return false;}
+    const p={t:"rp",n:++NET.tx,m};NET.out.push(p);if(NET.auth&&!NET.awaitAck&&!maxiRaw(p))maxiPause();return true;
+  }
+  return maxiRaw(m);
+}
+function startOnline(o,initial=false){const g={kind:o.kind,rule:o.rule,hostSide:o.you,matchK:o.matchK,matchA:o.matchA,mid:UX.uid()};
+  if(initial)NET.initialGame=g;send({t:"start",g,initial,resume:initial&&NET.resume?NET.key:undefined,session:initial&&NET.resume?NET.session:undefined});newGame({kind:g.kind,opp:"online",rule:g.rule,you:g.hostSide,matchK:g.matchK,matchA:g.matchA,netMatch:g.mid,skin:cfg.skin});}
+function onNet(m){if(!maxiPacket(m))return;
+  if(m.t==="start"){const g=m.g;if(!g||!["classic","draft"].includes(g.kind))return;if(G?.opp==="online"&&(g.mid&&G.netMatch===g.mid||!G.winner))return;
+    newGame({kind:g.kind,opp:"online",rule:g.rule==="even"?"even":"std",you:other(g.hostSide==="B"?"B":"A"),matchK:Math.min(3,Math.max(1,Math.trunc(+g.matchK)||1)),matchA:Math.min(2,Math.max(0,Math.trunc(+g.matchA)||0)),netMatch:typeof g.mid==="string"?g.mid:null,skin:cfg.skin});return;}
+  if(m.t==="fid"){NET.peerF=/^[A-Z0-9]{6}$/.test(String(m.f))?String(m.f):"";return;}
+  if(!G||G.opp!=="online"||(m.mid!=null||NET.resume&&["pick","lock","card","again"].includes(m.t))&&m.mid!==G.netMatch)return;const op=other(G.you);
+  if(m.t==="pick"&&G.stage==="draft"&&m.k===G.draft.k&&ORDER[m.k]===op&&G.draft.pool.includes(m.id))draftPick(m.id);
+  else if(m.t==="lock"&&!G.winner&&(G.stage!=="draft"||G.draft?.k===10)&&m.turn===G.turn){G.locks[op]=true;maybeSendCard();render();}
+  else if(m.t==="card"&&!G.winner&&G.locks[op]&&G.locks[G.you]&&m.turn===G.turn&&G.left[op].includes(m.id)&&!G.cards[op]){G.cards[op]=m.id;tryResolve();}
+  else if(m.t==="again"&&NET.host&&G.winner){const swap=!!m.swap;
+    startOnline({kind:G.kind,rule:G.rule,you:swap?other(G.you):G.you,matchK:G.matchK,matchA:m.cont&&!G.matchOver?G.matchA:0});}
+  else if(m.t==="bye")netLost("相手が退出しました。");
+}
+function maybeSendCard(){if(G.locks[G.you]&&G.locks[other(G.you)]&&!G.sent){G.sent=true;G.cards[G.you]=G.myCard;send({t:"card",turn:G.turn,id:G.myCard});tryResolve();}}
+function tryResolve(){if(!G.cards.A||!G.cards.B)return;const a=G.cards.A,b=G.cards.B;
+  G.locks={};G.cards={};G.sent=false;G.myCard=null;G.sel=null;G.turn++;resolve(a,b);}
+function netLost(t){const wasOnline=G&&G.opp==="online";netClose();if(wasOnline){showHome();cfg.opp="online";syncHome();}netStatus(t);}
+$("hostBtn").onclick=()=>{sfx("tap");hostRoom();};
+$("joinForm").addEventListener("submit",e=>{e.preventDefault();sfx("tap");joinRoom($("joinCode").value.trim());});
+
+/* ---------- study (早見表) ---------- */
+let S=null;
+function openStudy(){UX.setScene("home");S={rule:cfg.rule,left:{A:CLASSIC.A.slice(),B:CLASSIC.B.slice()},w:0,l:0,hist:[],end:null};
+  $("home").hidden=true;$("game").hidden=true;$("study").hidden=false;window.scrollTo(0,0);renderStudy();}
+const scodes=s=>S.left[s].map(id=>codeOf(id,S.rule)).sort();
+function sval(){if(S.end)return S.end==="A"?1:0;return ENG.V(scodes("A"),scodes("B"),S.w,S.l,"classic");}
+function srec(a,b){const r=ENG.cmp(codeOf(a,S.rule),codeOf(b,S.rule));S.left.A=S.left.A.filter(x=>x!==a);S.left.B=S.left.B.filter(x=>x!==b);
+  if(r==="A")S.w++;if(r==="B")S.l++;
+  S.end=r==="KB"?"B":S.w>=3?"A":S.l>=3?"B":!S.left.A.length?(S.w>S.l?"A":"B"):null;S.hist.push({a,b,r});}
+function sreplay(h){S={rule:S.rule,left:{A:CLASSIC.A.slice(),B:CLASSIC.B.slice()},w:0,l:0,hist:[],end:null};h.forEach(x=>srec(x.a,x.b));renderStudy();}
+function renderStudy(){
+  pika=cfg.skin==="pika"&&!!stats.secret;
+  $("studyRule").textContent=S.rule==="even"?"五分ルール（ゼニガメ40）":"通常ルール";
+  $("snlabel").textContent=NK()+"側の勝率";$("shBname").textContent=pika?"ピカチュウデッキ":"ネイティデッキ";
+  const v=sval();$("svm").textContent=pct(v);$("svn").textContent=pct(1-v);$("sbar").style.width=v*100+"%";
+  $("ssw").textContent=S.w;$("ssl").textContent=S.l;$("sturn").textContent=S.end?"決着":`${S.hist.length+1}ターン目`;
+  $("sresult").textContent=S.end?(S.hist.length&&S.hist[S.hist.length-1].r==="KB"?"マキシ殺し。"+NK()+"側の一本勝ち":S.end==="A"?"マキシ側の勝ち":(S.w===S.l?"逃げ"+NK()+"、":"")+NK()+"側の勝ち"):"";
+  const g=S.end?null:ENG.G(scodes("A"),scodes("B"),S.w,S.l,"classic");
+  for(const s of ["A","B"]){const deck=CLASSIC[s];
+    $(s==="A"?"shA":"shB").innerHTML=deck.map(id=>{const live=S.left[s].includes(id),p=g&&live?(s==="A"?g.pa:g.pb)[codeOf(id,S.rule)]:0;
+      return `<div class="prow${live?"":" used"}"><span>${lab(id,S.rule)}</span><b>${live?(S.end?"−":Math.round(p*100)+"%"):"使用済み"}</b>${live?`<span class="track"><i style="width:${p*100}%;background:${s==="A"?"var(--maxi)":"var(--native)"}"></i></span>`:""}</div>`;}).join("");}
+  const T=$("smx");
+  if(S.end){T.innerHTML=`<tr><td style="color:var(--muted);font-size:14px;padding:12px 4px">決着しました。「最初から」で新しい局面を始めます。</td></tr>`;}
+  else{const ca=scodes("A"),cb=scodes("B");
+    let h="<tr><th></th>"+S.left.B.map(j=>`<th class="col">${lab(j,S.rule)}</th>`).join("")+"</tr>";
+    for(const i of S.left.A){h+=`<tr><th class="row">${lab(i,S.rule)}</th>`;
+      for(const j of S.left.B){const xa=codeOf(i,S.rule),xb=codeOf(j,S.rule),r=ENG.cmp(xa,xb);
+        if(r==="KB"){h+=`<td><button class="kill" data-a="${i}" data-b="${j}" type="button"><span class="v">マキシ殺し</span><span class="r">${NK()}勝ち</span></button></td>`;continue;}
+        const x=ENG.childV(ca,cb,S.w,S.l,"classic",xa,xb);
+        const bg=x>=.5?`color-mix(in srgb,var(--maxi) ${Math.round((x-.5)*120)}%,var(--surface))`:`color-mix(in srgb,var(--native) ${Math.round((.5-x)*120)}%,var(--surface))`;
+        h+=`<td><button style="background:${bg}" data-a="${i}" data-b="${j}" type="button" aria-label="${nm(i)}対${nm(j)}、勝率${pct(x)}"><span class="v">${pct(x,0)}</span><span class="r">${r==="A"?"マキシ勝ち":r==="B"?NK()+"勝ち":"引き分け"}</span></button></td>`;}
+      h+="</tr>";}
+    T.innerHTML=h;}
+  $("shist").innerHTML=S.hist.length?S.hist.map((x,k)=>`<li><span>${k+1}. ${lab(x.a,S.rule)} 対 ${lab(x.b,S.rule)}</span><span>${x.r==="KB"?"マキシ殺し":x.r==="A"?"マキシ側の勝ち":x.r==="B"?NK()+"側の勝ち":"引き分け"}</span></li>`).join(""):`<li class="muted">表のマスを押すと1ターン目を記録します。</li>`;
+  $("sundo").disabled=!S.hist.length;
+}
+$("smx").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b||S.end)return;sfx("tap");srec(b.dataset.a,b.dataset.b);stats.studyTurns++;saveStats();checkTitles();renderStudy();});
+$("sundo").onclick=()=>sreplay(S.hist.slice(0,-1));
+$("sreset").onclick=()=>sreplay([]);
+$("studyQuit").onclick=showHome;
+
+/* ---------- wiring ---------- */
+segBind("kindSeg","kind");segBind("oppSeg","opp");segBind("sideSeg","side");segBind("lvSeg","lv");segBind("ruleSeg","rule");segBind("matchSeg","match");segBind("skinSeg","skin");
+$("startBtn").onclick=startFromCfg;
+let maxiQuitGame=null,maxiQuitTimer=null;
+function resetMaxiQuit(){maxiQuitGame=null;clearTimeout(maxiQuitTimer);$("quit").textContent="メニューに戻る";}
+$("quit").onclick=()=>{if(G&&!G.winner&&maxiQuitGame!==G){maxiQuitGame=G;$("quit").textContent="本当に終了？（再度押す）";maxiQuitTimer=setTimeout(resetMaxiQuit,3500);return;}resetMaxiQuit();if(G&&G.opp==="online"){send({t:"bye"});netClose();$("netStatus").hidden=true;}showHome();};
+$("hintT").onchange=()=>{settings.hint=$("hintT").checked;saveSettings();render();};
+function syncSound(){$("soundQuick").textContent=settings.sound?"音あり":"音なし";$("soundQuick").setAttribute("aria-pressed",String(settings.sound));$("optSound").checked=settings.sound;$("optVib").checked=settings.vib;}
+$("soundQuick").onclick=()=>{settings.sound=!settings.sound;saveSettings();syncSound();UX.sync();sfx("tap");};
+$("optSound").onchange=()=>{settings.sound=$("optSound").checked;saveSettings();syncSound();UX.sync();};
+$("optVib").onchange=()=>{settings.vib=$("optVib").checked;UX.prefs.vib=settings.vib;UX.save();saveSettings();buzz(30);};
+let installEvt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("installBtn").hidden=false;});
+$("installBtn").onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;$("installBtn").hidden=true;};
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}
+function routeHash(){const j=/^#j-(\d{4})$/.exec(location.hash);if(j){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}frJoin(j[1]);return;}
+  const m=/^#room-(\d{4})$/.exec(location.hash);if(!m)return;window.GamePolish?.homeSelect("play");cfg.opp="online";if(cfg.kind==="study")cfg.kind="classic";syncHome();$("joinCode").value=m[1];
+  netStatus(`ルーム ${m[1]} に招待されています。「入る」を押すと参加します。`);}
+window.addEventListener("hashchange",routeHash);
+window.__mk={G:()=>G,onNet:m=>onNet(m),hook:f=>{sendHook=f;},startOnline:o=>startOnline(o),NET};
+function frJoin(r){if(G&&G.opp==="online"){FR.toast("対戦中は参加できません");return;}if(NET.host&&NET.code){FR.toast("ルームを作っている間は参加できません");return;}
+  if(G)showHome();window.GamePolish?.homeSelect("play");cfg.opp="online";if(cfg.kind==="study")cfg.kind="classic";syncHome();FR.close();joinRoom(r);}
+function frRoom(){if(G&&G.opp==="online")return Promise.reject("対戦中は招待できません");
+  if(NET.host&&NET.code&&!NET.conn){window.GamePolish?.homeSelect("play");return FR.waitFor(()=>NET.peer&&NET.peer.open&&NET.code,15000);}
+  if(G)showHome();window.GamePolish?.homeSelect("play");cfg.opp="online";if(cfg.kind==="study")cfg.kind="classic";syncHome();hostRoom();
+  return FR.waitFor(()=>NET.host&&NET.peer&&NET.peer.open&&NET.code,15000);}
+createFriends({game:"maxi",room:frRoom,join:frJoin}).mount($("soundQuick"));
+UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b)return;if(NET.code){netClose();$("netStatus").hidden=true;}cfg.opp="cpu";cfg.kind="classic";cfg.match=b.dataset.preset==="challenge"?"2":"1";cfg.lv=b.dataset.preset==="challenge"?"hard":b.dataset.preset==="practice"?"easy":"mid";cfg.rule=b.dataset.preset==="practice"?"even":"std";settings.hint=b.dataset.preset==="practice";saveSettings();saveCfg();syncHome();};
+syncSound();syncHome();renderStats();if(!maxiRestore())routeHash();FR.boot();
+}
+
+</script>
+</body>
+</html>

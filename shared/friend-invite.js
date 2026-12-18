@@ -1,7 +1,7 @@
 /* Opt-in, same-game friend invitation reception. No server beyond existing PeerJS. */
 (function(root){"use strict";
 const CODE=/^[A-Z0-9]{6}$/,GAMES=["holdem","chinchiro","sugoroku","reversi","shogi","four","salary","bappai","jirai","maxi"],prefix=(g,f)=>"yuto68-invite-"+g+"-"+f;
-const legacy={salary:"salary.html",bappai:"bappai.html",jirai:"jirai.html",maxi:"index.html"};
+const legacy={salary:"salary.html",bappai:"bappai.html",jirai:"jirai.html",maxi:"maxi.html"};
 const roomOK=(g,r)=>typeof r==="string"&&(g==="maxi"?/^\d{4}$/.test(r):Object.hasOwn(legacy,g)?/^[A-Z0-9]{4}$/.test(r):CODE.test(r));
 function destination(g,r){if(!GAMES.includes(g)||!roomOK(g,r))return null;return Object.hasOwn(legacy,g)?legacy[g]+"#j-"+r:g==="holdem"?"holdem.html?room="+r:(["chinchiro","sugoroku"].includes(g)?"party-dice.html":"board.html")+"?game="+g+"&room="+r;}
 function valid(game,me,m,peer,friends){return m?.t==="invite"&&GAMES.includes(m.game)&&(game==="all"||m.game===game)&&typeof m.f==="string"&&CODE.test(m.f)&&m.f!==me&&roomOK(m.game,m.room)&&peer===prefix(m.game,m.f)&&friends.some(f=>f?.f===m.f);}

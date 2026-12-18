@@ -20,7 +20,7 @@ test('focus is preserved only for still-enabled rebuilt button; never steals foc
  next.disabled=true;assert.equal(I.restoreFocus(container,snap),false);next.disabled=false;doc.activeElement=other;assert.equal(I.restoreFocus(container,snap),false);
 });
 test('all four pages include interaction helpers and mobile controls/styles are cached',()=>{
- for(const f of ['index.html','bappai.html','jirai.html','salary.html'])assert.ok(read(f).includes('shared/game-interaction.js?v=2'),f);
+ for(const f of ['maxi.html','bappai.html','jirai.html','salary.html'])assert.ok(read(f).includes('shared/game-interaction.js?v=2'),f);
  assert.ok(read('sw.js').includes('./shared/game-interaction.js?v=2'));assert.ok(read('shared/game-polish.css').includes('#playArea[data-phase="mine"]{position:sticky'));
  assert.ok(read('salary.html').includes('grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.acts button'));
 });
@@ -53,7 +53,7 @@ test('mine board follows current tile by changing only its own scroll when offsc
  assert.equal(I.revealInScroll(box,null),false);
 });
 test('maxi selection never resolves until confirmation; draft, CPU, local and online all guard invalid input',()=>{
- const h=read('index.html'),a=h.indexOf('function canDraftSelect('),b=h.indexOf('$("nextBtn").onclick',a);
+ const h=read('maxi.html'),a=h.indexOf('function canDraftSelect('),b=h.indexOf('$("nextBtn").onclick',a);
  const elements={},sent=[],moves=[],c={G:null,ORDER:['A','B'],maxiPaused:()=>false,sfx(){},render(){},other:x=>x==='A'?'B':'A',codes:()=>[],endKind:()=>'',codeOf:x=>x,ENG:{cpuCode:()=> 'b'},draftPick:x=>{moves.push(['draft',x]);c.G.sel=null;c.G.draft.pool=c.G.draft.pool.filter(y=>y!==x)},resolve:(a,b)=>moves.push([a,b]),coverFor:x=>moves.push(['cover',x]),send:m=>{sent.push(m);return true},maybeSendCard(){},$:id=>elements[id]||(elements[id]={addEventListener:(k,f)=>{elements[id][k]=f}})};
  vm.createContext(c);vm.runInContext(h.slice(a,b),c);
  const evt=id=>({target:{closest:()=>({dataset:{id},getAttribute:()=>'false'})}});

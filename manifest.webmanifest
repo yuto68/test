@@ -1,6 +1,6 @@
 {
-  "name": "マキシ殺し",
-  "short_name": "マキシ殺し",
+  "name": "YUTO GAMES",
+  "short_name": "YUTO GAMES",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -8,8 +8,21 @@
   "theme_color": "#1F5FBF",
   "lang": "ja",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

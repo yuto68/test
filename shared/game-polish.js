@@ -12,7 +12,7 @@ const THEMES={
 };
 const MUSIC={bappai:"bappai",jirai:"jirai",maxi:"maxi"};
 const CUES={tap:"tap",tick:"tick",flip:"flip",safe:"safe",hit:"hit",boom:"boom",kill:"special",fx:"special",lose:"lose",draw:"safe",drum:"drum",win:"../se/league-clear",end:"../se/league-clear",title:"../se/league-start"};
-const GAMES={bappai:{name:"罰杯ナンバー",url:"bappai.html"},jirai:{name:"地雷カウント",url:"jirai.html"},maxi:{name:"マキシ殺し",url:"index.html"},salary:{name:"サラリーファイト",url:"salary.html"}};
+const GAMES={bappai:{name:"罰杯ナンバー",url:"bappai.html"},jirai:{name:"地雷カウント",url:"jirai.html"},maxi:{name:"マキシ殺し",url:"maxi.html"},salary:{name:"サラリーファイト",url:"salary.html"}};
 const COMMON="game-polish-common";
 const safeText=(v,n)=>String(v??"").slice(0,n);
 function recent(game){const h=read("game-polish-"+game+"-history",[]);return Array.isArray(h)?h.filter(r=>r&&typeof r.id==="string"):[];}
@@ -119,7 +119,7 @@ function create(o){
    check("振動（対応端末のみ）",o.getVib?o.getVib():prefs.vib,v=>{prefs.vib=v;o.setVib?.(v);save();});
    check("画面アニメーション",prefs.motion,v=>{prefs.motion=v;save();syncMotion();});
    content.append(button("効果音を試す",()=>{unlock();cue("safe",()=>{tone(523,0,.13,"triangle",.12);tone(784,.15,.21,"triangle",.12);});}));
-   const credits=node("a","音源クレジット・ライセンス");credits.href="https://github.com/yuto68/test/blob/main/audio/PARTY_ATTRIBUTION.md";credits.target="_blank";credits.rel="noopener noreferrer";content.append(credits);
+   const credits=node("a","音源クレジット・ライセンス");credits.href="audio/PARTY_ATTRIBUTION.md";credits.target="_blank";credits.rel="noopener noreferrer";content.append(credits);
    content.append(node("p","音声は操作後に再生され、他のタブやバックグラウンドでは停止します。","muted"));
   }else{
    const t=totals();const stats=node("div",null,"gp-metrics");for(const [label,value] of [["完了試合",t.played],["オンライン",t.online],["自分の勝利",t.wins]]){const n=node("div");n.append(node("b",String(value)),node("span",label));stats.append(n);}content.append(stats);
@@ -139,7 +139,7 @@ function create(o){
   // Each standalone entry point can install the same offline shell.
   if(o.game!=="maxi"&&root.location?.protocol==="https:"&&!/claude/.test(root.location.hostname)){try{root.navigator.serviceWorker?.register("sw.js").catch(()=>{});}catch{}}
   const anchor=doc.getElementById(o.anchor);if(anchor){const b=button("設定",()=>open());b.id="gpSettings";b.className="btn small gp-settings";b.setAttribute("aria-label","音声・演出・成績の設定");anchor.after(b);}
-  const home=doc.getElementById(o.home);if(home){const sum=node("section",null,"panel gp-summary");sum.append(node("div","プレイ記録","gp-kicker"));const row=node("div",null,"gp-summary-row"),count=node("b","");count.id="gpSummaryCount";row.append(count,button("成績・実績を見る",()=>open("history")));sum.append(row);const a=node("a","← ゲーム一覧","gp-portal-link");a.href="games.html";a.setAttribute("aria-label","ゲーム一覧に戻る");sum.append(a);home.append(sum);refreshSummary();if(typeof home.querySelectorAll==="function")mountHomeTabs(home,sum);}
+  const home=doc.getElementById(o.home);if(home){const sum=node("section",null,"panel gp-summary");sum.append(node("div","プレイ記録","gp-kicker"));const row=node("div",null,"gp-summary-row"),count=node("b","");count.id="gpSummaryCount";row.append(count,button("成績・実績を見る",()=>open("history")));sum.append(row);const a=node("a","← ゲーム一覧","gp-portal-link");a.href="index.html";a.setAttribute("aria-label","ゲーム一覧に戻る");sum.append(a);home.append(sum);refreshSummary();if(typeof home.querySelectorAll==="function")mountHomeTabs(home,sum);}
   const gesture=()=>{if(!unlocked||blocked||ctx?.state==="suspended"||ctx?.state==="interrupted")unlock();};doc.addEventListener("pointerdown",gesture,{passive:true});doc.addEventListener("keydown",gesture);root.addEventListener("online",()=>{failedPath="";if(!doc.hidden)music();});
   doc.addEventListener("visibilitychange",()=>{if(doc.hidden){stopEffects();stopMusic();ctx?.suspend().catch(()=>{});}else if(unlocked){ctx?.resume().catch(()=>{});music();}});root.addEventListener("pagehide",()=>{stopEffects();stopMusic();ctx?.suspend().catch(()=>{});});root.addEventListener("pageshow",()=>{if(unlocked&&!doc.hidden){ctx?.resume().catch(()=>{});music();}});
  }
