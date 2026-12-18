@@ -37,3 +37,7 @@
 .yuto-has-header [data-more-tab="friends"],.yuto-has-header [data-more-tab="help"],.yuto-has-header [data-more-tab="set"]{display:none!important}
 .yuto-has-header .yuto-header[data-game=jirai]{background:linear-gradient(90deg,transparent,#087e8218,transparent)}
 .yuto-has-header .yuto-header[data-game=bappai]{background:linear-gradient(90deg,transparent,#d78d2618,transparent)}
+
+.yuto-guide-dialog{max-width:min(560px,calc(100vw - 32px));max-height:80dvh;overflow:auto;border:1px solid #7891ac;border-radius:16px;background:#172739;color:#eff6ff;padding:18px;box-sizing:border-box;font-size:15px;line-height:1.65}
+.yuto-guide-dialog::backdrop{background:#0009}.yuto-guide-dialog h2{font-size:19px;margin:0 0 10px}.yuto-guide-dialog button{display:block;width:100%;min-height:44px;margin:16px 0 0;background:#25394e;color:#fff;border:1px solid #7891ac;border-radius:8px}
+.yuto-guide-dialog .panel{background:transparent;color:inherit;box-shadow:none}.yuto-guide-dialog table{max-width:100%;font-size:13px}.yuto-guide-dialog details{background:transparent;color:inherit}
