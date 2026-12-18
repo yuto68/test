@@ -1,6 +1,6 @@
 const {test}=require('node:test'),a=require('node:assert/strict'),D=require('../shared/party-dice');
 const opts=(o={})=>({size:40,theme:'random',seed:12,custom:[],exact:true,catchup:true,missions:true,zone:false,teams:false,...o});
-const create=(o={})=>D.advancedCreate(['A','B','C','D'],opts(o));
+const create=(o={})=>D.advancedCreate(['A','B','C','D'],opts(o),3);
 const roll=(s,d,type='roll')=>D.playAction(s,{type,dice:d}),act=(s,type,value)=>D.playAction(s,value===undefined?{type}:{type,value}),commit=s=>act(s,'commit');
 function resolve(s){if(s.pending.choice)s=act(s,'choice',s.pending.id==='route'?'safe':'skip');if(s.pending.needsRule)s=act(s,'rule','');if(s.pending.needsTarget)s=act(s,'target',(s.turn+1)%s.names.length);return s;}function finish(s){return commit(resolve(s));}
 test('board sizes, custom cells, themes, deterministic layout',()=>{for(const size of [20,30,40,50,60])for(const theme of ['standard','year','random']){const s=create({size,theme,custom:['自作お題']});a.equal(s.board.length,size+1);a.ok(s.board.includes('custom-0'));a.deepEqual(s.board,create({size,theme,custom:['自作お題']}).board);a.ok(D.valid(s,'sugoroku'));}a.notDeepEqual(create().board,create({seed:13}).board);});
