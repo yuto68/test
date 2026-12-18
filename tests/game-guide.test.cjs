@@ -20,6 +20,6 @@ test('maxi guest rematch: failed send, repeat tap, timeout retry, stale timer af
  c.nextGame(true);assert.equal(sends,2);c.G={opp:'online',waitAgain:true};timers.shift()();assert.equal(c.G.waitAgain,true);
 });
 test('guide resources included by all games and offline cache',()=>{
- for(const file of ['bappai.html','jirai.html','maxi.html','salary.html']){const h=read(file);assert.ok(h.includes('shared/game-guide.js?v=5'));assert.ok(h.includes('shared/game-guide.css?v=1'));}
- assert.ok(read('sw.js').includes('./shared/game-guide.js?v=5'));assert.ok(read('sw.js').includes('./shared/game-guide.css?v=1'));
+ for(const file of ['bappai.html','jirai.html','maxi.html','salary.html']){const h=read(file);assert.ok(h.includes('shared/game-guide.js?v=6'));assert.ok(h.includes('shared/game-guide.css?v=1'));}
+ assert.ok(read('sw.js').includes('./shared/game-guide.js?v=6'));assert.ok(read('sw.js').includes('./shared/game-guide.css?v=1'));
 });
