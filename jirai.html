@@ -195,23 +195,23 @@ html.frlock,html.frlock body{overflow:hidden}
 <script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-interaction.js?v=3"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
-<script src="shared/game-guide.js?v=4"></script>
+<script src="shared/game-guide.js?v=5"></script>
 <script src="shared/game-polish.js?v=8"></script>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
-<meta name="description" content="地雷カウントをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="地雷カウント"><meta property="og:description" content="地雷カウントをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/jirai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"></head>
+<meta name="description" content="地雷カウントをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="地雷カウント"><meta property="og:description" content="地雷カウントをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/jirai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shared/game-header.css?v=1"><script defer src="shared/site-config.js?v=1"></script><script defer src="shared/game-header.js?v=1"></script></head>
 <body>
 <div class="wrap">
   <div class="head"><h1>地雷<span>カウント</span></h1><button class="btn small" type="button" id="snd" aria-label="音の切り替え"></button></div>
 
   <section id="setup">
-    <div data-gp-pane="play" data-label="対戦">
+    <div data-gp-pane="play" data-label="対戦"><button class="btn red wide" type="button" id="start">ゲーム開始</button>
     <div class="panel" id="netPanel"></div>
     <div class="panel" id="pPanel">
       <h2>参加者</h2>
       <div class="plist" id="plist"></div>
       <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="addP">＋ 1人追加</button><span class="muted" id="pcount"></span></div>
     </div>
-    <button class="btn red wide" type="button" id="start">ゲーム開始</button>
+    
     <p class="wait" id="waitMsg" hidden></p>
     </div>
     <div data-gp-pane="rules" data-label="ルール設定">
@@ -676,7 +676,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function load(k,d){return GameSave.read(k,d);}
 function save(k,v){return GameSave.write(k,v);}
 const rec=n=>({end:Math.max(30,n*10),mines:n===2?3:2});
-let conf=Object.assign({names:["1人目","2人目"],random:false,ownSafe:true,showOwner:false,chain:false,sound:true},load("jirai-conf",{}));
+let conf=Object.assign({names:["プレイヤー1","プレイヤー2"],random:false,ownSafe:true,showOwner:false,chain:false,sound:true},load("jirai-conf",{}));
 if(!conf.end){Object.assign(conf,rec(conf.names.length));}
 const saveConf=()=>save("jirai-conf",conf);
 const UX=GamePolish.create({game:"jirai",anchor:"snd",home:"setup",getSound:()=>conf.sound,setSound:v=>{conf.sound=v;saveConf();sndIcon();}});
@@ -745,7 +745,7 @@ $("plist").addEventListener("click",e=>{
     if(u.dataset.kick!=null){NET.kick(u.dataset.kick);return;}const i=+(u.dataset.mup??u.dataset.mdn);NET.move(i,u.dataset.mup!=null?i-1:i+1);return;}
   const m=e.target.closest("[data-up],[data-dn]");if(m){const i=+(m.dataset.up??m.dataset.dn),j=m.dataset.up!=null?i-1:i+1;if(j<0||j>=conf.names.length)return;sfx("tap");[conf.names[i],conf.names[j]]=[conf.names[j],conf.names[i]];saveConf();renderSetup();const f=document.querySelector(`[data-${m.dataset.up!=null?"up":"dn"}="${j}"]`);if(f&&!f.disabled)f.focus();return;}
   const b=e.target.closest("[data-rm]");if(!b)return;conf.names.splice(+b.dataset.rm,1);countChanged();saveConf();renderSetup();});
-$("addP").onclick=()=>{if(conf.names.length>=MAXP)return;conf.names.push(`${conf.names.length+1}人目`);countChanged();saveConf();renderSetup();$("pn"+(conf.names.length-1)).select();};
+$("addP").onclick=()=>{if(conf.names.length>=MAXP)return;conf.names.push(`プレイヤー${conf.names.length+1}`);countChanged();saveConf();renderSetup();$("pn"+(conf.names.length-1)).select();};
 for(const[id,k,lo,hi]of[["oEnd","end",20,120],["oMines","mines",1,6]])
   $(id).addEventListener("change",()=>{const v=Math.round(+$(id).value);conf[k]=Math.min(hi,Math.max(lo,isFinite(v)?v:conf[k]));saveConf();renderSetup();});
 for(const[id,k]of[["oRandom","random"],["oOwnSafe","ownSafe"],["oShowOwner","showOwner"],["oChain","chain"]])$(id).onchange=()=>{conf[k]=$(id).checked;saveConf();renderSetup();};
@@ -759,7 +759,7 @@ const curP=()=>S.order[S.moves%N()];
 function leaders(s){const cups=Math.min(...s.players.map(p=>p.cups)),dobon=Math.min(...s.players.filter(p=>p.cups===cups).map(p=>p.dobon));return s.players.map((p,i)=>p.cups===cups&&p.dobon===dobon?i:-1).filter(i=>i>=0);}
 const nameHTML=i=>`<span style="font-weight:900;white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${P(i).c};margin-right:4px;vertical-align:1px"></i>${esc(P(i).n)}</span>`;
 function newGame(start){
-  const on=HOST(),roster=on?NET.members.map(m=>({n:m.n,id:m.id,f:m.f||(m.id===NET.me?FR.id:"")})):conf.names.map((n,i)=>({n:n.trim()||`${i+1}人目`}));
+  const on=HOST(),roster=on?NET.members.map(m=>({n:m.n,id:m.id,f:m.f||(m.id===NET.me?FR.id:"")})):conf.names.map((n,i)=>({n:n.trim()||`プレイヤー${i+1}`}));
   S={uid:UX.uid(),v:1,online:on,players:roster.map((r,i)=>({n:r.n,id:r.id,f:r.f,c:COLORS[i%COLORS.length],mines:[],dobon:0,cups:0,ready:false})),end:conf.end,M:Math.min(conf.mines,Math.floor((conf.end-2)/roster.length)),
     ownSafe:conf.ownSafe,showOwner:conf.showOwner,chain:!on&&conf.chain===true,start:start||0,order:[],moves:0,cur:0,saidBy:{},revealed:{},log:[],phase:on?"mine":"minewait",mi:0,sel:[],end_:null,busy:false};SEL=[];
   S.random=!!conf.random;const base=S.players.map((p,i)=>(i+S.start)%N());

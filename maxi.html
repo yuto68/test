@@ -249,10 +249,10 @@ html.frlock,html.frlock body{overflow:hidden}
 <script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-interaction.js?v=3"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
-<script src="shared/game-guide.js?v=4"></script>
+<script src="shared/game-guide.js?v=5"></script>
 <script src="shared/game-polish.js?v=8"></script>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
-<meta name="description" content="マキシ殺しをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="マキシ殺し"><meta property="og:description" content="マキシ殺しをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/maxi.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"></head>
+<meta name="description" content="マキシ殺しをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="マキシ殺し"><meta property="og:description" content="マキシ殺しをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/maxi.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shared/game-header.css?v=1"><script defer src="shared/site-config.js?v=1"></script><script defer src="shared/game-header.js?v=1"></script></head>
 <body>
 <div class="wrap">
   <header class="apphead"><h1>マキシ殺し</h1><button class="btn small" type="button" id="soundQuick" aria-pressed="true">音あり</button></header>
@@ -265,14 +265,14 @@ html.frlock,html.frlock body{overflow:hidden}
       <div id="playOpts">
         <div class="gp-presets" id="gpPresets"><button class="btn small" type="button" data-preset="practice">練習</button><button class="btn small" type="button" data-preset="normal">王道勝負</button><button class="btn small" type="button" data-preset="challenge">上級チャレンジ</button></div>
         <h3>対戦相手</h3>
-        <div class="seg" id="oppSeg"><button type="button" data-v="cpu">CPU</button><button type="button" data-v="local">2人（1台）</button><button type="button" data-v="online">オンライン（別々のスマホ）</button></div>
-        <div id="sideBox"><h3 id="sideTitle">あなたのデッキ</h3><div class="seg" id="sideSeg"><button type="button" data-v="A"></button><button type="button" data-v="B"></button></div></div>
+        <div class="seg" id="oppSeg"><button type="button" data-v="cpu">CPUと練習</button><button type="button" data-v="local">2人（1台）</button><button type="button" data-v="online">オンライン（別々のスマホ）</button></div>
+        <details id="maxi-advanced"><summary>対戦の詳細設定</summary><div id="sideBox"><h3 id="sideTitle">あなたのデッキ</h3><div class="seg" id="sideSeg"><button type="button" data-v="A"></button><button type="button" data-v="B"></button></div></div>
         <div id="lvBox"><h3>CPUの強さ</h3>
           <div class="seg" id="lvSeg"><button type="button" data-v="easy">初級</button><button type="button" data-v="mid">中級</button><button type="button" data-v="hard">上級</button><button type="button" data-v="master">ポケモンマスター</button></div>
           <p class="lvdesc" id="lvdesc"></p></div>
         <div id="matchBox"><h3>試合形式</h3>
           <div class="seg" id="matchSeg"><button type="button" data-v="1">1本勝負</button><button type="button" data-v="2">マッチ：マキシ側は2連勝が必要</button><button type="button" data-v="3">マッチ：3連勝が必要</button></div></div>
-      </div>
+      </details></div>
       <h3>ルール</h3>
       <div class="seg" id="ruleSeg"><button type="button" data-v="std">通常ルール</button><button type="button" data-v="even">五分ルール（ゼニガメ40）</button></div>
       <div id="skinOpts" hidden><h3>ネイティデッキの見た目 <span class="muted" style="font-weight:400">裏カード</span></h3>

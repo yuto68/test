@@ -235,23 +235,23 @@ html.frlock,html.frlock body{overflow:hidden}
 <script src="shared/save-guard.js?v=1"></script>
 <script src="shared/game-interaction.js?v=3"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
-<script src="shared/game-guide.js?v=4"></script>
+<script src="shared/game-guide.js?v=5"></script>
 <script src="shared/game-polish.js?v=8"></script>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
-<meta name="description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="罰杯ナンバー"><meta property="og:description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/bappai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"></head>
+<meta name="description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="罰杯ナンバー"><meta property="og:description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/bappai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shared/game-header.css?v=1"><script defer src="shared/site-config.js?v=1"></script><script defer src="shared/game-header.js?v=1"></script></head>
 <body>
 <div class="wrap">
   <div class="head"><h1>罰杯<span>ナンバー</span></h1><button class="btn small" type="button" id="snd" aria-label="音の切り替え"></button></div>
 
   <section id="setup">
-    <div data-gp-pane="play" data-label="対戦">
+    <div data-gp-pane="play" data-label="対戦"><button class="btn red wide" type="button" id="start">ゲーム開始</button>
     <div class="panel" id="netPanel"></div>
     <div class="panel" id="pPanel">
       <h2>参加者</h2>
       <div class="plist" id="plist"></div>
       <div class="row" style="margin-top:10px"><button class="btn small" type="button" id="addP">＋ 1人追加</button><span class="muted" id="pcount"></span></div>
     </div>
-    <button class="btn red wide" type="button" id="start">ゲーム開始</button>
+    <details class="panel"><summary>ラウンド数を調整</summary><div class="num"><label for="oLaps">仕掛け役を回す回数</label><input id="oLaps" type="number" min="1" max="10" inputmode="numeric"></div><p>参加人数 × 周回数（上限あり）で決まります。</p></details>
     <p class="wait" id="waitMsg" hidden></p>
     </div>
     <div data-gp-pane="rules" data-label="ルール設定">
@@ -262,7 +262,7 @@ html.frlock,html.frlock body{overflow:hidden}
         <div class="num"><label for="oTags">札の枚数</label><input id="oTags" type="number" min="5" max="12" inputmode="numeric"></div>
         <div class="num"><label for="oTraps">ハズレの数</label><input id="oTraps" type="number" min="1" max="4" inputmode="numeric"></div>
         <div class="num"><label for="oGoal">勝ちになる点数</label><input id="oGoal" type="number" min="10" max="200" inputmode="numeric"></div>
-        <div class="num"><label for="oLaps">仕掛け役を回す回数</label><input id="oLaps" type="number" min="1" max="10" inputmode="numeric"></div>
+        
       </div>
       <h3>点数に届いたら</h3>
       <div class="seg2" id="finSeg"><button type="button" data-v="1">その人の勝ち（即決着）</button><button type="button" data-v="0">周の最後まで続ける</button></div>
@@ -729,7 +729,7 @@ const MAXP=11;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function load(k,d){return GameSave.read(k,d);}
 function save(k,v){return GameSave.write(k,v);}
-let conf=Object.assign({names:["1人目","2人目"],goal:40,turns:9,out:3,losers:false,sound:true},load("bappai-conf",{}));
+let conf=Object.assign({names:["プレイヤー1","プレイヤー2"],goal:40,turns:9,out:3,losers:false,sound:true},load("bappai-conf",{}));
 const saveConf=()=>save("bappai-conf",conf);
 const UX=GamePolish.create({game:"bappai",anchor:"snd",home:"setup",getSound:()=>conf.sound,setSound:v=>{conf.sound=v;saveConf();sndIcon();}});
 conf.turns=Math.min(11,Math.max(3,conf.turns));
@@ -821,7 +821,7 @@ $("plist").addEventListener("click",e=>{
   if(HOST()){const u=e.target.closest("[data-mup],[data-mdn],[data-kick]");if(!u)return;sfx("tap");
     if(u.dataset.kick!=null){NET.kick(u.dataset.kick);return;}const i=+(u.dataset.mup??u.dataset.mdn);NET.move(i,u.dataset.mup!=null?i-1:i+1);return;}
   const b=e.target.closest("[data-rm]");if(!b)return;const bf=conf.names.length;conf.names.splice(+b.dataset.rm,1);countChanged(bf);saveConf();renderSetup();});
-$("addP").onclick=()=>{if(conf.names.length>=MAXP)return;const bf=conf.names.length;conf.names.push(`${conf.names.length+1}人目`);countChanged(bf);saveConf();renderSetup();$("pn"+(conf.names.length-1)).select();};
+$("addP").onclick=()=>{if(conf.names.length>=MAXP)return;const bf=conf.names.length;conf.names.push(`プレイヤー${conf.names.length+1}`);countChanged(bf);saveConf();renderSetup();$("pn"+(conf.names.length-1)).select();};
 for(const[id,k,lo,hi]of[["oTags","tags",5,12],["oTraps","traps",1,4],["oGoal","goal",10,200],["oLaps","laps",1,10],["oOut","out",1,9]])
   $(id).addEventListener("change",()=>{const v=Math.round(+$(id).value);conf[k]=Math.min(hi,Math.max(lo,isFinite(v)?v:conf[k]));saveConf();renderSetup();});
 for(const[id,k]of[["oBest","best"],["oAllSafe","allSafe"],["oLosers","losers"],["oSteal","steal"]])$(id).onchange=()=>{conf[k]=$(id).checked;saveConf();renderSetup();};
@@ -843,7 +843,7 @@ function setupRound(){
   S.phase=S.online?"trap":"set";TSEL=[];PSEL=null;
 }
 function newGame(start=null){
-  const on=HOST(),roster=on?NET.members.map(m=>({n:m.n,id:m.id,f:m.f||(m.id===NET.me?FR.id:"")})):conf.names.map((n,i)=>({n:n.trim()||`${i+1}人目`}));
+  const on=HOST(),roster=on?NET.members.map(m=>({n:m.n,id:m.id,f:m.f||(m.id===NET.me?FR.id:"")})):conf.names.map((n,i)=>({n:n.trim()||`プレイヤー${i+1}`}));
   S={uid:UX.uid(),v:8,online:on,players:roster.map((r,i)=>({n:r.n,id:r.id,f:r.f,c:COLORS[i%COLORS.length],pt:0,x:0,cups:0,out:false,used:[]})),mode:conf.mode||"personal",trapN:Math.min(conf.traps||1,conf.tags-1),notice:"",goal:conf.goal,outN:conf.out,losers:conf.losers,
     laps:conf.laps,steal:conf.steal,setDrink:false,allSafe:!!conf.allSafe,bestBonus:conf.best!==false,instant:!!conf.instant,reach:null,start:Number.isInteger(start)?((start%roster.length)+roster.length)%roster.length:Math.floor(Math.random()*roster.length),tagsN:conf.tags,tags:[],round:1,log:[],end:null};
   S.maxR=plannedRounds(N(),S.laps,S.tagsN,S.trapN,S.mode);S.tags=freshTags();setupRound();saveState();show();
@@ -902,7 +902,7 @@ function renderG(){
     const isTrap=res&&S.traps.includes(k),hitHere=isTrap&&who.length>0,armed=ph==="trap"&&(selectable||sending())&&trapSel.includes(k);
     const cls=dead?"gone":isTrap?"trap"+(hitHere?" hit":""):res&&who.length?"safe":"";
     const canPick=ph==="trap"&&roleSelectable&&S.mode==="personal"?S.choosers.filter(c=>!P(c).used.includes(k)):null;
-    const canHTML=canPick?`<span class="who">${canPick.length===S.choosers.length?'<span class="all">全員</span>':canPick.length?canPick.map(c=>`<span style="background:${P(c).c}">${esc(P(c).n.slice(0,2))}</span>`).join(""):''}</span>`:"";
+    const canHTML=canPick?`<span class="who">${canPick.length===S.choosers.length?'<span class="all">全員選択可</span>':canPick.length?canPick.map(c=>`<span style="background:${P(c).c}">${esc(P(c).n.slice(0,2))}</span>`).join(""):''}</span>`:"";
     if(canPick&&!canPick.length)return `<button class="tag ghost" type="button" tabindex="-1" aria-hidden="true" aria-disabled="true" data-k="${k}"></button>`;
     return `<button class="tag ${cls} ${selK===k||armed?"sel":""}" type="button" data-k="${k}" aria-disabled="${dead||!selectable}" tabindex="${dead||!selectable?-1:0}" aria-pressed="${selK===k||armed}" aria-label="${t.v}${dead?"（使用済み）":""}${selK===k||armed?"（選択中）":""}">${t.v}${selK===k||armed?'<span class="gp-selected-mark" aria-hidden="true">✓</span>':""}${dead?`<small>${mine?"選択済み":"使用済み"}</small>`:""}${who.length?`<span class="who">${who.map(chip).join("")}</span>`:canHTML}</button>`;}).join(""));
   const rem=ph==="result"?N()-(S.round%N()):N()-((S.round-1)%N());
@@ -911,7 +911,7 @@ function renderG(){
   if(S.end){act.innerHTML=endHTML();$("again").onclick=()=>{sfx("tap");if(on)doAct({a:"again"});else newGame((S.start||0)+1);};if(GUEST())$("toSetup").hidden=true;else $("toSetup").onclick=quit;if(on&&!GameGuide.roomReady(NET.status,HOST()?NET.members:L?.members,S.players.map(p=>p.id))){$("again").disabled=true;$("again").textContent="全員の再接続を待っています";}}
   else if(sending()||unavailable())act.innerHTML=`<p role="status">${unavailable()?"再接続中です。":"選択を送信中です…"}</p><p class="muted">確認後に次の操作ができます。</p>`;
   else if(ph==="trap"&&on&&me!==S.setter)act.innerHTML=`${note}<p>${esc(P(S.setter).n)}さんがハズレを仕込んでいます</p><p class="muted" style="font-weight:700;margin:0">仕込み終わったら、全員のスマホで札を選べます</p>`;
-  else if(ph==="trap")act.innerHTML=`${note}<p>${on?"あなた":esc(P(S.setter).n)+"さん"}：ハズレを${S.trapN}枚仕込んでください（${trapSel.length}/${S.trapN}）</p>${S.mode==="personal"?'<p class="muted" style="font-size:13px;font-weight:700;margin-top:-4px">札の名前＝その数字をまだ選べる人</p>':""}<button class="btn red" type="button" id="go" ${trapSel.length<S.trapN?"disabled":""}>この${S.trapN>1?S.trapN+"枚":"札"}に仕込む</button>`;
+  else if(ph==="trap")act.innerHTML=`${note}<p>${on?"あなた":esc(P(S.setter).n)+"さん"}：ハズレを${S.trapN}枚仕込んでください（${trapSel.length}/${S.trapN}）</p>${S.mode==="personal"?'<p class="muted" style="font-size:13px;font-weight:700;margin-top:-4px">札の下の名前：その数字を選べる人</p>':""}<button class="btn red" type="button" id="go" ${trapSel.length<S.trapN?"disabled":""}>この${S.trapN>1?S.trapN+"枚":"札"}に仕込む</button>`;
   else if(ph==="pick"&&on&&!selectable)act.innerHTML=`${note}<p>${myPick!=null?`あなたは「${S.tags[myPick].v}」を選びました。`:""}${waitCh}さんが選んでいます</p>`;
   else if(ph==="pick")act.innerHTML=`${note}<p>${on?"あなた":esc(P(curChooser()).n)+"さん"}：札を選んでください</p><button class="btn red" type="button" id="go" ${selK===null?"disabled":""}>${selK===null?"札を選ぶ":S.tags[selK].v+" に決める"}</button>`;
   else if(ph==="open")act.innerHTML=note+(S.busy?`<p>運命の瞬間…</p>`:`<p>ハズレ${S.trapN>1?"("+S.trapN+"枚)":""}はどれだ？</p><button class="btn red" type="button" id="judge">答え合わせ！</button>${on?'<p class="muted" style="font-weight:700;margin:8px 0 0">誰が押してもOK</p>':""}`);

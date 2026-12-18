@@ -1,0 +1,39 @@
+.yuto-header{position:relative;z-index:20;display:grid!important;grid-template-columns:74px minmax(0,1fr) 48px;align-items:center!important;gap:6px;padding:8px 0!important;margin:0 0 12px!important;border-bottom:1px solid #94a3b855;min-height:54px;color:inherit;text-align:center}
+.yuto-header h1{font-size:clamp(17px,4.7vw,22px)!important;line-height:1.2!important;letter-spacing:0!important;margin:0!important;color:inherit!important;word-break:keep-all;overflow-wrap:anywhere}
+.yuto-header>a,.yuto-more>summary{display:grid;place-items:center;min-height:42px;border:1px solid #7891ac88;border-radius:10px;font-weight:750;font-size:13px;white-space:nowrap;text-decoration:none;color:inherit;background:#7891ac16}
+.yuto-more{position:relative;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.yuto-more>summary{list-style:none;font-size:24px;line-height:1;cursor:pointer}.yuto-more>summary::-webkit-details-marker{display:none}
+.yuto-menu{position:absolute;top:calc(100% + 4px);right:0;width:min(296px,calc(100vw - 28px));padding:10px;display:grid;gap:6px;text-align:left;border:1px solid #6c8299;border-radius:14px;background:#172739;color:#eff6ff;box-shadow:0 12px 30px #0006;max-height:76dvh;overflow:auto}
+.yuto-menu button,.yuto-menu a,.yuto-menu summary{margin:0!important;border:1px solid #536b85;border-radius:8px;display:block;width:100%;min-height:40px;padding:9px!important;box-sizing:border-box;font-size:14px!important;line-height:1.3;text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;color:#eff6ff!important;background:#25394e!important;text-decoration:none;font-weight:700}
+.yuto-menu .fc-nav{padding:0!important;display:grid;gap:6px;margin:0!important;border:0!important;background:none!important}
+.yuto-menu .fc-status:empty{display:none}.yuto-menu .board-audio{display:grid!important;gap:8px;margin:8px 0}.yuto-menu .yuto-audio{margin:0;padding:0;background:none;border:0}.yuto-menu .yuto-audio>button{margin-top:5px!important}
+.yuto-old-header{display:none!important}.yuto-has-header .gp-home-footer,.yuto-has-header .gp-portal-link:not(.yuto-header a){display:none!important}
+.yuto-has-header #guide-jump,.yuto-has-header #offline{display:none!important}.yuto-has-header .gp-home-nav button[data-hidden]{display:none}
+.yuto-has-header .gp-presets button{font-size:12px!important;word-break:keep-all;white-space:normal;overflow-wrap:normal;padding-inline:5px}
+.yuto-has-header #board-settings[open] .options,.yuto-has-header #setup[open] .options{gap:6px}
+.yuto-has-header .board-audio{margin:4px 0}
+.yuto-has-header .sf-guide{position:static!important;inset:auto!important;z-index:auto!important}.yuto-has-header #view .setup .setimg{max-height:110px;object-fit:contain}.yuto-has-header #view .panel:empty{display:none}
+.yuto-has-header #setupf{scroll-margin-top:8px}
+.yuto-has-header .space .short{font-size:10px;line-height:1.1;overflow:hidden;display:block;white-space:nowrap;text-overflow:ellipsis}
+.yuto-has-header #track{max-height:none;overflow:visible;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:0}
+.yuto-has-header #track[hidden]{display:none!important}.yuto-has-header #track .space{min-width:0;min-height:31px;padding:2px 0;font-size:10px;border-radius:6px;line-height:1.2}
+.yuto-has-header #track .board-pawns{gap:0;flex-wrap:wrap}.yuto-has-header #track .board-pawn{font-size:8px;width:12px;height:12px;line-height:12px}
+.yuto-has-header .directions{gap:6px;margin:4px 0 8px}.yuto-has-header .directions button{min-height:38px;font-size:18px;padding:3px}.yuto-has-header .status-line{min-height:0;margin:4px 0}
+.yuto-has-header .board-wrap{margin-bottom:0}.yuto-has-header #status:empty{display:none}
+.yuto-has-header #result{font-weight:800;font-size:clamp(18px,5vw,23px)}.yuto-has-header #result-detail{font-size:13px;line-height:1.35;color:inherit;margin:4px 0}
+.yuto-has-header #result-detail:empty{display:none}
+.yuto-has-header .yuto-header[data-game=jirai]{border-bottom-color:#33b9af}.yuto-has-header .yuto-header[data-game=bappai]{border-bottom-color:#e7a047}
+@media(max-width:420px){.yuto-has-header .board{margin-top:4px}.yuto-has-header #board-settings{margin:4px 0}.yuto-has-header .scoreboard{margin:4px 0}.yuto-has-header #undo-turn{min-height:36px!important}.yuto-has-header .board-audio{font-size:12px}}
+
+.yuto-header[data-game=salary]{z-index:40}
+.yuto-has-header #start,.yuto-has-header #start-local{width:100%;margin:5px 0 9px;min-height:44px}
+.yuto-has-header #gp-tab-guide{display:none!important}
+.yuto-has-header .navigation-shell:empty{display:none!important}
+.yuto-has-header .setimg{max-height:100px!important;width:100%;object-fit:contain}
+.yuto-has-header .setup .gp-portal-link{display:none!important}
+.yuto-has-header #dice-extra{margin:8px 0}
+.yuto-has-header .yuto-old-header + .fc-nav{display:none}
+
+.yuto-has-header [data-more-tab="friends"],.yuto-has-header [data-more-tab="help"],.yuto-has-header [data-more-tab="set"]{display:none!important}
+.yuto-has-header .yuto-header[data-game=jirai]{background:linear-gradient(90deg,transparent,#087e8218,transparent)}
+.yuto-has-header .yuto-header[data-game=bappai]{background:linear-gradient(90deg,transparent,#d78d2618,transparent)}
