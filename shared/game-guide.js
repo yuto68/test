@@ -23,5 +23,6 @@ function mount(el,game){
 }
 function roomReady(status,members,playerIds){return status==="ok"&&Array.isArray(members)&&members.length>=2&&Array.isArray(playerIds)&&members.length===playerIds.length&&members.every(m=>m&&m.on!==false&&playerIds.includes(m.id));}
 root.GameGuide={mount,feedback,roomReady};
+if(root.document){const d=root.document;const launch=()=>{if(d.getElementById("fc-shared-loader"))return;const link=d.createElement("link");link.rel="stylesheet";link.href="shared/friend-center.css?v=1";d.head.append(link);const script=d.createElement("script");script.id="fc-shared-loader";script.src="shared/friend-center.js?v=1";d.head.append(script);};d.addEventListener("DOMContentLoaded",launch,{once:true});}
 if(root.document)root.document.addEventListener("DOMContentLoaded",()=>{for(const el of root.document.querySelectorAll("[data-game-guide]"))mount(el,el.dataset.gameGuide);});
 })(typeof window!=="undefined"?window:globalThis);

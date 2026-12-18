@@ -17,6 +17,6 @@ function refresh(){let list=[],mine="";try{list=JSON.parse(localStorage.getItem(
  for(const r of rows){const tr=document.createElement("tr");if(r.n){played++;const metric=order==="wins"?r.w:order==="rate"?r.w/r.n:order==="matches"?r.n:r.l;if(metric!==last){rank=played;last=metric;}}const vals=[r.n?rank:"—",r.name,r.n,r.w,r.l,r.d,r.n?(100*r.w/r.n).toFixed(0)+"%":"—",...(()=>{const s=root.PlayerRecords?.friendStreak(r.code,filter.value);return s?.recorded?[s.streak,s.best]:["—","—"];})()];for(let i=0;i<vals.length;i++){const cell=document.createElement(i===1?"th":"td");if(i===1)cell.scope="row";cell.textContent=vals[i];tr.append(cell);}body.append(tr);}
  empty.hidden=rows.length>0;empty.textContent="フレンドを登録すると表示されます。";$("friend-ranking-table").hidden=!rows.length;
 }
-filter.addEventListener("change",refresh);$("friend-ranking-order")?.addEventListener("change",refresh);root.addEventListener("pageshow",refresh);root.addEventListener("storage",e=>{if(e.key==="fr-list"||e.key==="fr-id")refresh();});refresh();
+filter.addEventListener("change",refresh);$("friend-ranking-order")?.addEventListener("change",refresh);root.addEventListener("pageshow",refresh);root.addEventListener("yuto-friends-changed",refresh);root.addEventListener("storage",e=>{if(e.key==="fr-list"||e.key==="fr-id")refresh();});refresh();
 })(typeof window!=="undefined"?window:globalThis);
 

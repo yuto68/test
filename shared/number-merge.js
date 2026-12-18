@@ -54,6 +54,9 @@ const $=id=>root.document.getElementById(id),boardEl=$("board"),status=$("status
 let undoState=null,state,muted=false,theme="dark",audio=null,notice="",storageOK=true;
 function load(k){try{return root.localStorage.getItem(k);}catch{storageOK=false;return null;}}
 function save(k,v){try{root.localStorage.setItem(k,v);}catch{storageOK=false;}}
+let commonPrefs=null;try{commonPrefs=JSON.parse(root.localStorage.getItem("game-polish-common")||"null");}catch{}
+const commonSE=Number.isFinite(commonPrefs?.seVol)?Math.min(1,Math.max(0,commonPrefs.seVol)):1;
+const reduced=()=>commonPrefs?.motion===false||root.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 state=restore(load(KEY))||fresh();muted=load(KEY+"-muted")==="true";theme=load(KEY+"-theme")==="light"?"light":"dark";
 const rows=Array.from({length:4},()=>{const row=document.createElement("div");row.className="board-row";row.setAttribute("role","row");boardEl.append(row);return row;});
 const cells=Array.from({length:16},(_,i)=>{const cell=root.document.createElement("div");cell.className="tile";cell.setAttribute("role","gridcell");cell.setAttribute("aria-rowindex",String(Math.floor(i/4)+1));cell.setAttribute("aria-colindex",String(i%4+1));rows[Math.floor(i/4)].append(cell);return cell;});
@@ -69,7 +72,7 @@ function render(previous=null){
 }
 function settings(){document.documentElement.dataset.theme=theme;soundBtn.textContent=muted?"効果音 OFF":"効果音 ON";soundBtn.setAttribute("aria-pressed",String(!muted));themeBtn.textContent=theme==="dark"?"ライト":"ダーク";themeBtn.setAttribute("aria-label",theme==="dark"?"ライトモードに変更":"ダークモードに変更");}
 function beep(gain,win){
- if(muted)return;try{const AC=root.AudioContext||root.webkitAudioContext;if(!AC)return;audio??=new AC();if(audio.state==="suspended")audio.resume().catch(()=>{});const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.setValueAtTime(win?660:gain?440:220,t);o.frequency.exponentialRampToValueAtTime(win?990:gain?660:300,t+.09);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.13);}catch{}
+ if(muted||commonSE===0)return;try{const AC=root.AudioContext||root.webkitAudioContext;if(!AC)return;audio??=new AC();if(audio.state==="suspended")audio.resume().catch(()=>{});const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.setValueAtTime(win?660:gain?440:220,t);o.frequency.exponentialRampToValueAtTime(win?990:gain?660:300,t+.09);g.gain.setValueAtTime(.035*commonSE,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.13);}catch{}
 }
 let animating=false,queued=null,animToken=0,ghosts=[],previewDir=null,previewProgress=0;
 function clearGhosts(){for(const g of ghosts)g.remove();ghosts=[];previewDir=null;previewProgress=0;boardEl.classList.remove?.("sliding");}
@@ -85,7 +88,7 @@ function makeGhosts(before,dir){
 }
 const translate=(g,p)=>"translate("+g.slideX*p+"px,"+g.slideY*p+"px)";
 function preview(dir,distance){
- if(animating||!boardEl.getBoundingClientRect||!cells[0].animate||root.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+ if(animating||!boardEl.getBoundingClientRect||!cells[0].animate||reduced())return;
  if(!move(state.board,dir).changed){clearGhosts();return;}
  try{if(previewDir!==dir){clearGhosts();makeGhosts(state.board,dir);previewDir=dir;}
   const unit=Math.max(1,boardEl.getBoundingClientRect().width/4);previewProgress=Math.min(.72,distance/unit*.55);
@@ -94,7 +97,7 @@ function preview(dir,distance){
 }
 function finishVisual(before,result,token){if(token!==animToken||!animating)return;clearGhosts();animating=false;render(before);const next=queued;queued=null;if(next)play(next);}
 function slideVisual(before,dir,result){
- if(!boardEl.getBoundingClientRect||!cells[0].animate||root.matchMedia?.("(prefers-reduced-motion: reduce)").matches){clearGhosts();render(before);return;}
+ if(!boardEl.getBoundingClientRect||!cells[0].animate||reduced()){clearGhosts();render(before);return;}
  const token=++animToken;animating=true;const animations=[];
  try{
  if(previewDir!==dir){clearGhosts();makeGhosts(before,dir);}
@@ -104,11 +107,11 @@ function slideVisual(before,dir,result){
  }catch{finishVisual(before,result,token);}
 }
 function play(dir){
- if(dialog.open||gameOver(state.board)){if(!animating)clearGhosts();return;}if(animating){queued=dir;return;}const before=state.board,result=advance(state,dir);if(!result.changed){clearGhosts();return;}
- undoState=state; $("undo").disabled=false; state=result.state;notice=result.wonNow?"2048達成！ そのまま続けられます":result.gain?"+"+result.gain.toLocaleString("ja-JP"):"";publish();slideVisual(before,dir,result);beep(result.gain,result.wonNow);
+ if(dialog.open||document.querySelector?.(".fc-dialog[open]")||gameOver(state.board)){if(!animating)clearGhosts();return;}if(animating){queued=dir;return;}const before=state.board,result=advance(state,dir);if(!result.changed){clearGhosts();return;}
+ undoState=state; $("undo").disabled=false; state=result.state;notice=result.wonNow?"2048達成！ そのまま続けられます":result.gain?"+"+result.gain.toLocaleString("ja-JP"):"";publish();slideVisual(before,dir,result);beep(result.gain,result.wonNow);if(commonPrefs?.vib===true)try{root.navigator?.vibrate?.(result.wonNow?[30,45,30]:result.gain?12:5);}catch{}
 }
 const keys={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
-document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||dialog.open||!keys[e.key])return;if(e.target.closest("input,textarea,select,[contenteditable]"))return;e.preventDefault();play(keys[e.key]);});
+document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||dialog.open||document.querySelector?.(".fc-dialog[open]")||!keys[e.key])return;if(e.target.closest("input,textarea,select,[contenteditable]"))return;e.preventDefault();play(keys[e.key]);});
 document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>play(b.dataset.dir)));
 let gesture=null;
 boardEl.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0||animating)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};try{boardEl.setPointerCapture(e.pointerId);}catch{}});
