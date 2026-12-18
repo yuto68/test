@@ -3,6 +3,6 @@ test('invites accept only registered sender on matching game and peer ID',()=>{c
 test('direct invitation resolves only after the receiving friend acknowledges',async()=>{
  const {EventEmitter}=require('node:events'),fs=require('node:fs'),vm=require('node:vm'),src=fs.readFileSync(require.resolve('../shared/friend-invite'),'utf8'),peers=new Map();
  class Peer extends EventEmitter{constructor(id){super();this.id=id;this.open=false;peers.set(id,this);queueMicrotask(()=>{this.open=true;this.emit('open');});}destroy(){peers.delete(this.id);this.open=false;}connect(id){const p=peers.get(id),a=new EventEmitter(),b=new EventEmitter();a.peer=id;b.peer=this.id;a.send=m=>queueMicrotask(()=>b.emit('data',m));b.send=m=>queueMicrotask(()=>a.emit('data',m));a.close=b.close=()=>{};queueMicrotask(()=>{p.emit('connection',b);a.emit('open');});return a;}}
- const make=(f,other,cb)=>{const module={exports:{}};vm.runInNewContext(src,{module,Peer,setTimeout,clearTimeout});return module.exports.connect('holdem',()=>({f}),()=>[{f:other}],cb);};let received;
+ const make=(f,other,cb)=>{const module={exports:{}};vm.runInNewContext(src,{module,Peer,setTimeout,clearTimeout});return module.exports.connect(f==='DEF456'?'all':'holdem',()=>({f}),()=>[{f:other}],cb);};let received;
  const left=make('ABC123','DEF456',()=>{}),right=make('DEF456','ABC123',m=>received=m);try{await right.open();await left.send('DEF456','XYZ789');a.equal(received.room,'XYZ789');a.equal(received.f,'ABC123');}finally{left.close();right.close();}
 });

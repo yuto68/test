@@ -112,7 +112,19 @@ function choose(game,s,random=Math.random,level="normal"){const rule=rules[game]
  let candidates=root.map(m=>({m,n:step(s,m),tie:random()})).filter(x=>x.n);
  candidates.sort((a,b)=>priority(s,b.m)-priority(s,a.m)||b.tie-a.tie);
  for(let d=1;d<=depth;d++){let best=-Infinity,chosen=pick;for(const x of candidates){const v=search(x.n,d-1,best,Infinity);if(aborted)break;if(v>best){best=v;chosen=x.m;}x.score=v;}if(aborted)break;pick=chosen;candidates.sort((a,b)=>b.score-a.score);if(best>=100000)break;}return pick;}
-const api={rules,flips,revMoves,revPlay,fourMoves,fourPlay,targets,checked,shogiMoves,shogiPlay,applyShogi,choose,names,posKey,pokerDeck,pokerHand,pokerCompare,pokerRank,pokerSuit,pokerStrength,bestPoker,pokerBoard,pokerMoves,pokerRaiseAmount,pokerRaiseBounds,initPoker,pokerPlay};if(typeof module==="object"&&module.exports)module.exports=api;else root.BoardRules=api;
+// Compare all legal moves at the same fully evaluated search depth, after the game.
+function analyze(game,s,actual){
+ if(!["reversi","four","shogi"].includes(game)||s.winner!==null)return null;
+ const rule=rules[game],p=s.turn,ms=rule.moves(s),same=(a,b)=>game==="shogi"?equalMove(a,b||{}):a===b;
+ if(!ms.some(m=>same(m,actual)))return null;
+ const cache=new WeakMap(),step=game==="shogi"?(n,m)=>shogiPlayKnown(n,m,cache):rule.play;
+ let nodes=0,stop=false,last=null;const budget=game==="shogi"?1800:game==="reversi"?4500:7000,limit=game==="shogi"?3:game==="reversi"?4:5;
+ const search=(n,d,a,b)=>{if(++nodes>budget){stop=true;return 0;}if(n.winner!==null)return n.winner*p*(100000+d);if(!d)return rule.eval(n,p);const max=n.turn===p;let v=max?-Infinity:Infinity;for(const m of cache.get(n)||rule.moves(n)){const q=step(n,m);if(!q)continue;const x=search(q,d-1,a,b);if(stop)return 0;if(max){v=Math.max(v,x);a=Math.max(a,v);}else{v=Math.min(v,x);b=Math.min(b,v);}if(b<=a)break;}return Number.isFinite(v)?v:rule.eval(n,p);};
+ const candidates=ms.map(m=>({m,s:step(s,m)})).filter(x=>x.s);
+ for(let depth=1;depth<=limit;depth++){const all=[];for(const c of candidates){const score=search(c.s,depth-1,-Infinity,Infinity);if(stop)break;all.push({move:c.m,score});}if(stop)break;all.sort((a,b)=>b.score-a.score);const played=all.find(x=>same(x.move,actual)),best=all[0];last={best:best.move,actual:played.move,bestScore:best.score,actualScore:played.score,depth,quality:best.score-played.score<=1e-8?"best":best.score-played.score<(game==="shogi"?1:game==="reversi"?12:25)?"close":"improve"};}
+ return last;
+}
+const api={analyze,rules,flips,revMoves,revPlay,fourMoves,fourPlay,targets,checked,shogiMoves,shogiPlay,applyShogi,choose,names,posKey,pokerDeck,pokerHand,pokerCompare,pokerRank,pokerSuit,pokerStrength,bestPoker,pokerBoard,pokerMoves,pokerRaiseAmount,pokerRaiseBounds,initPoker,pokerPlay};if(typeof module==="object"&&module.exports)module.exports=api;else root.BoardRules=api;
 })(typeof window!=="undefined"?window:globalThis);
 
 
