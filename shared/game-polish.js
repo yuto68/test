@@ -37,7 +37,7 @@ function create(o){
  let track=null,trackPath="",playToken=0,pendingMusic=false,blocked=false,failedPath="",synthPath="";
  const effects=new Map(),idle=[],synthSE=new Set(),synthBGM=new Set();let noiseBuffer=null;
  // Attenuation only: peak/RMS measured from the shipped MP3s; keep user sliders as the master controls.
- const musicGain={bappai:.55,jirai:1,maxi:.58},cueGain={tap:.9,tick:.72,flip:.66,safe:.63,hit:.58,boom:.82,special:.82,lose:.8,drum:.67};
+ const musicGain={bappai:.65,jirai:.65,maxi:.65},cueGain={tap:.9,tick:.72,flip:.66,safe:.63,hit:.58,boom:.82,special:.82,lose:.8,drum:.67};
  const audioPath=name=>"audio/party/"+name+".mp3";
  const trackGain=()=>trackPath.startsWith("bgm/")?.65:musicGain[o.game]||1;
  function discard(a){try{a.pause();a.removeAttribute?.("src");a.load?.();}catch{}}
@@ -70,7 +70,7 @@ function create(o){
  function stopMusic(){playToken++;pendingMusic=false;stopSynth();track?.pause();}
  function music(){
   if(!unlocked||!prefs.music||prefs.musicVol<=0||doc.hidden){stopMusic();return;}
-  const next=scene==="danger"&&o.game!=="bappai"?"bgm/league.mp3":audioPath(MUSIC[o.game]);
+  const next="audio/original/"+MUSIC[o.game]+".mp3";
   if(!root.Audio||failedPath===next){if(timer!==null&&synthPath===scene)return;stopMusic();synthMusic();return;}
   if(track&&trackPath===next&&(pendingMusic||!track.paused))return;
   if(blocked&&trackPath===next)return;

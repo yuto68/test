@@ -1,9 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {trackFor}=require('../shared/game-bgm'),{musicPath}=require('../shared/board-sound');
-test('launcher, solo, dice and board games use shipped tracks selected for the game',()=>{
- assert.equal(trackFor('/test/'),'audio/party/bappai.mp3');assert.equal(trackFor('/test/2048.html'),'audio/party/bappai.mp3');
- assert.equal(trackFor('/test/party-dice.html','?game=chinchiro'),'audio/party/maxi.mp3');assert.equal(trackFor('/test/party-dice.html','?game=sugoroku'),'audio/party/bappai.mp3');
- assert.equal(musicPath({pathname:'/test/board.html',search:'?game=shogi'}),'bgm/league.mp3');assert.equal(musicPath({pathname:'/test/board.html',search:'?game=four'}),'audio/party/maxi.mp3');assert.equal(musicPath({pathname:'/test/board.html',search:'?game=reversi'}),'audio/party/bappai.mp3');assert.equal(musicPath({pathname:'/test/holdem.html',search:''}),'audio/party/jirai.mp3');
+test('each game has its own original shipped BGM (12 unique files)',()=>{
+ const paths=[trackFor('/test/'),trackFor('/test/2048.html'),trackFor('/test/party-dice.html','?game=chinchiro'),trackFor('/test/party-dice.html','?game=sugoroku'),...['shogi','four','reversi'].map(game=>musicPath({pathname:'/test/board.html',search:'?game='+game})),musicPath({pathname:'/test/holdem.html',search:''}),...['bappai','jirai','maxi','salary'].map(x=>'audio/original/'+x+'.mp3')];
+ assert.equal(new Set(paths).size,12);paths.forEach(p=>assert.ok(fs.statSync(require('node:path').join(__dirname,'..',p)).size>100000,p));
 });
 test('BGM toggle persists shared settings, waits for gesture, pauses in background and reuses one player',async()=>{
  const store=new Map([['game-polish-common',JSON.stringify({music:true,musicVol:.4,seVol:.6,motion:false,vib:false})]]),evt={},wevt={},players=[],button={setAttribute(k,v){this[k]=v}},setting={};
@@ -16,6 +15,6 @@ test('BGM toggle persists shared settings, waits for gesture, pauses in backgrou
  button.onclick();assert.equal(players[0].paused,true);assert.equal(setting.checked,false);assert.deepEqual(JSON.parse(store.get('game-polish-common')),{music:false,musicVol:.4,seVol:.6,motion:false,vib:false});wevt.pageshow();assert.equal(players[0].paused,true);
 });
 test('new BGM controller is loaded only by the three intended pages and precached offline',()=>{
- for(const name of ['index.html','2048.html','party-dice.html'])assert.match(fs.readFileSync(require.resolve('../'+name),'utf8'),/shared\/game-bgm\.js\?v=1/);
- assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-bgm\.js\?v=1/);
+ for(const name of ['index.html','2048.html','party-dice.html'])assert.match(fs.readFileSync(require.resolve('../'+name),'utf8'),/shared\/game-bgm\.js\?v=2/);
+ assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-bgm\.js\?v=2/);
 });

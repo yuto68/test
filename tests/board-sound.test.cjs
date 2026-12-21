@@ -14,7 +14,7 @@ test('gesture unlock, saved independent toggles, background pause, one cue per s
  events.pointerdown();f.observe({...s,seq:2,move:'flip'});f.observe({...s,seq:2,move:'flip'});assert.deepEqual(played,['audio/party/flip.mp3']);
  controls['board-bgm'].checked=true;controls['board-bgm'].onchange();assert.equal(audio.at(-1).loop,true);
  document.hidden=true;events.visibilitychange();assert.ok(audio.every(a=>a.paused));f.observe({...s,seq:3,outcome:'lose'});
- document.hidden=false;events.visibilitychange();assert.equal(played.at(-1),'audio/party/maxi.mp3');assert.equal(played.filter(p=>p.endsWith('lose.mp3')).length,0);
+ document.hidden=false;events.visibilitychange();assert.equal(played.at(-1),'audio/original/reversi.mp3');assert.equal(played.filter(p=>p.endsWith('lose.mp3')).length,0);
  controls['board-se'].checked=false;controls['board-se'].onchange();f.observe({...s,seq:4});assert.equal(played.length,3);
  assert.deepEqual(JSON.parse(store.get('yuto-board-sound-v1')),{enabled:false,music:true});assert.equal(window.BoardSound.create() && controls['board-se'].checked,false);
 });

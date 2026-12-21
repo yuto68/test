@@ -1941,7 +1941,7 @@ const BGM=(()=>{
       const b=N(S.bass[i%S.bass.length]);if(b){let n=1;while(S.bass[(i+n)%S.bass.length]==="-"&&n<8)n++;note(a,b,next,dt*n*.9,"triangle",.11);}
       const k=dr[i%dr.length];if(k&&k!=="-")drum(a,k,next);
       step++;next+=dt;}}
-  const FILES={home:"bgm/home.mp3",battle:"bgm/battle.mp3",league:"bgm/league.mp3",chairman:"bgm/chairman.mp3"},fk=n=>n==="kessan"?"home":n,els={},fileBad=new Set();let fcur=null,lastK=null,attempt=0;
+  const FILES={home:"audio/original/salary.mp3",battle:"bgm/battle.mp3",league:"bgm/league.mp3",chairman:"bgm/chairman.mp3"},fk=n=>n==="kessan"?"home":n,els={},fileBad=new Set();let fcur=null,lastK=null,attempt=0;
   function fileFailed(k){fileBad.add(k);if(els[k])els[k].pause();if(cur&&fk(cur)===k){const c=cur;stopFiles();play(c);}}
   function el(k){if(!els[k]){const x=new Audio();x.loop=true;x.preload="metadata";els[k]=x;
     x.addEventListener("error",()=>fileFailed(k));x.src=FILES[k];}return els[k];}

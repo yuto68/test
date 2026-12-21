@@ -1,5 +1,5 @@
 (function(root){"use strict";
-const files={move:"tap",flip:"flip",check:"tick",reveal:"flip",win:"special",lose:"lose",draw:"safe"};
+const files={move:"tap",chip:"chip",shogi:"shogi",four:"four",flip:"flip",check:"tick",reveal:"flip",win:"special",lose:"lose",draw:"safe"};
 function cueFor(old,next){
  if(!old||old.key!==next.key||next.seq<=old.seq)return null;
  if(next.outcome)return next.outcome;
@@ -7,7 +7,7 @@ function cueFor(old,next){
  if(next.check)return "check";
  return next.move||"move";
 }
-function musicPath(loc=root.location){const page=String(loc?.pathname||"").split("/").pop();const game=loc?.search?new URLSearchParams(loc.search).get("game"):null;return page==="holdem.html"?"audio/party/jirai.mp3":(game==="reversi"||page==="board.html"&&!game)?"audio/party/bappai.mp3":game==="shogi"?"bgm/league.mp3":"audio/party/maxi.mp3";}
+function musicPath(loc=root.location){const page=String(loc?.pathname||"").split("/").pop(),game=loc?.search?new URLSearchParams(loc.search).get("game"):null;return "audio/original/"+(page==="holdem.html"?"holdem":game==="shogi"?"shogi":game==="four"?"four":"reversi")+".mp3";}
 function create(doc=root.document){
  let prefs={enabled:true,music:false},old=null,effect=null,music=null,unlocked=false;
  const key="yuto-board-sound-v1";

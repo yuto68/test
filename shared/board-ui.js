@@ -46,7 +46,7 @@ function render(){review();const rematch=$("rematch");rematch.hidden=mode==="onl
  $("online").setAttribute("aria-pressed",String(mode==="online"));$("difficulty").disabled=mode!=="cpu";$("side").disabled=mode==="local"||mode==="online"&&!!net?.room;$("restart").disabled=mode==="online";const win=state.winner;let message=win!==null?(win===0?"引き分け":label(win)+"の勝ち"+(state.reason?" · "+state.reason:"")):thinking?"CPUが考え中…":label(state.turn)+"の手番"+(check?" · 王手！":state.pass?" · 相手はパス":"");$("status").textContent=mode==="online"&&!onlineReady&&win===null?"接続待ち・対戦一時停止":message;
  $("board-live-reconnect").hidden=mode!=="online"||onlineReady||!net?.room||win!==null;
  const outcome=win===null?null:win===0?"draw":mode==="local"||win===humanSide?"win":"lose";
- feedback?.observe({key:mode+":"+seed,seq:log.length,outcome,check,move:game==="reversi"?"flip":"move"},$("status"));
+ feedback?.observe({key:mode+":"+seed,seq:log.length,outcome,check,move:game==="reversi"?"flip":game==="shogi"?"shogi":"four"},$("status"));
  if(!outcome&&feedback)$("status").classList.remove("board-fx-win","board-fx-lose","board-fx-draw");
  const rotated=game==="shogi"&&mode!=="local"&&humanSide===-1,last=log.at(-1);let lastIndex=game==="reversi"?last:game==="shogi"?last?.to:-1;if(game==="four"&&Number.isInteger(last))lastIndex=state.board.findIndex((x,i)=>i%7===last&&!!x);
  let dropIndex=-1;

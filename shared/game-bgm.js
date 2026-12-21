@@ -3,7 +3,7 @@
  */
 (function(root){"use strict";
 const key="game-polish-common",defaults={music:false,musicVol:.35,seVol:.8,motion:true,vib:true};
-function trackFor(path,search=""){const page=String(path||"").split("/").pop();if(page==="party-dice.html")return new URLSearchParams(search).get("game")==="sugoroku"?"audio/party/bappai.mp3":"audio/party/maxi.mp3";return "audio/party/bappai.mp3";}
+function trackFor(path,search=""){const page=String(path||"").split("/").pop();const game=page==="party-dice.html"?(new URLSearchParams(search).get("game")==="sugoroku"?"sugoroku":"chinchiro"):page==="2048.html"?"2048":"portal";return "audio/original/"+game+".mp3";}
 function create(doc=root.document){
  const button=doc.getElementById("portal-bgm"),check=doc.getElementById("board-bgm"),setting=doc.getElementById("music");
  const path=trackFor(root.location.pathname,root.location.search);let audio=null,unlocked=false,pending=false,hidden=false,failed=false;

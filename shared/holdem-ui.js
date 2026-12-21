@@ -78,7 +78,7 @@ function render(r){const v=r.view,i=r.self;if(!v)return;const handKey=mode+":"+(
  const fk=mode+":"+(mode==="online"?match:seed),priorStreet=feedbackStreet;
  const top=Math.max(...v.stacks),w=v.stacks[i]===top;
  const outcome=v.phase!=="result"?null:v.matchOver?(mode==="local"?"win":w?(v.stacks.filter(x=>x===top).length>1?"draw":"win"):"lose"):mode==="local"||v.last?.pots.some(p=>!p.refund&&p.winners.includes(i))?"win":"lose";
- feedback?.observe({key:fk,seq:v.seq,outcome,reveal:!!priorStreet&&priorStreet.key===fk&&(v.hand!==priorStreet.hand||v.street!==priorStreet.street),move:"move"},$("result"));
+ feedback?.observe({key:fk,seq:v.seq,outcome,reveal:!!priorStreet&&priorStreet.key===fk&&(v.hand!==priorStreet.hand||v.street!==priorStreet.street),move:"chip"},$("result"));
  if(v.phase!=="result"&&feedback)$("result").classList.remove("board-fx-win","board-fx-lose","board-fx-draw");
  feedbackStreet={key:fk,hand:v.hand,street:v.street};lastRenderSeq=v.seq;
 }
