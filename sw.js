@@ -1,19 +1,48 @@
-const C="maxi-v65";
+const C="maxi-v66";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./bappai.html","./jirai.html","./shared/game-polish.css?v=9","./shared/game-polish.js?v=8","./assets/party/bappai-board.webp","./assets/party/bappai-burst.webp","./assets/party/jirai-board.webp","./assets/party/jirai-burst.webp","./assets/party/maxi-board.webp","./assets/party/maxi-burst.webp","./audio/party/bappai.mp3","./audio/party/boom.mp3","./audio/party/drum.mp3","./audio/party/flip.mp3","./audio/party/hit.mp3","./audio/party/jirai.mp3","./audio/party/lose.mp3","./audio/party/maxi.mp3","./audio/party/safe.mp3","./audio/party/special.mp3","./audio/party/tap.mp3","./audio/party/tick.mp3","./audio/se/league-start.mp3","./audio/se/league-clear.mp3","./bgm/league.mp3"];
 // Install core resources atomically. Missing optional assets must not invalidate core offline access.
 const CORE=["./shared/game-header.css?v=3","./shared/game-header.js?v=3","./shared/site-config.js?v=1","./shared/friend-invite.js?v=3","./shared/friend-center.js?v=7","./shared/friend-center.css?v=1","./shared/game-navigation.css?v=1",...FILES.slice(0,10).filter(f=>f!=="./"),"./games.html","./maxi.html","./salary.html","./assets/og-image.png","./shared/game-portal.js?v=13","./shared/portal-model.js?v=18","./shared/game-portal.css?v=12","./2048.html","./party-dice.html","./shared/party-dice.js?v=13","./shared/party-dice-room.js?v=6","./shared/party-dice.css?v=5","./board.html","./holdem.html","./shared/holdem-table.js?v=4","./shared/holdem-room.js?v=4","./shared/holdem-ui.js?v=13","./shared/holdem-table.css?v=6","./shared/all-game-transfer.js?v=6","./shared/player-records.js?v=6","./shared/board-sound.js?v=4","./shared/board-ui.js?v=17","./shared/board-online.js?v=8","./shared/board-rules.js?v=7","./shared/board-ui.css?v=12","./shared/friend-ranking.js?v=8","./shared/number-merge.js?v=10","./shared/number-merge.css?v=4","./shared/party-transfer.js","./shared/save-guard.js?v=2","./shared/game-interaction.js?v=3","./shared/game-render.js?v=1","./shared/game-guide.js?v=7","./shared/game-guide.css?v=1"],OPTIONAL=[...FILES.slice(10),"./assets/board/shogi.webp","./assets/board/reversi.webp","./assets/board/four.webp","./assets/board/holdem.webp","./assets/board/win.webp","./assets/board/lose.webp","./assets/maxi/normal-01-91f723fdfc8c.jpg","./assets/maxi/normal-02-971d8082725e.jpg","./assets/maxi/normal-03-e6193638e4f2.jpg","./assets/maxi/normal-04-1b519b091d6d.jpg","./assets/maxi/normal-05-a5bce6ccc0d4.jpg","./assets/maxi/normal-06-af26ceae7c1f.jpg","./assets/maxi/normal-07-8b4e73a1ec46.jpg","./assets/maxi/normal-08-4977491b9d47.jpg","./assets/maxi/normal-09-df700d7c33fe.jpg","./assets/maxi/normal-10-4ea2efe3e6d2.jpg"].filter(f=>!/^\.\/(?:audio\/party\/(?:bappai|jirai|maxi)\.mp3|bgm\/league\.mp3)$/.test(f)); // Music is fetched on actual playback, not on initial install.
 // Reuse only explicitly versioned or content-fingerprinted files across releases.
 function reusable(file){return /\.(?:js|css)\?v=[a-zA-Z0-9._-]+$/.test(file)||/[-/][a-f0-9]{12,64}\.(?:jpg|png|webp|mp3)$/.test(file);}
 async function previousCaches(){try{const keys=await caches.keys();return await Promise.all(keys.filter(k=>k.startsWith("maxi-")&&k!==C).reverse().map(k=>caches.open(k)));}catch{return [];}}
-async function reuse(c,file,previous){if(!reusable(file))return false;const key=new URL(file,self.location).href;for(const old of previous)try{const response=await old.match(key);if(response?.status===200){await c.put(key,response);return true;}}catch{}return false;}
+// Unversioned media is reused only after the origin confirms its validators.
+// HEAD never downloads the media body; changed music remains lazy.
+function mediaFile(file){return /^\.\/(?:assets|audio|bgm|img)\/[a-zA-Z0-9_./-]+\.(?:png|jpe?g|webp|mp3|ogg|wav)$/i.test(file);}
+async function unchangedMedia(key,response){
+ const etag=response.headers.get("etag"),modified=response.headers.get("last-modified");
+ if(!etag&&!modified)return false;
+ const headers=new Headers();if(etag)headers.set("If-None-Match",etag);else headers.set("If-Modified-Since",modified);
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),1200);
+ try{const r=await fetch(key,{method:"HEAD",headers,cache:"no-store",signal:abort.signal});
+  return r.status===304||(r.status===200&&!!etag&&r.headers.get("etag")===etag);
+ }catch{return false;}finally{clearTimeout(timer);}
+}
+async function reuse(c,file,previous){
+ const fixed=reusable(file);if(!fixed&&!mediaFile(file))return false;
+ const key=new URL(file,self.location).href;
+ for(const old of previous)try{const response=await old.match(key);if(response?.status===200&&(fixed||await unchangedMedia(key,response))){await c.put(key,response);return true;}}catch{}
+ return false;
+}
+// Keep previously played/seen media on upgrades without preloading any new song or image.
+// Cap low-priority validation work so a large old media cache cannot stall installation.
+async function migrateMedia(c,previous,known){
+ const scope=new URL("./",self.location),seen=new Set(known),jobs=[];
+ for(const old of previous)try{for(const req of await old.keys()){
+  const url=new URL(req.url||req);if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname)||url.search)continue;
+  const file="./"+url.pathname.slice(scope.pathname.length);
+  if(!mediaFile(file)||seen.has(file))continue;seen.add(file);jobs.push(file);
+ }}catch{}
+ const deadline=Date.now()+3000;let next=0;
+ await Promise.all(Array.from({length:Math.min(4,jobs.length)},async()=>{while(next<jobs.length&&Date.now()<deadline){const file=jobs[next++];await reuse(c,file,previous);}}));
+}
 async function warmOptional(c,files,limit=3,previous=[]){let next=0;await Promise.all(Array.from({length:Math.min(limit,files.length)},async()=>{while(next<files.length){const file=files[next++];try{if(!await reuse(c,file,previous))await c.add(file);}catch{}}}));}
-self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(async c=>{const previous=await previousCaches(),missing=[];for(const file of CORE)if(!await reuse(c,file,previous))missing.push(file);await c.addAll(missing);await warmOptional(c,OPTIONAL,3,previous);await self.skipWaiting();}));});
+self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(async c=>{const previous=await previousCaches(),missing=[];for(const file of CORE)if(!await reuse(c,file,previous))missing.push(file);await c.addAll(missing);await warmOptional(c,OPTIONAL,3,previous);await migrateMedia(c,previous,[...CORE,...OPTIONAL]);await self.skipWaiting();}));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("maxi-")&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 async function cachedResponse(request,cached){
  if(!cached)return null;
  const range=request.headers.get("range");if(!range)return cached;
  const m=/^bytes=(\d*)-(\d*)$/.exec(range);if(!m||!m[1]&&!m[2])return new Response(null,{status:416});
- const buf=await cached.arrayBuffer(),size=buf.byteLength;
+ const buf=await cached.blob(),size=buf.size;
  let from=m[1]?Number(m[1]):Math.max(0,size-Number(m[2])),to=m[1]&&m[2]?Math.min(size-1,Number(m[2])):size-1;
  if(from>=size||from>to||!Number.isSafeInteger(from)||!Number.isSafeInteger(to))return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+size}});
  const headers=new Headers(cached.headers);headers.delete("Content-Encoding");headers.set("Content-Range","bytes "+from+"-"+to+"/"+size);headers.set("Content-Length",String(to-from+1));headers.set("Accept-Ranges","bytes");
@@ -37,10 +66,28 @@ function network(e,cache,key){
  e.waitUntil?.(work.then(x=>x.saved,()=>{}));
  return work.then(x=>x.r);
 }
+// Small, known effects can be cached from the very first ranged playback.
+// Long BGM continues as a normal range request and is never eagerly downloaded.
+function smallCue(url){return /\/(?:audio\/salary\/[a-f0-9]{16}\.mp3|audio\/se\/[a-z0-9-]+\.mp3|audio\/party\/(?:boom|drum|flip|hit|lose|safe|special|tap|tick)\.mp3)$/i.test(new URL(url).pathname);}
+const cueFlights=new Map();
+function completeCue(e,cache,key){
+ let work=cueFlights.get(key);
+ if(!work){
+  const headers=new Headers(e.request.headers);headers.delete("range");headers.delete("if-range");
+  const full=new Request(e.request,{headers});
+  work=fetch(full).then(r=>r.status===200?{r,saved:cache.put(key,r.clone()).catch(()=>{})}:null,()=>null);
+  cueFlights.set(key,work);
+  const done=()=>{if(cueFlights.get(key)===work)cueFlights.delete(key);};
+  work.then(x=>x?.saved,()=>{}).then(done,done);
+ }
+ e.waitUntil?.(work.then(x=>x?.saved,()=>{}));
+ return work.then(x=>x?cachedResponse(e.request,x.r.clone()):network(e,cache,key));
+}
 const NAV_WAIT=900;
 async function serve(e,kind){
  const cache=await caches.open(C),cached=await cache.match(kind.key);
  if(!kind.page&&cached)return cachedResponse(e.request,cached);
+ if(!kind.page&&e.request.headers.has("range")&&smallCue(kind.key))return completeCue(e,cache,kind.key);
  if(kind.page&&e.request.headers.has("range"))return fetch(e.request);
  const request=network(e,cache,kind.key).catch(()=>null);
  if(!cached)return await request||Response.error();

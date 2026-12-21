@@ -69,3 +69,48 @@ test('updates reuse exact versioned or fingerprinted assets only, while HTML and
  assert.ok(copy.has(scope+'shared/game-guide.js?v=7'));assert.ok(copy.has(scope+'assets/maxi/normal-01-91f723fdfc8c.jpg'));
  assert.ok(fetched.includes('./index.html'));assert.ok(fetched.includes('./assets/og-image.png'));assert.ok(fetched.includes('./shared/game-portal.js?v=13'));assert.ok(!fetched.includes('./shared/game-guide.js?v=7'));
 });
+test('unchanged mutable artwork is copied across releases after HEAD 304, changed artwork is downloaded normally',async()=>{
+ const f=fixture(),scope='https://example.com/test/',old=new Map(),writes=new Map(),fetched=[],heads=[];
+ f.c.AbortController=AbortController;
+ const keep='assets/board/four.webp',change='assets/board/holdem.webp';
+ old.set(scope+keep,new Response('same',{headers:{etag:'"four-original"'}}));
+ old.set(scope+change,new Response('old',{headers:{etag:'"holdem-original"'}}));
+ f.c.caches.keys=async()=>['maxi-v65'];
+ f.c.caches.open=async name=>name==='maxi-v65'?{match:async k=>old.get(k)?.clone(),keys:async()=>[...old.keys()].map(url=>({url}))}:{match:async k=>writes.get(k)?.clone(),put:async(k,r)=>writes.set(k,r),addAll:async files=>fetched.push(...files),add:async file=>fetched.push(file)};
+ f.c.fetch=async(url,opts)=>{heads.push([url,opts.method,opts.headers.get('If-None-Match')]);return url.endsWith(keep)?new Response(null,{status:304}):new Response(null,{headers:{etag:'"new"'}});};
+ let p;f.events.install({waitUntil:x=>p=x});await p;
+ assert.equal(await writes.get(scope+keep).text(),'same');assert.ok(!fetched.includes('./'+keep));assert.ok(fetched.includes('./'+change));assert.ok(!writes.has(scope+change));
+ assert.deepEqual(heads.sort(),[[scope+keep,'HEAD','"four-original"'],[scope+change,'HEAD','"holdem-original"']].sort());
+});
+test('upgrade preserves already downloaded music and portraits without fetching new music or copying changed media',async()=>{
+ const f=fixture(),scope='https://example.com/test/',old=new Map(),writes=new Map(),fetched=[],heads=[];
+ f.c.AbortController=AbortController;
+ const keep='bgm/battle.mp3',changed='bgm/home.mp3',portrait='img/robot_1.png',noValidator='img/robot_2.png';
+ for(const file of [keep,changed,portrait])old.set(scope+file,new Response(file,{headers:{etag:'"'+file+'"'}}));
+ old.set(scope+noValidator,new Response('unverified'));
+ f.c.caches.keys=async()=>['maxi-v65'];f.c.caches.open=async name=>name==='maxi-v65'?{match:async k=>old.get(k)?.clone(),keys:async()=>[...old.keys()].map(url=>({url}))}:{match:async k=>writes.get(k)?.clone(),put:async(k,r)=>writes.set(k,r),addAll:async files=>fetched.push(...files),add:async file=>fetched.push(file)};
+ f.c.fetch=async(url,opts)=>{assert.equal(opts.method,'HEAD');heads.push(url);return url.endsWith(changed)?new Response(null,{status:200,headers:{etag:'"changed"'}}):new Response(null,{status:304});};
+ let p;f.events.install({waitUntil:x=>p=x});await p;
+ for(const path of [keep,portrait])assert.equal(await writes.get(scope+path).text(),path);
+ for(const path of [changed,noValidator,'bgm/chairman.mp3'])assert.equal(writes.has(scope+path),false);
+ assert.deepEqual(heads.sort(),[keep,changed,portrait].map(p=>scope+p).sort());assert.ok(!fetched.some(p=>p.startsWith('./bgm/')));
+});
+test('first ranged playback of small effects caches the complete file, subsequent offline ranges work',async()=>{
+ const f=fixture(),url='https://example.com/test/audio/salary/80721e60321b742f.mp3';let net=0,p,bg;
+ f.c.fetch=async request=>{net++;assert.equal(request.headers.has('range'),false);return new Response(Uint8Array.from([10,20,30,40,50]),{headers:{'Content-Type':'audio/mpeg'}});};
+ f.events.fetch({request:new Request(url,{headers:{range:'bytes=1-3'}}),respondWith:r=>p=r,waitUntil:r=>bg=r});
+ let r=await p;await bg;assert.equal(r.status,206);assert.equal(r.headers.get('Content-Range'),'bytes 1-3/5');assert.deepEqual([...new Uint8Array(await r.arrayBuffer())],[20,30,40]);assert.ok(f.cached.has(url));
+ f.c.fetch=async()=>{throw Error('offline');};f.events.fetch({request:new Request(url,{headers:{range:'bytes=0-1'}}),respondWith:r=>p=r});r=await p;assert.equal(r.status,206);assert.deepEqual([...new Uint8Array(await r.arrayBuffer())],[10,20]);assert.equal(net,1);
+});
+test('long music remains streaming and never caches a partial response',async()=>{
+ const f=fixture(),url='https://example.com/test/bgm/battle.mp3';let p;
+ f.c.fetch=async request=>{assert.equal(request.headers.get('range'),'bytes=0-10');return new Response('audio',{status:206});};
+ f.events.fetch({request:new Request(url,{headers:{range:'bytes=0-10'}}),respondWith:r=>p=r});assert.equal((await p).status,206);assert.equal(f.hits.length,0);
+});
+test('overlapping first requests for the same sound share one full download',async()=>{
+ const f=fixture(),url='https://example.com/test/audio/se/hire-ur.mp3';let downloads=0,resolve;const responses=[];
+ f.c.fetch=()=>{downloads++;return new Promise(r=>resolve=r);};
+ for(const range of ['bytes=0-1','bytes=2-3'])f.events.fetch({request:new Request(url,{headers:{range}}),respondWith:r=>responses.push(r)});
+ await new Promise(r=>setImmediate(r));assert.equal(downloads,1);resolve(new Response(Uint8Array.from([1,2,3,4])));
+ const results=await Promise.all(responses);assert.deepEqual(await Promise.all(results.map(async r=>[...new Uint8Array(await r.arrayBuffer())])),[[1,2],[3,4]]);assert.equal(downloads,1);
+});
