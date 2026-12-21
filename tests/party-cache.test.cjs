@@ -31,7 +31,7 @@ test('cached navigation falls back on server error but prefers a fresh successfu
 
 test('number puzzle and portal depend only on precached core resources, including canonical offline query navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./2048.html','./shared/number-merge.js?v=11','./shared/number-merge.css?v=4','./games.html','./shared/game-portal.js?v=13','./shared/game-portal.css?v=12'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./2048.html','./shared/number-merge.js?v=11','./shared/number-merge.css?v=4','./games.html','./shared/game-portal.js?v=14','./shared/game-portal.css?v=12'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/2048.html';f.cached.set(url,new Response('puzzle'));f.events.fetch({request:new Request(url+'?from=portal'),respondWith:r=>p=r});assert.equal(await(await p).text(),'puzzle');
 });
 
@@ -56,7 +56,7 @@ test('all six board artworks are cached, while CSS grid stays independent',async
 });
 test('common records module is in core offline cache',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/player-records.js?v=6'));});
 test('full backup validator and all its dependencies are in offline core',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const k of ['all-game-transfer.js?v=6','party-transfer.js','save-guard.js?v=2','board-rules.js?v=7','board-online.js?v=8','holdem-table.js?v=4'])assert.ok(f.hits[0].includes('./shared/'+k),k);});
-test('new portal model is precached for offline navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/portal-model.js?v=18'));});
+test('new portal model is precached for offline navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/portal-model.js?v=19'));});
 test('optional cache warmer caps parallel work at three and completes even after a failed asset',async()=>{const f=fixture();let active=0,peak=0,done=[];const files=['a','b','c','d','e','f'];await f.c.warmOptional({add:async file=>{peak=Math.max(peak,++active);await new Promise(r=>setImmediate(r));active--;done.push(file);if(file==='b')throw Error('missing');}},files);assert.equal(peak,3);assert.deepEqual(done.sort(),files);assert.equal(vm.runInContext('NAV_WAIT',f.c),900);});
 
 test('both dice games use the same offline-ready shell with original query',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const path of ['./party-dice.html','./shared/party-dice.js?v=13','./shared/party-dice-room.js?v=6','./shared/party-dice.css?v=5'])assert.ok(f.hits[0].includes(path));const url='https://example.com/test/party-dice.html';f.cached.set(url,new Response('dice'));for(const game of ['chinchiro','sugoroku']){f.events.fetch({request:new Request(url+'?game='+game),respondWith:r=>p=r});assert.equal(await(await p).text(),'dice');}});
@@ -67,7 +67,7 @@ test('updates reuse exact versioned or fingerprinted assets only, while HTML and
  f.c.caches.keys=async()=>['maxi-v58','other-app'];f.c.caches.open=async name=>name==='maxi-v58'?{match:async k=>old.get(k)?.clone()}:{put:async(k,r)=>copy.set(k,r),addAll:async files=>fetched.push(...files),add:async file=>fetched.push(file)};
  let p;f.events.install({waitUntil:x=>p=x});await p;
  assert.ok(copy.has(scope+'shared/game-guide.js?v=7'));assert.ok(copy.has(scope+'assets/maxi/normal-01-91f723fdfc8c.jpg'));
- assert.ok(fetched.includes('./index.html'));assert.ok(fetched.includes('./assets/og-image.png'));assert.ok(fetched.includes('./shared/game-portal.js?v=13'));assert.ok(!fetched.includes('./shared/game-guide.js?v=7'));
+ assert.ok(fetched.includes('./index.html'));assert.ok(fetched.includes('./assets/og-image.png'));assert.ok(fetched.includes('./shared/game-portal.js?v=14'));assert.ok(!fetched.includes('./shared/game-guide.js?v=7'));
 });
 test('unchanged mutable artwork is copied across releases after HEAD 304, changed artwork is downloaded normally',async()=>{
  const f=fixture(),scope='https://example.com/test/',old=new Map(),writes=new Map(),fetched=[],heads=[];
@@ -113,4 +113,21 @@ test('overlapping first requests for the same sound share one full download',asy
  for(const range of ['bytes=0-1','bytes=2-3'])f.events.fetch({request:new Request(url,{headers:{range}}),respondWith:r=>responses.push(r)});
  await new Promise(r=>setImmediate(r));assert.equal(downloads,1);resolve(new Response(Uint8Array.from([1,2,3,4])));
  const results=await Promise.all(responses);assert.deepEqual(await Promise.all(results.map(async r=>[...new Uint8Array(await r.arrayBuffer())])),[[1,2],[3,4]]);assert.equal(downloads,1);
+});
+test('normal cached link navigations return immediately without a network request, including invite queries',async()=>{
+ const f=fixture(),url='https://example.com/test/board.html';f.cached.set(url,new Response('installed board'));let requests=0;
+ f.c.fetch=async()=>{requests++;return new Response('network');};
+ const req=new Request(url+'?game=shogi&room=ABC123');Object.defineProperty(req,'mode',{value:'navigate'});
+ let p;f.events.fetch({request:req,respondWith:r=>p=r});assert.equal(await (await p).text(),'installed board');assert.equal(requests,0);
+});
+test('explicit reload and forced revalidation retain network-first behavior',async()=>{
+ const f=fixture(),url='https://example.com/test/index.html';f.cached.set(url,new Response('installed'));let requests=0;
+ f.c.fetch=async()=>{requests++;return new Response('latest');};
+ for(const options of [{cache:'reload'},{headers:{'cache-control':'max-age=0'}},{headers:{pragma:'no-cache'}}]){
+  const req=new Request(url,options);Object.defineProperty(req,'mode',{value:'navigate'});let p;f.events.fetch({request:req,respondWith:r=>p=r});assert.equal(await (await p).text(),'latest');
+ }assert.equal(requests,3);
+});
+test('uncached normal navigation still fetches the requested page',async()=>{
+ const f=fixture(),url='https://example.com/test/salary.html';f.c.fetch=async()=>new Response('first visit');
+ const req=new Request(url);Object.defineProperty(req,'mode',{value:'navigate'});let p;f.events.fetch({request:req,respondWith:r=>p=r});assert.equal(await (await p).text(),'first visit');
 });
