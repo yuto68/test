@@ -22,3 +22,15 @@
 既存の `bgm/league.mp3` (MintoDog / Hard Battle 2) と `audio/se/league-start.mp3`・`audio/se/league-clear.mp3` (Kenney / Music Jingles) も一部の場面で利用。詳細は [ATTRIBUTION.md](ATTRIBUTION.md)。
 
 加工: BGMは冒頭32秒を抜粋し短いフェードを付与、モノラル22.05kHz/40kbps MP3。効果音は全体をモノラル22.05kHz/48kbps MP3に変換。ループ時のフェードとMP3の継ぎ目はあり得ます。外部サイトからの直接再生は行いません。
+
+## ゲーム集での共通BGM利用
+
+既存のCC0収録曲を、追加の外部通信や課金をせず次の用途にも使用します。曲を新規に複製して保存することはありません。
+
+- ゲーム一覧・2048・リバーシ・飲み会すごろく：Hot Springs Town（落ち着いた雰囲気）
+- コネクトフォー・チンチロ：Empacotatron（軽快な雰囲気）
+- ポーカー：Unsolved Investigation（読み合いの雰囲気）
+- 5五将棋：Hard Battle 2（対戦の雰囲気）
+- 罰杯ナンバー・地雷カウント・マキシ殺し・サラリーファイト：従来の曲・場面別BGMを維持
+
+共通BGMは利用者の設定を優先し、端末の操作後に再生します。ゲームやタブを離れたときは停止します。

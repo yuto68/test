@@ -7,6 +7,7 @@ function cueFor(old,next){
  if(next.check)return "check";
  return next.move||"move";
 }
+function musicPath(loc=root.location){const page=String(loc?.pathname||"").split("/").pop();const game=loc?.search?new URLSearchParams(loc.search).get("game"):null;return page==="holdem.html"?"audio/party/jirai.mp3":(game==="reversi"||page==="board.html"&&!game)?"audio/party/bappai.mp3":game==="shogi"?"bgm/league.mp3":"audio/party/maxi.mp3";}
 function create(doc=root.document){
  let prefs={enabled:true,music:false},old=null,effect=null,music=null,unlocked=false;
  const key="yuto-board-sound-v1";
@@ -19,7 +20,7 @@ function create(doc=root.document){
  function play(a,onFailure=()=>{}){try{Promise.resolve(a.play()).catch(onFailure);}catch{onFailure();}}
  function releaseEffect(a=effect){if(!a||a!==effect)return;effect=null;a.onended=a.onerror=null;pause(a);try{a.removeAttribute?.("src");a.load?.();}catch{}}
  function stop(){releaseEffect();pause(music);}
- function syncMusic(){if(!unlocked||!prefs.music||doc.hidden||vol("musicVol",.35)<=0){pause(music);return;}try{if(!music){music=new root.Audio("audio/party/maxi.mp3");music.loop=true;music.volume=.46*vol("musicVol",.35);}if(music.paused)play(music);}catch{}}
+ function syncMusic(){if(!unlocked||!prefs.music||doc.hidden||vol("musicVol",.35)<=0){pause(music);return;}try{if(!music){music=new root.Audio(musicPath());music.loop=true;music.volume=.46*vol("musicVol",.35);}if(music.paused)play(music);}catch{}}
  function unlock(){unlocked=true;syncMusic();}
  function save(){try{root.localStorage.setItem(key,JSON.stringify(prefs));}catch{}}
  function sound(cue){if(!unlocked||!prefs.enabled||doc.hidden||!files[cue]||vol("seVol",.8)<=0)return;try{releaseEffect();const a=effect=new root.Audio("audio/party/"+files[cue]+".mp3");a.volume=.69*vol("seVol",.8);const done=()=>releaseEffect(a);a.onended=a.onerror=done;play(a,done);}catch{}}
@@ -32,5 +33,5 @@ function create(doc=root.document){
  root.addEventListener?.("pageshow",syncMusic);
  return {observe(next,target){const cue=cueFor(old,next);if(!old||old.key!==next.key||next.seq>=old.seq)old={...next};if(!cue)return; sound(cue);if(!doc.hidden&&common?.vib!==false)try{root.navigator?.vibrate?.(next.outcome?[25,40,25]:15);}catch{}if(target&&next.outcome&&common?.motion!==false){target.classList.remove("board-fx-win","board-fx-lose","board-fx-draw");target.classList.add("board-fx-"+next.outcome);}},reset(){old=null;releaseEffect();}};
 }
-const api={create,cueFor};if(typeof module!=="undefined")module.exports=api;else root.BoardSound=api;
+const api={create,cueFor,musicPath};if(typeof module!=="undefined")module.exports=api;else root.BoardSound=api;
 })(typeof window!=="undefined"?window:globalThis);

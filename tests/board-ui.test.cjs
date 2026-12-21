@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),R=require('../shared/board-rules');
 const source=fs.readFileSync(path.join(__dirname,'../shared/board-ui.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../board.html'),'utf8');
 function fixture(game,store=new Map(),rules=R){
- const node=()=>({children:[],classes:new Set(),attrs:{},hidden:false,disabled:false,textContent:'',style:{setProperty(){}},classList:{add(){},toggle(){}},append(n){this.children.push(n)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this[k]=f},click(){if(!this.disabled)(this.onclick||this.clickHandler)?.()},});
+ const node=()=>({children:[],classes:new Set(),attrs:{},hidden:false,disabled:false,textContent:'',style:{setProperty(k,v){this[k]=v}},classList:{values:new Set(),add(k){this.values.add(k)},remove(k){this.values.delete(k)},toggle(k,v){if(v)this.values.add(k);else this.values.delete(k)}},append(n){this.children.push(n)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this[k]=f},click(){if(!this.disabled)(this.onclick||this.clickHandler)?.()},});
  const make=()=>{const n=node();n.addEventListener=function(k,f){if(k==='click')this.clickHandler=f;};return n;};
  const ids=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],make()]));
  const document={getElementById:k=>ids[k],createElement:make},navigator={},location={search:'?game='+game};let job=null;
@@ -45,3 +45,20 @@ test('review uses existing final state and checkpoints instead of replaying the 
 });
 
 test('local board game offers a rematch once, and replay starts a fresh game',()=>{const f=fixture('four');f.ids.local.click();for(const i of [0,1,0,1,0,1,0])f.ids['column-controls'].children[i].click();assert.equal(f.offers.length,1);assert.equal(f.ids.rematch.hidden,false);f.offers[0][2]();assert.equal(f.read().log.length,0);assert.equal(f.ids.rematch.hidden,true);});
+
+test('invalid move log cannot erase previously earned lifetime counters when starting a new match',()=>{
+ for(const game of ['reversi','shogi','four']){
+  const key='yuto-board-'+game+'-v1',stats={played:29,wins:18,draws:4},store=new Map([[key,JSON.stringify({mode:'cpu',seed:7,log:[999],stats})]]);
+  const f=fixture(game,store);assert.match(f.ids['save-state'].textContent,/29戦 18勝 4分/);f.ids.restart.click();assert.deepEqual(f.read().stats,stats);assert.deepEqual(f.read().log,[]);
+ }
+});
+
+test('connect four animates only the new disc from above the top of its column, even when stacked',()=>{
+ const f=fixture('four');f.ids.local.click();const cells=f.ids.board.children;
+ for(let i=0;i<42;i++)cells[i].getBoundingClientRect=()=>({top:140+Math.floor(i/7)*46,height:40});
+ f.ids['column-controls'].children[1].click();const bottom=cells[36].children[0];
+ assert.equal(bottom.style['--drop-from'],'-264px');assert.equal(bottom.style['--drop-ms'],'520ms');assert.ok(bottom.classList.values.has('four-dropping'));
+ f.ids['column-controls'].children[1].click();const stacked=cells[29].children[0];assert.equal(stacked.style['--drop-from'],'-218px');assert.equal(cells[36].children[0],bottom);
+ const restored=fixture('four',f.store);assert.ok(restored.ids.board.children.flatMap(c=>c.children).every(d=>!d.classList.values.has('four-dropping')));
+ assert.match(fs.readFileSync(path.join(__dirname,'../shared/board-ui.css'),'utf8'),/@keyframes four-drop\{from\{transform:translateY\(var\(--drop-from/);
+});

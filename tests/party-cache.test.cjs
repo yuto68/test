@@ -31,16 +31,16 @@ test('cached navigation falls back on server error but prefers a fresh successfu
 
 test('number puzzle and portal depend only on precached core resources, including canonical offline query navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./2048.html','./shared/number-merge.js?v=11','./shared/number-merge.css?v=4','./games.html','./shared/game-portal.js?v=14','./shared/game-portal.css?v=12'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./2048.html','./shared/number-merge.js?v=11','./shared/number-merge.css?v=4','./games.html','./shared/game-portal.js?v=14','./shared/game-portal.css?v=13'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/2048.html';f.cached.set(url,new Response('puzzle'));f.events.fetch({request:new Request(url+'?from=portal'),respondWith:r=>p=r});assert.equal(await(await p).text(),'puzzle');
 });
 
 test('three offline board variants share a precached shell and preserve URL query on navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./board.html','./shared/board-sound.js?v=5','./shared/board-rules.js?v=7','./shared/board-ui.js?v=17','./shared/board-online.js?v=8','./shared/board-ui.css?v=12','./shared/friend-ranking.js?v=8'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./board.html','./shared/board-sound.js?v=6','./shared/board-rules.js?v=7','./shared/board-ui.js?v=18','./shared/board-online.js?v=8','./shared/board-ui.css?v=13','./shared/friend-ranking.js?v=8'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/board.html';f.cached.set(url,new Response('board'));for(const game of ['reversi','shogi','four']){f.events.fetch({request:new Request(url+'?game='+game),respondWith:r=>p=r});assert.equal(await(await p).text(),'board');}
 });
-test('8-seat holdem shell and all its scripts are precached including room-link navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const path of ['./holdem.html','./shared/holdem-table.js?v=4','./shared/holdem-room.js?v=4','./shared/holdem-ui.js?v=13','./shared/holdem-table.css?v=6'])assert.ok(f.hits[0].includes(path),path);const url='https://example.com/test/holdem.html';f.cached.set(url,new Response('holdem'));f.events.fetch({request:new Request(url+'?room=ABC123'),respondWith:r=>p=r});assert.equal(await(await p).text(),'holdem');});
+test('8-seat holdem shell and all its scripts are precached including room-link navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const path of ['./holdem.html','./shared/holdem-table.js?v=4','./shared/holdem-room.js?v=4','./shared/holdem-ui.js?v=14','./shared/holdem-table.css?v=6'])assert.ok(f.hits[0].includes(path),path);const url='https://example.com/test/holdem.html';f.cached.set(url,new Response('holdem'));f.events.fetch({request:new Request(url+'?room=ABC123'),respondWith:r=>p=r});assert.equal(await(await p).text(),'holdem');});
 
 test("shared return navigation styles are available offline",async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes("./shared/game-navigation.css?v=1"));});
 
@@ -56,10 +56,10 @@ test('all six board artworks are cached, while CSS grid stays independent',async
 });
 test('common records module is in core offline cache',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/player-records.js?v=6'));});
 test('full backup validator and all its dependencies are in offline core',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const k of ['all-game-transfer.js?v=6','party-transfer.js','save-guard.js?v=2','board-rules.js?v=7','board-online.js?v=8','holdem-table.js?v=4'])assert.ok(f.hits[0].includes('./shared/'+k),k);});
-test('new portal model is precached for offline navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/portal-model.js?v=19'));});
+test('new portal model is precached for offline navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/portal-model.js?v=20'));});
 test('optional cache warmer caps parallel work at three and completes even after a failed asset',async()=>{const f=fixture();let active=0,peak=0,done=[];const files=['a','b','c','d','e','f'];await f.c.warmOptional({add:async file=>{peak=Math.max(peak,++active);await new Promise(r=>setImmediate(r));active--;done.push(file);if(file==='b')throw Error('missing');}},files);assert.equal(peak,3);assert.deepEqual(done.sort(),files);assert.equal(vm.runInContext('NAV_WAIT',f.c),900);});
 
-test('both dice games use the same offline-ready shell with original query',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const path of ['./party-dice.html','./shared/party-dice.js?v=13','./shared/party-dice-room.js?v=6','./shared/party-dice.css?v=5'])assert.ok(f.hits[0].includes(path));const url='https://example.com/test/party-dice.html';f.cached.set(url,new Response('dice'));for(const game of ['chinchiro','sugoroku']){f.events.fetch({request:new Request(url+'?game='+game),respondWith:r=>p=r});assert.equal(await(await p).text(),'dice');}});
+test('both dice games use the same offline-ready shell with original query',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const path of ['./party-dice.html','./shared/party-dice.js?v=14','./shared/party-dice-room.js?v=6','./shared/party-dice.css?v=6'])assert.ok(f.hits[0].includes(path));const url='https://example.com/test/party-dice.html';f.cached.set(url,new Response('dice'));for(const game of ['chinchiro','sugoroku']){f.events.fetch({request:new Request(url+'?game='+game),respondWith:r=>p=r});assert.equal(await(await p).text(),'dice');}});
 test('shared friend center is available offline in all game types',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const path of ['./shared/friend-center.js?v=7','./shared/friend-center.css?v=1'])assert.ok(f.hits[0].includes(path));});
 test('updates reuse exact versioned or fingerprinted assets only, while HTML and changed versions are fetched',async()=>{
  const f=fixture(),old=new Map(),copy=new Map(),fetched=[];const scope='https://example.com/test/';
