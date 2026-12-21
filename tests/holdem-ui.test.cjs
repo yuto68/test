@@ -18,3 +18,32 @@ test('community reveal updates only new cards and result marks winners rather th
  const f=fixture();f.ids.online.click();const players=[{id:'ABC123',name:'A'},{id:'DEF456',name:'B'}];let s=T.init(players,42,0);const emit=()=>f.receive({view:T.view(s,0),self:0,role:'guest',ready:true,match:'reveal-test'});emit();const slots=f.ids.community.children.slice();while(s.street===0)s=T.play(s,s.turn,{type:'call'});emit();assert.equal(f.ids.community.children[0],slots[0]);assert.match(slots[0].className,/reveal/);assert.equal(slots[3].textContent,'◆');const firstClass=slots[0].className;emit();assert.equal(slots[0].className,firstClass);
  while(s.phase==='play')s=T.play(s,s.turn,{type:'call'});emit();const won=new Set(s.last.pots.filter(p=>!p.refund).flatMap(p=>p.winners));for(let i=0;i<2;i++)assert.equal(f.ids.seats.children[i].className.includes(' winner'),won.has(i));const result=f.ids.result.children[0];emit();assert.equal(f.ids.result.children[0],result,'repeated sync does not recreate result cards');
 });
+
+const saveKey='yuto-holdem-table-v1';
+function replayFixture(seed,steps,mode='cpu'){
+ const players=Array.from({length:4},(_,i)=>({id:i?'cpu-'+i:'local-0',name:i?'CPU '+i:'あなた',cpu:i>0}));
+ let state=T.init(players,seed,0),history=[];
+ for(const choose of steps){const i=state.turn,m=choose(state);assert.ok(m);const n=T.play(state,i,m);assert.ok(n);history.push({i,m});state=n;}
+ return {state,storage:new Map([[saveKey,JSON.stringify({mode,players,seed,dealer:0,history,level:'easy',recorded:false})]])};
+}
+const call=()=>({type:'call'}),fold=()=>({type:'fold'}),allIn=s=>({type:'raise',amount:T.legal(s).raise.max});
+function replaySaved(storage){const d=JSON.parse(storage.get(saveKey));let s=T.init(d.players,d.seed,d.dealer);for(const a of d.history){s=a.next?T.next(s):T.play(s,a.i,a.m);assert.ok(s);}return s;}
+test('CPU fold skip stops at the current hand result and preserves participation in the next hand',()=>{
+ const {storage}=replayFixture(7,[call,fold]),f=fixture(storage);
+ assert.equal(f.ids['skip-result'].hidden,false);assert.match(f.ids['skip-result'].textContent,/ハンド結果/);
+ f.ids['skip-result'].click();assert.equal(f.ids['skip-result'].disabled,true);for(let j=0;j<1000&&f.ids['skip-result'].disabled;j++)f.run();
+ const s=replaySaved(storage);assert.equal(s.phase,'result');assert.equal(s.hand,0);assert.ok(s.stacks[0]>0);assert.equal(f.records.length,0);assert.equal(f.ids.next.hidden,false);
+ f.ids.next.click();assert.equal(replaySaved(storage).hand,1);assert.equal(f.ids['skip-result'].hidden,true);
+});
+test('confirmed CPU elimination skips all remaining hands, records final ranking exactly once and reloads',()=>{
+ let prepared;for(let seed=0;seed<100;seed++){const x=replayFixture(seed,[fold,allIn,call,fold]);if(x.state.phase==='result'&&!x.state.matchOver&&x.state.stacks[0]===0){prepared=x;break;}}
+ assert.ok(prepared);const f=fixture(prepared.storage);assert.match(f.ids['skip-result'].textContent,/最終結果/);assert.equal(f.ids['skip-result'].hidden,false);
+ f.ids['skip-result'].click();f.ids['skip-result'].click();for(let j=0;j<3000&&f.ids['skip-result'].disabled;j++)f.run();
+ const s=replaySaved(prepared.storage);assert.equal(s.matchOver,true);assert.equal(s.stacks[0],0);assert.equal(T.sum(s.stacks),400);assert.equal(f.records.length,1);assert.equal(f.records[0][3],'l');assert.equal(f.records[0][5].rank,1+s.stacks.filter(x=>x>0).length);assert.equal(f.ids['skip-result'].hidden,true);assert.equal(f.ids.next.hidden,true);assert.equal(f.ids.result.children[0].textContent,'最終順位');
+ const reload=fixture(prepared.storage);assert.equal(reload.records.length,0);assert.equal(reload.ids.result.children[0].textContent,'最終順位');assert.equal(JSON.parse(prepared.storage.get('yuto-board-holdem-v2')).stats.played,1);
+});
+test('skip is not offered during a live all-in or local and online matches',()=>{
+ const {storage}=replayFixture(7,[fold,allIn]);const f=fixture(storage);assert.equal(f.ids['skip-result'].hidden,true);
+ const local=fixture(replayFixture(7,[call,fold],'local').storage);assert.equal(local.ids['skip-result'].hidden,true);
+ const g=fixture();g.ids.online.click();const {state}=replayFixture(7,[call,fold]);g.receive({view:T.view(state,0),self:0,role:'guest',ready:true,match:'no-skip'});assert.equal(g.ids['skip-result'].hidden,true);
+});

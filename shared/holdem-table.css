@@ -79,3 +79,9 @@
  #bet-controls .bet-presets button{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){#table .draw-card.reveal{animation:none!important}}
+
+/* Skip controls are shown only after folding or confirmed elimination. */
+#skip-note{font-size:12px;color:#d1e6df;margin:4px 0;line-height:1.4;overflow-wrap:anywhere}
+#skip-result{width:100%;min-height:44px;background:#285d55;border:1px solid #79b6a5;color:#fff;font-weight:800;margin:4px 0}
+#skip-result:disabled{opacity:.75;cursor:wait}
+#skip-note[hidden],#skip-result[hidden]{display:none!important}
