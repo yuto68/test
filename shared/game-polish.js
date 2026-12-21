@@ -44,7 +44,7 @@ function create(o){
  function release(a,reuse=true){const v=effects.get(a);if(!v)return;effects.delete(a);a.removeEventListener?.("ended",v.done);a.removeEventListener?.("error",v.fail);a.pause();if(reuse&&idle.length<4)idle.push({a,path:v.path});else discard(a);}
  function stopNodes(set){for(const dispose of [...set])dispose(true);}
  function stopEffects(){for(const a of [...effects.keys()])release(a);stopNodes(synthSE);}
- function cue(name,fallback=()=>{}){if(!unlocked||!sounds()||doc.hidden||prefs.seVol<=0)return;const n=CUES[name];if(!n||!root.Audio){fallback();return;}try{
+ function cue(name,fallback=()=>{}){if(!unlocked||!sounds()||doc.hidden||prefs.seVol<=0)return;const n=CUES[name];if(n&&root.YutoAudio?.play(audioPath(n),cueGain[n]||.7))return;if(!n||!root.Audio){fallback();return;}try{
   if(effects.size>=6)release(effects.keys().next().value);
   const path=audioPath(n),i=idle.findIndex(v=>v.path===path),slot=i<0?null:idle.splice(i,1)[0];
   const a=slot?slot.a:new root.Audio(path);a.preload="none";if(slot)try{a.currentTime=0;}catch{}

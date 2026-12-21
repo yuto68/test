@@ -23,7 +23,7 @@ function create(doc=root.document){
  function syncMusic(){if(!unlocked||!prefs.music||doc.hidden||vol("musicVol",.35)<=0){pause(music);return;}try{if(!music){music=new root.Audio(musicPath());music.loop=true;music.volume=.46*vol("musicVol",.35);}if(music.paused)play(music);}catch{}}
  function unlock(){unlocked=true;syncMusic();}
  function save(){try{root.localStorage.setItem(key,JSON.stringify(prefs));}catch{}}
- function sound(cue){if(!unlocked||!prefs.enabled||doc.hidden||!files[cue]||vol("seVol",.8)<=0)return;try{releaseEffect();const a=effect=new root.Audio("audio/party/"+files[cue]+".mp3");a.volume=.69*vol("seVol",.8);const done=()=>releaseEffect(a);a.onended=a.onerror=done;play(a,done);}catch{}}
+ function sound(cue){if(!unlocked||!prefs.enabled||doc.hidden||!files[cue]||vol("seVol",.8)<=0)return;if(root.YutoAudio?.play("audio/party/"+files[cue]+".mp3",.69))return;try{releaseEffect();const a=effect=new root.Audio("audio/party/"+files[cue]+".mp3");a.volume=.69*vol("seVol",.8);const done=()=>releaseEffect(a);a.onended=a.onerror=done;play(a,done);}catch{}}
  if(se){se.checked=prefs.enabled;se.onchange=()=>{prefs.enabled=se.checked;save();if(!prefs.enabled){releaseEffect();}else{unlock();sound("move");}};}
  if(bgm){bgm.checked=prefs.music;bgm.onchange=()=>{prefs.music=bgm.checked;if(common){common.music=prefs.music;try{root.localStorage.setItem("game-polish-common",JSON.stringify(common));}catch{}}save();unlock();};}
  doc.addEventListener("pointerdown",unlock,true);

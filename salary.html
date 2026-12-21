@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>サラリーファイト</title>
+<title>サラリーファイト</title><script defer src="shared/game-audio.js?v=1"></script>
 <link rel="manifest" href="salary.webmanifest"><meta name="theme-color" content="#1f4ea3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="サラリーファイト">
 <meta name="theme-color" content="#1F4FA8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1609,7 +1609,7 @@ function bindRecoveryShop(){const owner=D;$("view").querySelectorAll("[data-reco
 function recoveryEmployeeHTML(c){if(!c)return "";const stock=normalizeRecoveryData(D.recovery),current=byId(c.id)===c&&!c.ob;return `<section class="panel recovery-panel" aria-labelledby="recoveryEmployeeHeading"><h3 id="recoveryEmployeeHeading">${esc(c.name)}さんの回復</h3><p class="recovery-note">アイテムは効く症状があるときだけ消費します。育成メニューの「休養」は無料です。</p><div class="recovery-list">${Object.entries(RECOVERY_ITEMS).map(([id,item])=>{const needed=Number.isFinite(c[item.stat])&&c[item.stat]>0;return `<div class="recovery-row"><div><h3>${icoImg({id:"recovery_"+id,e:item.icon},"recovery-ico")} ${item.name}</h3><p>${item.text}</p><span class="recovery-stock">所持 ${stock[id]}個 · ${needed?`${item.condition}あり`:`${item.condition}なし`}</span></div><button class="btn small ${needed&&stock[id]>0?"blue":""}" type="button" data-recovery-use="${id}" aria-label="${esc(c.name)}さんに${item.name}を1個使う" ${!current||!needed||stock[id]<1?"disabled":""}>${!needed?"回復の必要なし":stock[id]<1?"在庫なし":"1個使って治す"}</button></div>`;}).join("")}</div><p class="recovery-note">購入は「購買・設備」の回復アイテムから。</p></section>`;}
 function bindRecoveryEmployee(c,isCurrent){const owner=D,live=typeof isCurrent==="function"?isCurrent:()=>tab==="train"&&D.sel===c.id;$("view").querySelectorAll("[data-recovery-use]").forEach(b=>b.onclick=()=>{if(b.isConnected&&D===owner&&live()&&byId(c.id)===c)useRecovery(c,b.dataset.recoveryUse);});}
 /* ---------- デイリー・回復アイテム 終わり ---------- */
-let D=ld("salary-save",null);
+let D=ld("salary-save",null);window.YutoAudioEnabled=()=>D?.sound!==false;
 /* 会社設立前の古いデータは引き継がず、採用（ガチャ）からやり直す */
 if(!D||!Array.isArray(D.roster)||!D.co){const o=D||{};D={money:150,roster:[],sel:null,sound:o.sound!==false,cleared:{},tab:"gacha",first:true};if(o.vol!=null)D.vol=o.vol;if(o.bgm!=null)D.bgm=o.bgm;if(o.bgmVol!=null)D.bgmVol=o.bgmVol;if(o.vib!=null)D.vib=o.vib;}
 const commonAtLaunch=ld("game-polish-common",null);applyCommonAudio(D,commonAtLaunch);if(commonAtLaunch?.motion===false)document.documentElement.classList.add("sf-reduce");
@@ -1905,7 +1905,7 @@ function sePlay(n){if(!D.sound||D.vol===0||document.hidden)return;const a=seCtx(
     const s=a.createBufferSource(),g=a.createGain();g.gain.value=v*.9;s.buffer=b;s.connect(g);g.connect(a.destination);trackSE(s,g);s.start();};
   const cached=seCached(n);if(cached)go(cached);else{seFallback(n);seLoad(n);}}
 const hasSE=n=>!!SE_FILES[n]||typeof SE_DATA!=="undefined"&&!!SE_DATA[n];
-const sfx=n=>{if(!D.sound||document.hidden)return;try{if(hasSE(n))sePlay(n);else seFallback(n);}catch(e){}};
+const sfx=n=>{if(!D.sound||document.hidden)return;if(n==="tap"&&window.YutoAudio?.play("audio/party/tap.mp3",.24))return;try{if(hasSE(n))sePlay(n);else seFallback(n);}catch(e){}};
 let seWarmed=false;const warmSE=()=>{if(!D.sound||D.vol===0||seWarmed)return;seWarmed=true;try{["tap","hit","win"].forEach(seLoad);}catch(e){}};
 ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,warmSE,{once:true,passive:true}));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopSfx();});window.addEventListener("pagehide",stopSfx);window.addEventListener("online",()=>SE_BAD.clear());
