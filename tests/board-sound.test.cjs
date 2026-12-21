@@ -19,3 +19,17 @@ test('gesture unlock, saved independent toggles, background pause, one cue per s
  assert.deepEqual(JSON.parse(store.get('yuto-board-sound-v1')),{enabled:false,music:true});assert.equal(window.BoardSound.create() && controls['board-se'].checked,false);
 });
 test('zero master volume allocates no audio and background observations never vibrate',()=>{let allocations=0,vibrations=0;const events={},document={hidden:false,getElementById:()=>null,addEventListener:(k,f)=>events[k]=f};const window={document,Audio:class{constructor(){allocations++;}},navigator:{vibrate(){vibrations++;}},localStorage:{getItem:k=>k==='game-polish-common'?JSON.stringify({music:true,musicVol:0,seVol:0,vib:true}):null}};vm.runInNewContext(fs.readFileSync(require.resolve('../shared/board-sound'),'utf8'),{window});const f=window.BoardSound.create();events.pointerdown();f.observe({key:'x',seq:1});f.observe({key:'x',seq:2});assert.equal(allocations,0);assert.equal(vibrations,1);document.hidden=true;f.observe({key:'x',seq:3});assert.equal(vibrations,1);});
+
+test('finished, failed and superseded audio releases its media; stale callbacks cannot stop the next cue',async()=>{
+ const audio=[],events={},windowEvents={};let rejectNext=false;
+ const document={hidden:false,getElementById:()=>null,addEventListener:(k,f)=>events[k]=f};
+ class Audio{constructor(path){this.path=path;this.paused=true;this.released=false;audio.push(this);}play(){this.paused=false;if(rejectNext){rejectNext=false;return Promise.reject(new Error('blocked'));}return Promise.resolve();}pause(){this.paused=true;}removeAttribute(k){assert.equal(k,'src');this.released=true;}load(){}}
+ const window={document,Audio,addEventListener:(k,f)=>windowEvents[k]=f,localStorage:{getItem:()=>null}};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../shared/board-sound'),'utf8'),{window});
+ const f=window.BoardSound.create();events.pointerdown();f.observe({key:'repeat',seq:0});
+ for(let i=1;i<=100;i++){f.observe({key:'repeat',seq:i});const a=audio.at(-1);assert.ok(audio.slice(0,-1).every(x=>x.released));a.onended();assert.ok(a.released&&a.paused);assert.equal(a.onended,null);}
+ f.observe({key:'repeat',seq:101});const late=audio.at(-1).onended;f.observe({key:'repeat',seq:102});const current=audio.at(-1);late();assert.equal(current.released,false);
+ current.onerror();assert.equal(current.released,true);
+ rejectNext=true;f.observe({key:'repeat',seq:103});await new Promise(r=>setImmediate(r));assert.equal(audio.at(-1).released,true);
+ f.observe({key:'repeat',seq:104});windowEvents.pagehide();assert.equal(audio.at(-1).released,true);
+});

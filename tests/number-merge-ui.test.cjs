@@ -2,14 +2,14 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),vm=requir
 const source=fs.readFileSync(path.join(__dirname,'../shared/number-merge.js'),'utf8'),markup=fs.readFileSync(path.join(__dirname,'../2048.html'),'utf8');
 const KEY='yuto-number-merge-v1';
 function fixture(storage=new Map(),visual=false){
- const frames=[],pending=[];
+ const frames=[],pending=[],timers=new Map();let nextTimer=0,cancelled=0;
  const el=()=>({dataset:{},children:[],attributes:{},events:{},classList:{toggle(){}},textContent:'',hidden:false,open:false,append(x){this.children.push(x)},replaceChildren(...x){this.children=x},setAttribute(k,v){this.attributes[k]=v},addEventListener(k,f){this.events[k]=f},focus(){},setPointerCapture(){},showModal(){this.open=true},close(){this.open=false},closest(){return null},fire(k,e={}){this.events[k]?.(e)}});
- const element=()=>{const x=el();if(visual){x.style={};x.classes=new Set();x.classList={add:k=>x.classes.add(k),remove:k=>x.classes.delete(k),toggle(){}};x.getBoundingClientRect=()=>({left:x.index*40||0,top:0,width:x===ids?.board?160:40,height:40});x.append=function(child){child.parent=this;child.index=this.children.length;this.children.push(child);};x.remove=function(){this.parent.children=this.parent.children.filter(c=>c!==this);};x.animate=(keyframes,opts)=>{frames.push({keyframes,opts});return{finished:new Promise(r=>pending.push(r))};};}return x;};
+ const element=()=>{const x=el();if(visual){x.style={};x.classes=new Set();x.classList={add:k=>x.classes.add(k),remove:k=>x.classes.delete(k),toggle(){}};x.getBoundingClientRect=()=>({left:x.index*40||0,top:0,width:x===ids?.board?160:40,height:40});x.append=function(child){child.parent=this;child.index=this.children.length;this.children.push(child);};x.remove=function(){this.parent.children=this.parent.children.filter(c=>c!==this);};x.animate=(keyframes,opts)=>{frames.push({keyframes,opts});let finish;const finished=new Promise(r=>{finish=r;pending.push(r)});return{finished,cancel(){cancelled++;finish();}};};}return x;};
  const ids=Object.fromEntries([...markup.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],element()]));const directions=['left','up','down','right'].map(d=>Object.assign(el(),{dataset:{dir:d}}));
  const document=Object.assign(el(),{getElementById:k=>ids[k],createElement:element,querySelectorAll:()=>directions,documentElement:el()});
  const win=Object.assign(el(),{document,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},navigator:{},location:{href:'https://example.com/test/2048.html'}});
- const ctx={window:win,document,navigator:win.navigator,location:win.location,setTimeout:()=>0,Math:Object.assign(Object.create(Math),{random:()=>0})};vm.runInNewContext(source,ctx);
- return {ids,directions,document,win,storage,frames,pending,state:()=>JSON.parse(storage.get(KEY))};
+ const ctx={window:win,document,navigator:win.navigator,location:win.location,setTimeout:f=>{const id=++nextTimer;timers.set(id,f);return id;},clearTimeout:id=>timers.delete(id),Math:Object.assign(Object.create(Math),{random:()=>0})};vm.runInNewContext(source,ctx);
+ return {ids,directions,document,win,storage,frames,pending,timers,cancelled:()=>cancelled,state:()=>JSON.parse(storage.get(KEY))};
 }
 const initial=()=>new Map([[KEY,JSON.stringify({board:[2,2,0,0,...Array(12).fill(0)],score:0,best:10,won:false})]]);
 test('UI renders grid rows, score, handles keyboard and saves before reload',()=>{
@@ -47,4 +47,21 @@ test('finishing a 2048 board opens a replay offer and restarting preserves best 
  const map=new Map([[KEY,JSON.stringify({board:[2,2,8,16,8,16,2,4,16,2,4,8,2,4,8,16],score:24,best:30,won:false})]]),f=fixture(map),offers=[];
  f.win.YutoHeader={offerReplay(...args){offers.push(args)}};f.directions.find(x=>x.dataset.dir==='left').fire('click');
  assert.equal(f.ids.continue.hidden,false);assert.equal(offers.length,1);assert.match(offers[0][0],/ゲームオーバー/);offers[0][2]();assert.equal(f.state().score,0);assert.equal(f.state().best,30);assert.equal(f.ids.continue.hidden,true);
+});
+
+test('completed slides clear their fallback timer and release animation handles',async()=>{
+ const f=fixture(initial(),true);f.directions[0].fire('click');
+ assert.equal(f.timers.size,1);f.pending.forEach(r=>r());await new Promise(r=>setImmediate(r));
+ assert.equal(f.timers.size,0);assert.equal(f.cancelled(),2);assert.equal(f.ids.board.children.length,4);
+});
+test('undo interrupts slides and queued input without letting late callbacks alter the board',async()=>{
+ const f=fixture(initial(),true);const original=f.state();
+ f.directions[0].fire('click');f.directions[2].fire('click');const late=[...f.timers.values()][0];
+ f.ids.undo.fire('click');assert.equal(f.timers.size,0);assert.equal(f.cancelled(),2);
+ late();f.pending.forEach(r=>r());await new Promise(r=>setImmediate(r));assert.deepEqual(f.state(),original);assert.equal(f.ids.board.children.length,4);
+});
+test('reset cancels an in-flight gesture and a delayed pointerup cannot play the new board',()=>{
+ const f=fixture(initial(),true),b=f.ids.board;
+ b.fire('pointerdown',{isPrimary:true,button:0,pointerId:1,clientX:150,clientY:80});b.fire('pointermove',{pointerId:1,clientX:90,clientY:80});f.ids.restart.fire('click');
+ const snapshot=f.state();b.fire('pointerup',{pointerId:1,clientX:20,clientY:80});assert.deepEqual(f.state(),snapshot);assert.equal(f.timers.size,0);
 });
