@@ -39,7 +39,7 @@ test('confirmed CPU elimination skips all remaining hands, records final ranking
  let prepared;for(let seed=0;seed<100;seed++){const x=replayFixture(seed,[fold,allIn,call,fold]);if(x.state.phase==='result'&&!x.state.matchOver&&x.state.stacks[0]===0){prepared=x;break;}}
  assert.ok(prepared);const f=fixture(prepared.storage);assert.match(f.ids['skip-result'].textContent,/最終結果/);assert.equal(f.ids['skip-result'].hidden,false);
  f.ids['skip-result'].click();f.ids['skip-result'].click();for(let j=0;j<3000&&f.ids['skip-result'].disabled;j++)f.run();
- const s=replaySaved(prepared.storage);assert.equal(s.matchOver,true);assert.equal(s.stacks[0],0);assert.equal(T.sum(s.stacks),400);assert.equal(f.records.length,1);assert.equal(f.records[0][3],'l');assert.equal(f.records[0][5].rank,1+s.stacks.filter(x=>x>0).length);assert.equal(f.ids['skip-result'].hidden,true);assert.equal(f.ids.next.hidden,true);assert.equal(f.ids.result.children[0].textContent,'最終順位');
+ const s=replaySaved(prepared.storage);assert.equal(s.matchOver,true);assert.equal(s.stacks[0],0);assert.equal(T.sum(s.stacks),400);assert.equal(f.records.length,1);assert.equal(f.records[0][3],'l');assert.equal(f.records[0][5].rank,1+s.stacks.filter(x=>x>0).length);assert.equal(f.ids['skip-result'].hidden,true);assert.equal(f.ids.next.hidden,true);assert.equal(f.ids.result.children[0].textContent,'最終順位');assert.equal(f.ids.rematch.hidden,false);
  const reload=fixture(prepared.storage);assert.equal(reload.records.length,0);assert.equal(reload.ids.result.children[0].textContent,'最終順位');assert.equal(JSON.parse(prepared.storage.get('yuto-board-holdem-v2')).stats.played,1);
 });
 test('skip is not offered during a live all-in or local and online matches',()=>{
@@ -47,3 +47,5 @@ test('skip is not offered during a live all-in or local and online matches',()=>
  const local=fixture(replayFixture(7,[call,fold],'local').storage);assert.equal(local.ids['skip-result'].hidden,true);
  const g=fixture();g.ids.online.click();const {state}=replayFixture(7,[call,fold]);g.receive({view:T.view(state,0),self:0,role:'guest',ready:true,match:'no-skip'});assert.equal(g.ids['skip-result'].hidden,true);
 });
+
+test('same-state online sync retains seat and stage nodes, but a connection change can refresh seats',()=>{const f=fixture();f.ids.online.click();const players=[{id:'ABC123',name:'A'},{id:'DEF456',name:'B'}],s=T.init(players,9,0),r={view:T.view(s,0),self:0,role:'guest',ready:true,match:'reuse'};f.receive(r);const seat=f.ids.seats.children[0],stage=f.ids.stages.children[0];f.receive({...r,ready:false});assert.equal(f.ids.seats.children[0],seat);assert.equal(f.ids.stages.children[0],stage);assert.equal(f.ids.actions.hidden,true);});

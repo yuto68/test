@@ -41,3 +41,13 @@
 .yuto-guide-dialog{max-width:min(560px,calc(100vw - 32px));max-height:80dvh;overflow:auto;border:1px solid #7891ac;border-radius:16px;background:#172739;color:#eff6ff;padding:18px;box-sizing:border-box;font-size:15px;line-height:1.65}
 .yuto-guide-dialog::backdrop{background:#0009}.yuto-guide-dialog h2{font-size:19px;margin:0 0 10px}.yuto-guide-dialog button{display:block;width:100%;min-height:44px;margin:16px 0 0;background:#25394e;color:#fff;border:1px solid #7891ac;border-radius:8px}
 .yuto-guide-dialog .panel{background:transparent;color:inherit;box-shadow:none}.yuto-guide-dialog table{max-width:100%;font-size:13px}.yuto-guide-dialog details{background:transparent;color:inherit}
+
+/* Comfortable touch targets and visible keyboard focus across games. */
+.yuto-header>a,.yuto-more>summary,.yuto-menu button,.yuto-menu a,.yuto-menu summary{min-height:44px}
+.yuto-menu{max-height:76vh;max-height:76dvh;overscroll-behavior:contain}
+.yuto-guide-dialog{max-height:80vh;max-height:80dvh;overscroll-behavior:contain}
+.yuto-header a:focus-visible,.yuto-header button:focus-visible,.yuto-header summary:focus-visible,.yuto-guide-dialog button:focus-visible{outline:3px solid #f3d58e;outline-offset:2px}
+.yuto-has-header .directions button,.yuto-has-header #undo-turn{min-height:44px!important}
+@media(max-width:480px){.yuto-has-header input:not([type=checkbox]):not([type=radio]):not([type=range]),.yuto-has-header textarea,.yuto-has-header select{font-size:16px}}
+
+.yuto-replay-dialog{text-align:center;width:min(360px,calc(100vw - 32px))}.yuto-replay-dialog p{margin:8px 0;overflow-wrap:anywhere}.yuto-replay-dialog button:first-of-type{background:#287568;color:#fff;font-weight:800;border-color:#83c8b5}.yuto-replay-dialog button+button{margin-top:8px}

@@ -68,7 +68,7 @@ function render(previous=null){
  const over=gameOver(state.board);boardEl.setAttribute("aria-label",over?"数字盤面・ゲーム終了":"数字盤面");boardEl.classList.toggle("ended",over);
  status.textContent=over?"ゲームオーバー":notice||(state.won?"2048達成！ 記録に挑戦中":"");
  continueBtn.hidden=!over;document.querySelectorAll("[data-dir]").forEach(b=>b.disabled=over);
- document.getElementById("save-warning").hidden=storageOK;
+ document.getElementById("save-warning").hidden=storageOK;if(over&&previous&&!gameOver(previous)){const ended=state;root.YutoHeader?.offerReplay?.("ゲームオーバー","スコア "+state.score.toLocaleString("ja-JP"),()=>{if(state===ended)reset();},continueBtn);}
 }
 function settings(){document.documentElement.dataset.theme=theme;soundBtn.textContent=muted?"効果音 OFF":"効果音 ON";soundBtn.setAttribute("aria-pressed",String(!muted));themeBtn.textContent=theme==="dark"?"☀️ 明るいテーマ":"🌙 暗いテーマ";themeBtn.setAttribute("aria-label",theme==="dark"?"ライトモードに変更":"ダークモードに変更");}
 function beep(gain,win){
@@ -131,7 +131,7 @@ root.addEventListener("storage",e=>{if(e.key!==KEY)return;const next=restore(e.n
 settings();publish();render();showScoreHistory();
 async function offlineStatus(){
  if(!("serviceWorker" in navigator)||!("caches" in root)){hint.textContent="オフライン保存 非対応";return;}
- try{const scope=new URL("./",location.href),urls=["2048.html","shared/number-merge.js?v=9","shared/number-merge.css?v=4","index.html"].map(p=>new URL(p,scope).href);
+ try{const scope=new URL("./",location.href),urls=["2048.html","shared/number-merge.js?v=10","shared/number-merge.css?v=4","index.html"].map(p=>new URL(p,scope).href);
   const cacheKeys=await caches.keys();let ready=false;for(const key of cacheKeys.filter(k=>k.startsWith("maxi-"))){const c=await caches.open(key);if((await Promise.all(urls.map(u=>c.match(u)))).every(Boolean)){ready=true;break;}}
   hint.textContent=ready&&navigator.serviceWorker.controller?(navigator.onLine?"オフライン準備完了":"オフラインでプレイ中"):(navigator.onLine?"オフライン準備中":"オフライン保存 未確認");
  }catch{hint.textContent="オフライン保存 未確認";}

@@ -42,3 +42,9 @@ test('menu and help dialog prevent keyboard, direction buttons and swipe moves',
  f.ids.board.fire('pointerdown',{isPrimary:true,button:0,pointerId:1,clientX:150,clientY:80});f.ids.board.fire('pointerup',{pointerId:1,clientX:20,clientY:80});assert.deepEqual(f.state(),before);
  open=false;f.document.fire('keydown',key);assert.equal(f.state().score,4);
 });
+
+test('finishing a 2048 board opens a replay offer and restarting preserves best score',()=>{
+ const map=new Map([[KEY,JSON.stringify({board:[2,2,8,16,8,16,2,4,16,2,4,8,2,4,8,16],score:24,best:30,won:false})]]),f=fixture(map),offers=[];
+ f.win.YutoHeader={offerReplay(...args){offers.push(args)}};f.directions.find(x=>x.dataset.dir==='left').fire('click');
+ assert.equal(f.ids.continue.hidden,false);assert.equal(offers.length,1);assert.match(offers[0][0],/ゲームオーバー/);offers[0][2]();assert.equal(f.state().score,0);assert.equal(f.state().best,30);assert.equal(f.ids.continue.hidden,true);
+});

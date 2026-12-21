@@ -68,3 +68,11 @@ button{font:inherit;font-size:13px;font-weight:800;color:#f2f7ff;min-height:44px
 }
 
 .review-board{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:2px;max-width:340px;margin:8px auto}.review-cell{display:grid;place-items:center;aspect-ratio:1;background:#21364b;border:1px solid #4b6780;border-radius:4px;font-weight:700}.review-cell.reverse{transform:rotate(180deg)}
+
+/* Shogi choice cues and keyboard focus do not dim or replace the board. */
+.shogi .cell.selectable:not(.selected):not(.king-threat){box-shadow:inset 0 0 0 2px #886537, inset 0 0 0 4px #f5dda3}
+.shogi .cell.legal:not(.selected){box-shadow:inset 0 0 0 3px #187149,inset 0 0 0 5px #e5f7ac}
+.board .cell:focus-visible,.hand button:focus-visible{outline:3px solid #fff8a6;outline-offset:-3px;z-index:2}
+#board-move-hint{font-size:13px;text-align:center;line-height:1.4;margin:5px 0}#board-move-hint:empty,#board-move-hint[hidden],#clear-selection[hidden]{display:none!important}#clear-selection{min-height:44px;width:100%;margin:3px 0}
+
+#rematch{width:100%;min-height:44px;margin:6px 0}#rematch[hidden]{display:none!important}
