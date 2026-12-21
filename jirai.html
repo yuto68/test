@@ -194,6 +194,7 @@ html.frlock,html.frlock body{overflow:hidden}
 <link rel="stylesheet" href="shared/game-polish.css?v=9">
 <script src="shared/save-guard.js?v=2"></script>
 <script src="shared/game-interaction.js?v=3"></script>
+<script src="shared/game-render.js?v=1"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
 <script src="shared/game-guide.js?v=7"></script>
 <script src="shared/game-polish.js?v=8"></script>
@@ -791,24 +792,24 @@ function renderG(){
   const ph=S.phase,cp=curP(),on=!!S.online,me=myI();
   const picking=ph==="mine"&&(!on||(me>=0&&!P(me).ready)),selA=on?SEL:S.sel;
   $("scoreDetails").hidden=ph==="mine"&&!on;$("scores").hidden=ph==="mine"&&!on; $("game").dataset.phase=S.end_?"end":ph;$("now").hidden=ph==="mine"&&!on;
-  GameInteraction.html($("scores"),(ph==="mine"?S.players.map((p,i)=>i):S.order).map(i=>[S.players[i],i]).map(([p,i])=>`<div class="sc ${!S.end_&&(ph==="mine"?(on?!p.ready:i===S.mi):(ph==="play"&&i===cp))?"active":""}"><div class="nm"><i style="background:${p.c}"></i>${esc(p.n)}${on&&!memberOn(p.id)?'<span class="offl">通信切れ</span>':""}</div><div class="meta">${on&&ph==="mine"?`<span>${p.ready?"準備OK":"地雷を選択中…"}</span>`:`<span>ドボン <b>${p.dobon}</b></span><span><b>${p.cups}</b>杯</span>`}</div></div>`).join(""));
+  GameRender.rows($("scores"),(ph==="mine"?S.players.map((p,i)=>i):S.order).map(i=>[S.players[i],i]).map(([p,i])=>`<div class="sc ${!S.end_&&(ph==="mine"?(on?!p.ready:i===S.mi):(ph==="play"&&i===cp))?"active":""}"><div class="nm"><i style="background:${p.c}"></i>${esc(p.n)}${on&&!memberOn(p.id)?'<span class="offl">通信切れ</span>':""}</div><div class="meta">${on&&ph==="mine"?`<span>${p.ready?"準備OK":"地雷を選択中…"}</span>`:`<span>ドボン <b>${p.dobon}</b></span><span><b>${p.cups}</b>杯</span>`}</div></div>`),S.uid);
   $("cur").innerHTML=ph==="mine"?`<small>地雷を置く</small>`:`${S.cur}<small>/ ${S.end}で負け</small>`;
   const waitN=S.players.filter(p=>!p.ready).map(p=>esc(p.n)).join("・");
   const turnLabel=ph==="play"?(on&&cp===me?"あなたの番":P(cp).n+"さんの番"):"";GameInteraction.text($("gpState"),unavailable()?"再接続中…":sending()?"操作を送信中…":S.end_?"決着":ph==="mine"||ph==="minewait"?"地雷の準備":S.busy?"進行中":ph==="play"?turnLabel+" · 残り "+(S.end-S.cur)+" マス":"準備中");
   $("who").innerHTML=S.end_?"決着":ph==="mine"?(on?(picking?"あなたの地雷をえらんでください":`${waitN}さんを待っています`):`${nameHTML(S.mi)}さんが地雷を選択中`):ph==="play"?(on&&cp===me?`<span style="color:var(--red)">あなたの番</span>`:`${nameHTML(cp)}さんの番`):"";
   // tiles
   const showAll=!!S.end_;
-  let h="";
+  const h=[];
   for(let k=1;k<=S.end;k++){
     if(picking){const ok=k>=2&&k<S.end,sel=selA.includes(k);
-      h+=`<button class="tile ${ok?"pick":"dis"} ${sel?"sel":""}" type="button" data-k="${k}" aria-pressed="${sel}" ${ok&&!sending()&&!unavailable()?"":"disabled"}>${k}${sel?'<span class="gp-selected-mark" aria-hidden="true">✓</span>':""}</button>`;continue;}
+      h.push(`<button class="tile ${ok?"pick":"dis"} ${sel?"sel":""}" type="button" data-k="${k}" aria-pressed="${sel}" ${ok&&!sending()&&!unavailable()?"":"disabled"}>${k}${sel?'<span class="gp-selected-mark" aria-hidden="true">✓</span>':""}</button>`);continue;}
     const said=S.saidBy[k]!=null,boom=S.revealed[k],isEnd=k===S.end;
     let own="";
     if(showAll){const ow=S.players.map((p,i)=>p.mines.includes(k)?i:-1).filter(i=>i>=0);if(ow.length)own=`<span class="own">${ow.map(i=>`<i style="background:${P(i).c}"></i>`).join("")}</span>`;}
     else if(boom&&S.showOwner)own=`<span class="own">${boom.map(i=>`<i style="background:${P(i).c}"></i>`).join("")}</span>`;
     const cls=boom?"boom":said?"said":isEnd?"end":"",mm=on&&me>=0&&!showAll&&P(me).mines.includes(k)?"mineme":"";
-    h+=`<span class="tile ${cls} ${mm} ${k===S.cur?"cur":""} ${showAll&&own&&!boom?"boom":""}" data-k="${k}" style="${said?`--c:${P(S.saidBy[k]).c}`:""}">${k}${own}</span>`;}
-  const tiles=$("tiles");GameInteraction.html(tiles,h);
+    h.push(`<span class="tile ${cls} ${mm} ${k===S.cur?"cur":""} ${showAll&&own&&!boom?"boom":""}" data-k="${k}" style="${said?`--c:${P(S.saidBy[k]).c}`:""}">${k}${own}</span>`);}
+  const tiles=$("tiles");GameRender.rows(tiles,h,S.uid);
   const key=S.uid+":"+ph+":"+(ph==="mine"?S.mi:S.cur);
   if(tiles.dataset.boardKey!==key){tiles.dataset.boardKey=key;if(ph==="play"&&!S.end_)GameInteraction.revealInScroll(tiles,tiles.querySelector(`[data-k="${Math.max(1,S.cur)}"]`));else if(ph==="mine"&&!on)tiles.scrollTop=0;}
   // action area

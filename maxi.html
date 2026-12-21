@@ -248,6 +248,7 @@ html.frlock,html.frlock body{overflow:hidden}
 <link rel="stylesheet" href="shared/game-polish.css?v=9">
 <script src="shared/save-guard.js?v=2"></script>
 <script src="shared/game-interaction.js?v=3"></script>
+<script src="shared/game-render.js?v=1"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
 <script src="shared/game-guide.js?v=7"></script>
 <script src="shared/game-polish.js?v=8"></script>
@@ -989,25 +990,25 @@ function render(){
   $("turn").textContent=draftStage?"ドラフト中":G.winner?"決着":`${G.hist.length+(G.stage==="reveal"?0:1)}ターン目 / 5`;
   const mb=$("matchbar");mb.hidden=!(G.kind==="classic"&&G.matchK>1);
   if(!mb.hidden){let dots="";for(let i=0;i<G.matchK;i++)dots+=`<i class="${i<G.matchA?"on":G.matchOver==="B"&&i===G.matchA?"lost":""}"></i>`;
-    mb.innerHTML=`<span>マッチ：マキシ側 ${G.matchK}連勝で勝ち</span>${dots}`;}
+    GameInteraction.html(mb,`<span>マッチ：マキシ側 ${G.matchK}連勝で勝ち</span>${dots}`);}
   if(hint&&!draftStage){const v=valA();$("wp").hidden=false;
-    $("wp").innerHTML=`<div class="wpbar"><span style="width:${v*100}%"></span></div><div class="wpt"><span>${sideName("A")} <b>${pct(v)}</b></span><span>${sideName("B")} <b>${pct(1-v)}</b></span></div>`;}
+    GameInteraction.html($("wp"),`<div class="wpbar"><span style="width:${v*100}%"></span></div><div class="wpt"><span>${sideName("A")} <b>${pct(v)}</b></span><span>${sideName("B")} <b>${pct(1-v)}</b></span></div>`);}
   else $("wp").hidden=true;
   // draft panel
   $("draftPanel").hidden=!draftStage;
   if(draftStage){const d=G.draft,who=ORDER[d.k]||"A";
-    $("order").innerHTML=[...ORDER].map((s,k)=>`<span class="${k<d.k?"done":""} ${k===d.k?"now":""}">${k+1} ${s==="A"?"先手":"後手"}${G.you===s?"（あなた）":""}</span>`).join("");
+    GameInteraction.html($("order"),[...ORDER].map((s,k)=>`<span class="${k<d.k?"done":""} ${k===d.k?"now":""}">${k+1} ${s==="A"?"先手":"後手"}${G.you===s?"（あなた）":""}</span>`).join(""));
     const mine=d.k<10&&!maxiPaused()&&!G.busy&&(pvp||who===G.you);
     $("dstatus").textContent=d.k>=10?"ドラフト終了。対戦に進みます…":pvp?`${sideName(who)}の番です。取るカードを選んでください。`:mine?"あなたの番です。取るカードを選んでください。":G.opp==="cpu"?"CPUが選んでいます…":"相手が選んでいます…";
     let hv={};if(mine&&hint){const opts=ENG.draftOptions(d.k,dcodes("A"),dcodes("B"),d.pool.map(i=>codeOf(i,G.rule)).sort(),ORDER);opts.forEach(o=>hv[o.c]=who==="A"?o.v:1-o.v);}
-    GameInteraction.html($("pool"),POOL.map(id=>{const tk=!d.pool.includes(id),own=tk?(G.deck.A.includes(id)?"A":"B"):null;
+    GameRender.rows($("pool"),POOL.map(id=>{const tk=!d.pool.includes(id),own=tk?(G.deck.A.includes(id)?"A":"B"):null;
       const h=!tk&&mine&&hint?`取ると ${pct(hv[codeOf(id,G.rule)])}`:"";
-      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${tk||!mine}" tabindex="${tk||!mine?-1:0}" aria-pressed="${mine&&G.sel===id}" aria-label="${nm(id)}${tk?"（取られました）":""}">${tileHTML(id,(tk?"taken":"")+(mine&&G.sel===id?" sel":""),h,own)}</button>`;}).join(""));
+      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${tk||!mine}" tabindex="${tk||!mine?-1:0}" aria-pressed="${mine&&G.sel===id}" aria-label="${nm(id)}${tk?"（取られました）":""}">${tileHTML(id,(tk?"taken":"")+(mine&&G.sel===id?" sel":""),h,own)}</button>`;}),G.uid+":"+G.rule);
     $("draftSetbar").hidden=!mine;$("draftSetBtn").disabled=!canDraftSelect(G.sel);$("draftClearBtn").disabled=!canDraftSelect(G.sel);$("draftSetBtn").textContent=mine&&G.sel?nm(G.sel)+" を指名する":"指名するカードを選ぶ";
     $("dAname").textContent=G.opp==="local"?"先手のデッキ":`${G.you==="A"?"あなた":"相手"}（先手）のデッキ`;
     $("dBname").textContent=G.opp==="local"?"後手のデッキ":`${G.you==="B"?"あなた":"相手"}（後手）のデッキ`;
-    $("dA").innerHTML=G.deck.A.map(id=>`<span>${lab(id,G.rule)}</span>`).join("")||`<span class="muted" style="background:none;border:0">まだありません</span>`;
-    $("dB").innerHTML=G.deck.B.map(id=>`<span>${lab(id,G.rule)}</span>`).join("")||`<span class="muted" style="background:none;border:0">まだありません</span>`;}
+    GameInteraction.html($("dA"),G.deck.A.map(id=>`<span>${lab(id,G.rule)}</span>`).join("")||`<span class="muted" style="background:none;border:0">まだありません</span>`);
+    GameInteraction.html($("dB"),G.deck.B.map(id=>`<span>${lab(id,G.rule)}</span>`).join("")||`<span class="muted" style="background:none;border:0">まだありません</span>`);}
   $("arenaPanel").hidden=draftStage;
   slot($("sA"),G.last&&G.last.a);slot($("sB"),G.last&&G.last.b);
   $("verdict").textContent=G.last&&!G.anim?G.last.res:"";
@@ -1021,10 +1022,10 @@ function render(){
     const lock=maxiPaused()||G.busy||!!G.winner||G.stage!=="pick"||waiting;
     const g=!G.winner&&hint&&G.stage==="pick"?ENG.G(codes("A"),codes("B"),G.w,G.l,endKind()):null;
     const cnt={};G.left[hs].forEach(id=>{const c=codeOf(id,G.rule);cnt[c]=(cnt[c]||0)+1;});
-    GameInteraction.html($("hand"),G.deck[hs].map(id=>{const live=G.left[hs].includes(id),c=codeOf(id,G.rule);
+    GameRender.rows($("hand"),G.deck[hs].map(id=>{const live=G.left[hs].includes(id),c=codeOf(id,G.rule);
       const p=g&&live?Math.round((hs==="A"?g.pa:g.pb)[c]/cnt[c]*100):null;
       const sel=G.sel===id||(waiting&&G.myCard===id);
-      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${!live||lock}" tabindex="${!live||lock?-1:0}" aria-pressed="${sel}" aria-label="${lab(id,G.rule)}${live?"":"（使用済み）"}">${tileHTML(id,(live?"":"gone")+(sel?" sel":""),p!==null?`推奨 ${p}%`:"")}</button>`;}).join(""));
+      return `<button class="cardbtn" type="button" data-id="${id}" aria-disabled="${!live||lock}" tabindex="${!live||lock?-1:0}" aria-pressed="${sel}" aria-label="${lab(id,G.rule)}${live?"":"（使用済み）"}">${tileHTML(id,(live?"":"gone")+(sel?" sel":""),p!==null?`推奨 ${p}%`:"")}</button>`;}),G.uid+":"+G.rule+":"+hs);
     $("setbar").hidden=!(G.stage==="pick"&&!G.winner&&!waiting);$("setBtn").disabled=!canChooseCard(G.sel);$("clearCardBtn").disabled=!canChooseCard(G.sel);$("setBtn").textContent=G.sel?nm(G.sel)+" をセット":"セットするカードを選ぶ";
     const os=other(hs);$("oppTitle").textContent=`${pvp?sideName(os):"相手"}のデッキ（使ったカードは線で消えます）`;
     GameInteraction.html($("opp"),G.deck[os].map(id=>`<span class="${G.left[os].includes(id)?"":"used"}">${lab(id,G.rule)}</span>`).join(""));}
@@ -1034,7 +1035,7 @@ function render(){
 }
 function renderEnd(){
   const box=$("endbox");
-  if(!G.winner||G.busy){box.innerHTML="";return;}
+  if(!G.winner||G.busy){GameInteraction.html(box,"");return;}
   const W=G.winner,me=G.you,online=G.opp==="online";
   let msg=W==="D"?"引き分け":me?(W===me?"あなたの勝ち！":G.opp==="cpu"?"CPUの勝ち":"相手の勝ち"):`${sideName(W)}の勝ち！`;
   let sub="";
@@ -1049,7 +1050,7 @@ function renderEnd(){
   else btns=`<button class="btn primary" type="button" data-act="again">もう一度</button>${G.opp!=="local"?`<button class="btn" type="button" data-act="swap">${G.kind==="classic"?"デッキを交代":"手番を交代"}</button>`:""}`;
   if(G.againError&&!G.waitAgain&&!maxiPaused())btns+=`<p class="rematch-note" role="status">${G.againError}</p>`;
   btns+=`<button class="btn" type="button" data-act="image">結果を画像で保存</button>`;
-  box.innerHTML=`<div class="endbox">${msg}${sub?`<span class="sub2">${sub}</span>`:""}${nt}<div class="row">${btns}</div></div>`;
+  GameInteraction.html(box,`<div class="endbox">${msg}${sub?`<span class="sub2">${sub}</span>`:""}${nt}<div class="row">${btns}</div></div>`);
 }
 $("endbox").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;sfx("tap");const a=b.dataset.act;
   if(a==="next"||a==="again")nextGame(false);else if(a==="swap")nextGame(true);else if(a==="image")makeImage();});
@@ -1061,14 +1062,14 @@ function renderReplay(){
   $("replayLead").textContent=`${G.you?"あなた":sideName("A")}の勝率が、各ターンでどう動いたか。両者が最適に打つ前提の勝率です。`;
   const pts=[f(G.hist[0].vBefore),...G.hist.map(h=>f(h.vAfter))];
   drawChart(pts);
-  $("replay").innerHTML=G.hist.map((h,i)=>{
+  GameInteraction.html($("replay"),G.hist.map((h,i)=>{
     const before=f(h.vBefore),after=f(h.vAfter),d=after-before;
     const lines=[];
     for(const s of (G.you?[G.you]:["A","B"])){const alts=s==="A"?h.altA:h.altB,played=s==="A"?h.a:h.b;
       const val=x=>s==="A"?x.v:1-x.v;const pv=val(alts.find(x=>codeOf(x.id,G.rule)===codeOf(played,G.rule)));
       const best=alts.reduce((m,x)=>val(x)>val(m)?x:m,alts[0]);
       if(val(best)>pv+.005)lines.push(`${G.you?"":sideName(s)+"は"}${lab(best.id,G.rule)}を出していれば ${pct(val(best),0)}（実際は ${pct(pv,0)}）`);}
-    return `<li><b>${i+1}.</b> ${lab(h.a,G.rule)} 対 ${lab(h.b,G.rule)}：${h.res}${h.fx?`（${h.fx}）`:""} <span class="delta">${pct(before,0)} → ${pct(after,0)}</span>${lines.map(t=>`<span class="better">${t}</span>`).join("")||`<span class="better">このターンは最善の一手でした</span>`}</li>`;}).join("");
+    return `<li><b>${i+1}.</b> ${lab(h.a,G.rule)} 対 ${lab(h.b,G.rule)}：${h.res}${h.fx?`（${h.fx}）`:""} <span class="delta">${pct(before,0)} → ${pct(after,0)}</span>${lines.map(t=>`<span class="better">${t}</span>`).join("")||`<span class="better">このターンは最善の一手でした</span>`}</li>`;}).join(""));
 }
 function drawChart(pts){
   const box=$("chart"),W=box.clientWidth||600,H=box.clientHeight||200,L=38,R=40,T=14,B=26;
@@ -1079,7 +1080,7 @@ function drawChart(pts){
   s+=`<polyline fill="none" stroke="var(--maxi)" stroke-width="2" stroke-linejoin="round" points="${pts.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;
   pts.forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--maxi)" stroke="var(--surface)" stroke-width="2"><title>${i===0?"開始時":i+"ターン目の後"}：${pct(v)}</title></circle>`;});
   const lv=pts[pts.length-1];s+=`<text x="${x(pts.length-1)+8}" y="${y(lv)+4}" style="fill:var(--ink);font-weight:700">${pct(lv,0)}</text></svg>`;
-  box.innerHTML=s;
+  GameInteraction.html(box,s);
 }
 let rsT=null;window.addEventListener("resize",()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(G&&G.winner&&!G.busy)renderReplay();},150);});
 
