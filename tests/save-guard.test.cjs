@@ -19,3 +19,10 @@ test('party explicit quit clears old backup; preferences reject malformed data a
  assert.ok(api.write(k,s));assert.ok(api.write(k,{...s,phase:'pick'}));assert.ok(map.has(prev(k)));assert.ok(api.write(k,null));assert.equal(map.has(prev(k)),false);assert.equal(api.read(k,{}),null);
  assert.equal(api.valid('maxi-settings',JSON.parse('{"__proto__":{"polluted":true}}')),false);assert.equal(api.valid('jirai-conf',{names:[null]}),false);
 });
+
+test('failed save preserves the original valid backup even after a retry',()=>{
+ const {api,map,blocked}=fixture();api.write(key,data(100));api.write(key,data(200));
+ blocked.add(key);assert.equal(api.write(key,data(300)),false);
+ assert.equal(JSON.parse(map.get(key)).money,200);assert.equal(JSON.parse(map.get(prev(key))).money,100);
+ map.set(key,'{broken');assert.equal(api.write(key,data(300)),false);assert.equal(api.read(key,null).money,100);
+});

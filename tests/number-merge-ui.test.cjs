@@ -34,3 +34,11 @@ test('drag previews moving tiles without committing, then animates exact remaini
  f.pending.forEach(r=>r());await new Promise(r=>setImmediate(r));assert.equal(b.classes.has('sliding'),false);assert.equal(b.children.length,4);assert.equal(f.ids.score.textContent,'4');
 });
 test('reset saves score history and reload preserves it',()=>{const storage=initial(),f=fixture(storage);f.document.fire('keydown',{key:'ArrowLeft',target:f.ids.board,preventDefault(){}});f.ids.restart.fire('click');f.ids['confirm-restart'].fire('click');assert.equal(JSON.parse(storage.get(KEY+'-history'))[0].score,4);assert.match(f.ids['score-history'].children[0].textContent,/4点/);assert.match(fixture(storage).ids['score-history'].children[0].textContent,/4点/);});
+
+test('menu and help dialog prevent keyboard, direction buttons and swipe moves',()=>{
+ const f=fixture(initial());let open=true;f.document.querySelector=()=>open?{}:null;
+ const before=f.state(),key={key:'ArrowLeft',target:f.ids.board,preventDefault(){}};
+ f.document.fire('keydown',key);f.directions[0].fire('click');
+ f.ids.board.fire('pointerdown',{isPrimary:true,button:0,pointerId:1,clientX:150,clientY:80});f.ids.board.fire('pointerup',{pointerId:1,clientX:20,clientY:80});assert.deepEqual(f.state(),before);
+ open=false;f.document.fire('keydown',key);assert.equal(f.state().score,4);
+});

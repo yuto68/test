@@ -106,20 +106,21 @@ function slideVisual(before,dir,result){
  Promise.allSettled(animations).then(()=>finishVisual(before,result,token));setTimeout(()=>finishVisual(before,result,token),200);
  }catch{finishVisual(before,result,token);}
 }
+const blocked=()=>dialog.open||document.querySelector?.("dialog[open], .yuto-more[open]");
 function play(dir){
- if(dialog.open||document.querySelector?.(".fc-dialog[open]")||gameOver(state.board)){if(!animating)clearGhosts();return;}if(animating){queued=dir;return;}const before=state.board,result=advance(state,dir);if(!result.changed){clearGhosts();return;}
+ if(blocked()||gameOver(state.board)){if(!animating)clearGhosts();return;}if(animating){queued=dir;return;}const before=state.board,result=advance(state,dir);if(!result.changed){clearGhosts();return;}
  undoState=state; $("undo").disabled=false; state=result.state;notice=result.wonNow?"2048達成！ そのまま続けられます":result.gain?"+"+result.gain.toLocaleString("ja-JP"):"";publish();slideVisual(before,dir,result);beep(result.gain,result.wonNow);if(commonPrefs?.vib===true)try{root.navigator?.vibrate?.(result.wonNow?[30,45,30]:result.gain?12:5);}catch{}
 }
 const keys={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
-document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||dialog.open||document.querySelector?.(".fc-dialog[open]")||!keys[e.key])return;if(e.target.closest("input,textarea,select,[contenteditable]"))return;e.preventDefault();play(keys[e.key]);});
+document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||blocked()||!keys[e.key])return;if(e.target.closest("input,textarea,select,[contenteditable]"))return;e.preventDefault();play(keys[e.key]);});
 document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>play(b.dataset.dir)));
 let gesture=null;
-boardEl.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0||animating)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};try{boardEl.setPointerCapture(e.pointerId);}catch{}});
+boardEl.addEventListener("pointerdown",e=>{if(!e.isPrimary||e.button!==0||animating||blocked())return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};try{boardEl.setPointerCapture(e.pointerId);}catch{}});
 const swipeDir=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
-boardEl.addEventListener("pointermove",e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y,d=Math.max(Math.abs(dx),Math.abs(dy));if(d<12){clearGhosts();return;}preview(swipeDir(dx,dy),d);});
+boardEl.addEventListener("pointermove",e=>{if(!gesture||gesture.id!==e.pointerId)return;if(blocked()){gesture=null;clearGhosts();return;}const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y,d=Math.max(Math.abs(dx),Math.abs(dy));if(d<12){clearGhosts();return;}preview(swipeDir(dx,dy),d);});
 boardEl.addEventListener("pointerup",e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.max(Math.abs(dx),Math.abs(dy))<22){clearGhosts();return;}play(swipeDir(dx,dy));});
 boardEl.addEventListener("pointercancel",()=>{gesture=null;if(!animating)clearGhosts();});boardEl.addEventListener("lostpointercapture",()=>{if(gesture){gesture=null;if(!animating)clearGhosts();}});
-$("undo").addEventListener("click",()=>{if(!undoState||dialog.open)return;animToken++;animating=false;queued=null;gesture=null;clearGhosts();state={...undoState,best:Math.max(undoState.best,state.best)};undoState=null;notice="1手戻しました";publish();render();});
+$("undo").addEventListener("click",()=>{if(!undoState||blocked())return;animToken++;animating=false;queued=null;gesture=null;clearGhosts();state={...undoState,best:Math.max(undoState.best,state.best)};undoState=null;notice="1手戻しました";publish();render();});
 function showScoreHistory(){const box=$("score-history");if(!box)return;let rows=[];try{rows=JSON.parse(load(KEY+"-history")||"[]");}catch{}if(!Array.isArray(rows))rows=[];box.replaceChildren();for(const r of rows.slice(0,20)){const li=document.createElement("li");li.textContent=r.score+"点 · 最大 "+r.tile+" · "+(r.over?"ゲーム終了":"リスタート");box.append(li);}if(!rows.length){const li=document.createElement("li");li.textContent="まだ記録がありません";box.append(li);}}
 function reset(){if(state.score>0){let rows=[];try{rows=JSON.parse(load(KEY+"-history")||"[]");}catch{}if(!Array.isArray(rows))rows=[];save(KEY+"-history",JSON.stringify([{score:state.score,tile:Math.max(...state.board),over:gameOver(state.board)},...rows].slice(0,20)));}showScoreHistory();undoState=null;animToken++;animating=false;queued=null;clearGhosts();state=fresh(state.best);notice="";publish();render();boardEl.focus();}
 restart.addEventListener("click",()=>{if(gameOver(state.board)||state.score===0&&state.board.filter(Boolean).length===2)reset();else if(dialog.showModal)dialog.showModal();else if(root.confirm("現在のゲームを終了して新しく始めますか？"))reset();});
@@ -130,7 +131,7 @@ root.addEventListener("storage",e=>{if(e.key!==KEY)return;const next=restore(e.n
 settings();publish();render();showScoreHistory();
 async function offlineStatus(){
  if(!("serviceWorker" in navigator)||!("caches" in root)){hint.textContent="オフライン保存 非対応";return;}
- try{const scope=new URL("./",location.href),urls=["2048.html","shared/number-merge.js?v=8","shared/number-merge.css?v=4","index.html"].map(p=>new URL(p,scope).href);
+ try{const scope=new URL("./",location.href),urls=["2048.html","shared/number-merge.js?v=9","shared/number-merge.css?v=4","index.html"].map(p=>new URL(p,scope).href);
   const cacheKeys=await caches.keys();let ready=false;for(const key of cacheKeys.filter(k=>k.startsWith("maxi-"))){const c=await caches.open(key);if((await Promise.all(urls.map(u=>c.match(u)))).every(Boolean)){ready=true;break;}}
   hint.textContent=ready&&navigator.serviceWorker.controller?(navigator.onLine?"オフライン準備完了":"オフラインでプレイ中"):(navigator.onLine?"オフライン準備中":"オフライン保存 未確認");
  }catch{hint.textContent="オフライン保存 未確認";}

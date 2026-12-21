@@ -44,7 +44,15 @@ function changesFor(d){const p=d.party,out=new Map([["fr-name",JSON.stringify(p.
  for(const g of ["bappai","jirai","maxi"]){const v=p.games[g],base="game-polish-"+g;for(const k of ["totals","history","seen"])out.set(base+"-"+k,JSON.stringify(v[k]));out.set(base,v.prefs===null?null:JSON.stringify(v.prefs));}
  for(const k of keys){const v=d.data[k];out.set(k,v===null?null:rawStrings.has(k)?v:JSON.stringify(v));if(["salary-save","bappai-state","jirai-state","bappai-conf","jirai-conf","maxi-stats-v2","maxi-settings","maxi-cfg"].includes(k))out.set("yuto-save-prev:"+k,null);}
  return out;}
-function restore(raw){const d=validate(raw),s=root.localStorage,changes=changesFor(d),before=new Map();for(const k of changes.keys())before.set(k,s.getItem(k));try{for(const k of changes.keys())s.removeItem(k);for(const [k,v]of changes)if(v!==null)s.setItem(k,v);}catch(e){let recovered=true;for(const k of changes.keys())try{s.removeItem(k);}catch{recovered=false;}for(const [k,v]of before)if(v!==null)try{s.setItem(k,v);}catch{recovered=false;}throw Error(recovered?"復元できませんでした。元のデータに戻しました。":"復元と自動復旧に失敗しました。先に保存したバックアップをご利用ください。");}return d;}
+function restore(raw){const d=validate(raw),s=root.localStorage,changes=changesFor(d),before=new Map(),applied=[];
+ // Read all original values before changing anything; skip unchanged entries.
+ for(const k of changes.keys())before.set(k,s.getItem(k));
+ const weight=v=>v===null?0:v.length;
+ const delta=[...changes].filter(([k,v])=>before.get(k)!==v).sort((a,b)=>(weight(a[1])-weight(before.get(a[0])))-(weight(b[1])-weight(before.get(b[0]))));
+ const set=(k,v)=>v===null?s.removeItem(k):s.setItem(k,v);
+ try{for(const [k,v]of delta){set(k,v);applied.push(k);}}
+ catch(e){let recovered=true;for(const k of applied.reverse())try{set(k,before.get(k));}catch{recovered=false;}throw Error(recovered?"復元できませんでした。元のデータに戻しました。":"復元と自動復旧に失敗しました。先に保存したバックアップをご利用ください。");}
+ return d;}
 function summary(d){return {items:keys.filter(k=>d.data[k]!==null).length,friends:d.data["fr-list"]?.length??0,employees:d.data["salary-save"]?.roster.length??0,party:Object.values(d.party.games).reduce((n,g)=>n+g.totals.played,0),puzzle:d.data["yuto-number-merge-v1"]?.best??0};}
 root.AllGameTransfer={validate,snapshot,restore,summary,keys,MAX};if(typeof module==="object"&&module.exports)module.exports=root.AllGameTransfer;
 })(typeof window!=="undefined"?window:globalThis);

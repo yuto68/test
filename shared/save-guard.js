@@ -34,9 +34,15 @@ function write(k,v,replace=false){
  const storage=root.localStorage,old=storage.getItem(k),prior=old==null?{ok:false}:parse(k,old);
  if(k.endsWith("-state")&&v&&prior.ok&&prior.v?.uid&&prior.v.uid!==v.uid)replace=true;
  if(old===s&&!replace&&v!==null)return true;
- if(!replace&&v!==null&&prior.ok&&prior.v!==null){try{storage.setItem(previous(k),old);}catch{/* prioritize current save */}}
- try{storage.setItem(k,s);}catch(e){if(!prior.ok)throw e;storage.removeItem(previous(k));storage.setItem(k,s);}
- if(replace||v===null)storage.removeItem(previous(k));
+ const prev=previous(k),backup=storage.getItem(prev);
+ const restoreBackup=()=>{try{if(storage.getItem(prev)!==backup){if(backup===null)storage.removeItem(prev);else storage.setItem(prev,backup);}}catch{/* primary remains untouched */}};
+ if(!replace&&v!==null&&prior.ok&&prior.v!==null){try{storage.setItem(prev,old);}catch{/* prioritize current save */}}
+ try{storage.setItem(k,s);}catch(e){
+  // Never discard the only valid copy if the primary itself is corrupted.
+  if(!prior.ok){restoreBackup();throw e;}
+  try{storage.removeItem(prev);storage.setItem(k,s);}catch(retry){restoreBackup();throw retry;}
+ }
+ if(replace||v===null)try{storage.removeItem(prev);}catch{/* primary has already been committed */}
  return true;
  }catch{notice("セーブできませんでした。空き容量やブラウザの設定を確認してください。");return false;}
 }
