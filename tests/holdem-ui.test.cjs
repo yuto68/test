@@ -57,3 +57,35 @@ test('a result between hands is still an unfinished match: cancel restart or mod
  assert.equal(confirms,3);assert.equal(storage.get(saveKey),before);assert.equal(f.ids.next.hidden,false);assert.equal(f.ids['holdem-mode-label'].textContent,'CPU戦');
  f.ids.next.click();assert.equal(replaySaved(storage).hand,1);
 });
+
+test('portrait arena rotates every supported seat count around the viewer without renumbering game seats',()=>{
+ for(let n=2;n<=8;n++){
+  const f=fixture();f.ids.online.click();
+  const players=Array.from({length:n},(_,i)=>({id:'seat-'+i,name:'Seat '+i,cpu:i!==0}));
+  const s=T.init(players,42,0);
+  for(let viewer=0;viewer<n;viewer++){
+   f.receive({view:T.view(s,viewer),self:viewer,role:'guest',ready:true,match:'layout-'+n});
+   const seats=f.ids.seats.children;
+   assert.equal(seats.length,n);
+   assert.equal(seats[viewer].style.left,'50%');
+   assert.equal(seats[viewer].style.top,'87%');
+   assert.match(seats[viewer].className,/ self/);
+   assert.equal(seats.filter(e=>e.className.includes(' self')).length,1);
+   assert.equal(new Set(seats.map(e=>e.style.left+','+e.style.top)).size,n);
+   seats.forEach((e,j)=>{
+    assert.equal(e.children[0].textContent,players[j].name);
+    assert.equal(e.children[1].textContent,String(s.stacks[j]));
+    assert.ok(parseFloat(e.style.left)>=13&&parseFloat(e.style.left)<=87);
+    if(j!==viewer)assert.ok(parseFloat(e.style.top)<=65);
+   });
+   assert.equal(f.ids.community.children.length,5);
+   assert.ok(f.ids.community.children.every(e=>e.className.includes('empty-slot')));
+  }
+ }
+});
+test('table groups seats and community, hand is separate and main actions precede optional bet controls',()=>{
+ const table=html.slice(html.indexOf('id="table"'),html.indexOf('id="poker-ranks"'));
+ assert.match(table,/class="poker-arena"[\s\S]*?id="seats"[\s\S]*?id="community"[\s\S]*?class="poker-player-hand"/);
+ assert.ok(table.indexOf('id="actions"')<table.indexOf('id="bet-controls"'));
+ assert.match(table,/<details id="bet-controls" hidden><summary>/);
+});

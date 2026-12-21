@@ -85,3 +85,51 @@
 #skip-result{width:100%;min-height:44px;background:#285d55;border:1px solid #79b6a5;color:#fff;font-weight:800;margin:4px 0}
 #skip-result:disabled{opacity:.75;cursor:wait}
 #skip-note[hidden],#skip-result[hidden]{display:none!important}
+
+/* Portrait poker room: original emerald felt, numbered seats around a single table.
+   The engine's seat order is unchanged; the viewer is always at the bottom. */
+#table{background:#101f25;border-color:#526658;container-type:inline-size}
+#table .poker-arena{position:relative;isolation:isolate;min-height:350px;height:clamp(350px,49dvh,460px);margin:5px 0 0;border-radius:18px;background:radial-gradient(ellipse at 50% 45%,#283d35,#101a1d 78%);overflow:hidden}
+#table .poker-rail{position:absolute;inset:4% 4% 3%;border:3px solid #937b48;border-radius:44% / 30%;background:radial-gradient(ellipse at 50% 43%,#267653,#14563d 60%,#0a3928);box-shadow:inset 0 0 0 5px #142520,inset 0 0 0 7px #b39856,inset 0 0 30px #001e15,0 7px 20px #0008}
+#table .poker-rail::after{content:"";position:absolute;inset:9% 10%;border:1px solid #b9c79b45;border-radius:43% / 30%}
+#table #seats{position:absolute;inset:0;display:block;margin:0;pointer-events:none;z-index:2}
+#table #seats .seat{position:absolute;transform:translate(-50%,-50%);width:22%;max-width:122px;min-height:0;box-sizing:border-box;padding:4px 2px;gap:1px;line-height:1.12;background:linear-gradient(160deg,#263c3c,#14272b);border:1px solid #77918a;border-radius:9px;box-shadow:0 3px 8px #0006;pointer-events:auto}
+#table #seats .seat b{max-width:100%;font-size:clamp(10px,2.8cqi,13px);color:#f6f0da}
+#table #seats .seat strong{font-size:clamp(14px,4cqi,21px);color:#f7dfa4}
+#table #seats .seat small{font-size:clamp(9px,2.5cqi,11px);line-height:1.13;min-height:0}
+#table #seats .seat .seat-tags:empty{display:none}
+#table #seats .seat .seat-state{padding:2px 4px}
+#table #seats .seat.self{width:29%;max-width:160px;border:2px solid #89c8a8;background:#25483f}
+#table #seats .seat.active{outline:2px solid #f8d58b;outline-offset:2px;box-shadow:0 0 15px #f8d58b65}
+#table #seats .seat.folded:not(.winner){opacity:.67}
+#table #seats .seat.winner{border-color:#ebd08a;background:#4b482e}
+#table #seats .seat button{font-size:10px;min-height:30px;margin:2px 0 0}
+#table #seats .seat-paid{color:#ffe3a5}
+#table .poker-arena .felt{position:absolute;z-index:1;inset:23% 25% 25%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;background:none;border:0;padding:0;margin:0;min-height:0;text-align:center}
+#table .poker-arena .table-turn{font-size:clamp(10px,3cqi,15px);line-height:1.2;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#table .pot-chip{display:block;width:24px;height:11px;box-sizing:border-box;border:2px dashed #ead9a2;border-radius:50%;background:#213632;box-shadow:0 3px 0 #17231d,0 5px 0 #9b8652;margin:4px auto 1px}
+#table .poker-arena #pot{font-size:clamp(12px,4.7cqi,25px);font-variant-numeric:tabular-nums;white-space:nowrap}
+#table .poker-arena #community{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:104%;max-width:290px;gap:3px;margin:5px 0}
+#table .poker-arena #community .draw-card{font-size:clamp(10px,3.5cqi,22px);border-radius:5px;padding:0;border-width:1px;min-width:0;aspect-ratio:2/3}
+#table .poker-arena #community .empty-slot{color:transparent;background:#0a342b70;border:1px dashed #b4c4a18c;box-shadow:none}
+#table .poker-arena #action{max-width:100%;font-size:clamp(10px,2.9cqi,13px);line-height:1.25;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#table .poker-player-hand{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0;padding:5px 12px;background:linear-gradient(100deg,#1c3430,#192526);border:1px solid #58766b;border-radius:11px;min-height:65px}
+#table .poker-player-hand .hand-caption{font-size:10px;letter-spacing:.12em;color:#a5c2b6;font-weight:800}
+#table .poker-player-hand #your-role{text-align:left;color:#f4d78d;font-size:clamp(12px,3.5cqi,17px);margin:2px 0}
+#table .poker-player-hand #your-hand{display:grid;grid-template-columns:repeat(2,42px);gap:4px;flex:none;margin:0}
+#table .poker-player-hand .draw-card{font-size:19px;padding:1px;border-radius:6px}
+#table #turn-actions.in-play{background:#152927;border-color:#526e62}
+#table #turn{margin:3px 0;font-size:13px}
+#table #turn-detail{margin:3px 0}
+#table #actions{display:grid;grid-template-columns:1fr 1fr .85fr;gap:5px;margin:5px 0}
+#table #actions button{min-height:48px;font-size:clamp(12px,3.6cqi,16px)}
+#table #call:not(:disabled){background:#2e805a;border-color:#98d1a6;color:#fff}
+#table #fold:not(:disabled){background:#344246;border-color:#9aabb0;color:#f4f2ef}
+#table #bet-controls{margin:4px 0;background:#172f30;border-color:#57766a}
+#table #bet-controls summary{cursor:pointer;min-height:28px;font-size:12px;line-height:28px;color:#e2efe7}
+#table #bet-controls summary output{float:right;font-size:12px;color:#f7da96}
+#table #bet-controls:not([open])> :not(summary){display:none}
+#table #bet-controls[hidden]{display:none!important}
+@media(min-width:600px){#table .poker-arena{height:455px}#table .poker-player-hand #your-hand{grid-template-columns:repeat(2,54px)}}
+@media(max-width:360px){#table .poker-arena{height:350px}#table #seats .seat{width:23%}#table .poker-player-hand{padding:4px 8px}}
+@media(max-height:450px) and (orientation:landscape){#table .poker-arena{height:365px}}
