@@ -3,10 +3,22 @@
 (function(root){"use strict";
 const names=["tap","tick","flip","hit","boom","drum","safe","special","lose","chip","roll","land","step","merge","slide","shogi","four"];
 const path=n=>"audio/party/"+n+".mp3",paths=new Set([...names.map(path),"audio/se/league-clear.mp3","audio/se/league-start.mp3"]);
+// Only the current game's common cues are warmed. Rare effects are fetched
+// on demand; the launcher never downloads the other games' effects.
+function cuePlan(loc=root.location){
+ const page=String(loc?.pathname||"").split("/").pop(), game=String(loc?.search||"");
+ let extras=[];
+ if(["maxi.html","bappai.html","jirai.html"].includes(page))extras=["flip","tick","safe","hit","boom","special","lose","drum"];
+ else if(page==="holdem.html")extras=["chip","flip","tick","special","lose","safe"];
+ else if(page==="board.html")extras=[game.includes("game=shogi")?"shogi":game.includes("game=four")?"four":"flip","tick","special","lose","safe"];
+ else if(page==="party-dice.html")extras=["roll","land","step","special","lose","boom"];
+ else if(page==="2048.html")extras=["slide","merge","special"];
+ return ["tap",...extras].map(path);
+}
 function create(doc=root.document){
  const C=root.AudioContext||root.webkitAudioContext,O=root.OfflineAudioContext||root.webkitOfflineAudioContext;
  if(!C||!doc)return null;
- const buffers=new Map(),pending=new Map(),voices=new Set(),last=new Map();let ctx=null,decoder=null,unlocked=false,resuming=null;
+ const buffers=new Map(),pending=new Map(),voices=new Set(),last=new Map();let ctx=null,decoder=null,unlocked=false,resuming=null,epoch=0,waiting=null,extraStarted=false,extraScheduled=false;const transient=new Map(),plan=cuePlan();
  function vol(){try{const p=JSON.parse(root.localStorage.getItem("game-polish-common")||"null");return Number.isFinite(p?.seVol)?Math.max(0,Math.min(1,p.seVol)):.8;}catch{return .8;}}
  function enabled(){
   if(doc.hidden||vol()<=0)return false;
@@ -16,46 +28,75 @@ function create(doc=root.document){
   return true;
  }
  function warm(p){
-  if(!paths.has(p)||buffers.has(p)||pending.has(p)||!root.fetch)return;
+  if(!paths.has(p)||buffers.has(p)||!root.fetch)return Promise.resolve();if(pending.has(p))return pending.get(p);
   const task=Promise.resolve().then(()=>root.fetch(p,{cache:"force-cache"})).then(r=>{if(!r.ok)throw Error("audio");return r.arrayBuffer();}).then(bytes=>{
    const ac=decoder||ctx;if(!ac)throw Error("not unlocked");return ac.decodeAudioData(bytes);
-  }).then(b=>buffers.set(p,b)).catch(()=>{}).finally(()=>pending.delete(p));pending.set(p,task);
+  }).then(b=>buffers.set(p,b)).catch(()=>{}).finally(()=>pending.delete(p));pending.set(p,task);return task;
  }
- function warmAll(){for(const p of paths)warm(p);}
- try{if(O){decoder=new O(1,1,32000);warmAll();}}catch{}
+ function warmExtras(){
+  if(extraStarted||doc.hidden||!enabled())return;
+  const connection=root.navigator?.connection;if(connection?.saveData||/^(?:slow-2g|2g)$/.test(connection?.effectiveType||""))return;
+  extraStarted=true;let i=1;
+  // Bound concurrent work and wait until the page has loaded, so music and
+  // navigation can use the available bandwidth first.
+  async function worker(){while(i<plan.length&&!doc.hidden&&enabled()){const p=plan[i++];await warm(p);}}
+  void Promise.all([worker(),worker()]).finally(()=>{if(i<plan.length)extraStarted=false;});
+ }
+ function scheduleExtras(){
+  if(extraStarted||extraScheduled||plan.length<2)return;extraScheduled=true;
+  const task=()=>{extraScheduled=false;warmExtras();};
+  const run=()=>{if(root.requestIdleCallback)root.requestIdleCallback(task,{timeout:1800});else if(root.setTimeout)root.setTimeout(task,500);else task();};
+  if(doc.readyState==="complete"||doc.readyState===undefined)run();else root.addEventListener?.("load",run,{once:true});
+ }
+ try{if(O){decoder=new O(1,1,32000);if(enabled())warm(path("tap"));scheduleExtras();}}catch{}
  function unlock(force=false){
   if(doc.hidden||!enabled())return false;
   try{
    if(!ctx)ctx=new C({latencyHint:"interactive"});
    unlocked=true;if(ctx.state!=="running"&&(!resuming||force)){const attempt=Promise.resolve(ctx.resume()).catch(()=>{});resuming=attempt;attempt.finally(()=>{if(resuming===attempt)resuming=null;});}
-   if(!decoder)warmAll();return true;
+   warm(path("tap"));scheduleExtras();return true;
   }catch{return false;}
  }
  function release(v,stop){if(!voices.delete(v))return;if(stop)try{v.source.stop();}catch{}try{v.source.disconnect();v.gain.disconnect();}catch{}}
- function stop(){for(const v of [...voices])release(v,true);last.clear();}
+ function stop(){epoch++;waiting=null;for(const v of [...voices])release(v,true);last.clear();}
  function fallback(p){
   // A short transient, not a delayed full cue, if the very first sample is still decoding.
+  const frequency=p.endsWith("tap.mp3")?950:490;if(transient.has(frequency))return transient.get(frequency);
   const n=Math.max(1,Math.round(ctx.sampleRate*.045)),b=ctx.createBuffer(1,n,ctx.sampleRate),a=b.getChannelData(0);
-  const frequency=p.endsWith("tap.mp3")?950:490;
   for(let i=0;i<n;i++){const t=i/ctx.sampleRate;a[i]=.65*Math.sin(2*Math.PI*(frequency*t-1300*t*t))*Math.exp(-95*t)*Math.min(1,t/.0015);}
-  return b;
+  transient.set(frequency,b);return b;
  }
- function play(p,gain=.6){
+ function dispatched(p,gain,at){
+  if(ctx?.state!=="running"||!enabled())return false;
+  try{
+   while(voices.size>=6)release(voices.values().next().value,true);
+   const source=ctx.createBufferSource(),g=ctx.createGain(),sample=buffers.get(p);source.buffer=sample||fallback(p);
+   g.gain.value=Math.max(0,Math.min(1,gain))*vol();source.connect(g);g.connect(ctx.destination);
+   const v={source,gain:g};voices.add(v);source.onended=()=>release(v,false);source.start();
+   const ms=Math.max(0,(root.performance?.now?.()??Date.now())-at);
+   doc.documentElement?.setAttribute?.("data-yuto-se-dispatch-ms",ms.toFixed(2));
+   doc.documentElement?.setAttribute?.("data-yuto-se-sample",sample?"decoded":"fallback");
+   doc.documentElement?.setAttribute?.("data-yuto-se-cue",p);
+   return true;
+  }catch{return false;}
+ }
+ function play(p,gain=.6,pressedAt=null){
   p=p.replace(/^audio\/party\/\.\.\/se\//,"audio/se/");if(!paths.has(p))return false;
   if(!enabled())return true;
   if((!unlocked||ctx?.state!=="running")&&!unlock())return false;
   const now=root.performance?.now?.()??Date.now(),before=last.get(p);
-  if(before!==undefined&&now-before<55)return true;
+  if(pressedAt===null&&before!==undefined&&now-before<55)return true;
   last.set(p,now);warm(p);
-  try{
-   if(ctx.state==="closed")return false;
-   // If resume is still pending, avoid piling up samples to play all at once.
-   if(ctx.state!=="running"&&voices.size)return true;
-   while(voices.size>=6)release(voices.values().next().value,true);
-   const source=ctx.createBufferSource(),g=ctx.createGain();source.buffer=buffers.get(p)||fallback(p);
-   g.gain.value=Math.max(0,Math.min(1,gain))*vol();source.connect(g);g.connect(ctx.destination);
-   const v={source,gain:g};voices.add(v);source.onended=()=>release(v,false);source.start();return true;
-  }catch{return false;}
+  const at=Number.isFinite(pressedAt)&&pressedAt<=now?pressedAt:now;
+  if(ctx.state==="running"){waiting=null;return dispatched(p,gain,at);}
+  if(ctx.state==="closed")return false;
+  // Never schedule a source into a suspended context. Retain only the newest
+  // transient for at most 120 ms while a legitimate activation resumes audio.
+  const next={p,gain,at,epoch};waiting=next;
+  if(resuming)resuming.then(()=>{if(waiting!==next)return;waiting=null;
+   if(next.epoch===epoch&&(root.performance?.now?.()??Date.now())-now<=120)dispatched(p,gain,at);
+  });else waiting=null;
+  return true;
  }
  // Start feedback on contact whenever Web Audio is already running. A fresh
  // touch may not grant activation until release, so never queue that touch
@@ -72,9 +113,10 @@ function create(doc=root.document){
  function mark(b){lastButton=b;lastButtonAt=time();}
  function button(e,b=control(e)){
   if(!b)return false;
-  unlock(true);
-  if(b===lastButton&&time()-lastButtonAt<350&&e.type==="click")return true;
-  const played=play(path("tap"),.58);if(played)mark(b);return played;
+  if(!unlocked||ctx?.state!=="running")unlock();
+  if(b===lastButton&&time()-lastButtonAt<350&&e.type==="click"&&e.detail!==0){lastButton=null;return true;}
+  const now=time(),stamp=Number(e.timeStamp),at=Number.isFinite(stamp)&&stamp<=now&&now-stamp<10000?stamp:now;
+  const played=play(path("tap"),.58,at);if(played&&e.type!=="click")mark(b);return played;
  }
  const touch=e=>e.pointerType==="touch"||e.pointerType==="pen";
  doc.addEventListener("pointerdown",e=>{
@@ -154,5 +196,5 @@ function bgmStatus(state,doc=root.document){
   header.insertAdjacentElement("afterend",b);
  }b.hidden=false;b.style.display="block";
 }
-const api={create,paths:[...paths],musicTrackForURL,installMusicWarm};if(typeof module==="object"&&module.exports)module.exports=api;else{root.YutoBGMStatus=bgmStatus;root.YutoAudio=create();installMusicWarm();const state=root.document?.documentElement?.getAttribute?.("data-yuto-bgm-state");if(state)bgmStatus(state);}
+const api={create,paths:[...paths],cuePlan,musicTrackForURL,installMusicWarm};if(typeof module==="object"&&module.exports)module.exports=api;else{root.YutoBGMStatus=bgmStatus;root.YutoAudio=create();installMusicWarm();const state=root.document?.documentElement?.getAttribute?.("data-yuto-bgm-state");if(state)bgmStatus(state);}
 })(typeof window!=="undefined"?window:globalThis);

@@ -1,10 +1,10 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(require.resolve('../shared/game-audio'),'utf8');
-function fixture(){
- const ev={},wev={},fetches=[],starts=[],stops=[],store=new Map();let now=100,contextCount=0,allowed=true;
+function fixture(page="",search=""){
+ const ev={},wev={},fetches=[],starts=[],stops=[],store=new Map();let now=100,contextCount=0,allowed=true,delayed=false;const resumes=[];const attrs={};
  class AC{
   constructor(){contextCount++;this.state='suspended';this.sampleRate=32000;this.destination={};}
-  resume(){if(!allowed)return Promise.reject(new Error('NotAllowedError'));this.state='running';return Promise.resolve();}
+  resume(){if(!allowed)return Promise.reject(new Error('NotAllowedError'));if(delayed)return new Promise(r=>resumes.push(()=>{this.state='running';r();}));this.state='running';return Promise.resolve();}
   suspend(){this.state='suspended';return Promise.resolve();}
   createBufferSource(){return {connect(){},disconnect(){},start(){starts.push(this.buffer);},stop(){stops.push(1);}}}
   createGain(){return {gain:{value:0},connect(){},disconnect(){}}}
@@ -13,19 +13,19 @@ function fixture(){
  }
  class Offline{decodeAudioData(){return Promise.resolve({decoded:true});}}
  const controls={};
- const doc={hidden:false,getElementById:k=>controls[k]||null,addEventListener:(k,f)=>ev[k]=f};
- const window={document:doc,AudioContext:AC,OfflineAudioContext:Offline,localStorage:{getItem:k=>store.get(k)||null},performance:{now:()=>now},fetch:async p=>{fetches.push(p);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(10)}},addEventListener:(k,f)=>wev[k]=f};
+ const doc={hidden:false,documentElement:{setAttribute(k,v){attrs[k]=v;}},getElementById:k=>controls[k]||null,addEventListener:(k,f)=>ev[k]=f};
+ const window={document:doc,location:{pathname:"/test/"+page,search},AudioContext:AC,OfflineAudioContext:Offline,localStorage:{getItem:k=>store.get(k)||null},performance:{now:()=>now},fetch:async p=>{fetches.push(p);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(10)}},addEventListener:(k,f)=>wev[k]=f};
  vm.runInNewContext(source,{window,Promise,Date,Math,Number,Float32Array,Map,Set});
  const b={id:'test',disabled:false,getAttribute:()=>null,closest:()=>null};
  const event={target:{closest:()=>b},isTrusted:true,isPrimary:true,button:0};
- return {window,ev,wev,doc,starts,stops,fetches,store,controls,b,event,next:()=>now+=70,advance:ms=>now+=ms,allow:v=>allowed=v,contexts:()=>contextCount};
+ return {window,ev,wev,doc,attrs,starts,stops,fetches,store,controls,b,event,delay:()=>delayed=true,resume:()=>{delayed=false;resumes.splice(0).forEach(f=>f());},next:()=>now+=70,advance:ms=>now+=ms,allow:v=>allowed=v,contexts:()=>contextCount};
 }
-test('all short effects predecode before first gesture without starting actual audio; pointer tap and same gameplay tap deduplicate',async()=>{
- const f=fixture();await new Promise(r=>setImmediate(r));assert.equal(f.contexts(),0);assert.equal(new Set(f.fetches).size,19);
+test('current-game cues predecode, tap first, without starting actual audio; pointer and gameplay tap deduplicate',async()=>{
+ const f=fixture('holdem.html');await new Promise(r=>setImmediate(r));assert.equal(f.contexts(),0);assert.equal(new Set(f.fetches).size,7);assert.equal(f.fetches[0],'audio/party/tap.mp3');
  f.ev.pointerdown(f.event);assert.equal(f.contexts(),1);assert.equal(f.starts.length,1);assert.equal(f.starts[0].decoded,true);
  f.window.YutoAudio.play('audio/party/tap.mp3',.8);assert.equal(f.starts.length,1);
  f.window.YutoAudio.play('audio/party/chip.mp3',.8);assert.equal(f.starts.length,2);assert.equal(f.starts[1].decoded,true);
- f.next();f.ev.click({...f.event,type:"click",detail:0});assert.equal(f.starts.length,2);for(let i=0;i<5;i++)f.next();f.ev.click({...f.event,type:"click",detail:0});assert.equal(f.starts.length,3);
+ f.next();f.ev.click({...f.event,type:"click",detail:1});assert.equal(f.starts.length,2);f.next();f.ev.click({...f.event,type:"click",detail:0});assert.equal(f.starts.length,3);f.next();f.ev.click({...f.event,type:"click",detail:0});assert.equal(f.starts.length,4);
 });
 test('mute, disabled controls, hidden documents, and rapid effect limits',async()=>{
  const f=fixture();await new Promise(r=>setImmediate(r));f.b.disabled=true;f.ev.pointerdown(f.event);assert.equal(f.starts.length,0);
@@ -36,8 +36,8 @@ test('mute, disabled controls, hidden documents, and rapid effect limits',async(
  f.doc.hidden=false;f.ev.visibilitychange();f.store.set('game-polish-common',JSON.stringify({seVol:0}));f.window.YutoAudio.play('audio/party/boom.mp3');assert.equal(f.starts.length,count);
 });
 test('every actual game and launcher load fast audio; service worker caches shared script',()=>{
- for(const game of ['index','maxi','bappai','jirai','salary','2048','board','holdem','party-dice'])assert.match(fs.readFileSync(require.resolve('../'+game+'.html'),'utf8'),/shared\/game-audio\.js\?v=4/);
- assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-audio\.js\?v=4/);
+ for(const game of ['index','maxi','bappai','jirai','salary','2048','board','holdem','party-dice'])assert.match(fs.readFileSync(require.resolve('../'+game+'.html'),'utf8'),/shared\/game-audio\.js\?v=5/);
+ assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-audio\.js\?v=5/);
 });
 
 test("first blocked touch resumes on release, later touch sounds immediately on contact",async()=>{
@@ -84,3 +84,9 @@ test("only selected music-enabled links send a deduplicated prewarm, data saver 
  connection.saveData=false;connection.effectiveType="2g";listeners.pointerdown(next);assert.equal(sent.length,1);
  connection.effectiveType="4g";listeners.pointerdown(next);assert.deepEqual(sent,["audio/curated/shogi-v2.mp3","audio/curated/2048.mp3"]);
 });
+
+test("launcher fetches tap only; each game loads its own small cue plan",async()=>{const {cuePlan}=require("../shared/game-audio");const f=fixture();await new Promise(r=>setImmediate(r));assert.deepEqual(f.fetches,["audio/party/tap.mp3"]);for(const [page,search,max] of [["maxi.html","",9],["bappai.html","",9],["jirai.html","",9],["board.html","?game=shogi",6],["board.html","?game=four",6],["board.html","?game=reversi",6],["holdem.html","",7],["party-dice.html","?game=chinchiro",7],["party-dice.html","?game=sugoroku",7],["2048.html","",4],["salary.html","",1]]){const plan=cuePlan({pathname:"/test/"+page,search});assert.equal(plan[0],"audio/party/tap.mp3");assert.equal(plan.length,max);assert.equal(new Set(plan).size,plan.length);}});
+test("resume that finishes too late cannot play an old queued tap; next gesture sounds normally",async()=>{const f=fixture();await new Promise(r=>setImmediate(r));f.delay();f.ev.pointerdown({...f.event,type:"pointerdown",pointerType:"mouse"});assert.equal(f.starts.length,0);f.advance(250);f.resume();await new Promise(r=>setImmediate(r));assert.equal(f.starts.length,0);f.ev.pointerdown({...f.event,type:"pointerdown",pointerType:"mouse",timeStamp:340});assert.equal(f.starts.length,1);assert.equal(f.attrs["data-yuto-se-sample"],"decoded");assert.equal(f.attrs["data-yuto-se-dispatch-ms"],"10.00");});
+test("prompt activation can play once without scheduling into suspended context; hiding cancels pending effect",async()=>{for(const hidden of [false,true]){const f=fixture();await new Promise(r=>setImmediate(r));f.delay();f.ev.pointerdown({...f.event,type:"pointerdown",pointerType:"mouse"});assert.equal(f.starts.length,0);if(hidden){f.doc.hidden=true;f.ev.visibilitychange();}f.advance(25);f.resume();await new Promise(r=>setImmediate(r));assert.equal(f.starts.length,hidden?0:1);}});
+
+test("rapid intentional presses each play while duplicate game tap is suppressed",async()=>{const f=fixture();await new Promise(r=>setImmediate(r));for(let i=0;i<3;i++){const e={...f.event,pointerType:"mouse",pointerId:1};f.ev.pointerdown({...e,type:"pointerdown"});f.ev.pointerup({...e,type:"pointerup"});f.ev.click({...e,type:"click",detail:1});f.window.YutoAudio.play("audio/party/tap.mp3");f.advance(20);}assert.equal(f.starts.length,3);assert.equal(f.attrs["data-yuto-se-cue"],"audio/party/tap.mp3");});
