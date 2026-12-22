@@ -265,7 +265,6 @@ html.frlock,html.frlock body{overflow:hidden}
       <div class="seg tabs" id="kindSeg"><button type="button" data-v="classic">元祖マキシ殺し</button><button type="button" data-v="draft">ドラフトマキシ</button><button type="button" data-v="study">早見表</button></div>
       <button class="btn primary wide" type="button" id="startBtn">対戦スタート</button>
       <div id="playOpts">
-        <div class="gp-presets" id="gpPresets"><button class="btn small" type="button" data-preset="practice">練習</button><button class="btn small" type="button" data-preset="normal">王道勝負</button><button class="btn small" type="button" data-preset="challenge">上級チャレンジ</button></div>
         <h3>対戦相手</h3>
         <div class="seg" id="oppSeg"><button type="button" data-v="cpu">CPUと練習</button><button type="button" data-v="local">2人（1台）</button><button type="button" data-v="online">オンライン（別々のスマホ）</button></div>
         <div id="lvBox"><h3>CPUの強さ</h3>
@@ -1413,7 +1412,7 @@ function frRoom(){if(G&&G.opp==="online")return Promise.reject("対戦中は招�
   if(G)showHome();window.GamePolish?.homeSelect("play");cfg.opp="online";if(cfg.kind==="study")cfg.kind="classic";syncHome();hostRoom();
   return FR.waitFor(()=>NET.host&&NET.peer&&NET.peer.open&&NET.code,15000);}
 createFriends({game:"maxi",room:frRoom,join:frJoin}).mount($("soundQuick"));
-UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b)return;if(NET.code){netClose();$("netStatus").hidden=true;}cfg.opp="cpu";cfg.kind="classic";cfg.match=b.dataset.preset==="challenge"?"2":"1";cfg.lv=b.dataset.preset==="challenge"?"hard":b.dataset.preset==="practice"?"easy":"mid";cfg.rule=b.dataset.preset==="practice"?"even":"std";settings.hint=b.dataset.preset==="practice";saveSettings();saveCfg();syncHome();};
+UX.mount();
 syncSound();syncHome();renderStats();if(!maxiRestore()){if(checkTitles().length){syncHome();renderStats();}routeHash();}FR.boot();
 }
 
