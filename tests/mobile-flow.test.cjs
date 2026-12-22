@@ -2,7 +2,7 @@ const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('no
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 function before(s,x,y){const i=s.indexOf(x),j=s.indexOf(y);a.ok(i>=0&&j>=0&&i<j,x+' should precede '+y);}
 test('existing primary launch actions are first, mode labels reflect the selection, and no duplicate controls are added',()=>{
- const maxi=read('maxi.html');before(maxi,'id="startBtn"','id="playOpts"');a.match(maxi,/study\?"早見表を開く":cfg\.opp==="local"\?"2人で対戦を開始":"CPU戦を開始"/);a.match(maxi,/\$\("startBtn"\)\.hidden=online/);
+ const maxi=read('maxi.html');before(maxi,'id="startBtn"','id="playOpts"');a.match(maxi,/study\?"早見表を開く":cfg\.opp==="local"\?"2人で対戦を開始":"CPU戦を開始（"\+LV\[cfg\.lv\]\.n\+"）"/);a.match(maxi,/\$\("startBtn"\)\.hidden=online/);
  for(const f of ['bappai','jirai']){const s=read(f+'.html');before(s,'id="start"','id="pPanel"');a.match(s,/人でゲーム開始/);a.match(s,/\$\("start"\)\.hidden=online&&!HOST\(\)/);}
  const dice=read('party-dice.html');before(dice,'id="start"','id="quick-guide"');before(dice,'id="start"','id="count"');a.match(read('shared/party-dice.js'),/\$\("start"\)\.textContent=\$\("count"\)\.value\+"人でゲーム開始"/);
  const poker=read('holdem.html');before(poker,'id="start-local"','id="mode-panel"');a.match(read('shared/holdem-ui.js'),/\$\("start-local"\)\.textContent=n\+"席で対戦開始"/);

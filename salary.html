@@ -2062,6 +2062,7 @@ function render(){
   try{BGM.play(bgmScene());}catch(e){}
   if(!D.co){vSetup();sfGuide();sndIcon();return;}
   loginBonus();flushGifts();if(!D.cases)D.cases=newCases();if(!D.goal)D.goal=newGoal();
+  if(tab==="ach")achCheck();
   GameInteraction.html($("money"),moneyHTML());
   const views={home:vHome,roster:vRoster,train:vTrain,gacha:vGacha,shop:vShop,battle:vBattle,friends:vFriends,help:vHelp,set:vSettings,ach:vAch};if(!views[tab])tab="home";
   document.querySelectorAll(".tabs [data-tab]").forEach(b=>{const on=b.dataset.tab===tab;b.id="tab-"+b.dataset.tab;b.setAttribute("aria-selected",String(on));b.setAttribute("aria-controls","view");b.tabIndex=on?0:-1;});
@@ -2129,12 +2130,12 @@ const T_=()=>D.tot||(D.tot={});
 const maxTitle=()=>Math.max(0,...D.roster.map(c=>SF.titleIdx(c)),...(D.ob||[]).map(c=>SF.titleIdx(c)));
 const ACH=[
   ["w1","はじめての勝利","対戦で1勝",5,()=>T_().w>=1],["w10","10勝","通算10勝",10,()=>T_().w>=10],["w50","50勝","通算50勝",30,()=>T_().w>=50],["w100","100勝","通算100勝",60,()=>T_().w>=100],["w300","300勝","通算300勝",150,()=>T_().w>=300],
-  ["s5","5連勝","5連勝する",15,()=>T_().best>=5],["s10","10連勝","10連勝する",40,()=>T_().best>=10],["pf","完全勝利","誰も倒されずに勝つ",10,()=>T_().perfect>=1],["pf10","無傷の常勝軍団","完全勝利10回",40,()=>T_().perfect>=10],
-  ["lv1","総務部を突破","CPU Lv1に勝つ",5,()=>D.cleared[0]],["lv2","営業部を突破","CPU Lv2に勝つ",10,()=>D.cleared[1]],["lv3","開発部を突破","CPU Lv3に勝つ",20,()=>D.cleared[2]],["lv4","役員会を突破","CPU Lv4に勝つ",40,()=>D.cleared[3]],["lv5","会長室を制圧","CPU Lv5に勝つ",100,()=>D.cleared[4]],
-  ["h30","大所帯","採用した人数が30人",10,()=>(T_().hires||0)>=30],["h100","人材の会社","採用した人数が100人",40,()=>(T_().hires||0)>=100],
-  ["ssr","大型採用","SSRが入社",15,()=>!!(D.dex&&D.dex.rar&&D.dex.rar.SSR)],["ur","！？","UR（人外）が入社",50,()=>!!(D.dex&&D.dex.rar&&D.dex.rar.UR)],["sp3","多様性","宇宙人・半魚人・化け狸がそろう",100,()=>D.dex&&D.dex.sp&&["alien","fish","tanuki"].every(k=>D.dex.sp[k])],
-  ["t3","課長誕生","課長に昇進した社員が出る",10,()=>maxTitle()>=3],["t5","部長誕生","部長に昇進した社員が出る",30,()=>maxTitle()>=5],["t9","副社長誕生","副社長まで昇進した社員が出る",100,()=>maxTitle()>=9],
-  ["r1","中小企業へ","会社ランクが中小企業",20,()=>(D.score||0)>=RANKS[1][0]],["r2","中堅企業へ","会社ランクが中堅企業",40,()=>(D.score||0)>=RANKS[2][0]],["r3","大企業へ","会社ランクが大企業",80,()=>(D.score||0)>=RANKS[3][0]],["r4","財閥","会社ランクが財閥",200,()=>(D.score||0)>=RANKS[4][0]],
+  ["s5","5連勝","戦績に記録される対戦で5連勝（引き分けは継続）",15,()=>T_().best>=5],["s10","10連勝","戦績に記録される対戦で10連勝（引き分けは継続）",40,()=>T_().best>=10],["pf","完全勝利","誰も倒されずに勝つ",10,()=>T_().perfect>=1],["pf10","完全勝利の常勝軍団","誰も倒されずに通算10勝",40,()=>T_().perfect>=10],
+  ["lv1","総務部級を突破","CPU Lv1の相手に勝つ（通常戦・案件・企業大会）",5,()=>D.cleared[0]],["lv2","営業部級を突破","CPU Lv2の相手に勝つ（通常戦・案件・企業大会）",10,()=>D.cleared[1]],["lv3","開発部級を突破","CPU Lv3の相手に勝つ（通常戦・案件・企業大会）",20,()=>D.cleared[2]],["lv4","役員会級を突破","CPU Lv4の相手に勝つ（通常戦・案件・企業大会）",40,()=>D.cleared[3]],["lv5","会長室級を突破","CPU Lv5の相手に勝つ（通常戦・案件・企業大会）",100,()=>D.cleared[4]],
+  ["h30","大所帯","通算30人が入社（配布社員も含む）",10,()=>(T_().hires||0)>=30],["h100","人材の会社","通算100人が入社（配布社員も含む）",40,()=>(T_().hires||0)>=100],
+  ["ssr","大型採用","SSRが入社",15,()=>!!(D.dex&&D.dex.rar&&D.dex.rar.SSR)],["ur","！？","UR（人外）が入社",50,()=>!!(D.dex&&D.dex.rar&&D.dex.rar.UR)],["sp3","多様性","図鑑に宇宙人・半魚人・化け狸の3種を登録（過去の社員も対象）",100,()=>D.dex&&D.dex.sp&&["alien","fish","tanuki"].every(k=>D.dex.sp[k])],
+  ["t3","課長誕生","課長以上の社員を輩出（OBも対象）",10,()=>maxTitle()>=3],["t5","部長誕生","部長以上の社員を輩出（OBも対象）",30,()=>maxTitle()>=5],["t9","副社長誕生","副社長以上の社員を輩出（OBも対象）",100,()=>maxTitle()>=9],
+  ["r1","中小企業へ","会社ランクが中小企業以上になる",20,()=>(D.score||0)>=RANKS[1][0]],["r2","中堅企業へ","会社ランクが中堅企業以上になる",40,()=>(D.score||0)>=RANKS[2][0]],["r3","大企業へ","会社ランクが大企業以上になる",80,()=>(D.score||0)>=RANKS[3][0]],["r4","財閥","会社ランクが財閥以上になる",200,()=>(D.score||0)>=RANKS[4][0]],
   ["ob1","OB会発足","OBが1人",5,()=>(D.ob||[]).length>=1],["ob10","OB会の重鎮たち","OBが10人",30,()=>(D.ob||[]).length>=10],["per10","10周年","第11期を迎える",30,()=>D.per.n>=11],
   ["cap","本社ビル完成",`社員名簿の上限${CAP_MAX}人`,50,()=>D.cap>=CAP_MAX],["trall","特性コレクター","図鑑の特性をすべて集める",100,()=>D.dex&&D.dex.tr&&Object.keys(SF.TRAITS).every(t=>D.dex.tr[t])]];
 /* 採用時のNEW判定（初めての種族・特性）。判定後すぐ図鑑に登録 */
@@ -2198,19 +2199,19 @@ function achCheck(){if(!D.co||achBusy)return;achBusy=true;try{dexScan();const co
 function showEnding(kind){kind=kind||D.ended;if(document.querySelector(".modal")){setTimeout(()=>showEnding(kind),800);return;}const T=T_();
   const all=D.roster.concat(D.ob||[]).sort((a,b)=>SF.power(b)-SF.power(a)),top=all[0];
   const m=document.createElement("div");m.className="modal";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","エンディング");
-  m.innerHTML=`<div class="mbox ending">${artImg("scene_ending.jpg","kban")}<p class="end-k">${kind==="world"?"世界進出":kind==="r4"?"財閥誕生":"会長室、制圧"}</p><h2 style="margin:4px 0 8px">${esc(coName())}の物語</h2>
-    <p style="margin:0 0 10px;line-height:1.7">${kind==="world"?"雑居ビルの一室から始まった会社は、ついに海を越え、世界中に支社を持つグローバル企業になった。":kind==="r4"?"雑居ビルの一室から始まった会社は、ついに日本を代表する財閥になった。":"ついに会長室の刺客たちを打ち破り、名実ともに業界の頂点に立った。"}社長 ${esc(D.co.boss)} の名は、社史に長く刻まれるだろう。</p>
+  m.innerHTML=`<div class="mbox ending">${artImg("scene_ending.jpg","kban")}<p class="end-k">${kind==="world"?"世界進出":kind==="r4"?"財閥誕生":"会長室級、突破"}</p><h2 style="margin:4px 0 8px">${esc(coName())}の物語</h2>
+    <p style="margin:0 0 10px;line-height:1.7">${kind==="world"?"雑居ビルの一室から始まった会社は、ついに海を越え、世界中に支社を持つグローバル企業になった。":kind==="r4"?"雑居ビルの一室から始まった会社は、ついに日本を代表する財閥になった。":"ついにLv5の強敵を打ち破り、名実ともに業界の頂点に立った。"}社長 ${esc(D.co.boss)} の名は、社史に長く刻まれるだろう。</p>
     <table class="kt"><tr><th>経営した期間</th><td>第${D.per.n}期</td></tr><tr><th>通算成績</th><td>${T.w||0}勝${T.l||0}敗</td></tr><tr><th>最高連勝</th><td>${T.best||0}連勝</td></tr>
-    <tr><th>採用した人数</th><td>${T.hires||0}人</td></tr><tr><th>会社ランク</th><td>${esc(rankOf(D.score||0))}</td></tr><tr><th>実績</th><td>${Object.keys(D.ach||{}).length}/${ACH.length}</td></tr></table>
+    <tr><th>採用した人数</th><td>${T.hires||0}人</td></tr><tr><th>会社ランク</th><td>${esc(rankOf(D.score||0))}</td></tr><tr><th>実績</th><td>${ACH.filter(a=>(D.ach||{})[a[0]]).length}/${ACH.length}</td></tr></table>
     ${top?`<div class="row" style="gap:10px;margin:12px 0;flex-wrap:nowrap">${avatar(top,56)}<div><b>史上最強の社員</b><br>${esc(top.name)}（${esc(SF.title(top))}・戦闘力${SF.power(top)}）${top.ob?" OB":""}</div></div>`:""}
-    <p class="muted" style="margin:0 0 12px">ゲームはこのまま続けられます。残りの実績や、もう一方のゴール（${D.ended==="r4"?"会長室に勝つ":"財閥になる"}）も目指してみよう。</p>
+    <p class="muted" style="margin:0 0 12px">ゲームはこのまま続けられます。残りの実績や、もう一方のゴール（${D.ended==="r4"?"CPU Lv5に勝つ":"財閥になる"}）も目指してみよう。</p>
     <button class="btn blue" type="button" id="endOk" style="width:100%">経営を続ける</button></div>`;
   document.body.appendChild(m);sfx("win");try{BGM.play("kessan");}catch(e){}$("endOk").onclick=()=>{m.remove();render();};}
-function vAch(){if(collectionScan())saveD();const X=D.dex,A=D.ach||{};const cell=(on,label)=>`<span class="dx ${on?"on":""}">${on?esc(label):"？？？"}</span>`;
+function vAch(){achCheck();if(collectionScan())saveD();const X=D.dex,A=D.ach||{};const cell=(on,label)=>`<span class="dx ${on?"on":""}">${on?esc(label):"？？？"}</span>`;
   const done=ACH.filter(a=>A[a[0]]).length;
   $("view").innerHTML=`<nav class="company-book-nav" aria-label="図鑑と会社の記録"><a href="#companyStyle">会社の装い</a><a href="#companyStories">社史</a><a href="#employeeDex">社員図鑑</a><a href="#companyAchievements">実績</a></nav>${companyCollectionHTML()}${companyStoriesHTML()}${companyHonorsHTML()}<div class="panel" id="companyAchievements"><div class="row" style="justify-content:space-between"><h2 style="margin:0">実績</h2><span class="muted">${done}/${ACH.length}達成</span></div>
-      <p class="muted" style="margin:6px 0 10px">達成するとその場でボーナス予算。ゴールは「財閥になる」か「会長室（Lv5）に勝つ」。</p>
-      <div class="achs">${ACH.slice().sort((x,y)=>!!A[y[0]]-!!A[x[0]]).map(([id,t,d,pay])=>`<div class="ach ${A[id]?"done":""}"><b>${A[id]?"🏆":"・"} ${esc(t)}</b><span class="muted">${esc(d)}・+${pay}万${A[id]?`・第${A[id]}期`:""}</span></div>`).join("")}</div></div>
+      <p class="muted" style="margin:6px 0 10px">達成時にボーナス予算を一度だけ獲得。通常CPU戦・案件・企業大会・フレンド戦の戦績を集計します（練習・リーグ・会長室再戦は別記録）。一度解除した実績は残ります。</p>
+      <div class="achs">${ACH.slice().sort((x,y)=>!!A[y[0]]-!!A[x[0]]).map(([id,t,d,pay])=>`<div class="ach ${A[id]?"done":""}"><b>${A[id]?"🏆":"・"} ${esc(t)}</b><span class="muted">${esc(d)}・+${pay}万${A[id]?`・達成済み（第${A[id]}期）`:"・未達成"}</span></div>`).join("")}</div></div>
     <div class="panel" id="employeeDex"><h2>社員図鑑</h2>
       <h3>種族</h3><div class="dexs">${Object.keys(SF.SPECIES).map(k=>cell(X.sp[k],SF.SPECIES[k].n)).join("")}</div>
       <h3>レア度</h3><div class="dexs">${["N","R","SR","SSR","UR"].map(k=>cell(X.rar[k],k)).join("")}</div>
@@ -3077,7 +3078,7 @@ const leagueKnown=k=>typeof k==="string"&&Object.prototype.hasOwnProperty.call(L
 function leagueCleared(k){return leagueKnown(k)&&!!(D.league&&D.league.cleared&&D.league.cleared[k]===true);}
 const leagueOngoing=r=>!!(r&&(r.status==="ready"||r.status==="fighting"));
 function leagueScore(r){return {wins:(r&&r.results||[]).filter(x=>x.result===0).length,losses:(r&&r.results||[]).filter(x=>x.result===1).length,draws:(r&&r.results||[]).filter(x=>x.result===-1).length};}
-function leagueGate(kind){if(!leagueKnown(kind))return "リーグが見つかりません。";const p=LEAGUE_TIERS[kind].prev;return p&&!leagueCleared(p)?LEAGUE_TIERS[p].n+"で2勝以上すると開放されます。":!p&&!(D.cleared&&D.cleared[4])?"CPU Lv5・会長室に勝利すると開放されます。":"";}
+function leagueGate(kind){if(!leagueKnown(kind))return "リーグが見つかりません。";const p=LEAGUE_TIERS[kind].prev;return p&&!leagueCleared(p)?LEAGUE_TIERS[p].n+"で2勝以上すると開放されます。":!p&&!(D.cleared&&D.cleared[4])?"CPU Lv5・会長室に勝利すると開放されます（企業大会のLv5勝利も対象）。":"";}
 function validLeagueEmployee(c){return !!(c&&typeof c.id==="string"&&c.id.length>0&&c.id.length<=100&&typeof c.name==="string"&&c.name.length<=100&&Object.prototype.hasOwnProperty.call(SF.RAR_CAP,c.rar)&&SF.DEPT.includes(c.dept)&&(c.sp==null||Object.prototype.hasOwnProperty.call(SF.SPECIES,c.sp))&&Number.isFinite(c.age0)&&Number.isFinite(c.yr||0)&&Array.isArray(c.traits)&&c.traits.length<=12&&c.traits.every(t=>Object.prototype.hasOwnProperty.call(SF.TRAITS,t))&&c.st&&c.cap&&SF.STATS.every(([k])=>Number.isFinite(c.st[k])&&c.st[k]>=0&&c.st[k]<=SF.STAT_CAP&&Number.isFinite(c.cap[k])&&c.cap[k]>=0&&c.cap[k]<=SF.STAT_CAP)&&SF.canEquip(c,c.item)&&Number.isFinite(c.w||0)&&Number.isFinite(c.fat||0));}
 function validLeagueRun(r){
   if(!r||!leagueKnown(r.kind)||typeof r.id!=="string"||r.id.length<1||r.id.length>100||!Number.isInteger(r.round)||r.round<0||r.round>3||!["ready","fighting","won","lost","withdrawn"].includes(r.status)||!Array.isArray(r.teams)||r.teams.length!==3||!r.teams.every(t=>Array.isArray(t)&&t.length===3&&t.every(validLeagueEmployee))||new Set(r.teams.flat().map(c=>c.id)).size!==9)return false;
@@ -3194,7 +3195,7 @@ function validChairmanRematchRun(r){if(!r||typeof r.id!=="string"||!r.id||r.id.l
   return !!(r.result&&r.result.matchId===r.id&&r.result.result===({won:0,lost:1,draw:-1})[r.status]&&Array.isArray(r.result.promo)&&r.result.promo.length<=5&&r.result.promo.every(x=>typeof x==="string"&&x.length<=500));}
 function chairmanRematchState(){let p=D.chairmanRematch;if(!p||typeof p!=="object"||Array.isArray(p))p={};p.version=1;p.seq=Number.isSafeInteger(p.seq)&&p.seq>=0?p.seq:0;p.cleared=p.cleared===true;
   if(p.run&&!validChairmanRematchRun(p.run)){p.run=null;p.notice="保存した再戦を読み込めませんでした。予算と獲得済みの突破章はそのままです。無料で再挑戦できます。";}if(typeof p.notice!=="string")delete p.notice;D.chairmanRematch=p;return p;}
-function chairmanRematchBlock(tc){if(!(D.cleared&&D.cleared[4]))return "通常のCPU Lv5・会長室に勝つと開放されます。";
+function chairmanRematchBlock(tc){if(!(D.cleared&&D.cleared[4]))return "通常のCPU Lv5・会長室に勝つと開放されます（企業大会のLv5勝利も対象）。";
   if(tc.length!==3||new Set(tc.map(c=>c.id)).size!==3)return "通常編成に異なる社員3人をそろえてください。";
   if(tc.some(c=>c.ob||!byId(c.id)||!validLeagueEmployee(c)))return "現在の社員3人を編成し直してください。";return teamBlockReason(tc);}
 function validChairmanRematchBattle(b,r){const bt=b&&b.bt;if(!b||!r||b.chairmanRematchId!==r.id||b.matchId!==r.id||b.cpu!==4||b.practice!=null||b.tut!=null||b.case!=null||b.tournamentId!=null||b.leagueId!=null||b.settled||!Array.isArray(b.ids)||b.ids.length!==3||!b.ids.every((id,i)=>id===r.team[i].id))return false;

@@ -268,10 +268,10 @@ html.frlock,html.frlock body{overflow:hidden}
         <div class="gp-presets" id="gpPresets"><button class="btn small" type="button" data-preset="practice">練習</button><button class="btn small" type="button" data-preset="normal">王道勝負</button><button class="btn small" type="button" data-preset="challenge">上級チャレンジ</button></div>
         <h3>対戦相手</h3>
         <div class="seg" id="oppSeg"><button type="button" data-v="cpu">CPUと練習</button><button type="button" data-v="local">2人（1台）</button><button type="button" data-v="online">オンライン（別々のスマホ）</button></div>
-        <details id="maxi-advanced"><summary>対戦の詳細設定</summary><div id="sideBox"><h3 id="sideTitle">あなたのデッキ</h3><div class="seg" id="sideSeg"><button type="button" data-v="A"></button><button type="button" data-v="B"></button></div></div>
         <div id="lvBox"><h3>CPUの強さ</h3>
           <div class="seg" id="lvSeg"><button type="button" data-v="easy">初級</button><button type="button" data-v="mid">中級</button><button type="button" data-v="hard">上級</button><button type="button" data-v="master">ポケモンマスター</button></div>
           <p class="lvdesc" id="lvdesc"></p></div>
+        <details id="maxi-advanced"><summary>対戦の詳細設定</summary><div id="sideBox"><h3 id="sideTitle">あなたのデッキ</h3><div class="seg" id="sideSeg"><button type="button" data-v="A"></button><button type="button" data-v="B"></button></div></div>
         <div id="matchBox"><h3>試合形式</h3>
           <div class="seg" id="matchSeg"><button type="button" data-v="1">1本勝負</button><button type="button" data-v="2">マッチ：マキシ側は2連勝が必要</button><button type="button" data-v="3">マッチ：3連勝が必要</button></div></div>
       </details></div>
@@ -692,7 +692,7 @@ const LVS=["easy","mid","hard","master"];
 const LV={easy:{n:"初級",d:"強いカードから順に出しがちなクセ持ち。クセを読めば大勝ちできます。"},
  mid:{n:"中級",d:"ときどき強いカードから出すクセが出る、そこそこの相手です。"},
  hard:{n:"上級",d:"全局面を計算する公平な上級AI。あなたの選んだカードは先読みしません。"},
- master:{n:"ポケモンマスター",d:"超高難度。一定確率であなたが選んだカードを先読みします。公平な読み合いは上級がおすすめです。"}};
+ master:{n:"ポケモンマスター",d:"最高難度。通常はCPU側に応じて90〜95%、ドラフトでは92%の確率であなたのカードを先読みします。公平な読み合いは上級へ。"}};
 const ORDER="ABBAABABBA";
 const CLASSIC={A:["dojo","kyuu","maxi","utsu","zeni"],B:["rio","char","nati","mimi","pamo"]};
 const POOL=["maxi","nati","dojo","zeni","rio","pamo","kyuu","char","utsu","mimi"];
@@ -737,15 +737,16 @@ function buzz(p){if(settings.vib)UX.buzz(p);}
 /* ---------- titles ---------- */
 const fxc=k=>stats.fx[k]||0;
 const cw=(lv,s)=>stats.cpu[lv][s].w;
-const cpuWins=()=>LVS.reduce((t,k)=>t+cw(k,"M")+cw(k,"N")+stats.draftCpu[k].w,0);
+const cpuWinsAt=lv=>cw(lv,"M")+cw(lv,"N")+stats.draftCpu[lv].w;
+const cpuWins=()=>LVS.reduce((t,k)=>t+cpuWinsAt(k),0);
 const pvpGames=()=>stats.pvp.M+stats.pvp.N+stats.draftPvp.A+stats.draftPvp.B+stats.draftPvp.D+stats.online.w+stats.online.l+stats.online.d;
 const TITLES=[
- {id:"apprentice",n:"見習いトレーナー",d:"CPU初級に勝つ",ok:()=>cw("easy","M")+cw("easy","N")>0},
- {id:"elite",n:"エリートトレーナー",d:"CPU中級に勝つ",ok:()=>cw("mid","M")+cw("mid","N")>0},
- {id:"gym",n:"ジムリーダー",d:"CPU上級に勝つ",ok:()=>cw("hard","M")+cw("hard","N")>0},
- {id:"master",n:"ポケモンマスター",d:"CPUポケモンマスターに勝つ",ok:()=>cw("master","M")+cw("master","N")>0},
- {id:"dual",n:"二刀流",d:"上級以上のCPUに、両方のデッキで勝つ",ok:()=>(cw("hard","M")+cw("master","M"))>0&&(cw("hard","N")+cw("master","N"))>0},
- {id:"streak",n:"連勝街道",d:"上級以上のCPUに3連勝",ok:()=>stats.streak>=3,p:()=>[Math.min(stats.streak,3),3]},
+ {id:"apprentice",n:"見習いトレーナー",d:"CPU初級に勝つ",ok:()=>cpuWinsAt("easy")>0},
+ {id:"elite",n:"エリートトレーナー",d:"CPU中級に勝つ",ok:()=>cpuWinsAt("mid")>0},
+ {id:"gym",n:"ジムリーダー",d:"CPU上級に勝つ",ok:()=>cpuWinsAt("hard")>0},
+ {id:"master",n:"ポケモンマスター",d:"CPUポケモンマスターに勝つ",ok:()=>cpuWinsAt("master")>0},
+ {id:"dual",n:"二刀流",d:"元祖で上級以上のCPUに、マキシ側・ネイティ側の両方で勝つ",ok:()=>(cw("hard","M")+cw("master","M"))>0&&(cw("hard","N")+cw("master","N"))>0},
+ {id:"streak",n:"連勝街道",d:"上級・ポケモンマスターのCPU戦で3連勝（引き分けは中断）",ok:()=>stats.streak>=3,p:()=>[Math.min(stats.streak,3),3]},
  {id:"hunter",n:"マキシハンター",d:"マキシ殺しを決める",ok:()=>fxc("kill")>=1},
  {id:"killer",n:"マキシ殺しの達人",d:"マキシ殺しを10回決める",ok:()=>fxc("kill")>=10,p:()=>[Math.min(fxc("kill"),10),10]},
  {id:"dojo",n:"ドジョッチ使い",d:"ネイティキラーを決める",ok:()=>fxc("nk")>=1},
@@ -754,18 +755,18 @@ const TITLES=[
  {id:"top",n:"頂上決戦の目撃者",d:"頂上決戦が起きる",ok:()=>fxc("top")>=1},
  {id:"nira",n:"にらめっこ名人",d:"80の睨み合いが起きる",ok:()=>fxc("nira")>=1},
  {id:"netsu",n:"熱血マキシ",d:"マキシの熱血を10回決める",ok:()=>fxc("netsu")>=10,p:()=>[Math.min(fxc("netsu"),10),10]},
- {id:"mikiri",n:"見切り上手",d:"ネイティを空振りさせる",ok:()=>fxc("miss")>=1},
+ {id:"mikiri",n:"見切り上手",d:"ネイティがマキシ以外のカードに負ける",ok:()=>fxc("miss")>=1},
  {id:"nige",n:"逃げ足名人",d:"逃げネイティで勝つ",ok:()=>fxc("escape")>=1},
  {id:"hantei",n:"判定勝ちの職人",d:"判定勝ちで勝つ",ok:()=>fxc("decision")>=1},
  {id:"kanpu",n:"完封勝利",d:"完封で勝つ",ok:()=>fxc("shutout")>=1},
  {id:"rival",n:"仲良しライバル",d:"人と10試合遊ぶ（1台・オンライン）",ok:()=>pvpGames()>=10,p:()=>[Math.min(pvpGames(),10),10]},
  {id:"hyaku",n:"百戦錬磨",d:"CPUに通算30勝",ok:()=>cpuWins()>=30,p:()=>[Math.min(cpuWins(),30),30]},
- {id:"hall",n:"マキシ殺しの殿堂",d:"ほかの称号をすべて集める",ok:()=>TITLES.filter(x=>x.id!=="hall").every(x=>stats.titles[x.id])}];
+ {id:"hall",n:"マキシ殺しの殿堂",d:"基本コレクションのほかの称号をすべて集める（追加称号は対象外）",p:()=>[TITLES.filter(x=>x.id!=="hall"&&stats.titles[x.id]).length,TITLES.length-1],ok:()=>TITLES.filter(x=>x.id!=="hall").every(x=>stats.titles[x.id])}];
 const EXTRA=[
- {id:"online1",n:"オンラインデビュー",d:"オンライン対戦で勝つ",ok:()=>stats.online.w>0},
+ {id:"online1",n:"オンライン初勝利",d:"オンライン対戦で初勝利する",ok:()=>stats.online.w>0},
  {id:"draft1",n:"ドラフト巧者",d:"ドラフトでCPU上級以上に勝つ",ok:()=>stats.draftHard>0},
  {id:"match1",n:"マッチ制覇",d:"CPUかオンラインのマッチ戦に勝つ",ok:()=>stats.match.w>0},
- {id:"even1",n:"五分の勝負師",d:"五分ルールでCPU上級以上に勝つ",ok:()=>stats.evenHard>0},
+ {id:"even1",n:"五分の勝負師",d:"五分ルール（元祖・ドラフト）でCPU上級以上に勝つ",ok:()=>stats.evenHard>0},
  {id:"study1",n:"研究熱心",d:"早見表で20ターン分を記録する",ok:()=>stats.studyTurns>=20,p:()=>[Math.min(stats.studyTurns,20),20]}];
 function checkTitles(){const got=[];
   for(let pass=0;pass<2;pass++)for(const x of TITLES.concat(EXTRA))if(!stats.titles[x.id]&&x.ok()){stats.titles[x.id]=Date.now();got.push(x);}
@@ -796,7 +797,7 @@ function syncHome(){
   $("lvdesc").textContent=LV[cfg.lv].d;
   const online=!study&&cfg.opp==="online";
   $("onlineBox").hidden=!online;$("startBtn").hidden=online;
-  $("startBtn").textContent=study?"早見表を開く":cfg.opp==="local"?"2人で対戦を開始":"CPU戦を開始";
+  $("startBtn").textContent=study?"早見表を開く":cfg.opp==="local"?"2人で対戦を開始":"CPU戦を開始（"+LV[cfg.lv].n+"）";
   renderBalance();renderRules();
 }
 function renderBalance(){
@@ -839,7 +840,7 @@ function renderStats(){
   $("ttlCount2").textContent=`${EXTRA.filter(x=>stats.titles[x.id]).length} / ${EXTRA.length}`;
   $("secretNote").textContent=stats.secret?"裏カード：ピカチュウデッキ 解放済み":"裏カード：？？？（「マキシ殺しの殿堂」で解放）";
 }
-function showHome(){resetMaxiQuit();window.GamePolish?.homeSelect("play");UX.setScene("home");G=null;showFx(null);$("cover").hidden=true;$("game").hidden=true;$("study").hidden=true;$("home").hidden=false;syncHome();renderStats();window.scrollTo(0,0);}
+function showHome(){checkTitles();resetMaxiQuit();window.GamePolish?.homeSelect("play");UX.setScene("home");G=null;showFx(null);$("cover").hidden=true;$("game").hidden=true;$("study").hidden=true;$("home").hidden=false;syncHome();renderStats();window.scrollTo(0,0);}
 
 /* ---------- game ---------- */
 let G=null;
@@ -923,7 +924,7 @@ function endEffect(){
   if(G.endBy==="three"&&((w==="A"&&G.l===0)||(w==="B"&&G.w===0)))return{k:"shutout",b:w,t:"完封",s:`${sideName(w)}が無傷の3連勝`,c:w==="A"?"var(--maxi)":"var(--native)"};
   if(G.endBy==="draw")return{k:"tie",b:"both",t:"引き分け",s:"勝ち星が並びました",c:"var(--ink)"};
   return null;}
-function countFx(f){if(!f||f.k==="tie")return;if(G.opp!=="local"&&f.b!=="both"&&f.b!==G.you)return;stats.fx[f.k]=(stats.fx[f.k]||0)+1;}
+function countFx(f){if(!f||f.k==="tie")return;if(G.opp!=="local"&&f.b!=="both"&&f.b!==G.you)return;stats.fx[f.k]=(stats.fx[f.k]||0)+1;saveStats();}
 
 function resolve(a,b){
   const match=G,revealTurn=G.hist.length+1;const end=endKind(),ca=codes("A"),cb=codes("B"),w=G.w,l=G.l;
@@ -956,7 +957,7 @@ function finishGame(){
   UX.record({id:G.uid,mode:G.opp,result:W==="D"?"引き分け":me?(W===me?"勝利":"敗北"):"対戦完了",detail:(G.kind==="draft"?"ドラフト":"元祖")+" · "+G.w+" − "+G.l+" · "+G.hist.length+"ターン",win:!!me&&W===me,special:G.endBy==="kill"||G.endBy==="escape",replay:G.hist.map((h,i)=>(i+1)+"T "+lab(h.a,G.rule)+" 対 "+lab(h.b,G.rule)+"： "+h.res+(h.fx?" · "+h.fx:"")+" · 最適勝率 "+pct(h.vBefore,0)+" → "+pct(h.vAfter,0)),cards:me?G.hist.map(h=>({name:nm(me==="A"?h.a:h.b),win:h.r===me||h.r==="K"+me})):[]});
   if(G.opp==="cpu"){const win=W===me;
     if(G.kind==="classic")stats.cpu[G.lv][me==="A"?"M":"N"][win?"w":"l"]++;else stats.draftCpu[G.lv][W==="D"?"d":win?"w":"l"]++;
-    if(G.lv==="hard"||G.lv==="master"){if(W!=="D")stats.streak=win?stats.streak+1:0;if(win&&G.rule==="even")stats.evenHard++;if(win&&G.kind==="draft")stats.draftHard++;}}
+    if(G.lv==="hard"||G.lv==="master"){stats.streak=win?stats.streak+1:0;if(win&&G.rule==="even")stats.evenHard++;if(win&&G.kind==="draft")stats.draftHard++;}}
   else if(G.opp==="local"){if(G.kind==="classic")stats.pvp[W==="A"?"M":"N"]++;else stats.draftPvp[W]++;}
   else{stats.online[W==="D"?"d":W===me?"w":"l"]++;if(NET.peerF)FR.record("maxi",[NET.peerF],W==="D"?"d":W===me?"w":"l");}
   if(G.kind==="classic"&&G.matchK>1){if(W==="A"){G.matchA++;if(G.matchA>=G.matchK)G.matchOver="A";}else G.matchOver="B";
@@ -1413,7 +1414,7 @@ function frRoom(){if(G&&G.opp==="online")return Promise.reject("対戦中は招�
   return FR.waitFor(()=>NET.host&&NET.peer&&NET.peer.open&&NET.code,15000);}
 createFriends({game:"maxi",room:frRoom,join:frJoin}).mount($("soundQuick"));
 UX.mount();$("gpPresets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b)return;if(NET.code){netClose();$("netStatus").hidden=true;}cfg.opp="cpu";cfg.kind="classic";cfg.match=b.dataset.preset==="challenge"?"2":"1";cfg.lv=b.dataset.preset==="challenge"?"hard":b.dataset.preset==="practice"?"easy":"mid";cfg.rule=b.dataset.preset==="practice"?"even":"std";settings.hint=b.dataset.preset==="practice";saveSettings();saveCfg();syncHome();};
-syncSound();syncHome();renderStats();if(!maxiRestore())routeHash();FR.boot();
+syncSound();syncHome();renderStats();if(!maxiRestore()){if(checkTitles().length){syncHome();renderStats();}routeHash();}FR.boot();
 }
 
 </script>
