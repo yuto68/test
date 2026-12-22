@@ -732,6 +732,7 @@ function load(k,d){return GameSave.read(k,d);}
 function save(k,v){return GameSave.write(k,v);}
 let conf=Object.assign({names:["プレイヤー1","プレイヤー2"],goal:40,turns:9,out:3,losers:false,sound:true},load("bappai-conf",{}));
 const saveConf=()=>save("bappai-conf",conf);
+window.YutoAudioEnabled=()=>conf.sound!==false;
 const UX=GamePolish.create({game:"bappai",anchor:"snd",home:"setup",getSound:()=>conf.sound,setSound:v=>{conf.sound=v;saveConf();sndIcon();}});
 conf.turns=Math.min(11,Math.max(3,conf.turns));
 let S=load("bappai-state",null);
@@ -1076,7 +1077,7 @@ if(S&&S.end&&!S.endPaid){payEnd();saveState();}
  if(NET.restore()){conf.net="online";if(GUEST())S=null;if(jm&&!HOST()&&NET.room!==jm[1].toUpperCase())frJoin(jm[1].toUpperCase());}
  else if(jm){if(S&&S.online){S=null;save("bappai-state",null);}frJoin(jm[1].toUpperCase());}
  else{if(S&&S.online){S=null;save("bappai-state",null);}if(hm){conf.net="online";pendingCode=hm[1].toUpperCase();}}}
-show();FR.boot();
+sndIcon();show();FR.boot();
 }
 
 </script>

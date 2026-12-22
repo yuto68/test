@@ -118,3 +118,5 @@ test('party rematch waits for all original players and rejects stale previous-ma
   act(c,0,{a:'again'},{matchId:old});assert.equal(c.S,fresh,file);
  }
 });
+
+test("Bappai resumes an in-progress game with the actual sound preference and initialized switch",()=>{const h=read("bappai.html"),ctx={window:{},conf:{sound:true}};vm.runInNewContext(slice(h,"window.YutoAudioEnabled=","const UX="),ctx);assert.equal(ctx.window.YutoAudioEnabled(),true);ctx.conf.sound=false;assert.equal(ctx.window.YutoAudioEnabled(),false);assert.match(h,/sndIcon\(\);show\(\);FR.boot\(\);/);});
