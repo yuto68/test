@@ -186,8 +186,8 @@ function installMusicWarm(doc=root.document){
  };
  for(const type of ["pointerdown","focusin","click"])doc.addEventListener(type,warm,{capture:true,passive:true});
 }
-function bgmStatus(state,doc=root.document){
- if(!doc?.documentElement)return;doc.documentElement.setAttribute?.("data-yuto-bgm-state",state);
+function renderBgmRetry(state,doc){
+ if(!doc?.documentElement)return;
  let b=doc.getElementById("yuto-bgm-retry");
  if(state!=="blocked"){if(b){b.hidden=true;b.style.display="none";}return;}
  if(!b){const header=doc.querySelector(".yuto-header, header, .apphead");if(!header||!doc.createElement)return;
@@ -196,5 +196,26 @@ function bgmStatus(state,doc=root.document){
   header.insertAdjacentElement("afterend",b);
  }b.hidden=false;b.style.display="block";
 }
-const api={create,paths:[...paths],cuePlan,musicTrackForURL,installMusicWarm};if(typeof module==="object"&&module.exports)module.exports=api;else{root.YutoBGMStatus=bgmStatus;root.YutoAudio=create();installMusicWarm();const state=root.document?.documentElement?.getAttribute?.("data-yuto-bgm-state");if(state)bgmStatus(state);}
+// Status changes must never shift a control between pointerdown and click.
+// Audio still begins on the earliest allowed gesture; only the banner layout waits.
+function installBgmStatus(doc=root.document){
+ let state,held=false,timer=null;
+ const cancel=()=>{if(timer!==null)root.clearTimeout?.(timer);timer=null;};
+ const apply=()=>{cancel();held=false;if(state!==undefined)renderBgmRetry(state,doc);};
+ const later=delay=>{cancel();if(root.setTimeout)timer=root.setTimeout(apply,delay);else apply();};
+ const trusted=e=>e.isTrusted!==false&&e.isPrimary!==false;
+ const begin=e=>{if(!trusted(e)||e.button>0)return;cancel();held=true;};
+ const end=e=>{if(trusted(e)&&held)later(400);}; // Includes touches whose click is delayed or absent.
+ if(doc?.addEventListener&&root.setTimeout){
+  doc.addEventListener("pointerdown",begin,{capture:true,passive:true});
+  doc.addEventListener("pointerup",end,{capture:true,passive:true});
+  doc.addEventListener("pointercancel",e=>{if(trusted(e)&&held)later(0);},{capture:true,passive:true});
+  doc.addEventListener("click",e=>{if(trusted(e)&&held)later(0);},{capture:true,passive:true});
+  doc.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")begin(e);},{capture:true});
+  doc.addEventListener("keyup",e=>{if(e.key==="Enter"||e.key===" ")end(e);},{capture:true});
+  root.addEventListener?.("blur",apply);root.addEventListener?.("pagehide",apply);
+ }
+ return next=>{state=next;doc?.documentElement?.setAttribute?.("data-yuto-bgm-state",state);if(!held)renderBgmRetry(state,doc);};
+}
+const api={create,paths:[...paths],cuePlan,musicTrackForURL,installMusicWarm};if(typeof module==="object"&&module.exports)module.exports=api;else{root.YutoBGMStatus=installBgmStatus();root.YutoAudio=create();installMusicWarm();const state=root.document?.documentElement?.getAttribute?.("data-yuto-bgm-state");if(state)root.YutoBGMStatus(state);}
 })(typeof window!=="undefined"?window:globalThis);

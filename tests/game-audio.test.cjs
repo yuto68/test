@@ -36,8 +36,8 @@ test('mute, disabled controls, hidden documents, and rapid effect limits',async(
  f.doc.hidden=false;f.ev.visibilitychange();f.store.set('game-polish-common',JSON.stringify({seVol:0}));f.window.YutoAudio.play('audio/party/boom.mp3');assert.equal(f.starts.length,count);
 });
 test('every actual game and launcher load fast audio; service worker caches shared script',()=>{
- for(const game of ['index','maxi','bappai','jirai','salary','2048','board','holdem','party-dice'])assert.match(fs.readFileSync(require.resolve('../'+game+'.html'),'utf8'),/shared\/game-audio\.js\?v=5/);
- assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-audio\.js\?v=5/);
+ for(const game of ['index','maxi','bappai','jirai','salary','2048','board','holdem','party-dice'])assert.match(fs.readFileSync(require.resolve('../'+game+'.html'),'utf8'),/shared\/game-audio\.js\?v=6/);
+ assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-audio\.js\?v=6/);
 });
 
 test("first blocked touch resumes on release, later touch sounds immediately on contact",async()=>{
@@ -90,3 +90,29 @@ test("resume that finishes too late cannot play an old queued tap; next gesture 
 test("prompt activation can play once without scheduling into suspended context; hiding cancels pending effect",async()=>{for(const hidden of [false,true]){const f=fixture();await new Promise(r=>setImmediate(r));f.delay();f.ev.pointerdown({...f.event,type:"pointerdown",pointerType:"mouse"});assert.equal(f.starts.length,0);if(hidden){f.doc.hidden=true;f.ev.visibilitychange();}f.advance(25);f.resume();await new Promise(r=>setImmediate(r));assert.equal(f.starts.length,hidden?0:1);}});
 
 test("rapid intentional presses each play while duplicate game tap is suppressed",async()=>{const f=fixture();await new Promise(r=>setImmediate(r));for(let i=0;i<3;i++){const e={...f.event,pointerType:"mouse",pointerId:1};f.ev.pointerdown({...e,type:"pointerdown"});f.ev.pointerup({...e,type:"pointerup"});f.ev.click({...e,type:"click",detail:1});f.window.YutoAudio.play("audio/party/tap.mp3");f.advance(20);}assert.equal(f.starts.length,3);assert.equal(f.attrs["data-yuto-se-cue"],"audio/party/tap.mp3");});
+
+function retryFixture(){
+ const listeners={},timers=new Map(),attrs={};let banner=null,id=0;
+ const doc={documentElement:{setAttribute(k,v){attrs[k]=v;}},querySelector:()=>({insertAdjacentElement(_pos,b){banner=b;}}),createElement:()=>({style:{}}),getElementById:()=>banner,addEventListener:(k,fn)=>{(listeners[k]??=[]).push(fn);}};
+ const window={document:doc,setTimeout:(fn,delay)=>{timers.set(++id,{fn,delay});return id;},clearTimeout:k=>timers.delete(k)};
+ vm.runInNewContext(source,{window,Map,Set});
+ const dispatch=(type,props={})=>{for(const fn of listeners[type]||[])fn({isTrusted:true,isPrimary:true,button:0,...props});};
+ const flush=()=>{for(const [k,t] of [...timers]){timers.delete(k);t.fn();}};
+ return {status:window.YutoBGMStatus,dispatch,flush,banner:()=>banner,attrs,timers};
+}
+test("BGM state updates immediately but retry layout cannot move a pressed game control before its click",()=>{
+ for(const pointerType of ["mouse","touch","pen"]){
+  const f=retryFixture();f.status("blocked");assert.equal(f.banner().hidden,false);
+  f.dispatch("pointerdown",{pointerType});f.status("loading");f.status("playing");
+  assert.equal(f.attrs["data-yuto-bgm-state"],"playing");assert.equal(f.banner().hidden,false);
+  f.dispatch("pointerup",{pointerType});assert.equal(f.banner().hidden,false);
+  f.dispatch("click",{pointerType});assert.equal(f.banner().hidden,false);
+  assert.deepEqual([...f.timers.values()].map(t=>t.delay),[0]);f.flush();assert.equal(f.banner().hidden,true);
+ }
+});
+test("retry appearance also waits during a gesture; canceled or clickless gestures settle the latest status",()=>{
+ const f=retryFixture();f.dispatch("pointerdown");f.status("blocked");assert.equal(f.banner(),null);
+ f.dispatch("pointercancel");f.flush();assert.equal(f.banner().hidden,false);
+ f.dispatch("pointerdown");f.status("playing");f.dispatch("pointerup");assert.deepEqual([...f.timers.values()].map(t=>t.delay),[400]);f.flush();assert.equal(f.banner().hidden,true);
+ f.dispatch("keydown",{key:"Enter"});f.status("blocked");assert.equal(f.banner().hidden,true);f.dispatch("click");f.flush();assert.equal(f.banner().hidden,false);
+});
