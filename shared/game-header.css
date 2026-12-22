@@ -51,3 +51,9 @@
 @media(max-width:480px){.yuto-has-header input:not([type=checkbox]):not([type=radio]):not([type=range]),.yuto-has-header textarea,.yuto-has-header select{font-size:16px}}
 
 .yuto-replay-dialog{text-align:center;width:min(360px,calc(100vw - 32px))}.yuto-replay-dialog p{margin:8px 0;overflow-wrap:anywhere}.yuto-replay-dialog button:first-of-type{background:#287568;color:#fff;font-weight:800;border-color:#83c8b5}.yuto-replay-dialog button+button{margin-top:8px}
+
+/* A tap outside the expanded menu dismisses it instead of operating the game beneath. */
+.yuto-more>.yuto-menu-dismiss{display:none}
+.yuto-more[open]>.yuto-menu-dismiss{display:block;position:fixed;inset:0;z-index:0;background:transparent;touch-action:manipulation}
+.yuto-more>summary{position:relative;z-index:1}
+.yuto-menu{z-index:2}

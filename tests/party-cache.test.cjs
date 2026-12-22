@@ -31,7 +31,7 @@ test('cached navigation falls back on server error but prefers a fresh successfu
 
 test('number puzzle and portal depend only on precached core resources, including canonical offline query navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./2048.html','./shared/number-merge.js?v=13','./shared/number-merge.css?v=4','./games.html','./shared/game-portal.js?v=14','./shared/game-portal.css?v=13'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./2048.html','./shared/number-merge.js?v=13','./shared/number-merge.css?v=4','./games.html','./shared/game-portal.js?v=15','./shared/game-portal.css?v=14'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/2048.html';f.cached.set(url,new Response('puzzle'));f.events.fetch({request:new Request(url+'?from=portal'),respondWith:r=>p=r});assert.equal(await(await p).text(),'puzzle');
 });
 
@@ -67,7 +67,7 @@ test('updates reuse exact versioned or fingerprinted assets only, while HTML and
  f.c.caches.keys=async()=>['maxi-v58','other-app'];f.c.caches.open=async name=>name==='maxi-v58'?{match:async k=>old.get(k)?.clone()}:{put:async(k,r)=>copy.set(k,r),addAll:async files=>fetched.push(...files),add:async file=>fetched.push(file)};
  let p;f.events.install({waitUntil:x=>p=x});await p;
  assert.ok(copy.has(scope+'shared/game-guide.js?v=7'));assert.ok(copy.has(scope+'assets/maxi/normal-01-91f723fdfc8c.jpg'));
- assert.ok(fetched.includes('./index.html'));assert.ok(fetched.includes('./assets/og-image.png'));assert.ok(fetched.includes('./shared/game-portal.js?v=14'));assert.ok(!fetched.includes('./shared/game-guide.js?v=7'));
+ assert.ok(fetched.includes('./index.html'));assert.ok(fetched.includes('./assets/og-image.png'));assert.ok(fetched.includes('./shared/game-portal.js?v=15'));assert.ok(!fetched.includes('./shared/game-guide.js?v=7'));
 });
 test('unchanged mutable artwork is copied across releases after HEAD 304, changed artwork is downloaded normally',async()=>{
  const f=fixture(),scope='https://example.com/test/',old=new Map(),writes=new Map(),fetched=[],heads=[];
