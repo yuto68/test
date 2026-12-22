@@ -132,7 +132,7 @@ function installMusicWarm(doc=root.document){
   try{
    const p=JSON.parse(root.localStorage.getItem("game-polish-common")||"null");
    const connection=root.navigator?.connection;
-   if(p?.music!==true||p.musicVol===0||connection?.saveData||/^(?:slow-2g|2g)$/.test(connection?.effectiveType||""))return;
+   if(p?.music===false||p?.musicVol===0||connection?.saveData||/^(?:slow-2g|2g)$/.test(connection?.effectiveType||""))return;
    const a=e.target?.closest?.("a[href]");if(!a||!a.href||a.hasAttribute?.("download"))return;
    const current=new URL(root.location.href),next=new URL(a.href,current);
    if(next.pathname===current.pathname&&next.search===current.search)return;
@@ -144,5 +144,15 @@ function installMusicWarm(doc=root.document){
  };
  for(const type of ["pointerdown","focusin","click"])doc.addEventListener(type,warm,{capture:true,passive:true});
 }
-const api={create,paths:[...paths],musicTrackForURL,installMusicWarm};if(typeof module==="object"&&module.exports)module.exports=api;else{root.YutoAudio=create();installMusicWarm();}
+function bgmStatus(state,doc=root.document){
+ if(!doc?.documentElement)return;doc.documentElement.setAttribute?.("data-yuto-bgm-state",state);
+ let b=doc.getElementById("yuto-bgm-retry");
+ if(state!=="blocked"){if(b){b.hidden=true;b.style.display="none";}return;}
+ if(!b){const header=doc.querySelector(".yuto-header, header, .apphead");if(!header||!doc.createElement)return;
+  b=doc.createElement("button");b.type="button";b.id="yuto-bgm-retry";b.textContent="♪ BGMを再生";b.title="ブラウザの自動再生制限で待機中。通常操作でも再生します。";
+  b.style.cssText="display:block;margin:4px 12px;padding:6px 12px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer";
+  header.insertAdjacentElement("afterend",b);
+ }b.hidden=false;b.style.display="block";
+}
+const api={create,paths:[...paths],musicTrackForURL,installMusicWarm};if(typeof module==="object"&&module.exports)module.exports=api;else{root.YutoBGMStatus=bgmStatus;root.YutoAudio=create();installMusicWarm();const state=root.document?.documentElement?.getAttribute?.("data-yuto-bgm-state");if(state)bgmStatus(state);}
 })(typeof window!=="undefined"?window:globalThis);

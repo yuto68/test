@@ -31,9 +31,10 @@ function statsFor(game){
 const MODES={local:"1台対戦",online:"オンライン",cpu:"CPU"};
 function create(o){
  const key="game-polish-"+o.game;const stored=common()||read(key,{})||{};
- const prefs={music:stored.music===true,musicVol:clamp(stored.musicVol??.35,.35),seVol:clamp(stored.seVol??.8,.8),motion:stored.motion!==false,vib:stored.vib!==false};
+ const prefs={music:stored.music!==false,musicVol:clamp(stored.musicVol??.35,.35),seVol:clamp(stored.seVol??.8,.8),motion:stored.motion!==false,vib:stored.vib!==false};
  let ctx=null,seBus=null,bgmBus=null,unlocked=false,beat=0,timer=null,scene="home",dlg=null,opener=null;
  const doc=root.document;
+ const report=state=>{doc.documentElement?.setAttribute?.("data-yuto-bgm-state",state);root.YutoBGMStatus?.(state);};
  let track=null,trackPath="",playToken=0,pendingMusic=false,blocked=false,failedPath="",synthPath="";
  const effects=new Map(),idle=[],synthSE=new Set(),synthBGM=new Set();let noiseBuffer=null;
  // Attenuation only: peak/RMS measured from the shipped MP3s; keep user sliders as the master controls.
@@ -67,22 +68,22 @@ function create(o){
  function tone(f,t0,d,type,g,f2){if(!unlocked||!sounds()||doc.hidden||prefs.seVol<=0)return;try{if(!ctx||ctx.state!=="running")return;volume();note(seBus,f,ctx.currentTime+t0,d,type,g,f2);}catch{}}
  function noise(){if(!unlocked||!sounds()||doc.hidden||prefs.seVol<=0||!ctx||ctx.state!=="running")return;try{const t=ctx.currentTime;if(!noiseBuffer){const n=Math.floor(ctx.sampleRate*.32),b=ctx.createBuffer(1,n,ctx.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);noiseBuffer=b;}const src=ctx.createBufferSource(),g=ctx.createGain(),filter=ctx.createBiquadFilter();src.buffer=noiseBuffer;filter.type="lowpass";filter.frequency.value=700;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);src.connect(filter);filter.connect(g);g.connect(seBus);trackNode(src,[g,filter],synthSE,24);src.start();}catch{}}
  function stopSynth(){if(timer!==null){root.clearTimeout(timer);timer=null;}synthPath="";stopNodes(synthBGM);}
- function stopMusic(){playToken++;pendingMusic=false;stopSynth();track?.pause();}
+ function stopMusic(){playToken++;pendingMusic=false;stopSynth();track?.pause();report(!prefs.music||prefs.musicVol<=0?"off":"paused");}
  function music(force=false){
-  if(!prefs.music||prefs.musicVol<=0||doc.hidden){stopMusic();return;}
+  if(!prefs.music||prefs.musicVol<=0||doc.hidden){stopMusic();report(!prefs.music||prefs.musicVol<=0?"off":"paused");return;}
   const next=(o.game==="bappai"?"audio/curated/":"audio/party/")+MUSIC[o.game]+".mp3";
   if(!root.Audio||failedPath===next){if(timer!==null&&synthPath===scene)return;stopMusic();synthMusic();return;}
   if(track&&trackPath===next&&(!track.paused||(pendingMusic&&!force)))return;
   if(blocked&&trackPath===next&&!force)return;
   stopMusic();const stamp=playToken;
   try{if(!track||next!==trackPath){if(track)discard(track);track=new root.Audio(next);trackPath=next;track.loop=true;track.preload="auto";}
-   const a=track;volume();pendingMusic=true;
-   const fail=e=>{if(stamp!==playToken)return;pendingMusic=false;playToken++;a.pause();if(e?.name==="NotAllowedError"||e?.name==="AbortError"){blocked=true;return;}failedPath=next;discard(a);track=null;trackPath="";synthMusic();};
+   const a=track;volume();pendingMusic=true;report("loading");
+   const fail=e=>{if(stamp!==playToken)return;pendingMusic=false;playToken++;a.pause();if(e?.name==="NotAllowedError"||e?.name==="AbortError"){blocked=e?.name==="NotAllowedError";report(blocked?"blocked":"paused");return;}failedPath=next;discard(a);track=null;trackPath="";synthMusic();};
    // Replace the listener instead of adding one every time the same track resumes.
-   a.onerror=fail;Promise.resolve(a.play()).then(()=>{if(stamp===playToken)pendingMusic=false;},fail);
+   a.onerror=fail;Promise.resolve(a.play()).then(()=>{if(stamp===playToken){pendingMusic=false;blocked=false;report("playing");}},fail);
   }catch{if(stamp===playToken){pendingMusic=false;failedPath=next;synthMusic();}}
  }
- function synthMusic(){stopSynth();if(!unlocked||!prefs.music||prefs.musicVol<=0||doc.hidden||!ctx)return;synthPath=scene;const theme=THEMES[o.game],pattern=theme[scene]||theme.play,ms=scene==="danger"?Math.round(theme.speed*.7):theme.speed;
+ function synthMusic(){stopSynth();if(!unlocked||!prefs.music||prefs.musicVol<=0||doc.hidden||!ctx)return;synthPath=scene;report(ctx.state==="running"?"fallback":"paused");const theme=THEMES[o.game],pattern=theme[scene]||theme.play,ms=scene==="danger"?Math.round(theme.speed*.7):theme.speed;
   const tick=()=>{if(!prefs.music||prefs.musicVol<=0||doc.hidden||!ctx){stopMusic();return;}try{if(ctx.state==="running"){const n=pattern[beat%pattern.length],t=ctx.currentTime+.025;note(bgmBus,440*Math.pow(2,(n-69)/12),t,ms/1000*.86,"triangle",.12);if(beat%4===0)note(bgmBus,440*Math.pow(2,(n-81)/12),t,ms/1000*1.5,"sine",.13);beat++;}}catch{}timer=root.setTimeout(tick,ms);};tick();
  }
  function setScene(s){if(!THEMES[o.game][s])s="play";if(scene===s)return;scene=s;beat=0;music();doc.documentElement.dataset.gpScene=s;}
@@ -120,7 +121,7 @@ function create(o){
    check("画面アニメーション",prefs.motion,v=>{prefs.motion=v;save();syncMotion();});
    content.append(button("効果音を試す",()=>{unlock();cue("safe",()=>{tone(523,0,.13,"triangle",.12);tone(784,.15,.21,"triangle",.12);});}));
    const credits=node("a","音源クレジット・ライセンス");credits.href="audio/PARTY_ATTRIBUTION.md";credits.target="_blank";credits.rel="noopener noreferrer";content.append(credits);
-   content.append(node("p","BGMは有効なら画面表示時に再生を試みます。ブラウザにより初回のみ操作が必要な場合があります。","muted"));
+   content.append(node("p","BGMは初期ON。ブラウザが自動再生を制限したときだけ再生待ちになり、通常操作で再開します。","muted"));
   }else{
    const t=totals();const stats=node("div",null,"gp-metrics");for(const [label,value] of [["完了試合",t.played],["オンライン",t.online],["自分の勝利",t.wins]]){const n=node("div");n.append(node("b",String(value)),node("span",label));stats.append(n);}content.append(stats);
    const a=statsFor(o.game);content.append(node("p", "自分の勝率 "+(a.rate===null?"—":Math.round(a.rate*100)+"%")+" · 直近の連勝 "+a.streak+" · CPU "+a.cpu+"試合 · 1台 "+a.local+"試合"));
@@ -150,6 +151,7 @@ function create(o){
 let homeSelect=()=>false;
 function mountHomeTabs(home,sum){
  const doc=root.document;
+ const report=state=>{doc.documentElement?.setAttribute?.("data-yuto-bgm-state",state);root.YutoBGMStatus?.(state);};
  const panes=Array.from(home.querySelectorAll(":scope > [data-gp-pane]"));if(!panes.length)return;
  const nav=doc.createElement("nav");nav.className="gp-home-nav";nav.setAttribute("role","tablist");nav.setAttribute("aria-label","ゲームメニュー");
  const tabs=panes.map(p=>{const key=p.dataset.gpPane,b=doc.createElement("button");b.type="button";b.textContent=p.dataset.label;b.id="gp-tab-"+key;b.setAttribute("role","tab");b.setAttribute("aria-controls","gp-pane-"+key);p.id="gp-pane-"+key;p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby",b.id);nav.append(b);return b;});

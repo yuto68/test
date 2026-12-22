@@ -5,7 +5,7 @@ test('sound follows committed sequences only; terminal and reveal cues have prio
  assert.equal(cueFor(a,{...a,seq:4,check:true}), 'check');assert.equal(cueFor(a,{...a,seq:4,reveal:true}),'reveal');assert.equal(cueFor(a,{...a,seq:4,reveal:true,outcome:'win'}),'win');
 });
 test('gesture unlock, saved independent toggles, background pause, one cue per sequence',async()=>{
- const controls={'board-se':{},'board-bgm':{}},events={},played=[],audio=[],store=new Map();
+ const controls={'board-se':{},'board-bgm':{}},events={},played=[],audio=[],store=new Map([["game-polish-common",JSON.stringify({music:false})]]);
  const document={hidden:false,getElementById:k=>controls[k],addEventListener:(k,f)=>events[k]=f};
  class Audio{constructor(path){this.path=path;this.paused=true;audio.push(this);}play(){this.paused=false;played.push(this.path);return Promise.resolve();}pause(){this.paused=true;}}
  const window={document,Audio,localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}};
@@ -24,7 +24,7 @@ test('finished, failed and superseded audio releases its media; stale callbacks 
  const audio=[],events={},windowEvents={};let rejectNext=false;
  const document={hidden:false,getElementById:()=>null,addEventListener:(k,f)=>events[k]=f};
  class Audio{constructor(path){this.path=path;this.paused=true;this.released=false;audio.push(this);}play(){this.paused=false;if(rejectNext){rejectNext=false;return Promise.reject(new Error('blocked'));}return Promise.resolve();}pause(){this.paused=true;}removeAttribute(k){assert.equal(k,'src');this.released=true;}load(){}}
- const window={document,Audio,addEventListener:(k,f)=>windowEvents[k]=f,localStorage:{getItem:()=>null}};
+ const window={document,Audio,addEventListener:(k,f)=>windowEvents[k]=f,localStorage:{getItem:k=>k==="game-polish-common"?JSON.stringify({music:false}):null}};
  vm.runInNewContext(fs.readFileSync(require.resolve('../shared/board-sound'),'utf8'),{window});
  const f=window.BoardSound.create();events.pointerdown();f.observe({key:'repeat',seq:0});
  for(let i=1;i<=100;i++){f.observe({key:'repeat',seq:i});const a=audio.at(-1);assert.ok(audio.slice(0,-1).every(x=>x.released));a.onended();assert.ok(a.released&&a.paused);assert.equal(a.onended,null);}

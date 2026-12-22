@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>サラリーファイト</title><script defer src="shared/game-audio.js?v=3"></script>
+<title>サラリーファイト</title><script defer src="shared/game-audio.js?v=4"></script>
 <link rel="manifest" href="salary.webmanifest"><meta name="theme-color" content="#1f4ea3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="サラリーファイト">
 <meta name="theme-color" content="#1F4FA8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1941,21 +1941,22 @@ const BGM=(()=>{
       const b=N(S.bass[i%S.bass.length]);if(b){let n=1;while(S.bass[(i+n)%S.bass.length]==="-"&&n<8)n++;note(a,b,next,dt*n*.9,"triangle",.11);}
       const k=dr[i%dr.length];if(k&&k!=="-")drum(a,k,next);
       step++;next+=dt;}}
+  const report=state=>{document.documentElement?.setAttribute?.("data-yuto-bgm-state",state);window.YutoBGMStatus?.(state);};
   const FILES={home:"bgm/home.mp3",battle:"bgm/battle.mp3",league:"bgm/league.mp3",chairman:"bgm/chairman.mp3"},fk=n=>n==="kessan"?"home":n,els={},fileBad=new Set();let fcur=null,lastK=null,attempt=0;
   function fileFailed(k){fileBad.add(k);if(els[k])els[k].pause();if(cur&&fk(cur)===k){const c=cur;stopFiles();play(c);}}
   function el(k){if(!els[k]){const x=new Audio();x.loop=true;x.preload="auto";els[k]=x;
     x.addEventListener("error",()=>fileFailed(k));x.src=FILES[k];}return els[k];}
   function stopFiles(){attempt++;for(const k in els)els[k].pause();fcur=null;}
   function play(name){
-    if(!name||!FILES[fk(name)]&&!SONGS[name]){cur=null;halt();return;}cur=name;
-    if(D.bgm===false||document.hidden||vol()<=0){halt();return;}
+    if(!name||!FILES[fk(name)]&&!SONGS[name]){cur=null;halt();report("paused");return;}cur=name;
+    if(D.bgm===false||document.hidden||vol()<=0){halt();report(D.bgm===false||vol()<=0?"off":"paused");return;}
     if(!fileBad.has(fk(name))&&FILES[fk(name)]){
       const k=fk(name),x=el(k);x.volume=Math.min(1,vol());if(fcur===k&&!x.paused)return;stopTimer();
       for(const j in els)if(j!==k)els[j].pause();if(lastK!==k){try{x.currentTime=0;}catch(e){}lastK=k;}fcur=k;
-      const token=++attempt,p=x.play();if(p&&p.catch)p.catch(e=>{if(token!==attempt||cur!==name||fcur!==k)return;fcur=null;if(e?.name!=="NotAllowedError"&&e?.name!=="AbortError")fileFailed(k);});return;}
-    if(timer&&synthScene===name)return;stopFiles();const a=ctx();if(!a||a.state!=="running")return;stopTimer();bus();synthScene=name;step=0;next=a.currentTime+.08;timer=setInterval(tick,50);tick();}
+      const token=++attempt;report("loading");const p=x.play();if(p&&p.then)p.then(()=>{if(token===attempt&&fcur===k)report("playing");},e=>{if(token!==attempt||cur!==name||fcur!==k)return;fcur=null;if(e?.name==="NotAllowedError")report("blocked");else if(e?.name==="AbortError")report("paused");else{report("error");fileFailed(k);}});return;}
+    if(timer&&synthScene===name)return;stopFiles();const a=ctx();if(!a||a.state!=="running")return;stopTimer();bus();synthScene=name;report("fallback");step=0;next=a.currentTime+.08;timer=setInterval(tick,50);tick();}
   function stopTimer(){synthScene=null;for(const done of [...voices.values()])done(true);if(timer){clearInterval(timer);timer=null;}if(out&&AC){out.gain.cancelScheduledValues(AC.currentTime);out.gain.setValueAtTime(0,AC.currentTime);}}
-  function halt(){stopTimer();stopFiles();}
+  function halt(){stopTimer();stopFiles();report(D.bgm===false||vol()<=0?"off":"paused");}
   function stop(){cur=null;halt();}
   function setVol(){for(const k in els)els[k].volume=Math.min(1,vol());if(D.bgm===false||document.hidden||vol()<=0)halt();else if(cur){if(timer)bus();play(cur);}}
   document.addEventListener("visibilitychange",()=>{if(document.hidden)halt();else if(cur)play(cur);});
@@ -2256,7 +2257,7 @@ function applyCommonAudio(target,c){if(!target||!c||typeof c.music!=="boolean"||
 function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.round((D.bgmVol==null?.5:D.bgmVol)*100),tracks={home:"ホーム",battle:"通常バトル",league:"企業対抗リーグ",chairman:"会長室・再戦"},cues={hireSR:"SR採用",hireSSR:"SSR採用",hireUR:"UR採用",weaponUp:"装備強化",leagueStart:"リーグ開幕",leagueClear:"リーグ制覇",branchOpen:"支社開設",chairmanWin:"会長室・再戦突破"};
   $("view").innerHTML=`<div class="panel"><h2>ゲーム一覧</h2><a class="gp-portal-link" href="index.html">← ゲーム一覧</a><p class="muted">共通音量・振動設定はゲームを開いたときに適用されます。この画面でも再取り込みできます。セーブデータや会社の成績は変更しません。</p><button class="btn" type="button" id="sfCommonAudio">共通音声設定を取り込む</button></div><div class="panel"><h2>表示設定</h2><div class="setrow"><label for="sfThemeSelect">画面テーマ</label><select id="sfThemeSelect" class="hhs"><option value="auto">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div><button class="btn" type="button" id="sfGuideReset">はじめてガイドを再表示</button></div>
     
-    <div class="panel"><h2>音と振動</h2><p class="muted" style="margin:-4px 0 4px;font-size:12px">BGMがONなら画面表示時に再生を試みます。ブラウザによる制限がある場合は、最初の操作で再生します。</p>
+    <div class="panel"><h2>音と振動</h2><p class="muted" style="margin:-4px 0 4px;font-size:12px">BGMは初期ON。ブラウザが自動再生を制限したときだけ再生待ちになり、通常操作で再開します。</p>
       <div class="setrow"><span>効果音</span><button class="sw" type="button" id="sSound" role="switch" aria-checked="${!!D.sound}">${D.sound?"ON":"OFF"}</button></div>
       <div class="setrow"><label for="sVol">音量</label><input type="range" id="sVol" min="0" max="100" step="5" value="${vol}" ${D.sound?"":"disabled"}><b id="sVolV">${vol}</b></div>
       <div class="setrow"><span>BGM</span><button class="sw" type="button" id="sBgm" role="switch" aria-checked="${D.bgm!==false}">${D.bgm!==false?"ON":"OFF"}</button></div>

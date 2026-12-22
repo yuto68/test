@@ -41,15 +41,15 @@ test("audio begins on gesture, only one BGM timer exists, background stops it, s
 test("all game HTMLs integrate shared CSS, audio UI, progress and presets without changing communication namespaces",()=>{
  for(const [file,prefix] of [["bappai.html","yuto68-bappai-"],["jirai.html","yuto68-jirai-"],["maxi.html","maxikoroshi-v3-"]]){
   const h=fs.readFileSync(path.join(__dirname,"..",file),"utf8");
-  for(const x of ["shared/game-polish.css?v=9","shared/game-polish.js?v=12",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
+  for(const x of ["shared/game-polish.css?v=9","shared/game-polish.js?v=13",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
   for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1])new vm.Script(m[1]);
  }
 });
 
 test("sourced media plays after enable, respects volume/scene and background, and falls back on error",async()=>{
- const f=fixture(new Map(),true);f.ux.mount();f.ux.prefs.music=true;
+ const f=fixture(new Map([["game-polish-common",JSON.stringify({music:false})]]),true);f.ux.mount();f.ux.prefs.music=true;
  assert.equal(f.clips.length,0);f.listeners.pointerdown();assert.equal(f.clips.length,1);
- const bg=f.clips[0];assert.equal(bg.src,"audio/curated/bappai.mp3");assert.equal(bg.loop,true);assert.equal(bg.paused,false);
+ const bg=f.clips[0];assert.equal(bg.src,"audio/curated/bappai.mp3");f.c.GamePolish.saveCommon({...f.ux.prefs,music:true});assert.equal(bg.loop,true);assert.equal(bg.paused,false);
  f.ux.setScene("play");assert.equal(f.clips.length,1);
  f.ux.prefs.musicVol=.2;f.ux.sync();assert.ok(Math.abs(bg.volume-.13)<1e-9);
  let fallback=0;f.ux.cue("boom",()=>fallback++);const s=f.clips[1];assert.equal(s.src,"audio/party/boom.mp3");assert.equal(s.paused,false);
@@ -72,7 +72,7 @@ test("portal profile, optional common preferences, stored replay and card statis
 });
 
 test("rapid repeated sound reuses idle players, limits concurrent voices and ignores stale callbacks",async()=>{
- const f=fixture(new Map(),true);f.ux.mount();f.listeners.pointerdown();
+ const f=fixture(new Map([["game-polish-common",JSON.stringify({music:false})]]),true);f.ux.mount();f.listeners.pointerdown();
  for(let i=0;i<100;i++){f.ux.cue("tap");f.clips.at(-1).listeners.ended();}
  assert.equal(f.clips.length,1,"completed taps reuse the same player");
  let fallback=0;for(let i=0;i<30;i++)f.ux.cue("tap",()=>fallback++);
@@ -123,3 +123,4 @@ test("a pending blocked arrival attempt is retried on touch release without dupl
  rejectArrival(Object.assign(new Error("blocked"),{name:"NotAllowedError"}));await new Promise(r=>setImmediate(r));
  assert.equal(f.clips[0].paused,false);f.listeners.click({type:"click",isTrusted:true});assert.equal(attempts,2);
 });
+test("party games attempt the first track immediately on a fresh device",async()=>{const f=fixture(new Map(),true);f.ux.mount();await new Promise(r=>setImmediate(r));assert.equal(f.ux.prefs.music,true);assert.equal(f.clips.length,1);assert.equal(f.clips[0].paused,false);assert.equal(f.doc.documentElement.attrs["data-yuto-bgm-state"],"playing");});

@@ -15,8 +15,8 @@ test('BGM toggle persists shared settings, attempts playback on arrival, pauses 
  button.onclick();assert.equal(players[0].paused,true);assert.equal(setting.checked,false);assert.deepEqual(JSON.parse(store.get('game-polish-common')),{music:false,musicVol:.4,seVol:.6,motion:false,vib:false});wevt.pageshow();assert.equal(players[0].paused,true);
 });
 test('new BGM controller is loaded only by the three intended pages and precached offline',()=>{
- for(const name of ['index.html','2048.html','party-dice.html'])assert.match(fs.readFileSync(require.resolve('../'+name),'utf8'),/shared\/game-bgm\.js\?v=3/);
- assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-bgm\.js\?v=3/);
+ for(const name of ['index.html','2048.html','party-dice.html'])assert.match(fs.readFileSync(require.resolve('../'+name),'utf8'),/shared\/game-bgm\.js\?v=4/);
+ assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-bgm\.js\?v=4/);
 });
 test('blocked arrival playback retries on real touch release without making a second player',async()=>{
  const callbacks={},players=[];
@@ -28,3 +28,4 @@ test('blocked arrival playback retries on real touch release without making a se
  await new Promise(r=>setImmediate(r));assert.equal(attempts,1);assert.equal(players[0].paused,true);
  allowed=true;callbacks.touchend();await new Promise(r=>setImmediate(r));assert.equal(attempts,2);assert.equal(players[0].paused,false);assert.equal(players.length,1);
 });
+test('fresh device automatically attempts BGM, reports actual block and retries, explicit OFF stays off',async()=>{for(const setting of [null,JSON.stringify({music:false})]){const callbacks={},players=[],states=[];let allowed=false;const doc={hidden:false,documentElement:{setAttribute(k,v){states.push(v)}},getElementById:()=>null,addEventListener:(k,f)=>callbacks[k]=f};class Audio{constructor(){this.paused=true;players.push(this)}play(){if(!allowed)return Promise.reject(Object.assign(new Error('blocked'),{name:'NotAllowedError'}));this.paused=false;return Promise.resolve();}pause(){this.paused=true}}const window={document:doc,location:{pathname:'/test/'},Audio,localStorage:{getItem:()=>setting},addEventListener(){}};vm.runInNewContext(fs.readFileSync(require.resolve('../shared/game-bgm'),'utf8'),{window,URLSearchParams});await new Promise(r=>setImmediate(r));if(setting){assert.equal(players.length,0);assert.equal(states.at(-1),'off');}else{assert.equal(players.length,1);assert.equal(states.at(-1),'blocked');allowed=true;callbacks.touchend();await new Promise(r=>setImmediate(r));assert.equal(states.at(-1),'playing');assert.equal(players.length,1);}}});
