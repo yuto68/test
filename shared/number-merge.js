@@ -48,10 +48,13 @@ function advance(state,dir,random=Math.random){
  const board=spawn(m.board,random),score=Math.min(Number.MAX_SAFE_INTEGER,state.score+m.score),wonNow=!state.won&&board.some(n=>n>=2048);
  return {state:{board,score,best:Math.max(score,state.best),won:state.won||wonNow},changed:true,gain:m.score,wonNow};
 }
-const api={KEY,mergeLine,move,slideTrace,spawn,fresh,restore,advance,gameOver};if(typeof module==="object"&&module.exports)module.exports=api;
+// Derive required files from the active HTML so a future cache-bust cannot
+// leave the offline readiness check pointing to an obsolete script version.
+function offlineURLs(doc,href){const scope=new URL("./",href),urls=new Set(["2048.html","index.html"].map(p=>new URL(p,scope).href));for(const node of doc.querySelectorAll('script[src],link[rel="stylesheet"][href]')){const raw=node.getAttribute("src")||node.getAttribute("href");if(!raw)continue;const u=new URL(raw,scope);if(u.origin===scope.origin&&u.pathname.startsWith(scope.pathname))urls.add(u.href);}return [...urls];}
+const api={KEY,mergeLine,move,slideTrace,spawn,fresh,restore,advance,gameOver,offlineURLs};if(typeof module==="object"&&module.exports)module.exports=api;
 if(!root.document)return;
 const $=id=>root.document.getElementById(id),boardEl=$("board"),status=$("status"),scoreEl=$("score"),bestEl=$("best"),hint=$("offline"),soundBtn=$("sound"),themeBtn=$("theme"),restart=$("restart"),dialog=$("restart-dialog"),continueBtn=$("continue");
-let undoState=null,state,muted=false,theme="dark",audio=null,notice="",storageOK=true;
+let undoState=null,state,muted=false,theme="dark",audio=null,notice="",storageOK=true,historyOver=null;
 function load(k){try{return root.localStorage.getItem(k);}catch{storageOK=false;return null;}}
 function save(k,v){try{root.localStorage.setItem(k,v);}catch{storageOK=false;}}
 let commonPrefs=null;try{commonPrefs=JSON.parse(root.localStorage.getItem("game-polish-common")||"null");}catch{}
@@ -65,7 +68,7 @@ function render(previous=null){
  $("undo").disabled=!undoState;
  scoreEl.textContent=state.score.toLocaleString("ja-JP");bestEl.textContent=state.best.toLocaleString("ja-JP");
  cells.forEach((cell,i)=>{const n=state.board[i];cell.textContent=n||"";cell.dataset.level=n?String(Math.min(12,Math.log2(n))):"0";cell.dataset.digits=String(n).length;cell.setAttribute("aria-label",n?String(n):"空");cell.classList.toggle("changed",!!previous&&previous[i]!==n&&n>0);});
- const over=gameOver(state.board);boardEl.setAttribute("aria-label",over?"数字盤面・ゲーム終了":"数字盤面");boardEl.classList.toggle("ended",over);
+ const over=gameOver(state.board);if(historyOver!==over){historyOver=over;showScoreHistory();}boardEl.setAttribute("aria-label",over?"数字盤面・ゲーム終了":"数字盤面");boardEl.classList.toggle("ended",over);
  status.textContent=over?"ゲームオーバー":notice||(state.won?"2048達成！ 記録に挑戦中":"");
  continueBtn.hidden=!over;document.querySelectorAll("[data-dir]").forEach(b=>b.disabled=over);
  document.getElementById("save-warning").hidden=storageOK;if(over&&previous&&!gameOver(previous)){const ended=state;root.YutoHeader?.offerReplay?.("ゲームオーバー","スコア "+state.score.toLocaleString("ja-JP"),()=>{if(state===ended)reset();},continueBtn);}
@@ -123,17 +126,17 @@ boardEl.addEventListener("pointermove",e=>{if(!gesture||gesture.id!==e.pointerId
 boardEl.addEventListener("pointerup",e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.max(Math.abs(dx),Math.abs(dy))<22){clearGhosts();return;}play(swipeDir(dx,dy));});
 boardEl.addEventListener("pointercancel",()=>{gesture=null;if(!animating)clearGhosts();});boardEl.addEventListener("lostpointercapture",()=>{if(gesture){gesture=null;if(!animating)clearGhosts();}});
 $("undo").addEventListener("click",()=>{if(!undoState||blocked())return;animToken++;animating=false;queued=null;gesture=null;clearGhosts();state={...undoState,best:Math.max(undoState.best,state.best)};undoState=null;notice="1手戻しました";publish();render();});
-function showScoreHistory(){const box=$("score-history");if(!box)return;let rows=[];try{rows=JSON.parse(load(KEY+"-history")||"[]");}catch{}if(!Array.isArray(rows))rows=[];box.replaceChildren();for(const r of rows.slice(0,20)){const li=document.createElement("li");li.textContent=r.score+"点 · 最大 "+r.tile+" · "+(r.over?"ゲーム終了":"リスタート");box.append(li);}if(!rows.length){const li=document.createElement("li");li.textContent="まだ記録がありません";box.append(li);}}
-function reset(){if(state.score>0){let rows=[];try{rows=JSON.parse(load(KEY+"-history")||"[]");}catch{}if(!Array.isArray(rows))rows=[];save(KEY+"-history",JSON.stringify([{score:state.score,tile:Math.max(...state.board),over:gameOver(state.board)},...rows].slice(0,20)));}showScoreHistory();undoState=null;animToken++;animating=false;queued=null;gesture=null;clearGhosts();state=fresh(state.best);notice="";publish();render();boardEl.focus();}
+function showScoreHistory(){const box=$("score-history");if(!box)return;let rows=[];try{rows=JSON.parse(load(KEY+"-history")||"[]");}catch{}if(!Array.isArray(rows))rows=[];if(gameOver(state.board))rows=[{score:state.score,tile:Math.max(...state.board),over:true,current:true},...rows];box.replaceChildren();for(const r of rows.slice(0,20)){const li=document.createElement("li");li.textContent=r.score+"点 · 最大 "+r.tile+" · "+(r.current?"ゲーム終了（現在の記録）":r.over?"ゲーム終了":"リスタート");box.append(li);}if(!rows.length){const li=document.createElement("li");li.textContent="まだ記録がありません";box.append(li);}}
+function reset(){if(state.score>0||gameOver(state.board)){let rows=[];try{rows=JSON.parse(load(KEY+"-history")||"[]");}catch{}if(!Array.isArray(rows))rows=[];save(KEY+"-history",JSON.stringify([{score:state.score,tile:Math.max(...state.board),over:gameOver(state.board)},...rows].slice(0,20)));}undoState=null;animToken++;animating=false;queued=null;gesture=null;clearGhosts();state=fresh(state.best);notice="";publish();render();showScoreHistory();boardEl.focus();}
 restart.addEventListener("click",()=>{if(gameOver(state.board)||state.score===0&&state.board.filter(Boolean).length===2)reset();else if(dialog.showModal)dialog.showModal();else if(root.confirm("現在のゲームを終了して新しく始めますか？"))reset();});
 continueBtn.addEventListener("click",reset);$("confirm-restart").addEventListener("click",()=>{dialog.close();reset();});$("cancel-restart").addEventListener("click",()=>dialog.close());
 soundBtn.addEventListener("click",()=>{muted=!muted;save(KEY+"-muted",String(muted));settings();if(!muted)beep(1,false);else stopMergeCue();});
 themeBtn.addEventListener("click",()=>{theme=theme==="dark"?"light":"dark";save(KEY+"-theme",theme);settings();});
-root.addEventListener("storage",e=>{if(e.key!==KEY)return;const next=restore(e.newValue);if(next){animToken++;animating=false;queued=null;gesture=null;clearGhosts();state=next;undoState=null;notice="";render();}});
-settings();publish();render();showScoreHistory();
+root.addEventListener("storage",e=>{if(e.key===KEY+"-history"){showScoreHistory();return;}if(e.key!==KEY)return;const next=restore(e.newValue);if(next){animToken++;animating=false;queued=null;gesture=null;clearGhosts();state=next;undoState=null;notice="";render();}});
+settings();publish();render();
 async function offlineStatus(){
  if(!("serviceWorker" in navigator)||!("caches" in root)){hint.textContent="オフライン保存 非対応";return;}
- try{const scope=new URL("./",location.href),urls=["2048.html","shared/number-merge.js?v=11","shared/number-merge.css?v=4","index.html"].map(p=>new URL(p,scope).href);
+ try{const urls=offlineURLs(document,location.href);
   const cacheKeys=await caches.keys();let ready=false;for(const key of cacheKeys.filter(k=>k.startsWith("maxi-"))){const c=await caches.open(key);if((await Promise.all(urls.map(u=>c.match(u)))).every(Boolean)){ready=true;break;}}
   hint.textContent=ready&&navigator.serviceWorker.controller?(navigator.onLine?"オフライン準備完了":"オフラインでプレイ中"):(navigator.onLine?"オフライン準備中":"オフライン保存 未確認");
  }catch{hint.textContent="オフライン保存 未確認";}

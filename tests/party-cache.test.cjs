@@ -31,7 +31,7 @@ test('cached navigation falls back on server error but prefers a fresh successfu
 
 test('number puzzle and portal depend only on precached core resources, including canonical offline query navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./2048.html','./shared/number-merge.js?v=13','./shared/number-merge.css?v=4','./games.html','./shared/game-portal.js?v=16','./shared/game-portal.css?v=14'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./2048.html','./shared/number-merge.js?v=14','./shared/number-merge.css?v=4','./games.html','./shared/game-portal.js?v=16','./shared/game-portal.css?v=14'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/2048.html';f.cached.set(url,new Response('puzzle'));f.events.fetch({request:new Request(url+'?from=portal'),respondWith:r=>p=r});assert.equal(await(await p).text(),'puzzle');
 });
 
@@ -54,9 +54,9 @@ test('all six board artworks are cached, while CSS grid stays independent',async
   f.events.fetch({request:new Request(url),respondWith:r=>p=r});assert.equal(await(await p).text(),'art');
  }
 });
-test('common records module is in core offline cache',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/player-records.js?v=7'));});
-test('full backup validator and all its dependencies are in offline core',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const k of ['all-game-transfer.js?v=7','party-transfer.js','save-guard.js?v=2','board-rules.js?v=7','board-online.js?v=8','holdem-table.js?v=4'])assert.ok(f.hits[0].includes('./shared/'+k),k);});
-test('new portal model is precached for offline navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/portal-model.js?v=21'));});
+test('common records module is in core offline cache',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/player-records.js?v=8'));});
+test('full backup validator and all its dependencies are in offline core',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const k of ['all-game-transfer.js?v=8','party-transfer.js','save-guard.js?v=2','board-rules.js?v=7','board-online.js?v=8','holdem-table.js?v=4'])assert.ok(f.hits[0].includes('./shared/'+k),k);});
+test('new portal model is precached for offline navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;assert.ok(f.hits[0].includes('./shared/portal-model.js?v=22'));});
 test('optional cache warmer caps parallel work at three and completes even after a failed asset',async()=>{const f=fixture();let active=0,peak=0,done=[];const files=['a','b','c','d','e','f'];await f.c.warmOptional({add:async file=>{peak=Math.max(peak,++active);await new Promise(r=>setImmediate(r));active--;done.push(file);if(file==='b')throw Error('missing');}},files);assert.equal(peak,3);assert.deepEqual(done.sort(),files);assert.equal(vm.runInContext('NAV_WAIT',f.c),900);});
 
 test('both dice games use the same offline-ready shell with original query',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const path of ['./party-dice.html','./shared/party-dice.js?v=18','./shared/party-dice-room.js?v=6','./shared/party-dice.css?v=6'])assert.ok(f.hits[0].includes(path));const url='https://example.com/test/party-dice.html';f.cached.set(url,new Response('dice'));for(const game of ['chinchiro','sugoroku']){f.events.fetch({request:new Request(url+'?game='+game),respondWith:r=>p=r});assert.equal(await(await p).text(),'dice');}});

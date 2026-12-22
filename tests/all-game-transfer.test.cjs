@@ -30,3 +30,5 @@ test('restore skips unchanged entries even when storage denies writes to those e
  const f=fixture({'fr-name':'old','salary-save':{money:2,roster:[]}}),source=fixture({'fr-name':'new','salary-save':{money:2,roster:[]}});
  f.block('salary-save');assert.ok(f.A.restore(source.A.snapshot()));assert.equal(JSON.parse(f.data.get('fr-name')),'new');
 });
+
+test('local match history backup preserves new completion times and accepts legacy counts without creating history',()=>{const k="yuto-local-match-stats-v1",src=fixture({[k]:{four:{played:3,seen:['old','new'],history:[{id:'new',at:1234}]},shogi:{played:2,seen:['legacy']}}}),b=src.A.snapshot();const dest=fixture();assert.ok(dest.A.restore(b));assert.deepEqual(JSON.parse(dest.data.get(k)),{four:{played:3,seen:['old','new'],history:[{id:'new',at:1234}]},shogi:{played:2,seen:['legacy']}});const malformed=JSON.parse(JSON.stringify(b));malformed.data[k].four.history.push({id:'unknown',at:10});assert.throws(()=>dest.A.validate(malformed));});
