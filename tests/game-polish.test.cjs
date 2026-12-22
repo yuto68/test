@@ -41,15 +41,15 @@ test("audio begins on gesture, only one BGM timer exists, background stops it, s
 test("all game HTMLs integrate shared CSS, audio UI, progress and presets without changing communication namespaces",()=>{
  for(const [file,prefix] of [["bappai.html","yuto68-bappai-"],["jirai.html","yuto68-jirai-"],["maxi.html","maxikoroshi-v3-"]]){
   const h=fs.readFileSync(path.join(__dirname,"..",file),"utf8");
-  for(const x of ["shared/game-polish.css?v=9","shared/game-polish.js?v=10",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
+  for(const x of ["shared/game-polish.css?v=9","shared/game-polish.js?v=11",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
   for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1])new vm.Script(m[1]);
  }
 });
 
-test("sourced media plays only on gesture, respects volume/scene and background, and falls back on error",async()=>{
+test("sourced media plays after enable, respects volume/scene and background, and falls back on error",async()=>{
  const f=fixture(new Map(),true);f.ux.mount();f.ux.prefs.music=true;
  assert.equal(f.clips.length,0);f.listeners.pointerdown();assert.equal(f.clips.length,1);
- const bg=f.clips[0];assert.equal(bg.src,"audio/original/bappai.mp3");assert.equal(bg.loop,true);assert.equal(bg.paused,false);
+ const bg=f.clips[0];assert.equal(bg.src,"audio/curated/bappai.mp3");assert.equal(bg.loop,true);assert.equal(bg.paused,false);
  f.ux.setScene("play");assert.equal(f.clips.length,1);
  f.ux.prefs.musicVol=.2;f.ux.sync();assert.ok(Math.abs(bg.volume-.13)<1e-9);
  let fallback=0;f.ux.cue("boom",()=>fallback++);const s=f.clips[1];assert.equal(s.src,"audio/party/boom.mp3");assert.equal(s.paused,false);

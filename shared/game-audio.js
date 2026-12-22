@@ -23,11 +23,11 @@ function create(doc=root.document){
  }
  function warmAll(){for(const p of paths)warm(p);}
  try{if(O){decoder=new O(1,1,32000);warmAll();}}catch{}
- function unlock(){
+ function unlock(force=false){
   if(doc.hidden||!enabled())return false;
   try{
    if(!ctx)ctx=new C({latencyHint:"interactive"});
-   unlocked=true;if(ctx.state!=="running"&&!resuming){resuming=Promise.resolve(ctx.resume()).catch(()=>{}).finally(()=>{resuming=null;});}
+   unlocked=true;if(ctx.state!=="running"&&(!resuming||force)){const attempt=Promise.resolve(ctx.resume()).catch(()=>{});resuming=attempt;attempt.finally(()=>{if(resuming===attempt)resuming=null;});}
    if(!decoder)warmAll();return true;
   }catch{return false;}
  }
@@ -57,16 +57,24 @@ function create(doc=root.document){
    const v={source,gain:g};voices.add(v);source.onended=()=>release(v,false);source.start();return true;
   }catch{return false;}
  }
+ // Mobile requires the release/click gesture; pointerdown alone does not grant
+ // user activation on all touch browsers. Deduplicate the follow-up click.
+ let lastButton=null,lastButtonAt=-Infinity,touchStart=null;
  function button(e){
   if(e.isTrusted===false||!enabled())return;
-  const b=e.target?.closest?.("button, [role=button], input[type=button], input[type=submit], a[href], summary");
+  const b=e.target?.closest?.("button, [role=button], input[type=button], input[type=submit], a[href], summary, select, input[type=checkbox], input[type=radio]");
   if(!b||b.disabled||b.getAttribute("aria-disabled")==="true"||b.closest("[inert]"))return;
   if(["snd","sound","soundQuick","sSound","board-se"].includes(b.id))return;
-  unlock();play(path("tap"),.24);
+  const now=root.performance?.now?.()??Date.now();
+  unlock(true);
+  if(b===lastButton&&now-lastButtonAt<350&&e.type==="click")return;
+  lastButton=b;lastButtonAt=now;play(path("tap"),.58);
  }
- doc.addEventListener("pointerdown",e=>{if(e.isTrusted===false||e.isPrimary===false||e.button>0)return;unlock();button(e);},{capture:true,passive:true});
- doc.addEventListener("keydown",e=>{if(e.isTrusted!==false)unlock();},{capture:true});
- doc.addEventListener("click",e=>{if(e.detail===0)button(e);Promise.resolve().then(()=>{if(!enabled())stop();});},{capture:true});
+ doc.addEventListener("pointerdown",e=>{if(e.isTrusted===false||e.isPrimary===false||e.button>0)return;unlock(true);if(e.pointerType==="touch"||e.pointerType==="pen"){touchStart={x:e.clientX,y:e.clientY};return;}button(e);},{capture:true,passive:true});
+ doc.addEventListener("pointerup",e=>{if(e.isTrusted===false||e.isPrimary===false)return;if(e.pointerType==="touch"||e.pointerType==="pen"){unlock(true);if(touchStart&&Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y)<12)button(e);touchStart=null;}},{capture:true,passive:true});
+ doc.addEventListener("pointercancel",()=>{touchStart=null;},{capture:true,passive:true});
+ doc.addEventListener("keydown",e=>{if(e.isTrusted!==false)unlock(true);},{capture:true});
+ doc.addEventListener("click",e=>{button(e);Promise.resolve().then(()=>{if(!enabled())stop();});},{capture:true});
  doc.addEventListener("visibilitychange",()=>{if(doc.hidden){stop();try{Promise.resolve(ctx?.suspend?.()).catch(()=>{});}catch{}}else if(unlocked&&enabled())unlock();});
  root.addEventListener?.("pagehide",stop);root.addEventListener?.("storage",()=>{if(!enabled())stop();});
  doc.addEventListener("change",()=>{if(!enabled())stop();});

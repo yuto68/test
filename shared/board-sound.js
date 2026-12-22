@@ -7,7 +7,7 @@ function cueFor(old,next){
  if(next.check)return "check";
  return next.move||"move";
 }
-function musicPath(loc=root.location){const page=String(loc?.pathname||"").split("/").pop(),game=loc?.search?new URLSearchParams(loc.search).get("game"):null;return "audio/original/"+(page==="holdem.html"?"holdem":game==="shogi"?"shogi":game==="four"?"four":"reversi")+".mp3";}
+function musicPath(loc=root.location){const page=String(loc?.pathname||"").split("/").pop(),game=loc?.search?new URLSearchParams(loc.search).get("game"):null;return "audio/curated/"+(page==="holdem.html"?"holdem":game==="shogi"?"shogi":game==="four"?"four":"reversi")+".mp3";}
 function create(doc=root.document){
  let prefs={enabled:true,music:false},old=null,effect=null,music=null,unlocked=false;
  const key="yuto-board-sound-v1";
@@ -20,17 +20,18 @@ function create(doc=root.document){
  function play(a,onFailure=()=>{}){try{Promise.resolve(a.play()).catch(onFailure);}catch{onFailure();}}
  function releaseEffect(a=effect){if(!a||a!==effect)return;effect=null;a.onended=a.onerror=null;pause(a);try{a.removeAttribute?.("src");a.load?.();}catch{}}
  function stop(){releaseEffect();pause(music);}
- function syncMusic(){if(!unlocked||!prefs.music||doc.hidden||vol("musicVol",.35)<=0){pause(music);return;}try{if(!music){music=new root.Audio(musicPath());music.loop=true;music.volume=.46*vol("musicVol",.35);}if(music.paused)play(music);}catch{}}
+ function syncMusic(){if(!prefs.music||doc.hidden||vol("musicVol",.35)<=0){pause(music);return;}try{if(!music){music=new root.Audio(musicPath());music.loop=true;music.preload="auto";}music.volume=.46*vol("musicVol",.35);if(music.paused)play(music);}catch{}}
  function unlock(){unlocked=true;syncMusic();}
  function save(){try{root.localStorage.setItem(key,JSON.stringify(prefs));}catch{}}
  function sound(cue){if(!unlocked||!prefs.enabled||doc.hidden||!files[cue]||vol("seVol",.8)<=0)return;if(root.YutoAudio?.play("audio/party/"+files[cue]+".mp3",.69))return;try{releaseEffect();const a=effect=new root.Audio("audio/party/"+files[cue]+".mp3");a.volume=.69*vol("seVol",.8);const done=()=>releaseEffect(a);a.onended=a.onerror=done;play(a,done);}catch{}}
  if(se){se.checked=prefs.enabled;se.onchange=()=>{prefs.enabled=se.checked;save();if(!prefs.enabled){releaseEffect();}else{unlock();sound("move");}};}
- if(bgm){bgm.checked=prefs.music;bgm.onchange=()=>{prefs.music=bgm.checked;if(common){common.music=prefs.music;try{root.localStorage.setItem("game-polish-common",JSON.stringify(common));}catch{}}save();unlock();};}
- doc.addEventListener("pointerdown",unlock,true);
- doc.addEventListener("keydown",unlock,true);
- doc.addEventListener("visibilitychange",()=>{if(doc.hidden)stop();else syncMusic();});
+ if(bgm){bgm.checked=prefs.music;bgm.onchange=()=>{prefs.music=bgm.checked;common={musicVol:.35,seVol:.8,motion:true,vib:true,...(common||{}),music:prefs.music};try{root.localStorage.setItem("game-polish-common",JSON.stringify(common));}catch{}save();unlock();};}
+ for(const event of ["pointerdown","pointerup","touchend","click","keydown"])doc.addEventListener(event,unlock,true);
+ function refreshMusic(){try{const p=JSON.parse(root.localStorage.getItem("game-polish-common")||"null");if(p){common=p;prefs.music=p.music===true;if(bgm)bgm.checked=prefs.music;}}catch{}syncMusic();}
+ doc.addEventListener("visibilitychange",()=>{if(doc.hidden)stop();else refreshMusic();});
  root.addEventListener?.("pagehide",stop);
- root.addEventListener?.("pageshow",syncMusic);
+ root.addEventListener?.("pageshow",refreshMusic);
+ syncMusic();
  return {observe(next,target){const cue=cueFor(old,next);if(!old||old.key!==next.key||next.seq>=old.seq)old={...next};if(!cue)return; sound(cue);if(!doc.hidden&&common?.vib!==false)try{root.navigator?.vibrate?.(next.outcome?[25,40,25]:15);}catch{}if(target&&next.outcome&&common?.motion!==false){target.classList.remove("board-fx-win","board-fx-lose","board-fx-draw");target.classList.add("board-fx-"+next.outcome);}},reset(){old=null;releaseEffect();}};
 }
 const api={create,cueFor,musicPath};if(typeof module!=="undefined")module.exports=api;else root.BoardSound=api;

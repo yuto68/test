@@ -192,7 +192,7 @@ test('a missing league BGM falls back without disabling the working home track',
   g.player.BGM.play('home'); await g.flush();
   assert.equal(g.playing().length, 1);
   assert.notEqual(g.playing()[0], league, 'A failed track does not disable all file playback');
-  assert.match(g.playing()[0].src, /audio\/original\/salary\.mp3(?:\?.*)?$/);
+  assert.match(g.playing()[0].src, /bgm\/home\.mp3(?:\?.*)?$/);
 });
 
 test('a late error from an old track cannot interrupt the newly selected track', async () => {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>サラリーファイト</title><script defer src="shared/game-audio.js?v=1"></script>
+<title>サラリーファイト</title><script defer src="shared/game-audio.js?v=2"></script>
 <link rel="manifest" href="salary.webmanifest"><meta name="theme-color" content="#1f4ea3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="サラリーファイト">
 <meta name="theme-color" content="#1F4FA8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1941,9 +1941,9 @@ const BGM=(()=>{
       const b=N(S.bass[i%S.bass.length]);if(b){let n=1;while(S.bass[(i+n)%S.bass.length]==="-"&&n<8)n++;note(a,b,next,dt*n*.9,"triangle",.11);}
       const k=dr[i%dr.length];if(k&&k!=="-")drum(a,k,next);
       step++;next+=dt;}}
-  const FILES={home:"audio/original/salary.mp3",battle:"bgm/battle.mp3",league:"bgm/league.mp3",chairman:"bgm/chairman.mp3"},fk=n=>n==="kessan"?"home":n,els={},fileBad=new Set();let fcur=null,lastK=null,attempt=0;
+  const FILES={home:"bgm/home.mp3",battle:"bgm/battle.mp3",league:"bgm/league.mp3",chairman:"bgm/chairman.mp3"},fk=n=>n==="kessan"?"home":n,els={},fileBad=new Set();let fcur=null,lastK=null,attempt=0;
   function fileFailed(k){fileBad.add(k);if(els[k])els[k].pause();if(cur&&fk(cur)===k){const c=cur;stopFiles();play(c);}}
-  function el(k){if(!els[k]){const x=new Audio();x.loop=true;x.preload="metadata";els[k]=x;
+  function el(k){if(!els[k]){const x=new Audio();x.loop=true;x.preload="auto";els[k]=x;
     x.addEventListener("error",()=>fileFailed(k));x.src=FILES[k];}return els[k];}
   function stopFiles(){attempt++;for(const k in els)els[k].pause();fcur=null;}
   function play(name){
@@ -1959,9 +1959,9 @@ const BGM=(()=>{
   function stop(){cur=null;halt();}
   function setVol(){for(const k in els)els[k].volume=Math.min(1,vol());if(D.bgm===false||document.hidden||vol()<=0)halt();else if(cur){if(timer)bus();play(cur);}}
   document.addEventListener("visibilitychange",()=>{if(document.hidden)halt();else if(cur)play(cur);});
-  window.addEventListener("pagehide",halt);window.addEventListener("pageshow",()=>{if(!document.hidden&&cur)play(cur);});window.addEventListener("online",()=>{fileBad.clear();if(cur&&!document.hidden)play(cur);});
+  window.addEventListener("pagehide",halt);window.addEventListener("pageshow",()=>{if(!document.hidden){if(typeof applyCommonAudio==="function"&&typeof ld==="function")applyCommonAudio(D,ld("game-polish-common",null));if(cur)play(cur);}});window.addEventListener("online",()=>{fileBad.clear();if(cur&&!document.hidden)play(cur);});
   const kick=()=>{if(!cur||D.bgm===false||document.hidden||vol()<=0)return;if(!fileBad.has(fk(cur))&&FILES[fk(cur)]){if(!fcur||els[fcur].paused)play(cur);return;}const a=ctx();if(a&&a.state==="running"&&!timer)play(cur);};
-  ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>setTimeout(kick,30),{passive:true}));
+  ["pointerdown","pointerup","touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,kick,{passive:true}));
   return{play,stop,setVol,get cur(){return cur;}};})();
 let audioPreview=null;
 function bgmScene(){if(document.querySelector(".kessan"))return "kessan";if(B){if(B.paused&&!B.bt.end)return null;return B.chairmanRematchId?"chairman":B.leagueId?"league":"battle";}
@@ -2250,6 +2250,7 @@ function sfGuide(){
   const skip=document.createElement("button");skip.type="button";skip.className="btn small";skip.textContent="ガイドを閉じる";skip.onclick=()=>{D.guideSkip=true;saveD();p.remove();document.querySelectorAll(".sf-guide-target").forEach(e=>e.classList.remove("sf-guide-target"));};row.append(skip);
   if(!D.co)$("view").append(p);else $("view").prepend(p);
 }
+function saveSharedBGM(){try{const c=ld("game-polish-common",null)||{};localStorage.setItem("game-polish-common",JSON.stringify({seVol:.8,motion:true,vib:true,...c,music:D.bgm!==false,musicVol:Number.isFinite(D.bgmVol)?D.bgmVol:.5}));}catch(e){}}
 function applyCommonAudio(target,c){if(!target||!c||typeof c.music!=="boolean"||typeof c.vib!=="boolean"||typeof c.musicVol!=="number"||!Number.isFinite(c.musicVol)||typeof c.seVol!=="number"||!Number.isFinite(c.seVol))return false;target.bgm=c.music;target.bgmVol=Math.max(0,Math.min(1,c.musicVol));target.vol=Math.max(0,Math.min(1,c.seVol));target.vib=c.vib;return true;}
 function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.round((D.bgmVol==null?.5:D.bgmVol)*100),tracks={home:"ホーム",battle:"通常バトル",league:"企業対抗リーグ",chairman:"会長室・再戦"},cues={hireSR:"SR採用",hireSSR:"SSR採用",hireUR:"UR採用",weaponUp:"装備強化",leagueStart:"リーグ開幕",leagueClear:"リーグ制覇",branchOpen:"支社開設",chairmanWin:"会長室・再戦突破"};
   $("view").innerHTML=`<div class="panel"><h2>ゲーム一覧</h2><a class="gp-portal-link" href="index.html">← ゲーム一覧</a><p class="muted">共通音量・振動設定はゲームを開いたときに適用されます。この画面でも再取り込みできます。セーブデータや会社の成績は変更しません。</p><button class="btn" type="button" id="sfCommonAudio">共通音声設定を取り込む</button></div><div class="panel"><h2>表示設定</h2><div class="setrow"><label for="sfThemeSelect">画面テーマ</label><select id="sfThemeSelect" class="hhs"><option value="auto">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div><button class="btn" type="button" id="sfGuideReset">はじめてガイドを再表示</button></div>
@@ -2272,8 +2273,8 @@ function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.
   $("sfThemeSelect").value=sfTheme();$("sfThemeSelect").onchange=e=>{try{localStorage.setItem("salary-theme",e.target.value);}catch(err){toast("設定を保存できませんでした");return;}sfApplyTheme();};
   $("sfGuideReset").onclick=()=>{D.guideSkip=false;D.guideDone=false;D.guideRoster=!!D.guideRoster;saveD();if(D.games>0){go("help");toast("初戦を終えているため遊び方を表示します");}else{go("home");toast("現在の進行状況に合わせてガイドを再表示します");}};
   $("sSound").onclick=()=>{D.sound=!D.sound;if(!D.sound)stopSfx();saveD();sfx("tap");vSettings();};
-  $("sBgm").onclick=()=>{D.bgm=D.bgm===false;saveD();BGM.setVol();if(D.bgm!==false)BGM.play(bgmScene());vSettings();};
-  const bv=$("sBgmV");bv.oninput=()=>{D.bgmVol=+bv.value/100;$("sBgmVV").textContent=bv.value;BGM.setVol();};bv.onchange=()=>saveD();
+  $("sBgm").onclick=()=>{D.bgm=D.bgm===false;saveD();saveSharedBGM();BGM.setVol();if(D.bgm!==false)BGM.play(bgmScene());vSettings();};
+  const bv=$("sBgmV");bv.oninput=()=>{D.bgmVol=+bv.value/100;$("sBgmVV").textContent=bv.value;BGM.setVol();};bv.onchange=()=>{saveD();saveSharedBGM();};
   $("sVib").onclick=()=>{D.vib=D.vib===false;saveD();buzz(40);vSettings();};
   const vr=$("sVol");vr.oninput=()=>{D.vol=+vr.value/100;$("sVolV").textContent=vr.value;stopSfx();};vr.onchange=()=>{saveD();sfx("coin");};
   $("view").querySelectorAll("[data-bgm-preview]").forEach(b=>b.onclick=()=>{if(D.bgm===false)return;audioPreview=b.dataset.bgmPreview;BGM.play(bgmScene());vSettings();const current=document.querySelector(`[data-bgm-preview="${audioPreview}"]`);if(current)current.focus({preventScroll:true});});
@@ -2356,7 +2357,7 @@ function vHelp(){
     <li><b>28%</b>：二次会のカラオケで鍛えられ、どれか1つの能力が最大+3</li>
     <li><b>22%</b>：飲みすぎて二日酔い（疲れ+30）</li>
     <li><b>34%</b>：いい感じに打ち解ける（さらに疲れ-15）</li></ul><p class="muted" style="margin:8px 0 0">ほかに<b>1.5%</b>で、帰り道に持ち物を拾うことがあります。CPU戦で勝ったときも、まれに（Lv1で2%〜Lv5で4%）相手が持ち物を落とします。</p></div>
-  <div class="panel"><h2>クレジット</h2><ul class="hl"><li>通常の効果音：<a href="https://soundeffect-lab.info/" target="_blank" rel="noopener">効果音ラボ</a></li><li>ホームBGM：YUTO GAMES オリジナル</li><li>通常バトルのBGM：<a href="https://maou.audio/" target="_blank" rel="noopener">魔王魂</a></li><li>企業対抗リーグ：<a href="https://opengameart.org/content/hard-battle-2" target="_blank" rel="noopener">Hard Battle 2 — MintoDog</a>（CC0）</li><li>会長室・再戦：<a href="https://opengameart.org/content/boss-battle-theme" target="_blank" rel="noopener">Boss Battle Theme — Cleyton Kauffman</a>（CC0）</li><li>採用・開設・強化・制覇のお祝い：<a href="https://kenney.nl/assets/music-jingles" target="_blank" rel="noopener">Music Jingles — Kenney</a>（CC0）</li></ul><p class="muted">音量とファイル形式をゲーム向けに調整しています。読み込めない音はオリジナルの合成音で再生します。<a href="audio/ATTRIBUTION.md" target="_blank" rel="noopener">音源と利用条件の詳細</a></p></div>
+  <div class="panel"><h2>クレジット</h2><ul class="hl"><li>通常の効果音：<a href="https://soundeffect-lab.info/" target="_blank" rel="noopener">効果音ラボ</a></li><li>ホーム・通常バトルのBGM：<a href="https://maou.audio/" target="_blank" rel="noopener">魔王魂</a></li><li>企業対抗リーグ：<a href="https://opengameart.org/content/hard-battle-2" target="_blank" rel="noopener">Hard Battle 2 — MintoDog</a>（CC0）</li><li>会長室・再戦：<a href="https://opengameart.org/content/boss-battle-theme" target="_blank" rel="noopener">Boss Battle Theme — Cleyton Kauffman</a>（CC0）</li><li>採用・開設・強化・制覇のお祝い：<a href="https://kenney.nl/assets/music-jingles" target="_blank" rel="noopener">Music Jingles — Kenney</a>（CC0）</li></ul><p class="muted">音量とファイル形式をゲーム向けに調整しています。読み込めない音はオリジナルの合成音で再生します。<a href="audio/ATTRIBUTION.md" target="_blank" rel="noopener">音源と利用条件の詳細</a></p></div>
   <div class="panel"><h2>特性</h2><ul class="hl">${Object.entries(SF.TRAITS).map(([t,d])=>`<li><b>${esc(t)}</b>：${esc(d)}</li>`).join("")}</ul></div>`;
   GameGuide.mount($("sfQuickGuide"),"salary");
   $("view").querySelectorAll(":scope > .panel").forEach(p=>{const h=p.querySelector("h2");if(!h)return;const d=document.createElement("details");d.className=p.className+" hsec";

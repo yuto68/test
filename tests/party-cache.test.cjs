@@ -9,7 +9,7 @@ test('online partial audio responses are not written to CacheStorage',async()=>{
 test('initial service worker installation does not preload long music',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;const combined=f.hits.flat();
  for(const name of ['bappai','jirai','maxi'])assert.ok(!combined.includes('./audio/party/'+name+'.mp3'));
- assert.ok(!combined.includes('./bgm/league.mp3'));assert.ok(!combined.some(x=>x.includes('audio/original/')));assert.ok(combined.includes('./assets/party/maxi-board.webp'));
+ assert.ok(!combined.includes('./bgm/league.mp3'));assert.ok(!combined.some(x=>x.includes('audio/original/')||x.includes('audio/curated/')));assert.ok(combined.includes('./assets/party/maxi-board.webp'));
 });
 test('repeat static resources use current cache without network; unknown query paths bypass cache',async()=>{
  const f=fixture(),url='https://example.com/test/shared/game-guide.js?v=7';f.cached.set(url,new Response('cached'));let requests=0;f.c.fetch=async()=>{requests++;return new Response('network')};
@@ -37,7 +37,7 @@ test('number puzzle and portal depend only on precached core resources, includin
 
 test('three offline board variants share a precached shell and preserve URL query on navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./board.html','./shared/board-sound.js?v=8','./shared/board-rules.js?v=7','./shared/board-ui.js?v=19','./shared/board-online.js?v=8','./shared/board-ui.css?v=13','./shared/friend-ranking.js?v=8'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./board.html','./shared/board-sound.js?v=9','./shared/board-rules.js?v=7','./shared/board-ui.js?v=19','./shared/board-online.js?v=8','./shared/board-ui.css?v=13','./shared/friend-ranking.js?v=8'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/board.html';f.cached.set(url,new Response('board'));for(const game of ['reversi','shogi','four']){f.events.fetch({request:new Request(url+'?game='+game),respondWith:r=>p=r});assert.equal(await(await p).text(),'board');}
 });
 test('8-seat holdem shell and all its scripts are precached including room-link navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const path of ['./holdem.html','./shared/holdem-table.js?v=4','./shared/holdem-room.js?v=4','./shared/holdem-ui.js?v=16','./shared/holdem-table.css?v=7'])assert.ok(f.hits[0].includes(path),path);const url='https://example.com/test/holdem.html';f.cached.set(url,new Response('holdem'));f.events.fetch({request:new Request(url+'?room=ABC123'),respondWith:r=>p=r});assert.equal(await(await p).text(),'holdem');});

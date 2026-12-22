@@ -25,7 +25,7 @@ test('all short effects predecode before first gesture without starting actual a
  f.ev.pointerdown(f.event);assert.equal(f.contexts(),1);assert.equal(f.starts.length,1);assert.equal(f.starts[0].decoded,true);
  f.window.YutoAudio.play('audio/party/tap.mp3',.8);assert.equal(f.starts.length,1);
  f.window.YutoAudio.play('audio/party/chip.mp3',.8);assert.equal(f.starts.length,2);assert.equal(f.starts[1].decoded,true);
- f.next();f.ev.click({...f.event,detail:0});assert.equal(f.starts.length,3);
+ f.next();f.ev.click({...f.event,type:"click",detail:0});assert.equal(f.starts.length,2);for(let i=0;i<5;i++)f.next();f.ev.click({...f.event,type:"click",detail:0});assert.equal(f.starts.length,3);
 });
 test('mute, disabled controls, hidden documents, and rapid effect limits',async()=>{
  const f=fixture();await new Promise(r=>setImmediate(r));f.b.disabled=true;f.ev.pointerdown(f.event);assert.equal(f.starts.length,0);
@@ -36,6 +36,8 @@ test('mute, disabled controls, hidden documents, and rapid effect limits',async(
  f.doc.hidden=false;f.ev.visibilitychange();f.store.set('game-polish-common',JSON.stringify({seVol:0}));f.window.YutoAudio.play('audio/party/boom.mp3');assert.equal(f.starts.length,count);
 });
 test('every actual game and launcher load fast audio; service worker caches shared script',()=>{
- for(const game of ['index','maxi','bappai','jirai','salary','2048','board','holdem','party-dice'])assert.match(fs.readFileSync(require.resolve('../'+game+'.html'),'utf8'),/shared\/game-audio\.js\?v=1/);
- assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-audio\.js\?v=1/);
+ for(const game of ['index','maxi','bappai','jirai','salary','2048','board','holdem','party-dice'])assert.match(fs.readFileSync(require.resolve('../'+game+'.html'),'utf8'),/shared\/game-audio\.js\?v=2/);
+ assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-audio\.js\?v=2/);
 });
+
+test("touch release plays a tap once; following click is deduplicated",async()=>{const f=fixture();await new Promise(r=>setImmediate(r));const e={...f.event,pointerType:"touch",clientX:10,clientY:12};f.ev.pointerdown({...e,type:"pointerdown"});assert.equal(f.starts.length,0);f.ev.pointerup({...e,type:"pointerup"});assert.equal(f.starts.length,1);f.ev.click({...e,type:"click"});assert.equal(f.starts.length,1);});
