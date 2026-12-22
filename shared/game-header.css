@@ -57,3 +57,24 @@
 .yuto-more[open]>.yuto-menu-dismiss{display:block;position:fixed;inset:0;z-index:0;background:transparent;touch-action:manipulation}
 .yuto-more>summary{position:relative;z-index:1}
 .yuto-menu{z-index:2}
+
+/* The primary action precedes optional setup/review; preserve native control focus and disabled states. */
+.yuto-has-header #startBtn{width:100%;min-height:44px;margin:8px 0 12px}
+.yuto-result-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.yuto-result-actions:has(> :not([hidden])){min-width:0}
+.yuto-result-actions:empty,.yuto-result-actions:not(:has(> :not([hidden]))){display:none}
+.yuto-result-actions>button{flex:1 1 auto;min-width:0;min-height:44px;white-space:normal}
+.yuto-result-actions>button:first-child:not([hidden]){flex:1 1 100%;font-weight:800}
+.yuto-turn-strip{display:flex;align-items:center;gap:8px;margin:4px 0 8px}
+.yuto-turn-strip #status{flex:1;min-width:0;line-height:1.35;margin:0;overflow-wrap:anywhere}
+.yuto-turn-strip #undo-turn{flex:none;margin:0;min-height:44px!important}
+.yuto-has-header #homeQuickBattle{flex:1 1 100%;min-height:44px}
+.yuto-has-header #next,.yuto-has-header #rematch,.yuto-has-header #continue{min-height:44px}
+@media(max-width:480px){
+ .yuto-has-header .yuto-turn-strip #status{font-size:14px}
+ .yuto-has-header .yuto-turn-strip #undo-turn{font-size:12px;padding:6px 9px}
+ .yuto-has-header #dice-app .top{gap:6px;flex-wrap:wrap}
+ .yuto-has-header #dice-app .top #rematch:not([hidden]){flex:1 1 100%}
+ .yuto-has-header .review-actions .row:first-child .btn:first-child{flex:1 1 100%;min-height:44px}
+ .yuto-has-header .toolbar{margin-top:8px;margin-bottom:6px}
+}

@@ -42,3 +42,9 @@ test('pulling dice follows the finger without deciding a roll, release applies v
   tray.onpointerup({pointerId:4});f.flush();a.equal(f.state().attempts.length,1);a.equal(stage.style['--throw-x'],undefined);
  }
 });
+
+test('quick launch states the current number of players and keeps the original start handler',()=>{
+ for(const game of ['chinchiro','sugoroku']){
+  const f=fixture(game);a.equal(f.els.start.textContent,'4人でゲーム開始');f.els.count.value='6';f.els.count.onchange();a.equal(f.els.start.textContent,'6人でゲーム開始');f.els.start.onclick();a.equal(f.state().names.length,6);
+ }
+});

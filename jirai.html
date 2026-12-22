@@ -199,7 +199,7 @@ html.frlock,html.frlock body{overflow:hidden}
 <script src="shared/game-guide.js?v=7"></script>
 <script src="shared/game-polish.js?v=12"></script>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
-<meta name="description" content="地雷カウントをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="地雷カウント"><meta property="og:description" content="地雷カウントをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/jirai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shared/game-header.css?v=4"><script defer src="shared/site-config.js?v=1"></script><script defer src="shared/game-header.js?v=4"></script></head>
+<meta name="description" content="地雷カウントをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="地雷カウント"><meta property="og:description" content="地雷カウントをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/jirai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shared/game-header.css?v=5"><script defer src="shared/site-config.js?v=1"></script><script defer src="shared/game-header.js?v=4"></script></head>
 <body>
 <div class="wrap">
   <div class="head"><h1>地雷<span>カウント</span></h1><button class="btn small" type="button" id="snd" aria-label="音の切り替え"></button></div>
@@ -731,7 +731,7 @@ function renderSetup(){
   if(HOST())renderMembers(NET.members,true);else{$("addP").hidden=false;
   $("plist").innerHTML=conf.names.map((n,i)=>`<div class="prow"><b style="background:${COLORS[i%COLORS.length]}">${i+1}</b><input id="pn${i}" value="${esc(n)}" maxlength="10" aria-label="${i+1}人目の名前"><button class="btn small mv" type="button" data-up="${i}" aria-label="${i+1}人目を上へ" ${i===0?"disabled":""}>↑</button><button class="btn small mv" type="button" data-dn="${i}" aria-label="${i+1}人目を下へ" ${i===conf.names.length-1?"disabled":""}>↓</button><button class="btn small" type="button" data-rm="${i}" ${conf.names.length<=2?"disabled":""}>削除</button></div>`).join("");
   $("pcount").textContent=`${conf.names.length}人（2〜11人）`;$("addP").disabled=conf.names.length>=MAXP;}
-  $("start").disabled=HOST()&&(NET.status!=="ok"||NET.members.length<2||NET.members.some(m=>m.on===false));$("start").textContent=HOST()&&(NET.status!=="ok"||NET.members.length<2||NET.members.some(m=>m.on===false))?"2人以上が接続したら開始できます":"ゲーム開始";
+  $("start").disabled=HOST()&&(NET.status!=="ok"||NET.members.length<2||NET.members.some(m=>m.on===false));$("start").textContent=HOST()&&(NET.status!=="ok"||NET.members.length<2||NET.members.some(m=>m.on===false))?"2人以上が接続したら開始できます":`${names().length}人でゲーム開始`;
   $("oEnd").value=conf.end;$("oMines").value=conf.mines;$("oRandom").checked=!!conf.random;$("oOwnSafe").checked=conf.ownSafe;$("oShowOwner").checked=conf.showOwner;$("chainRow").hidden=online;$("oChain").checked=!!conf.chain;
   const n=Math.max(2,names().length),tot=n*conf.mines,room=conf.end-2;
   $("hint").textContent=`地雷は全部で${tot}個（置ける数字${room}個のうち約${Math.round(tot/room*100)}%）。1人あたり約${Math.round(conf.end/2/n*10)/10}回の手番です。`;
@@ -870,10 +870,10 @@ function endHTML(){
   const L=S.end_.loser,rows=S.players.map((p,i)=>i).sort((a,b)=>P(a).cups-P(b).cups||P(a).dobon-P(b).dobon);
   const w=leaders(S);let rank=0,last=null;
   return `<div class="panel winner" style="margin-top:14px"><span class="muted">${S.end}を言ったのは</span><b>${esc(P(L).n)}さん</b><p class="muted" style="margin:6px 0 0">地雷は全部公開しました。色の丸が置いた人です。</p></div>
+   <div class="row yuto-result-actions"><button class="btn red" type="button" id="again">同じメンバーでもう一度</button><button class="btn" type="button" id="toSetup">${S.online?"ロビーに戻る":"設定に戻る"}</button></div>
    <div class="panel" style="overflow-x:auto"><h2>結果</h2><p class="muted">杯数が少ない順。同数ならドボン回数が少ない順です。</p><table class="rank"><thead><tr><th>順位</th><th>名前</th><th>ドボン</th><th>杯数</th></tr></thead><tbody>
    ${rows.map((i,r)=>{const key=P(i).cups+"-"+P(i).dobon;if(key!==last){rank=r+1;last=key;}return `<tr><td>${rank}位</td><td>${nameHTML(i)}${i===L?` <span class="badge2">${S.end}を言った</span>`:""}${w.includes(i)?' <span class="badge2" style="background:var(--safe)">1位</span>':""}</td><td>${P(i).dobon}回</td><td>${P(i).cups}杯</td></tr>`;}).join("")}</tbody></table>
    <p class="muted" style="margin:8px 0 0">置いた地雷<br>${S.players.map((p,i)=>`<span style="white-space:nowrap">${nameHTML(i)}：${p.mines.slice().sort((a,b)=>a-b).join("・")}</span>`).join("<br>")}</p></div>
-   <div class="row" style="justify-content:center"><button class="btn red" type="button" id="again">同じメンバーでもう一度</button><button class="btn" type="button" id="toSetup">${S.online?"ロビーに戻る":"設定に戻る"}</button></div>
    <p class="muted" style="text-align:center;margin:8px 0 0">${S.random?"もう一度遊ぶと、順番もまたランダムに決まります。":"もう一度遊ぶと、スタートの人が1人ずつずれます。"}</p>`;
 }
 function quit(){clearTimeout(lanT);if(GUEST()){NET.leave();S=null;L=null;}else{S=null;save("jirai-state",null);}$("cover").hidden=true;lantern(null);show();}

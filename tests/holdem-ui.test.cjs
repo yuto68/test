@@ -89,3 +89,8 @@ test('table groups seats and community, hand is separate and main actions preced
  assert.ok(table.indexOf('id="actions"')<table.indexOf('id="bet-controls"'));
  assert.match(table,/<details id="bet-controls" hidden><summary>/);
 });
+
+test('launch button reflects chosen seat count and cannot start an online lobby as a local match',()=>{
+ const f=fixture();assert.equal(f.ids['start-local'].textContent,'8席で対戦開始');f.ids.capacity.value='4';f.ids.capacity.onchange();assert.equal(f.ids['start-local'].textContent,'4席で対戦開始');f.ids['start-local'].click();assert.equal(f.ids.seats.children.length,4);assert.equal(f.ids['start-local'].hidden,true);
+ const online=fixture();online.ids.online.click();assert.equal(online.ids['start-local'].hidden,true);
+});

@@ -230,7 +230,7 @@ function present(previous,n){if(motion&&motion.key!==rollKey(n))cancelMotion();i
 function chinSettings(){return {cycles:Number($("rounds").value),spill:$("spill-setting").checked,childWinNoPenalty:$("child-win-no-penalty").checked};}
 function settings(){return {size:Number($("length").value),theme:$("theme").value,seed:root.crypto?.getRandomValues(new Uint32Array(1))[0]??Math.floor(Math.random()*2**32),custom:$("custom").value.split(/\r?\n/).map(x=>x.trim().slice(0,80)).filter(Boolean).slice(0,8),exact:true,catchup:$("catchup").checked,missions:false,zone:$("zone").checked,teams:$("teams").checked};}
 for(let i=2;i<=8;i++)$("count").append(node("option",String(i)));$("count").value="4";
-function names(){const old=[...$("names").querySelectorAll("input")].map(x=>x.value);$("names").replaceChildren();for(let i=0;i<Number($("count").value);i++){const l=node("label","P"+(i+1)),input=node("input");input.maxLength=24;input.value=old[i]||"プレイヤー"+(i+1);input.autocomplete="off";l.append(input);$("names").append(l);}}names();$("count").onchange=names;
+function names(){$("start").textContent=$("count").value+"人でゲーム開始";const old=[...$("names").querySelectorAll("input")].map(x=>x.value);$("names").replaceChildren();for(let i=0;i<Number($("count").value);i++){const l=node("label","P"+(i+1)),input=node("input");input.maxLength=24;input.value=old[i]||"プレイヤー"+(i+1);input.autocomplete="off";l.append(input);$("names").append(l);}}names();$("count").onchange=names;
 function myTurn(){return !online||netInfo?.ready&&netInfo.self===s?.turn;}
 function visible(id,show,enabled=true){$(id).hidden=!show;$(id).disabled=!enabled;}
 function renderChin(){

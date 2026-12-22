@@ -239,7 +239,7 @@ html.frlock,html.frlock body{overflow:hidden}
 <script src="shared/game-guide.js?v=7"></script>
 <script src="shared/game-polish.js?v=12"></script>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
-<meta name="description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="罰杯ナンバー"><meta property="og:description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/bappai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shared/game-header.css?v=4"><script defer src="shared/site-config.js?v=1"></script><script defer src="shared/game-header.js?v=4"></script></head>
+<meta name="description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="罰杯ナンバー"><meta property="og:description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/bappai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shared/game-header.css?v=5"><script defer src="shared/site-config.js?v=1"></script><script defer src="shared/game-header.js?v=4"></script></head>
 <body>
 <div class="wrap">
   <div class="head"><h1>罰杯<span>ナンバー</span></h1><button class="btn small" type="button" id="snd" aria-label="音の切り替え"></button></div>
@@ -791,7 +791,7 @@ function renderSetup(){
   if(HOST())renderMembers(NET.members,true);else{$("addP").hidden=false;
   $("plist").innerHTML=conf.names.map((n,i)=>`<div class="prow"><b style="background:${COLORS[i%COLORS.length]}">${i+1}</b><input id="pn${i}" value="${esc(n)}" maxlength="10" aria-label="${i+1}人目の名前"><button class="btn small" type="button" data-rm="${i}" ${conf.names.length<=2?"disabled":""}>削除</button></div>`).join("");
   $("pcount").textContent=`${conf.names.length}人（2〜11人）`;$("addP").disabled=conf.names.length>=MAXP;}
-  $("start").disabled=HOST()&&(NET.status!=="ok"||NET.members.length<2||NET.members.some(m=>m.on===false));$("start").textContent=HOST()&&(NET.status!=="ok"||NET.members.length<2||NET.members.some(m=>m.on===false))?"2人以上が接続したら開始できます":"ゲーム開始";
+  $("start").disabled=HOST()&&(NET.status!=="ok"||NET.members.length<2||NET.members.some(m=>m.on===false));$("start").textContent=HOST()&&(NET.status!=="ok"||NET.members.length<2||NET.members.some(m=>m.on===false))?"2人以上が接続したら開始できます":`${pn()}人でゲーム開始`;
   $("oTags").value=conf.tags;$("oTraps").value=conf.traps;$("oGoal").value=conf.goal;$("oLaps").value=conf.laps;$("oOut").value=conf.out;
   {const n=pn(),pr=plannedRounds(n,conf.laps,conf.tags,conf.traps,conf.mode),capped=pr<n*conf.laps;
    $("lapsHint").textContent=capped?`全${pr}ラウンド（選べる数字が${conf.traps}枚まで減る前に終了）。`:`全${pr}ラウンド。1人あたり${(n-1)*conf.laps}回選びます。`;}
@@ -1015,10 +1015,12 @@ function endHTML(){
   const w=S.end.w,names=w.map(i=>esc(P(i).n)).join("・"),{rows,bottom}=ranking();
   const {topTH,best}=bestOf();
   const bn=bottom.map(i=>esc(P(i).n)).join("・");
-  return `${S.result?resultHTML():""}<div class="panel winner"><span class="muted">${esc(S.end.why)}</span><b>${names}${w.length>1?" 引き分け":" の勝ち"}</b>${bottom.length?`<p style="margin:8px 0 0;font-weight:900;color:var(--red)">最下位の${bn}さんは罰杯！</p>`:""}${best.length?`<p style="margin:6px 0 0;font-weight:900">仕掛けで一番多く罰杯にした${best.map(i=>esc(P(i).n)).join("・")}さん（${topTH}人）は杯数−1</p>`:""}${S.losers?`<p class="muted" style="margin:6px 0 0">勝者以外は1杯！</p>`:""}</div>
+  return `<div class="panel winner"><span class="muted">${esc(S.end.why)}</span><b>${names}${w.length>1?" 引き分け":" の勝ち"}</b>${bottom.length?`<p style="margin:8px 0 0;font-weight:900;color:var(--red)">最下位の${bn}さんは罰杯！</p>`:""}${best.length?`<p style="margin:6px 0 0;font-weight:900">仕掛けで一番多く罰杯にした${best.map(i=>esc(P(i).n)).join("・")}さん（${topTH}人）は杯数−1</p>`:""}${S.losers?`<p class="muted" style="margin:6px 0 0">勝者以外は1杯！</p>`:""}</div>
+   <div class="row yuto-result-actions"><button class="btn red" type="button" id="again">同じメンバーでもう一度</button><button class="btn" type="button" id="toSetup">${S.online?"ロビーに戻る":"設定に戻る"}</button></div>
+   ${S.result?resultHTML():""}
    <div class="panel" style="text-align:left;overflow-x:auto"><h2>最終ランキング</h2><table class="rank"><thead><tr><th>順位</th><th>名前</th><th>得点</th><th>ハズレ</th><th>仕掛け的中</th><th>杯数</th></tr></thead><tbody>
    ${rows.map(({i,rank})=>`<tr class="${w.includes(i)?"win":""}${bottom.includes(i)?" last":""}"><td>${rank}位</td><td>${nameHTML(i)}${P(i).out?"（脱落）":""}${w.includes(i)?' <span class="badge2 w">勝ち</span>':""}${bottom.includes(i)?' <span class="badge2 l">罰杯</span>':""}${best.includes(i)?' <span class="badge2 k">−1杯</span>':""}</td><td>${P(i).pt}</td><td>${P(i).x}</td><td>${P(i).trapHits||0}人</td><td>${P(i).cups}</td></tr>`).join("")}</tbody></table></div>
-   <div class="row" style="justify-content:center"><button class="btn red" type="button" id="again">同じメンバーでもう一度</button><button class="btn" type="button" id="toSetup">${S.online?"ロビーに戻る":"設定に戻る"}</button></div><p class="muted" style="text-align:center;margin:8px 0 0">再戦すると最初の仕掛け役が1人ずつ交代します。</p>`;
+   <p class="muted" style="text-align:center;margin:8px 0 0">再戦すると最初の仕掛け役が1人ずつ交代します。</p>`;
 }
 function quit(){clearTimeout(lanT);if(GUEST()){NET.leave();S=null;L=null;}else{S=null;save("bappai-state",null);}$("cover").hidden=true;lantern(null);show();}
 let quitArmed=false,quitT=null;
