@@ -41,7 +41,7 @@ test("audio begins on gesture, only one BGM timer exists, background stops it, s
 test("all game HTMLs integrate shared CSS, audio UI, progress and presets without changing communication namespaces",()=>{
  for(const [file,prefix] of [["bappai.html","yuto68-bappai-"],["jirai.html","yuto68-jirai-"],["maxi.html","maxikoroshi-v3-"]]){
   const h=fs.readFileSync(path.join(__dirname,"..",file),"utf8");
-  for(const x of ["shared/game-polish.css?v=9","shared/game-polish.js?v=11",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
+  for(const x of ["shared/game-polish.css?v=9","shared/game-polish.js?v=12",'id="gpProgress"','id="gpPresets"',"UX.mount()","UX.record({","UX.setScene(",prefix])assert.ok(h.includes(x),file+" "+x);
   for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1])new vm.Script(m[1]);
  }
 });
@@ -112,4 +112,14 @@ test("home tabs preserve existing controls and provide accessible selection and 
  let prevented=false;tabs[1].listeners.keydown({key:"End",preventDefault(){prevented=true;}});assert.equal(prevented,true);assert.equal(history.hidden,false);assert.equal(tabs[2].focused,true);assert.equal(tabs[2].tabIndex,0);
  c.GamePolish.homeSelect("play");assert.equal(play.hidden,false);assert.equal(history.hidden,true);
  assert.equal(c.GamePolish.homeSelect("missing"),false);
+});
+
+test("a pending blocked arrival attempt is retried on touch release without duplicating the BGM player",async()=>{
+ const shared=new Map([["game-polish-common",JSON.stringify({music:true})]]);
+ const f=fixture(shared,true);let rejectArrival,attempts=0;
+ f.c.Audio.prototype.play=function(){attempts++;if(attempts===1)return new Promise((resolve,reject)=>rejectArrival=reject);this.paused=false;return Promise.resolve();};
+ f.ux.mount();assert.equal(attempts,1);assert.equal(f.clips.length,1);
+ f.listeners.pointerup({type:"pointerup",isTrusted:true});assert.equal(attempts,2);assert.equal(f.clips.length,1);assert.equal(f.clips[0].paused,false);
+ rejectArrival(Object.assign(new Error("blocked"),{name:"NotAllowedError"}));await new Promise(r=>setImmediate(r));
+ assert.equal(f.clips[0].paused,false);f.listeners.click({type:"click",isTrusted:true});assert.equal(attempts,2);
 });

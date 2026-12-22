@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>サラリーファイト</title><script defer src="shared/game-audio.js?v=2"></script>
+<title>サラリーファイト</title><script defer src="shared/game-audio.js?v=3"></script>
 <link rel="manifest" href="salary.webmanifest"><meta name="theme-color" content="#1f4ea3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="サラリーファイト">
 <meta name="theme-color" content="#1F4FA8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2255,7 +2255,7 @@ function applyCommonAudio(target,c){if(!target||!c||typeof c.music!=="boolean"||
 function vSettings(){const vol=Math.round((D.vol==null?.8:D.vol)*100),bvol=Math.round((D.bgmVol==null?.5:D.bgmVol)*100),tracks={home:"ホーム",battle:"通常バトル",league:"企業対抗リーグ",chairman:"会長室・再戦"},cues={hireSR:"SR採用",hireSSR:"SSR採用",hireUR:"UR採用",weaponUp:"装備強化",leagueStart:"リーグ開幕",leagueClear:"リーグ制覇",branchOpen:"支社開設",chairmanWin:"会長室・再戦突破"};
   $("view").innerHTML=`<div class="panel"><h2>ゲーム一覧</h2><a class="gp-portal-link" href="index.html">← ゲーム一覧</a><p class="muted">共通音量・振動設定はゲームを開いたときに適用されます。この画面でも再取り込みできます。セーブデータや会社の成績は変更しません。</p><button class="btn" type="button" id="sfCommonAudio">共通音声設定を取り込む</button></div><div class="panel"><h2>表示設定</h2><div class="setrow"><label for="sfThemeSelect">画面テーマ</label><select id="sfThemeSelect" class="hhs"><option value="auto">端末に合わせる</option><option value="light">ライト</option><option value="dark">ダーク</option></select></div><button class="btn" type="button" id="sfGuideReset">はじめてガイドを再表示</button></div>
     
-    <div class="panel"><h2>音と振動</h2><p class="muted" style="margin:-4px 0 4px;font-size:12px">BGMは画面のどこかを一度タップすると流れ始めます。</p>
+    <div class="panel"><h2>音と振動</h2><p class="muted" style="margin:-4px 0 4px;font-size:12px">BGMがONなら画面表示時に再生を試みます。ブラウザによる制限がある場合は、最初の操作で再生します。</p>
       <div class="setrow"><span>効果音</span><button class="sw" type="button" id="sSound" role="switch" aria-checked="${!!D.sound}">${D.sound?"ON":"OFF"}</button></div>
       <div class="setrow"><label for="sVol">音量</label><input type="range" id="sVol" min="0" max="100" step="5" value="${vol}" ${D.sound?"":"disabled"}><b id="sVolV">${vol}</b></div>
       <div class="setrow"><span>BGM</span><button class="sw" type="button" id="sBgm" role="switch" aria-checked="${D.bgm!==false}">${D.bgm!==false?"ON":"OFF"}</button></div>

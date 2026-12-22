@@ -1,10 +1,10 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(require.resolve('../shared/game-audio'),'utf8');
 function fixture(){
- const ev={},wev={},fetches=[],starts=[],stops=[],store=new Map();let now=100,contextCount=0;
+ const ev={},wev={},fetches=[],starts=[],stops=[],store=new Map();let now=100,contextCount=0,allowed=true;
  class AC{
   constructor(){contextCount++;this.state='suspended';this.sampleRate=32000;this.destination={};}
-  resume(){this.state='running';return Promise.resolve();}
+  resume(){if(!allowed)return Promise.reject(new Error('NotAllowedError'));this.state='running';return Promise.resolve();}
   suspend(){this.state='suspended';return Promise.resolve();}
   createBufferSource(){return {connect(){},disconnect(){},start(){starts.push(this.buffer);},stop(){stops.push(1);}}}
   createGain(){return {gain:{value:0},connect(){},disconnect(){}}}
@@ -18,7 +18,7 @@ function fixture(){
  vm.runInNewContext(source,{window,Promise,Date,Math,Number,Float32Array,Map,Set});
  const b={id:'test',disabled:false,getAttribute:()=>null,closest:()=>null};
  const event={target:{closest:()=>b},isTrusted:true,isPrimary:true,button:0};
- return {window,ev,wev,doc,starts,stops,fetches,store,controls,b,event,next:()=>now+=70,contexts:()=>contextCount};
+ return {window,ev,wev,doc,starts,stops,fetches,store,controls,b,event,next:()=>now+=70,advance:ms=>now+=ms,allow:v=>allowed=v,contexts:()=>contextCount};
 }
 test('all short effects predecode before first gesture without starting actual audio; pointer tap and same gameplay tap deduplicate',async()=>{
  const f=fixture();await new Promise(r=>setImmediate(r));assert.equal(f.contexts(),0);assert.equal(new Set(f.fetches).size,19);
@@ -36,8 +36,51 @@ test('mute, disabled controls, hidden documents, and rapid effect limits',async(
  f.doc.hidden=false;f.ev.visibilitychange();f.store.set('game-polish-common',JSON.stringify({seVol:0}));f.window.YutoAudio.play('audio/party/boom.mp3');assert.equal(f.starts.length,count);
 });
 test('every actual game and launcher load fast audio; service worker caches shared script',()=>{
- for(const game of ['index','maxi','bappai','jirai','salary','2048','board','holdem','party-dice'])assert.match(fs.readFileSync(require.resolve('../'+game+'.html'),'utf8'),/shared\/game-audio\.js\?v=2/);
- assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-audio\.js\?v=2/);
+ for(const game of ['index','maxi','bappai','jirai','salary','2048','board','holdem','party-dice'])assert.match(fs.readFileSync(require.resolve('../'+game+'.html'),'utf8'),/shared\/game-audio\.js\?v=3/);
+ assert.match(fs.readFileSync(require.resolve('../sw.js'),'utf8'),/\.\/shared\/game-audio\.js\?v=3/);
 });
 
-test("touch release plays a tap once; following click is deduplicated",async()=>{const f=fixture();await new Promise(r=>setImmediate(r));const e={...f.event,pointerType:"touch",clientX:10,clientY:12};f.ev.pointerdown({...e,type:"pointerdown"});assert.equal(f.starts.length,0);f.ev.pointerup({...e,type:"pointerup"});assert.equal(f.starts.length,1);f.ev.click({...e,type:"click"});assert.equal(f.starts.length,1);});
+test("first blocked touch resumes on release, later touch sounds immediately on contact",async()=>{
+ const f=fixture();await new Promise(r=>setImmediate(r));const e={...f.event,pointerType:"touch",pointerId:1,clientX:10,clientY:12};
+ f.allow(false);f.ev.pointerdown({...e,type:"pointerdown"});assert.equal(f.starts.length,0);
+ f.allow(true);f.ev.pointerup({...e,type:"pointerup"});assert.equal(f.starts.length,1);f.ev.click({...e,type:"click"});assert.equal(f.starts.length,1);
+ f.next();f.ev.pointerdown({...e,type:"pointerdown"});assert.equal(f.starts.length,2);
+ f.ev.pointerup({...e,type:"pointerup"});f.ev.click({...e,type:"click"});assert.equal(f.starts.length,2);
+});
+test("running touch, pen and mouse presses sound once across a long hold and gameplay tap",async()=>{
+ for(const pointerType of ["touch","pen","mouse"]){
+  const f=fixture();await new Promise(r=>setImmediate(r));f.window.YutoAudio.unlock();
+  const e={...f.event,pointerType,pointerId:1,clientX:10,clientY:12};
+  f.ev.pointerdown({...e,type:"pointerdown"});assert.equal(f.starts.length,1,pointerType);
+  f.advance(1000);f.ev.pointerup({...e,type:"pointerup"});f.ev.click({...e,type:"click"});
+  f.window.YutoAudio.play("audio/party/tap.mp3");assert.equal(f.starts.length,1,pointerType);
+  f.next();f.ev.pointerdown({...e,type:"pointerdown"});assert.equal(f.starts.length,2,pointerType);
+ }
+});
+test("a blocked drag/cancel never queues a delayed tap; disabled and muted touch stays silent",async()=>{
+ const f=fixture();await new Promise(r=>setImmediate(r));let e={...f.event,pointerType:"touch",pointerId:1,clientX:10,clientY:12};
+ f.allow(false);f.ev.pointerdown({...e,type:"pointerdown"});f.allow(true);f.ev.pointerup({...e,clientX:70,type:"pointerup"});assert.equal(f.starts.length,0);
+ f.allow(false);f.doc.hidden=true;f.ev.visibilitychange();f.doc.hidden=false;
+ f.ev.pointerdown({...e,type:"pointerdown"});f.ev.pointercancel(e);f.allow(true);f.ev.pointerup({...e,type:"pointerup"});assert.equal(f.starts.length,0);
+ f.b.disabled=true;f.ev.pointerdown(e);f.ev.pointerup(e);assert.equal(f.starts.length,0);
+ f.b.disabled=false;f.store.set("game-polish-common",JSON.stringify({seVol:0}));f.ev.pointerdown(e);f.ev.pointerup(e);assert.equal(f.starts.length,0);
+});
+test("launcher prewarm maps all eleven games and never accepts external or unknown links",()=>{
+ const {musicTrackForURL}=require('../shared/game-audio'),base="https://example.com/test/";
+ const routes={"bappai.html":"audio/curated/bappai.mp3","jirai.html":"audio/party/jirai.mp3","maxi.html":"audio/party/maxi.mp3","party-dice.html?game=chinchiro":"audio/curated/chinchiro.mp3","party-dice.html?game=sugoroku":"audio/curated/sugoroku.mp3","board.html?game=reversi":"audio/curated/reversi-v2.mp3","board.html?game=shogi":"audio/curated/shogi-v2.mp3","board.html?game=four":"audio/curated/four.mp3","holdem.html":"audio/curated/holdem.mp3","salary.html":"bgm/home.mp3","2048.html":"audio/curated/2048.mp3","./":"audio/curated/portal.mp3"};
+ for(const [url,path] of Object.entries(routes))assert.equal(musicTrackForURL(url,base),path,url);
+ for(const url of ["https://other.example/test/board.html","/board.html","unknown.html","audio/curated/portal.mp3"])assert.equal(musicTrackForURL(url,base),null,url);
+});
+test("only selected music-enabled links send a deduplicated prewarm, data saver and mute skip it",()=>{
+ const {installMusicWarm}=require('../shared/game-audio'); // execute the module in a realistic browser scope
+ let p={music:true,musicVol:.35},sent=[],listeners={},connection={saveData:false,effectiveType:"4g"};
+ const doc={hidden:false,addEventListener:(k,fn)=>listeners[k]=fn};
+ const window={document:doc,location:{href:"https://example.com/test/index.html"},navigator:{connection,serviceWorker:{controller:{postMessage:m=>sent.push(m.track)}}},localStorage:{getItem:()=>JSON.stringify(p)}};
+ vm.runInNewContext(source,{window,URL,Date});
+ const e={isTrusted:true,isPrimary:true,button:0,target:{closest:()=>({href:"https://example.com/test/board.html?game=shogi"})}};
+ listeners.pointerdown(e);listeners.focusin(e);listeners.click(e);assert.deepEqual(sent,["audio/curated/shogi-v2.mp3"]);
+ const next={...e,target:{closest:()=>({href:"https://example.com/test/2048.html"})}};
+ p.music=false;listeners.pointerdown(next);p.music=true;connection.saveData=true;listeners.pointerdown(next);
+ connection.saveData=false;connection.effectiveType="2g";listeners.pointerdown(next);assert.equal(sent.length,1);
+ connection.effectiveType="4g";listeners.pointerdown(next);assert.deepEqual(sent,["audio/curated/shogi-v2.mp3","audio/curated/2048.mp3"]);
+});

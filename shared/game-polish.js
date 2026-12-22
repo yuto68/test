@@ -60,7 +60,7 @@ function create(o){
   return ctx;
  }
  function volume(){if(track)track.volume=prefs.music?prefs.musicVol*trackGain():0;for(const [a,v] of effects)a.volume=sounds()?prefs.seVol*v.gain:0;if(!sounds()||prefs.seVol<=0)stopEffects();if(!ctx)return;seBus.gain.setTargetAtTime(sounds()?prefs.seVol:0,ctx.currentTime,.02);bgmBus.gain.setTargetAtTime(prefs.music?prefs.musicVol:0,ctx.currentTime,.08);}
- function unlock(){unlocked=true;blocked=false;try{const c=getAudio();if(c?.state==="suspended"||c?.state==="interrupted")c.resume().catch(()=>{});}catch{}try{volume();music();}catch{}}
+ function unlock(force=false){unlocked=true;blocked=false;try{const c=getAudio();if(c?.state==="suspended"||c?.state==="interrupted")c.resume().catch(()=>{});}catch{}try{volume();music(force);}catch{}}
  function trackNode(source,nodes,set,limit){while(set.size>=limit)set.values().next().value(true);const done=stop=>{if(!set.delete(done))return;if(stop)try{source.stop();}catch{};for(const n of [source,...nodes])try{n.disconnect?.();}catch{}};set.add(done);source.onended=()=>done(false);}
  function note(bus,f,at,d,type,g,f2){if(!ctx||!bus||g<=0)return;const osc=ctx.createOscillator(),v=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(f,at);if(f2)osc.frequency.exponentialRampToValueAtTime(f2,at+d);
   v.gain.setValueAtTime(.0001,at);v.gain.linearRampToValueAtTime(Math.max(.001,g),at+.012);v.gain.exponentialRampToValueAtTime(.0001,at+d);osc.connect(v);v.connect(bus);trackNode(osc,[v],bus===bgmBus?synthBGM:synthSE,bus===bgmBus?12:24);osc.start(at);osc.stop(at+d+.025);}
@@ -68,12 +68,12 @@ function create(o){
  function noise(){if(!unlocked||!sounds()||doc.hidden||prefs.seVol<=0||!ctx||ctx.state!=="running")return;try{const t=ctx.currentTime;if(!noiseBuffer){const n=Math.floor(ctx.sampleRate*.32),b=ctx.createBuffer(1,n,ctx.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);noiseBuffer=b;}const src=ctx.createBufferSource(),g=ctx.createGain(),filter=ctx.createBiquadFilter();src.buffer=noiseBuffer;filter.type="lowpass";filter.frequency.value=700;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);src.connect(filter);filter.connect(g);g.connect(seBus);trackNode(src,[g,filter],synthSE,24);src.start();}catch{}}
  function stopSynth(){if(timer!==null){root.clearTimeout(timer);timer=null;}synthPath="";stopNodes(synthBGM);}
  function stopMusic(){playToken++;pendingMusic=false;stopSynth();track?.pause();}
- function music(){
+ function music(force=false){
   if(!prefs.music||prefs.musicVol<=0||doc.hidden){stopMusic();return;}
   const next=(o.game==="bappai"?"audio/curated/":"audio/party/")+MUSIC[o.game]+".mp3";
   if(!root.Audio||failedPath===next){if(timer!==null&&synthPath===scene)return;stopMusic();synthMusic();return;}
-  if(track&&trackPath===next&&(pendingMusic||!track.paused))return;
-  if(blocked&&trackPath===next)return;
+  if(track&&trackPath===next&&(!track.paused||(pendingMusic&&!force)))return;
+  if(blocked&&trackPath===next&&!force)return;
   stopMusic();const stamp=playToken;
   try{if(!track||next!==trackPath){if(track)discard(track);track=new root.Audio(next);trackPath=next;track.loop=true;track.preload="auto";}
    const a=track;volume();pendingMusic=true;
@@ -140,7 +140,7 @@ function create(o){
   if(o.game!=="maxi"&&root.location?.protocol==="https:"&&!/claude/.test(root.location.hostname)){try{root.navigator.serviceWorker?.register("sw.js").catch(()=>{});}catch{}}
   const anchor=doc.getElementById(o.anchor);if(anchor){const b=button("設定",()=>open());b.id="gpSettings";b.className="btn small gp-settings";b.setAttribute("aria-label","音声・演出・成績の設定");anchor.after(b);}
   const home=doc.getElementById(o.home);if(home){const sum=node("section",null,"panel gp-summary");sum.append(node("div","プレイ記録","gp-kicker"));const row=node("div",null,"gp-summary-row"),count=node("b","");count.id="gpSummaryCount";row.append(count,button("成績・実績を見る",()=>open("history")));sum.append(row);const a=node("a","← ゲーム一覧","gp-portal-link");a.href="index.html";a.setAttribute("aria-label","ゲーム一覧に戻る");sum.append(a);home.append(sum);refreshSummary();if(typeof home.querySelectorAll==="function")mountHomeTabs(home,sum);}
-  const gesture=()=>{if(!unlocked||blocked||ctx?.state==="suspended"||ctx?.state==="interrupted")unlock();else music();};for(const event of ["pointerdown","pointerup","touchend","click","keydown"])doc.addEventListener(event,gesture,{passive:true});root.addEventListener("online",()=>{failedPath="";if(!doc.hidden)music();});
+  const gesture=e=>{const force=e?.isTrusted!==false&&["pointerup","touchend","click","keydown"].includes(e?.type);if(!unlocked||blocked||ctx?.state==="suspended"||ctx?.state==="interrupted")unlock(force);else music(force);};for(const event of ["pointerdown","pointerup","touchend","click","keydown"])doc.addEventListener(event,gesture,{passive:true});root.addEventListener("online",()=>{failedPath="";if(!doc.hidden)music();});
   doc.addEventListener("visibilitychange",()=>{if(doc.hidden){stopEffects();stopMusic();ctx?.suspend().catch(()=>{});}else{const c=common();if(c)Object.assign(prefs,c);blocked=false;ctx?.resume().catch(()=>{});music();}});root.addEventListener("pagehide",()=>{stopEffects();stopMusic();ctx?.suspend().catch(()=>{});});root.addEventListener("pageshow",()=>{if(!doc.hidden){const c=common();if(c)Object.assign(prefs,c);blocked=false;ctx?.resume().catch(()=>{});music();}});
   music();
  }

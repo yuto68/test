@@ -37,7 +37,7 @@ test('number puzzle and portal depend only on precached core resources, includin
 
 test('three offline board variants share a precached shell and preserve URL query on navigation',async()=>{
  const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;
- for(const path of ['./board.html','./shared/board-sound.js?v=9','./shared/board-rules.js?v=7','./shared/board-ui.js?v=19','./shared/board-online.js?v=8','./shared/board-ui.css?v=13','./shared/friend-ranking.js?v=8'])assert.ok(f.hits[0].includes(path),path);
+ for(const path of ['./board.html','./shared/board-sound.js?v=10','./shared/board-rules.js?v=7','./shared/board-ui.js?v=19','./shared/board-online.js?v=8','./shared/board-ui.css?v=13','./shared/friend-ranking.js?v=8'])assert.ok(f.hits[0].includes(path),path);
  const url='https://example.com/test/board.html';f.cached.set(url,new Response('board'));for(const game of ['reversi','shogi','four']){f.events.fetch({request:new Request(url+'?game='+game),respondWith:r=>p=r});assert.equal(await(await p).text(),'board');}
 });
 test('8-seat holdem shell and all its scripts are precached including room-link navigation',async()=>{const f=fixture();let p;f.events.install({waitUntil:x=>p=x});await p;for(const path of ['./holdem.html','./shared/holdem-table.js?v=4','./shared/holdem-room.js?v=4','./shared/holdem-ui.js?v=16','./shared/holdem-table.css?v=7'])assert.ok(f.hits[0].includes(path),path);const url='https://example.com/test/holdem.html';f.cached.set(url,new Response('holdem'));f.events.fetch({request:new Request(url+'?room=ABC123'),respondWith:r=>p=r});assert.equal(await(await p).text(),'holdem');});
@@ -130,4 +130,28 @@ test('explicit reload and forced revalidation retain network-first behavior',asy
 test('uncached normal navigation still fetches the requested page',async()=>{
  const f=fixture(),url='https://example.com/test/salary.html';f.c.fetch=async()=>new Response('first visit');
  const req=new Request(url);Object.defineProperty(req,'mode',{value:'navigate'});let p;f.events.fetch({request:req,respondWith:r=>p=r});assert.equal(await (await p).text(),'first visit');
+});
+
+test("selected music prewarm is allowlisted, deduplicated, and serves cached audio ranges",async()=>{
+ const f=fixture(),track="audio/curated/reversi-v2.mp3",url="https://example.com/test/"+track;f.c.AbortController=AbortController;
+ let downloads=0,resolve,a,b;
+ f.c.fetch=async u=>{downloads++;assert.equal(u,url);return new Promise(r=>resolve=r);};
+ f.events.message({data:{type:"YUTO_WARM_MUSIC",track:"https://other.example/audio.mp3"},waitUntil:()=>{throw Error("untrusted");}});
+ f.events.message({data:{type:"YUTO_WARM_MUSIC",track},waitUntil:p=>a=p});
+ f.events.message({data:{type:"YUTO_WARM_MUSIC",track},waitUntil:p=>b=p});
+ await new Promise(r=>setImmediate(r));assert.equal(downloads,1);
+ resolve(new Response(Uint8Array.from([1,2,3,4]),{headers:{"Content-Type":"audio/mpeg"}}));await Promise.all([a,b]);
+ let res;f.events.fetch({request:new Request(url,{headers:{range:"bytes=0-1"}}),respondWith:p=>res=p});
+ assert.equal((await res).status,206);assert.deepEqual([...new Uint8Array(await (await res).arrayBuffer())],[1,2]);assert.equal(downloads,1);
+});
+test("playback never waits for unfinished selected music; background warm aborts and range streams",async()=>{
+ const f=fixture(),track="audio/curated/shogi-v2.mp3",url="https://example.com/test/"+track;f.c.AbortController=AbortController;
+ let warm,signal,ranges=0;
+ f.c.fetch=(req,opts)=>{
+  if(typeof req==="string"){signal=opts.signal;return new Promise((resolve,reject)=>signal.addEventListener("abort",()=>reject(Error("aborted")),{once:true}));}
+  ranges++;assert.equal(req.headers.get("range"),"bytes=0-10");return Promise.resolve(new Response("stream",{status:206}));
+ };
+ f.events.message({data:{type:"YUTO_WARM_MUSIC",track},waitUntil:p=>warm=p});await new Promise(r=>setImmediate(r));
+ let response;f.events.fetch({request:new Request(url,{headers:{range:"bytes=0-10"}}),respondWith:p=>response=p});
+ assert.equal((await response).status,206);await warm;assert.equal(signal.aborted,true);assert.equal(ranges,1);assert.equal(f.cached.has(url),false);
 });

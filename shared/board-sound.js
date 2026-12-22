@@ -7,7 +7,7 @@ function cueFor(old,next){
  if(next.check)return "check";
  return next.move||"move";
 }
-function musicPath(loc=root.location){const page=String(loc?.pathname||"").split("/").pop(),game=loc?.search?new URLSearchParams(loc.search).get("game"):null;return "audio/curated/"+(page==="holdem.html"?"holdem":game==="shogi"?"shogi":game==="four"?"four":"reversi")+".mp3";}
+function musicPath(loc=root.location){const page=String(loc?.pathname||"").split("/").pop(),game=loc?.search?new URLSearchParams(loc.search).get("game"):null;return "audio/curated/"+(page==="holdem.html"?"holdem":game==="shogi"?"shogi-v2":game==="four"?"four":"reversi-v2")+".mp3";}
 function create(doc=root.document){
  let prefs={enabled:true,music:false},old=null,effect=null,music=null,unlocked=false;
  const key="yuto-board-sound-v1";

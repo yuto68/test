@@ -57,28 +57,92 @@ function create(doc=root.document){
    const v={source,gain:g};voices.add(v);source.onended=()=>release(v,false);source.start();return true;
   }catch{return false;}
  }
- // Mobile requires the release/click gesture; pointerdown alone does not grant
- // user activation on all touch browsers. Deduplicate the follow-up click.
- let lastButton=null,lastButtonAt=-Infinity,touchStart=null;
- function button(e){
-  if(e.isTrusted===false||!enabled())return;
+ // Start feedback on contact whenever Web Audio is already running. A fresh
+ // touch may not grant activation until release, so never queue that touch
+ // at pointerdown while suspended. Remember the press through long holds.
+ let lastButton=null,lastButtonAt=-Infinity,touchStart=null,mousePress=null;
+ const time=()=>root.performance?.now?.()??Date.now();
+ function control(e){
+  if(e.isTrusted===false||!enabled())return null;
   const b=e.target?.closest?.("button, [role=button], input[type=button], input[type=submit], a[href], summary, select, input[type=checkbox], input[type=radio]");
-  if(!b||b.disabled||b.getAttribute("aria-disabled")==="true"||b.closest("[inert]"))return;
-  if(["snd","sound","soundQuick","sSound","board-se"].includes(b.id))return;
-  const now=root.performance?.now?.()??Date.now();
-  unlock(true);
-  if(b===lastButton&&now-lastButtonAt<350&&e.type==="click")return;
-  lastButton=b;lastButtonAt=now;play(path("tap"),.58);
+  if(!b||b.disabled||b.getAttribute("aria-disabled")==="true"||b.closest("[inert]"))return null;
+  if(["snd","sound","soundQuick","sSound","board-se"].includes(b.id))return null;
+  return b;
  }
- doc.addEventListener("pointerdown",e=>{if(e.isTrusted===false||e.isPrimary===false||e.button>0)return;unlock(true);if(e.pointerType==="touch"||e.pointerType==="pen"){touchStart={x:e.clientX,y:e.clientY};return;}button(e);},{capture:true,passive:true});
- doc.addEventListener("pointerup",e=>{if(e.isTrusted===false||e.isPrimary===false)return;if(e.pointerType==="touch"||e.pointerType==="pen"){unlock(true);if(touchStart&&Math.hypot(e.clientX-touchStart.x,e.clientY-touchStart.y)<12)button(e);touchStart=null;}},{capture:true,passive:true});
- doc.addEventListener("pointercancel",()=>{touchStart=null;},{capture:true,passive:true});
+ function mark(b){lastButton=b;lastButtonAt=time();}
+ function button(e,b=control(e)){
+  if(!b)return false;
+  unlock(true);
+  if(b===lastButton&&time()-lastButtonAt<350&&e.type==="click")return true;
+  const played=play(path("tap"),.58);if(played)mark(b);return played;
+ }
+ const touch=e=>e.pointerType==="touch"||e.pointerType==="pen";
+ doc.addEventListener("pointerdown",e=>{
+  if(e.isTrusted===false||e.isPrimary===false||e.button>0)return;
+  unlock(true);
+  if(!touch(e)){const b=control(e);mousePress=button(e,b)?b:null;return;}
+  const b=control(e);
+  touchStart={id:e.pointerId,x:e.clientX,y:e.clientY,b,played:false};
+  if(b&&ctx?.state==="running")touchStart.played=button(e,b);
+ },{capture:true,passive:true});
+ doc.addEventListener("pointerup",e=>{
+  if(e.isTrusted===false||e.isPrimary===false)return;
+  if(!touch(e)){
+   if(mousePress&&mousePress===control(e)){mark(mousePress);last.set(path("tap"),time());}
+   mousePress=null;return;
+  }
+  const t=touchStart;if(t&&t.id!==e.pointerId)return;
+  touchStart=null;unlock(true);
+  if(!t?.b||t.b!==control(e)||Math.hypot(e.clientX-t.x,e.clientY-t.y)>=12)return;
+  if(t.played){
+   // Refresh both deduplication clocks at release, even after a long hold,
+   // so the follow-up click and gameplay's own tap cue do not sound again.
+   mark(t.b);last.set(path("tap"),time());
+  }else button(e,t.b);
+ },{capture:true,passive:true});
+ doc.addEventListener("pointercancel",e=>{if(!touchStart||touchStart.id===e.pointerId)touchStart=null;mousePress=null;},{capture:true,passive:true});
  doc.addEventListener("keydown",e=>{if(e.isTrusted!==false)unlock(true);},{capture:true});
  doc.addEventListener("click",e=>{button(e);Promise.resolve().then(()=>{if(!enabled())stop();});},{capture:true});
- doc.addEventListener("visibilitychange",()=>{if(doc.hidden){stop();try{Promise.resolve(ctx?.suspend?.()).catch(()=>{});}catch{}}else if(unlocked&&enabled())unlock();});
- root.addEventListener?.("pagehide",stop);root.addEventListener?.("storage",()=>{if(!enabled())stop();});
+ doc.addEventListener("visibilitychange",()=>{if(doc.hidden){touchStart=null;mousePress=null;stop();try{Promise.resolve(ctx?.suspend?.()).catch(()=>{});}catch{}}else if(unlocked&&enabled())unlock();});
+ root.addEventListener?.("pagehide",()=>{touchStart=null;mousePress=null;stop();});root.addEventListener?.("storage",()=>{if(!enabled())stop();});
  doc.addEventListener("change",()=>{if(!enabled())stop();});
  return {play,warm,stop,unlock};
 }
-const api={create,paths:[...paths]};if(typeof module==="object"&&module.exports)module.exports=api;else root.YutoAudio=create();
+// Warm only an explicitly selected same-site destination, with music enabled.
+// No navigation delay, no mass download, and no change to saved preferences.
+function musicTrackForURL(href,base){
+ try{
+  const u=new URL(href,base),scope=new URL("./",base);
+  if(u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return null;
+  const page=u.pathname.slice(scope.pathname.length),game=u.searchParams.get("game");
+  const curated=n=>"audio/curated/"+n+".mp3";
+  const tracks={"":curated("portal"),"index.html":curated("portal"),"games.html":curated("portal"),
+   "bappai.html":curated("bappai"),"jirai.html":"audio/party/jirai.mp3","maxi.html":"audio/party/maxi.mp3",
+   "2048.html":curated("2048"),"holdem.html":curated("holdem"),"salary.html":"bgm/home.mp3",
+   "party-dice.html":curated(game==="sugoroku"?"sugoroku":"chinchiro"),
+   "board.html":curated(game==="shogi"?"shogi-v2":game==="four"?"four":"reversi-v2")};
+  return Object.prototype.hasOwnProperty.call(tracks,page)?tracks[page]:null;
+ }catch{return null;}
+}
+function installMusicWarm(doc=root.document){
+ if(!doc||!root.location?.href)return;
+ let lastTrack=null,lastAt=0;
+ const warm=e=>{
+  if(doc.hidden||e.isTrusted===false||e.isPrimary===false||e.button>0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  try{
+   const p=JSON.parse(root.localStorage.getItem("game-polish-common")||"null");
+   const connection=root.navigator?.connection;
+   if(p?.music!==true||p.musicVol===0||connection?.saveData||/^(?:slow-2g|2g)$/.test(connection?.effectiveType||""))return;
+   const a=e.target?.closest?.("a[href]");if(!a||!a.href||a.hasAttribute?.("download"))return;
+   const current=new URL(root.location.href),next=new URL(a.href,current);
+   if(next.pathname===current.pathname&&next.search===current.search)return;
+   const track=musicTrackForURL(next.href,current.href),worker=root.navigator?.serviceWorker?.controller;
+   if(!track||!worker)return;
+   const now=Date.now();if(track===lastTrack&&now-lastAt<3000)return;
+   lastTrack=track;lastAt=now;worker.postMessage({type:"YUTO_WARM_MUSIC",track});
+  }catch{}
+ };
+ for(const type of ["pointerdown","focusin","click"])doc.addEventListener(type,warm,{capture:true,passive:true});
+}
+const api={create,paths:[...paths],musicTrackForURL,installMusicWarm};if(typeof module==="object"&&module.exports)module.exports=api;else{root.YutoAudio=create();installMusicWarm();}
 })(typeof window!=="undefined"?window:globalThis);
