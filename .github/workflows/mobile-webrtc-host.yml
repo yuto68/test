@@ -1,0 +1,21 @@
+name: Temporary independent mobile WebRTC host
+on:
+  push:
+    branches: [qa/mobile-webrtc-20261223]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser test driver
+        run: npm install --prefix "$RUNNER_TEMP/yuto-driver" --no-audit --no-fund playwright-core@1.56.1
+      - name: Wait for anonymous mobile diagnostic guest
+        env:
+          QA_ROLE: host
+          NODE_PATH: ${{ runner.temp }}/yuto-driver/node_modules
+        run: |
+          python3 -m http.server 8173 --bind 127.0.0.1 > "$RUNNER_TEMP/yuto-http.log" 2>&1 &
+          node scripts/webrtc-live-smoke.cjs
