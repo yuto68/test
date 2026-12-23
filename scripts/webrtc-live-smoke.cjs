@@ -9,14 +9,14 @@ const code=createHash('sha256').update('yuto-live-v1:'+run+':'+attempt).digest('
  const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
  try{
   const page=await browser.newPage();await page.goto('http://127.0.0.1:8173/net-check.html'+(role==='host'?'?qaHost='+code:'#join='+code),{waitUntil:'domcontentloaded',timeout:30000});
+  if(role==='guest')await page.waitForTimeout(25000); // Let the host register before the first offer.
   await page.locator(role==='host'?'#host':'#join').click();
-  const expiry=Date.now()+160000;let last="",lastRetry=0;
+  const expiry=Date.now()+215000;let last="";
   while(Date.now()<expiry){
    const raw=await page.locator('#report').textContent();const r=JSON.parse(raw);
-   const summary=JSON.stringify({diagnosis:r.diagnosis,serverOpen:r.serverOpen,channelOpen:r.channelOpen,local:r.localCandidates,remote:r.remoteCandidates,ice:r.ice,exchange:r.exchange,selectedPair:r.selectedPair,error:r.error});
+   const summary=JSON.stringify({diagnosis:r.diagnosis,attempt:r.attempt,previousAttempt:r.previousAttempt,serverOpen:r.serverOpen,channelOpen:r.channelOpen,local:r.localCandidates,remote:r.remoteCandidates,ice:r.ice,exchange:r.exchange,selectedPair:r.selectedPair,error:r.error});
    if(summary!==last){console.log(role,summary);last=summary;}
    if(r.exchange){assert.equal(r.channelOpen,true);assert.ok(Number.isFinite(r.rttMs));console.log(role,'REAL_BIDIRECTIONAL_DATA_CHANNEL_PASS',r.rttMs,'ms');await page.waitForTimeout(5000);return;}
-   if(role==='guest'&&r.diagnosis==='room-unavailable'&&Date.now()-lastRetry>18000){await page.locator('#retry').click();lastRetry=Date.now();}
    await page.waitForTimeout(1500);
   }
   throw Error('Real data channel not established: '+last);

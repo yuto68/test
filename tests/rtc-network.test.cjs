@@ -37,3 +37,17 @@ test('observer binds even if PeerJS creates its RTCPeerConnection after the Data
  c.peerConnection={localDescription:{sdp:'a=candidate:1 1 udp 1 192.0.2.1 8 typ host'},iceGatheringState:'complete'};
  assert.equal(m.snapshot().peerConnection,true);assert.equal(m.snapshot().localCount,1);
 });
+test('diagnostic retries a stalled guest offer after the host becomes available, retaining the failure summary',async()=>{
+ const nodes=new Map(),timers=new Map(),intervals=new Map(),peers=[];let now=1000,id=0;
+ const doc={getElementById(k){if(!nodes.has(k))nodes.set(k,{});return nodes.get(k);},documentElement:{dataset:{}}};
+ class Peer extends EventEmitter{constructor(){super();peers.push(this);}connect(){const c=new EventEmitter();c.open=false;c.close=()=>{};return c;}destroy(){}}
+ const root={Peer,addEventListener(){},YutoRTC:{...RTC,prepare:async()=>{},observe:()=>({refresh:async()=>{},snapshot:()=>({peerConnection:true,ice:'new',gathering:'complete',localCount:5,remoteCount:0})})}};
+ const ctx={window:root,document:doc,location:{href:'https://example.test/net-check.html',hash:'#join=1234567890ABCDEF1234'},URL,URLSearchParams,Date:{now:()=>now},crypto:{getRandomValues(x){return x;}},setTimeout(fn,ms){timers.set(++id,{fn,ms});return id;},clearTimeout(i){timers.delete(i);},setInterval(fn){intervals.set(++id,fn);return id;},clearInterval(i){intervals.delete(i);}};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../shared/net-check.js'),'utf8'),ctx);
+ const settle=()=>new Promise(resolve=>setImmediate(resolve)),read=()=>JSON.parse(doc.getElementById('report').textContent);
+ doc.getElementById('join').onclick();await settle();peers[0].emit('open');
+ now+=29000;await [...intervals.values()][0]();assert.equal(read().diagnosis,'no-remote-candidates');
+ assert.equal(timers.size,1);const t=[...timers.values()][0];assert.equal(t.ms,3000);t.fn();await settle();assert.equal(peers.length,2);
+ assert.equal(read().attempt,2);assert.equal(read().previousAttempt.diagnosis,'no-remote-candidates');assert.equal(read().previousAttempt.localCount,5);
+ doc.getElementById('stop').onclick();assert.equal(read().attempt,0);
+});
