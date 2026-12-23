@@ -30,7 +30,7 @@ function jirai(n,random){
  return {n,games:N,random,meanTurns:round(turns/N),finishPct:end.map(x=>round(100*x/N)),cupAvg:cup.map(x=>round(x/N))};
 }
 function maxi(){
- const h=read('index.html'),c={Math:math};vm.createContext(c);vm.runInContext(slice(h,'const ENG=','if(typeof module')+'\nthis.E=ENG;',c);const E=c.E,rows=[];
+ const h=read('maxi.html'),c={Math:math};vm.createContext(c);vm.runInContext(slice(h,'const ENG=','if(typeof module')+'\nthis.E=ENG;',c);const E=c.E,rows=[];
  for(const rule of ['std','even'])for(const level of ['easy','mid','hard','master'])for(const side of ['A','B']){
  const N=600;let win=0,turns=0;for(let j=0;j<N;j++){let a=['60','110','X','150',rule==='even'?'40':'80'].sort(),b=['80','120','K','150','90'].sort(),w=0,l=0,end;
  // Same opponent for all levels: attempts to counter the strongest available card, without seeing the actual CPU choice.

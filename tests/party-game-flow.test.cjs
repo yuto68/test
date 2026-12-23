@@ -120,3 +120,29 @@ test('party rematch waits for all original players and rejects stale previous-ma
 });
 
 test("Bappai resumes an in-progress game with the actual sound preference and initialized switch",()=>{const h=read("bappai.html"),ctx={window:{},conf:{sound:true}};vm.runInNewContext(slice(h,"window.YutoAudioEnabled=","const UX="),ctx);assert.equal(ctx.window.YutoAudioEnabled(),true);ctx.conf.sound=false;assert.equal(ctx.window.YutoAudioEnabled(),false);assert.match(h,/sndIcon\(\);show\(\);FR.boot\(\);/);});
+
+test('bappai pass-and-play completes all three rules at two and eleven players',()=>{
+ for(const n of [2,11])for(const mode of ['personal','shared','reuse']){
+  const c=world('bappai.html',n);c.HOST=()=>false;c.coverSet=()=>c.S.phase='trap';c.coverPick=()=>c.S.phase='pick';c.coverAll=()=>c.S.phase='open';
+  vm.runInContext(slice(read('bappai.html'),'const curChooser=','function show()')+slice(read('bappai.html'),'function confirmSel()','function judge()'),c);
+  Object.assign(c.conf,{names:Array.from({length:n},(_,i)=>'P'+i),mode,tags:8,traps:2,goal:50,out:4,laps:3,allSafe:true,steal:true,best:true});
+  c.newGame(0);while(!c.S.end){const S=c.S;S.phase='trap';const avail=S.tags.map((t,i)=>t.used?-1:i).filter(i=>i>=0);S.traps=avail.slice(0,S.trapN);c.confirmSel();for(const i of S.choosers){const opts=avail.filter(k=>mode!=='personal'||!S.players[i].used.includes(k));assert.ok(opts.length);S.sel=opts[(i+S.round)%opts.length];c.confirmSel();}assert.equal(S.phase,'open');c.judge();c.flush();assert.equal(S.phase,'result');if(!S.end)c.nextRound();}
+  assert.ok(c.S.endPaid);assert.ok(c.S.end.w.length);
+ }
+});
+test('jirai local legacy/chain rules finish for two and eleven players and both owner policies',()=>{
+ for(const n of [2,11])for(const chain of [false,true])for(const ownSafe of [false,true]){
+  const c=world('jirai.html',n);c.HOST=()=>false;Object.assign(c.conf,{names:Array.from({length:n},(_,i)=>'P'+i),end:35,mines:2,chain,ownSafe,random:false,showOwner:true});c.newGame(0);const S=c.S;
+  assert.equal(S.chain,chain);S.players.forEach((p,i)=>{p.mines=[2+i,15+i];p.ready=true});S.phase='play';
+  let turns=0;while(!S.end_){c.advance(Math.min(3,S.end-S.cur));c.flush();assert.ok(++turns<=35);}assert.equal(S.cur,35);assert.equal(S.log.at(-1).end,true);
+ }
+});
+test('maxi actual finishing and next-game code handles 1, 2, 3 consecutive wins in CPU, local, and online modes',()=>{
+ const h=read('maxi.html'),c={G:null,NET:{host:true},FR:{},UX:{record(){}},cfg:{skin:'plain'},pct(){},lab(){},nm(){},countFx(){},endEffect(){},saveStats(){},maxiPaused:()=>false,other:x=>x==='A'?'B':'A'};
+ c.newGame=c.startOnline=o=>{c.next=o;};vm.createContext(c);vm.runInContext(slice(h,'function finishGame()','function nextGame')+slice(h,'function nextGame(swap)','function '+read('maxi.html').split('function nextGame(swap)')[1].match(/function (\w+)[(]/)[1]),c);
+ for(const opp of ['cpu','local','online'])for(const matchK of [1,2,3]){
+  c.stats={cpu:{master:{M:{w:0,l:0},N:{w:0,l:0}}},pvp:{M:0,N:0},online:{w:0,l:0,d:0},match:{w:0,l:0,local:0},streak:0,evenHard:0};
+  for(let n=0;n<matchK;n++){c.G={kind:'classic',opp,you:'A',lv:'master',rule:'std',winner:'A',hist:[],matchK,matchA:n,w:3,l:0};c.finishGame();if(matchK>1){assert.equal(c.G.matchA,n+1);assert.equal(c.G.matchOver,n+1===matchK?'A':undefined);}c.nextGame(false);if(matchK>1)assert.equal(c.next.matchA,n+1===matchK?0:n+1);}
+  if(matchK>1){c.G={kind:'classic',opp,you:'A',lv:'master',rule:'std',winner:'B',hist:[],matchK,matchA:1,w:1,l:3};c.finishGame();assert.equal(c.G.matchOver,'B');c.nextGame(false);assert.equal(c.next.matchA,0);}
+ }
+});
