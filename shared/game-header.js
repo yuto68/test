@@ -32,6 +32,7 @@ function mount(){if(!titles[game]||$("yuto-header"))return;const old=q("main > h
  if(game==="salary.html"){const b=node("button","音・振動の設定");b.type="button";b.onclick=()=>{more.open=false;q('[data-tab="set"]')?.click();};audio.append(b);}if(audio.children.length>1)menu.append(audio);
  action("遊び方",()=>{if(game==="salary.html"){q('[data-tab="help"]')?.click();return;}showRules();});
  const legacy=q(".frbtn");if(legacy)action("フレンド対戦・従来の招待",()=>legacy.click());if(game==="salary.html")action("フレンド対戦",()=>q('[data-tab="friends"]')?.click());
+ if(game!=="2048.html")menu.append(link("オンライン接続診断","net-check.html",true));
  const feedback=root.SiteConfig?.FEEDBACK_URL;if(feedback)menu.append(link("ご意見・不具合を送る",feedback,true));
  const oldNav=$("fc-nav");if(oldNav)attachFriendNav(oldNav);
  d.addEventListener("click",e=>{if(more.open&&!more.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();more.open=false;summary.focus?.({preventScroll:true});}},true);d.addEventListener("keydown",e=>{if(e.key==="Escape"&&more.open){more.open=false;summary.focus?.();}});

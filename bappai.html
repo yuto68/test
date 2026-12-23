@@ -236,10 +236,10 @@ html.frlock,html.frlock body{overflow:hidden}
 <script src="shared/game-interaction.js?v=3"></script>
 <script src="shared/game-render.js?v=1"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
-<script src="shared/game-guide.js?v=7"></script>
+<script src="shared/rtc-network.js?v=1"></script><script src="shared/game-guide.js?v=7"></script>
 <script src="shared/game-polish.js?v=13"></script>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
-<meta name="description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="罰杯ナンバー"><meta property="og:description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/bappai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shared/game-header.css?v=5"><script defer src="shared/site-config.js?v=1"></script><script defer src="shared/game-header.js?v=4"></script></head>
+<meta name="description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="罰杯ナンバー"><meta property="og:description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/bappai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shared/game-header.css?v=5"><script defer src="shared/site-config.js?v=2"></script><script defer src="shared/game-header.js?v=5"></script></head>
 <body>
 <div class="wrap">
   <div class="head"><h1>罰杯<span>ナンバー</span></h1><button class="btn small" type="button" id="snd" aria-label="音の切り替え"></button></div>
@@ -324,7 +324,7 @@ function loadPeerLibrary(){
   window.__gamePeerLoad=pending;pending.catch(()=>{if(window.__gamePeerLoad===pending)window.__gamePeerLoad=null;});return pending;
 }
 function gamePeerOptions(){const q=new URLSearchParams(location.search);const h=q.get("peerhost");
-  const config={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"},{urls:"stun:stun1.l.google.com:19302"}]};
+  const config=window.YutoRTC?.config?.()||{iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"},{urls:"stun:stun1.l.google.com:19302"}]};
   return h?{host:h,port:+q.get("peerport")||9000,path:"/",secure:location.protocol==="https:",debug:0,config}:{debug:0,config};
 }
 /* NETKIT: host-authoritative P2P rooms over PeerJS (shared by 地雷カウント and 罰杯ナンバー) */
@@ -364,13 +364,13 @@ function createNet(o){
   const CONNECT_WAIT=25000;
   const CH="ACDEFHJKMNPRTWXY34679";
   let channelInfo=null,hostAt=0,hostReady=false;
-  function watchChannel(c){const info={ice:"new",gathering:"new",connection:"new",candidates:0};channelInfo=info;
+  function watchChannel(c){const info={ice:"new",gathering:"new",connection:"new",candidates:0};channelInfo=info;info.monitor=window.YutoRTC?.observe?.(c);
     const pc=c.peerConnection;if(!pc||typeof pc.addEventListener!=="function")return;
     const update=()=>{if(channelInfo!==info)return;info.ice=pc.iceConnectionState||"new";info.gathering=pc.iceGatheringState||"new";info.connection=pc.connectionState||"new";if(N.role==="guest"&&hc===c&&(info.ice==="failed"||info.connection==="failed")){dropHost();setStatus("端末間の通信に失敗しました。別の回線もお試しください（再試行中）");retry(connectHost,2000);}};
     update();for(const e of ["iceconnectionstatechange","icegatheringstatechange","connectionstatechange"])pc.addEventListener(e,update);
     pc.addEventListener("icecandidate",e=>{if(channelInfo===info&&e.candidate)info.candidates++;});
   }
-  N.connectionReport=()=>({version:o.protocol||0,role:N.role||"none",stage:N.status,serverOpen:!!(N.peer&&N.peer.open),channelOpen:N.role==="guest"?!!(hc&&hc.open):Array.from(conns.values()).some(c=>c.open),ice:channelInfo?channelInfo.ice:"none",gathering:channelInfo?channelInfo.gathering:"none",candidates:channelInfo?channelInfo.candidates:0});
+  N.connectionReport=()=>({version:o.protocol||0,role:N.role||"none",stage:N.status,serverOpen:!!(N.peer&&N.peer.open),channelOpen:N.role==="guest"?!!(hc&&hc.open):Array.from(conns.values()).some(c=>c.open),ice:channelInfo?channelInfo.ice:"none",gathering:channelInfo?channelInfo.gathering:"none",candidates:channelInfo?.monitor?.snapshot().localCount??(channelInfo?channelInfo.candidates:0),...(channelInfo?.monitor?{details:channelInfo.monitor.snapshot()}:{})});
   const versionMessage="ゲームのバージョンが違います。ホストと参加者の両方でページを更新し、部屋を作り直してください。";
   const code=()=>Array.from({length:4},()=>CH[Math.floor(Math.random()*CH.length)]).join("");
   const retry=(fn,ms)=>{clearTimeout(retryT);retryT=null;retryT=setTimeout(()=>{retryT=null;fn();},ms);};
@@ -383,7 +383,7 @@ function createNet(o){
     if(N.role!=="host")return;
     const seq=++hostSeq;hostAt=Date.now();
     N.room=c;persist();setStatus("部屋を準備中…");
-    try{await lib();}catch(e){if(N.role!=="host"||N.room!==c||seq!==hostSeq)return;setStatus("通信の準備に失敗しました（電波を確認してください）。再試行中…");retry(()=>hostPeer(c,fresh),4000);return;}
+    try{if(window.YutoRTC)await window.YutoRTC.prepare();await lib();}catch(e){if(N.role!=="host"||N.room!==c||seq!==hostSeq)return;setStatus("通信の準備に失敗しました（電波を確認してください）。再試行中…");retry(()=>hostPeer(c,fresh),4000);return;}
     if(N.role!=="host"||N.room!==c||seq!==hostSeq)return;
     if(N.peer){const old=N.peer;N.peer=null;try{old.destroy();}catch(e){}}
     let p;try{p=new Peer(o.prefix+c,popts());}catch(e){setStatus("通信サーバーへの接続に失敗しました。再試行中…");retry(()=>hostPeer(c,fresh),3000);return;}N.peer=p;
@@ -438,7 +438,7 @@ function createNet(o){
     const timedOut=guestPending,room=N.room,seq=++guestSeq;
     guestPending=true;guestAt=last=now;
     setStatus(timedOut?"通信サーバーへの接続に時間がかかっています。再試行中…":"通信サーバーへ接続中…");
-    try{await lib();}catch(e){if(N.role!=="guest"||N.room!==room||seq!==guestSeq)return;guestPending=false;setStatus("通信の準備に失敗しました（電波を確認してください）。再試行中…");retry(guestPeer,4000);return;}
+    try{if(window.YutoRTC)await window.YutoRTC.prepare();await lib();}catch(e){if(N.role!=="guest"||N.room!==room||seq!==guestSeq)return;guestPending=false;setStatus("通信の準備に失敗しました（電波を確認してください）。再試行中…");retry(guestPeer,4000);return;}
     if(N.role!=="guest"||N.room!==room||seq!==guestSeq)return;
     if(N.peer&&!N.peer.destroyed&&N.peer.open){guestPending=false;connectHost();return;}
     if(N.peer){const old=N.peer;N.peer=null;dropHost();try{old.destroy();}catch(e){}}
@@ -528,7 +528,7 @@ function netPanel(N,el,o){
       <div class="qr" id="netQR" aria-label="参加用QRコード"></div></div><p class="netst" role="status"></p>`;
     else h+=`<p style="margin:10px 0 4px;font-weight:900">部屋 <span class="code sm">${esc(N.room)}</span> に「${esc(N.name)}」として参加中</p><p class="netst" role="status"></p>
       <div class="row"><button class="btn small" type="button" id="netLeave">部屋を出る</button></div>`;
-    if(N.role)h+=`<details class="nethelp" style="margin-top:14px"><summary>つながらないとき</summary><p class="muted">双方のページを更新し、新しい部屋コードで参加してください。ホストはこの画面を開いたまま待ちます。</p><div class="row"><button class="btn small" type="button" id="netRetry">接続し直す</button><button class="btn small" type="button" id="netCheck">通信状況を確認</button><button class="btn small" type="button" id="netReportCopy">詳細をコピー</button></div><p id="netCheckMessage" class="muted" role="status"></p><pre id="netReport" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px"></pre></details>`;
+    if(N.role)h+=`<details class="nethelp" style="margin-top:14px"><summary>つながらないとき</summary><p><a href="net-check.html" target="_blank" rel="noopener noreferrer">別端末とのオンライン接続診断</a></p><p class="muted">双方のページを更新し、新しい部屋コードで参加してください。ホストはこの画面を開いたまま待ちます。</p><div class="row"><button class="btn small" type="button" id="netRetry">接続し直す</button><button class="btn small" type="button" id="netCheck">通信状況を確認</button><button class="btn small" type="button" id="netReportCopy">詳細をコピー</button></div><p id="netCheckMessage" class="muted" role="status"></p><pre id="netReport" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px"></pre></details>`;
     el.innerHTML=h;render();
     const report=()=>{const d=N.connectionReport(),box=el.querySelector("#netReport"),msg=el.querySelector("#netCheckMessage");box.hidden=false;box.textContent=JSON.stringify(d,null,2);msg.textContent=d.channelOpen?"相手との通信は開いています。":!d.serverOpen?"通信サーバーとの接続前です。":d.gathering==="complete"&&d.candidates===0?"この端末から相手へつなぐ通信経路を取得できていません。":"通信サーバーには接続できました。相手との通信を待っています。";return box.textContent;};
     const ck=el.querySelector("#netCheck");if(ck)ck.onclick=report;
@@ -580,7 +580,7 @@ function createFriends(o){
   async function start(){
     if(started)return;started=true;
     if(typeof RTCPeerConnection==="undefined"){started=false;return;}
-    try{await lib();}catch(e){started=false;setTimeout(()=>{if(list.length)start();},15000);return;}
+    try{if(window.YutoRTC)await window.YutoRTC.prepare();await lib();}catch(e){started=false;setTimeout(()=>{if(list.length)start();},15000);return;}
     mkPeer(PFX+fid);
   }
   function mkPeer(id){
