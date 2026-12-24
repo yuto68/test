@@ -250,7 +250,7 @@ html.frlock,html.frlock body{overflow:hidden}
 <script src="shared/game-interaction.js?v=3"></script>
 <script src="shared/game-render.js?v=1"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
-<script src="shared/rtc-network.js?v=1"></script><script src="shared/game-guide.js?v=7"></script>
+<script src="shared/rtc-network.js?v=2"></script><script src="shared/game-guide.js?v=7"></script>
 <script src="shared/game-polish.js?v=13"></script>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
 <meta name="description" content="マキシ殺しをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="マキシ殺し"><meta property="og:description" content="マキシ殺しをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/maxi.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shared/game-header.css?v=5"><script defer src="shared/site-config.js?v=2"></script><script defer src="shared/game-header.js?v=5"></script></head>
@@ -1128,7 +1128,7 @@ async function makeImage(){
 $("modalClose").onclick=closeResultImage;
 
 /* ---------- online ---------- */
-const NET={peer:null,conn:null,host:false,code:null,peerF:"",seq:0,retry:null,pending:false,at:0,ready:false,started:false,info:null,last:0,modern:false,initialGame:null,awaitAck:false,key:"",session:"",resume:false,paused:0,tx:0,rx:0,acked:0,out:[],auth:false};
+const NET={peer:null,conn:null,host:false,code:null,peerF:"",seq:0,retry:null,pending:false,at:0,ready:false,started:false,info:null,lastNetworkFailure:null,last:0,modern:false,initialGame:null,awaitAck:false,key:"",session:"",resume:false,paused:0,tx:0,rx:0,acked:0,out:[],auth:false};
 const MAXI_WAIT=25000,MAXI_ACTIVE_WAIT=60000,MAXI_RESUME_WAIT=180000,MAXI_STALE=25000,MAXI_PREFIX="maxikoroshi-v3-";
 // Store only on a clean page departure; never resume an old checkpoint after an abrupt crash.
 const MAXI_CHECKPOINT="maxi-reload-v1";
@@ -1166,14 +1166,15 @@ function maxiRestore(){
 window.addEventListener?.("pagehide",maxiCheckpoint);
 
 function netStatus(html){const el=$("netStatus");el.hidden=false;el.innerHTML=html;}
-function netReport(){return {serverOpen:!!NET.peer?.open,channelOpen:!!NET.conn?.open,ice:NET.info?.ice||"none",gathering:NET.info?.gathering||"none",candidates:NET.info?.monitor?.snapshot().localCount??(NET.info?.candidates||0),...(NET.info?.monitor?{details:NET.info.monitor.snapshot()}:{})};}
+function netReport(){const details=NET.info?.monitor?.snapshot()||{},r={...details,role:NET.code?(NET.host?"host":"guest"):"none",serverOpen:!!NET.peer?.open,channelOpen:!!NET.conn?.open,ice:NET.info?.ice||"none",gathering:NET.info?.gathering||"none",candidates:details.localCount??NET.info?.candidates??0,elapsedMs:NET.info?.at?Date.now()-NET.info.at:0,previousAttempt:NET.lastNetworkFailure};return {...r,diagnosis:window.YutoRTC?.classify?.(r)||"negotiating"};}
 function netLobby(message){
-  netStatus(message+'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button type="button" id="maxiRetry">接続し直す</button><button type="button" id="maxiCancel">キャンセル</button><button type="button" id="maxiCheck">通信状況を確認</button> <a href="net-check.html" target="_blank" rel="noopener noreferrer">別端末との接続診断</a></div><pre id="maxiReport" hidden style="white-space:pre-wrap;font-size:12px"></pre>');
+  netStatus(message+'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button type="button" id="maxiRetry">接続し直す</button><button type="button" id="maxiCancel">キャンセル</button><button type="button" id="maxiCheck">通信状況を確認</button><button type="button" id="maxiReportCopy">詳細をコピー</button> <a href="net-check.html" target="_blank" rel="noopener noreferrer">端末単体・別端末との接続診断</a></div><pre id="maxiReport" hidden style="white-space:pre-wrap;font-size:12px"></pre>');
   $("maxiRetry").onclick=()=>beginRoom(NET.host,NET.code);
   $("maxiCancel").onclick=()=>{netClose();$("netStatus").hidden=true;};
-  $("maxiCheck").onclick=()=>{const d=$("maxiReport");d.hidden=false;d.textContent=JSON.stringify(netReport(),null,2);};
+  const show=()=>{const d=$("maxiReport"),r=netReport();d.hidden=false;d.textContent=(window.YutoRTC?.explain?.(r)||"通信状況")+"\n"+JSON.stringify(r,null,2);return JSON.stringify(r,null,2);};
+  $("maxiCheck").onclick=show;$("maxiReportCopy").onclick=()=>{const value=show();navigator.clipboard?.writeText(value).catch(()=>{});};
 }
-function dropMaxiConn(){const c=NET.conn;NET.conn=null;NET.info=null;NET.auth=false;NET.ready=false;try{c?.close();}catch(e){}}
+function dropMaxiConn(){const c=NET.conn;if(c&&NET.info){const r=netReport();NET.lastNetworkFailure={diagnosis:r.diagnosis,localCount:r.localCount??0,remoteCount:r.remoteCount??0,iceErrorCodes:r.iceErrorCodes||[]};}NET.conn=null;NET.info=null;NET.auth=false;NET.ready=false;try{c?.close();}catch(e){}}
 function maxiPaused(){return !!(G?.opp==="online"&&NET.resume&&(!NET.auth||NET.awaitAck||NET.paused));}
 function maxiStatus(){const el=$("maxiLive");el.hidden=!G||G.opp!=="online";if(el.hidden)return;
   const paused=maxiPaused();$("maxiLiveText").textContent=paused?"通信を復旧中… 試合を保持しています（最大3分）。":NET.resume?"接続中 · 自動再接続対応":"接続中 · 旧バージョンとの対戦";
@@ -1187,7 +1188,7 @@ function maxiPause(){if(!NET.paused)NET.paused=Date.now();dropMaxiConn();maxiRef
 function maxiReconnect(){if(!NET.code||NET.conn)return;if(NET.peer?.open){if(!NET.host)dialMaxi();}else if(NET.peer?.disconnected&&!NET.peer.destroyed){try{NET.peer.reconnect();NET.pending=true;NET.at=Date.now();}catch(e){openMaxiPeer();}}else openMaxiPeer();}
 function maxiHello(){maxiRaw({t:"fid",f:FR.id,ready:1,resume:NET.key||undefined});}
 function maxiKey(v){return typeof v==="string"&&/^[a-zA-Z0-9-]{16,80}$/.test(v);}
-function netClose(){maxiClearCheckpoint();++NET.seq;clearTimeout(NET.retry);NET.retry=null;const p=NET.peer;NET.peer=null;NET.pending=false;NET.started=false;dropMaxiConn();try{p?.destroy();}catch(e){}NET.code=null;NET.host=false;NET.peerF="";NET.modern=false;NET.initialGame=null;NET.awaitAck=false;NET.key="";NET.session="";NET.resume=false;NET.paused=0;NET.tx=NET.rx=NET.acked=0;NET.out=[];}
+function netClose(){maxiClearCheckpoint();++NET.seq;clearTimeout(NET.retry);NET.retry=null;const p=NET.peer;NET.peer=null;NET.pending=false;NET.started=false;dropMaxiConn();try{p?.destroy();}catch(e){}NET.code=null;NET.host=false;NET.peerF="";NET.modern=false;NET.initialGame=null;NET.awaitAck=false;NET.key="";NET.session="";NET.resume=false;NET.paused=0;NET.tx=NET.rx=NET.acked=0;NET.out=[];NET.lastNetworkFailure=null;}
 function retryMaxi(fn,ms=2000){clearTimeout(NET.retry);const seq=NET.seq;NET.retry=setTimeout(()=>{NET.retry=null;if(NET.seq===seq&&NET.code)fn();},ms);}
 function roomWaiting(){const code=NET.code,link=location.origin+location.pathname+location.search+"#room-"+code;
   netLobby(`<span class="code">${code}</span>このコードを相手に伝えて「ルームに入る」から参加してください。<br>相手が入ると自動で始まります。`);const a=document.createElement("a");a.href=link;a.textContent="招待リンク";$("netStatus").appendChild(a);}
@@ -1226,7 +1227,7 @@ function dialMaxi(){
 }
 function maxiChannelFailed(c){
   if(NET.conn!==c)return;if(NET.started){if(NET.resume)maxiPause();else netLost("相手との接続が切れました。試合は同期を保てないため終了しました。");return;}
-  dropMaxiConn();if(NET.host){if(NET.peer?.open)roomWaiting();else retryMaxi(openMaxiPeer);}else{netLobby("相手との接続に失敗しました。別の回線もお試しください（再試行中）");retryMaxi(dialMaxi);}
+  const hint=window.YutoRTC?.failureHint?.(netReport());dropMaxiConn();if(NET.host){if(NET.peer?.open)roomWaiting();else retryMaxi(openMaxiPeer);}else{netLobby(hint?hint+"（再試行中）":"相手との接続に失敗しました。別の回線もお試しください（再試行中）");retryMaxi(dialMaxi);}
 }
 function maxiPacket(m){
   if(!m||typeof m!=="object"||Array.isArray(m))return false;
@@ -1246,7 +1247,7 @@ function maxiPacket(m){
 }
 function bind(c){
   NET.conn=c;NET.at=NET.last=Date.now();NET.auth=false;NET.ready=false;
-  const info={ice:"new",gathering:"new",candidates:0};NET.info=info;info.monitor=window.YutoRTC?.observe?.(c);
+  const info={ice:"new",gathering:"new",candidates:0,at:Date.now()};NET.info=info;info.monitor=window.YutoRTC?.observe?.(c);
   const active=()=>NET.conn===c;
   const opened=()=>{if(!active())return;if(!NET.host)maxiHello();else if(!NET.started)maxiRaw({t:"fid",f:FR.id,ready:1});if(!NET.started)netLobby("相手と接続しました。対戦開始を待っています…");};
   c.on("open",opened);c.on("data",m=>{

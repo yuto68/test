@@ -333,7 +333,7 @@ test('connection reports show transport progress without identities, room codes 
   pc.iceConnectionState = 'connected'; pc.iceGatheringState = 'complete'; pc.connectionState = 'connected';
   pc.emit('iceconnectionstatechange'); const report = guest.net.connectionReport();
   assert.equal(report.version, 5); assert.equal(report.channelOpen, true); assert.equal(report.candidates, 1); assert.equal(report.ice, 'connected');
-  assert.deepEqual(Object.keys(report).sort(), ['version', 'role', 'stage', 'serverOpen', 'channelOpen', 'ice', 'gathering', 'candidates'].sort());
+  assert.deepEqual(Object.keys(report).sort(), ['version', 'role', 'stage', 'serverOpen', 'channelOpen', 'ice', 'gathering', 'candidates', 'connection', 'elapsedMs', 'diagnosis', 'previousAttempt'].sort());
   assert.ok(!JSON.stringify(report).includes('203.0.113.15'));
   guest.net.leave(); pc.emit('icecandidate', { candidate: { type: 'relay' } });
   assert.equal(guest.net.connectionReport().candidates, 0); assert.equal(guest.net.connectionReport().ice, 'none');

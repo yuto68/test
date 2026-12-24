@@ -109,6 +109,10 @@ $("poker-bet").oninput=()=>setBet(Number($("poker-bet").value));$("bet-min").onc
 $("poker-rank-link").onclick=()=>{$("poker-ranks").open=true;};$("poker-show").onclick=()=>{if(game==="holdem"&&(mode!=="local"||passReady))commit(0);};$("poker-raise").onclick=()=>{if(game==="holdem"&&(mode!=="local"||passReady))commit(3+(betAmount??R.pokerRaiseAmount(state)));};$("poker-fold").onclick=()=>{if(game==="holdem"&&(mode!=="local"||passReady))commit(2);};$("poker-pass").onclick=()=>{passReady=true;render();};
 $("cpu").onclick=()=>{if(mode!=="cpu")reset("cpu");};$("local").onclick=()=>{if(mode!=="local")reset("local");};$("restart").onclick=()=>reset(mode);$("rematch").onclick=()=>{if(mode!=="online"&&state.winner!==null)reset(mode,true);};
 save();schedule();const inviteRoom=new URLSearchParams(location.search).get("room");if(inviteRoom&&/^[A-Z0-9]{6}$/.test(inviteRoom)&&openOnline())begin(()=>net.join(inviteRoom));if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+function showNetworkReport(){const r=net?.connectionReport?.()||{diagnosis:"signaling",role:"none",serverOpen:false},el=$("online-diagnose-result");if(el){el.hidden=false;el.textContent=(root.YutoRTC?.explain?.(r)||"通信状況")+"\n"+JSON.stringify(r,null,2);}return JSON.stringify(r,null,2);}
+if($("online-diagnose"))$("online-diagnose").onclick=showNetworkReport;
+if($("online-diagnose-copy"))$("online-diagnose-copy").onclick=()=>{const value=showNetworkReport();root.navigator?.clipboard?.writeText(value).catch(()=>{});};
 })(window);
 
 

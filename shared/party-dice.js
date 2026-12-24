@@ -308,4 +308,8 @@ try{const n=JSON.parse(localStorage.getItem("fr-name")||"null");if(typeof n==="s
 root.addEventListener?.("yuto-friends-changed",()=>{if(!online)try{const n=JSON.parse(localStorage.getItem("fr-name")||"null");if(typeof n==="string"&&n.trim())$("online-name").value=n.slice(0,10);}catch{}});
 if(/^[A-Z0-9]{6}$/.test(query.get("room")||"")){$("room-code").value=query.get("room");status("招待コードが入力されています。名前を入力して参加してください。");}
 if(s?.finished&&!online){save();root.PlayerRecords?.recordLocalDice?.(s,localSession,api);}render();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+function showNetworkReport(){const r=net?.connectionReport?.()||{diagnosis:"signaling",role:"none",serverOpen:false},el=$("online-diagnose-result");if(el){el.hidden=false;el.textContent=(root.YutoRTC?.explain?.(r)||"通信状況")+"\n"+JSON.stringify(r,null,2);}return JSON.stringify(r,null,2);}
+if($("online-diagnose"))$("online-diagnose").onclick=showNetworkReport;
+if($("online-diagnose-copy"))$("online-diagnose-copy").onclick=()=>{const value=showNetworkReport();root.navigator?.clipboard?.writeText(value).catch(()=>{});};
 })(typeof window!=="undefined"?window:globalThis);

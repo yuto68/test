@@ -236,7 +236,7 @@ html.frlock,html.frlock body{overflow:hidden}
 <script src="shared/game-interaction.js?v=3"></script>
 <script src="shared/game-render.js?v=1"></script>
 <link rel="stylesheet" href="shared/game-guide.css?v=1">
-<script src="shared/rtc-network.js?v=1"></script><script src="shared/game-guide.js?v=7"></script>
+<script src="shared/rtc-network.js?v=2"></script><script src="shared/game-guide.js?v=7"></script>
 <script src="shared/game-polish.js?v=13"></script>
 <link rel="stylesheet" href="shared/game-navigation.css?v=1">
 <meta name="description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:title" content="罰杯ナンバー"><meta property="og:description" content="罰杯ナンバーをスマホで遊ぼう。登録不要のYUTO GAMES。"><meta property="og:type" content="website"><meta property="og:url" content="https://yuto68.github.io/test/bappai.html"><meta property="og:image" content="https://yuto68.github.io/test/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="YUTO GAMES"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="shared/game-header.css?v=5"><script defer src="shared/site-config.js?v=2"></script><script defer src="shared/game-header.js?v=5"></script></head>
@@ -363,14 +363,14 @@ function createNet(o){
   let hc=null,last=0,retryT=null,syncQ=false,guestPending=false,guestAt=0,guestSeq=0,hostSeq=0,dialAt=0,joined=false;
   const CONNECT_WAIT=25000;
   const CH="ACDEFHJKMNPRTWXY34679";
-  let channelInfo=null,hostAt=0,hostReady=false;
-  function watchChannel(c){const info={ice:"new",gathering:"new",connection:"new",candidates:0};channelInfo=info;info.monitor=window.YutoRTC?.observe?.(c);
+  let lastNetworkFailure=null,channelInfo=null,hostAt=0,hostReady=false;
+  function watchChannel(c){const info={ice:"new",gathering:"new",connection:"new",candidates:0,at:Date.now()};channelInfo=info;info.monitor=window.YutoRTC?.observe?.(c);
     const pc=c.peerConnection;if(!pc||typeof pc.addEventListener!=="function")return;
-    const update=()=>{if(channelInfo!==info)return;info.ice=pc.iceConnectionState||"new";info.gathering=pc.iceGatheringState||"new";info.connection=pc.connectionState||"new";if(N.role==="guest"&&hc===c&&(info.ice==="failed"||info.connection==="failed")){dropHost();setStatus("端末間の通信に失敗しました。別の回線もお試しください（再試行中）");retry(connectHost,2000);}};
+    const update=()=>{if(channelInfo!==info)return;info.ice=pc.iceConnectionState||"new";info.gathering=pc.iceGatheringState||"new";info.connection=pc.connectionState||"new";if(N.role==="guest"&&hc===c&&(info.ice==="failed"||info.connection==="failed")){const hint=window.YutoRTC?.failureHint?.(N.connectionReport());dropHost();setStatus(hint?hint+"（再試行中）":"端末間の通信に失敗しました。別の回線もお試しください（再試行中）");retry(connectHost,2000);}};
     update();for(const e of ["iceconnectionstatechange","icegatheringstatechange","connectionstatechange"])pc.addEventListener(e,update);
     pc.addEventListener("icecandidate",e=>{if(channelInfo===info&&e.candidate)info.candidates++;});
   }
-  N.connectionReport=()=>({version:o.protocol||0,role:N.role||"none",stage:N.status,serverOpen:!!(N.peer&&N.peer.open),channelOpen:N.role==="guest"?!!(hc&&hc.open):Array.from(conns.values()).some(c=>c.open),ice:channelInfo?channelInfo.ice:"none",gathering:channelInfo?channelInfo.gathering:"none",candidates:channelInfo?.monitor?.snapshot().localCount??(channelInfo?channelInfo.candidates:0),...(channelInfo?.monitor?{details:channelInfo.monitor.snapshot()}:{})});
+  N.connectionReport=()=>{const details=channelInfo?.monitor?.snapshot()||{},r={version:o.protocol||0,role:N.role||"none",stage:N.status,...details,serverOpen:!!(N.peer&&N.peer.open),channelOpen:N.role==="guest"?!!(hc&&hc.open):Array.from(conns.values()).some(c=>c.open),ice:channelInfo?.ice||"none",gathering:channelInfo?.gathering||"none",connection:channelInfo?.connection||"none",candidates:details.localCount??(channelInfo?.candidates||0),elapsedMs:channelInfo?Date.now()-channelInfo.at:0,previousAttempt:lastNetworkFailure};return {...r,diagnosis:window.YutoRTC?.classify?.(r)||"negotiating"};};
   const versionMessage="ゲームのバージョンが違います。ホストと参加者の両方でページを更新し、部屋を作り直してください。";
   const code=()=>Array.from({length:4},()=>CH[Math.floor(Math.random()*CH.length)]).join("");
   const retry=(fn,ms)=>{clearTimeout(retryT);retryT=null;retryT=setTimeout(()=>{retryT=null;fn();},ms);};
@@ -451,7 +451,7 @@ function createNet(o){
       else if(e.type==="browser-incompatible")setStatus("このブラウザは対応していません");
       else{setStatus("再接続中…");retry(guestPeer,3000);}});
   }
-  function dropHost(){const old=hc;hc=null;joined=false;if(old)try{old.close();}catch(e){}}
+  function dropHost(){const old=hc;if(old&&channelInfo){const r=N.connectionReport();lastNetworkFailure={diagnosis:r.diagnosis,localCount:r.localCount??0,remoteCount:r.remoteCount??0,iceErrorCodes:r.iceErrorCodes||[]};channelInfo=null;}hc=null;joined=false;if(old)try{old.close();}catch(e){}}
   function connectHost(){
     if(N.role!=="guest")return;const p=N.peer;
     const now=Date.now();
@@ -480,7 +480,7 @@ function createNet(o){
     if(N.role==="host"){for(const cn of conns.values()){try{cn.send({t:"no",why:"ホストが部屋を閉じました"});}catch(e){}}}
     const p=N.peer;N.peer=null;hc=null;joined=false;guestPending=false;++guestSeq;++hostSeq;conns.clear();auth.clear();clearTimeout(retryT);retryT=null;
     setTimeout(()=>{try{p&&p.destroy();}catch(e){}},400);
-    N.role=null;N.room=null;N.members=[];N.status="";channelInfo=null;persist();o.onChange();};
+    N.role=null;N.room=null;N.members=[];N.status="";channelInfo=null;lastNetworkFailure=null;persist();o.onChange();};
   N.restore=(connect=true)=>{const s=ld(SK,null);if(!s||!["host","guest"].includes(s.role)||!/^[A-Z0-9]{4}$/.test(s.room||""))return false;
     N.name=typeof s.name==="string"?s.name.slice(0,10):"";N.room=s.room;auth.clear();if(s.auth&&typeof s.auth==="object")for(const [id,k]of Object.entries(s.auth))if(idOK(id)&&tokenOK(k))auth.set(id,k);
     if(s.role==="host"){N.role="host";hostReady=true;N.members=(Array.isArray(s.members)?s.members:[]).filter(m=>m&&idOK(m.id)&&typeof m.n==="string").slice(0,o.max||11).map(m=>({id:m.id,n:m.n.slice(0,10),f:typeof m.f==="string"?m.f:"",on:m.id===nid}));if(!N.members.length)N.members=[{id:nid,n:N.name,on:true}];if(connect)hostPeer(s.room,false);}
@@ -528,9 +528,9 @@ function netPanel(N,el,o){
       <div class="qr" id="netQR" aria-label="参加用QRコード"></div></div><p class="netst" role="status"></p>`;
     else h+=`<p style="margin:10px 0 4px;font-weight:900">部屋 <span class="code sm">${esc(N.room)}</span> に「${esc(N.name)}」として参加中</p><p class="netst" role="status"></p>
       <div class="row"><button class="btn small" type="button" id="netLeave">部屋を出る</button></div>`;
-    if(N.role)h+=`<details class="nethelp" style="margin-top:14px"><summary>つながらないとき</summary><p><a href="net-check.html" target="_blank" rel="noopener noreferrer">別端末とのオンライン接続診断</a></p><p class="muted">双方のページを更新し、新しい部屋コードで参加してください。ホストはこの画面を開いたまま待ちます。</p><div class="row"><button class="btn small" type="button" id="netRetry">接続し直す</button><button class="btn small" type="button" id="netCheck">通信状況を確認</button><button class="btn small" type="button" id="netReportCopy">詳細をコピー</button></div><p id="netCheckMessage" class="muted" role="status"></p><pre id="netReport" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px"></pre></details>`;
+    if(N.role)h+=`<details class="nethelp" style="margin-top:14px"><summary>つながらないとき</summary><p><a href="net-check.html" target="_blank" rel="noopener noreferrer">端末単体・別端末との接続診断</a></p><p class="muted">ホストは画面を開いたまま、同じ部屋で再接続してください。直接通信に失敗する場合は同じWi-Fiか別回線もお試しください。</p><div class="row"><button class="btn small" type="button" id="netRetry">接続し直す</button><button class="btn small" type="button" id="netCheck">通信状況を確認</button><button class="btn small" type="button" id="netReportCopy">詳細をコピー</button></div><p id="netCheckMessage" class="muted" role="status"></p><pre id="netReport" hidden style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px"></pre></details>`;
     el.innerHTML=h;render();
-    const report=()=>{const d=N.connectionReport(),box=el.querySelector("#netReport"),msg=el.querySelector("#netCheckMessage");box.hidden=false;box.textContent=JSON.stringify(d,null,2);msg.textContent=d.channelOpen?"相手との通信は開いています。":!d.serverOpen?"通信サーバーとの接続前です。":d.gathering==="complete"&&d.candidates===0?"この端末から相手へつなぐ通信経路を取得できていません。":"通信サーバーには接続できました。相手との通信を待っています。";return box.textContent;};
+    const report=()=>{const d=N.connectionReport(),box=el.querySelector("#netReport"),msg=el.querySelector("#netCheckMessage");box.hidden=false;box.textContent=JSON.stringify(d,null,2);msg.textContent=window.YutoRTC?.explain?.(d)||"通信状況を確認中…";return box.textContent;};
     const ck=el.querySelector("#netCheck");if(ck)ck.onclick=report;
     const rp=el.querySelector("#netReportCopy");if(rp)rp.onclick=()=>{const text=report();const fallback=()=>{el.querySelector("#netCheckMessage").textContent="下の詳細を選択してコピーしてください。";};try{navigator.clipboard.writeText(text).then(()=>{el.querySelector("#netCheckMessage").textContent="コピーしました。名前・部屋コード・通信先アドレスは含みません。";},fallback);}catch(e){fallback();}};
     const retryButton=el.querySelector("#netRetry");if(retryButton)retryButton.onclick=()=>{if(!N.reconnect())el.querySelector("#netCheckMessage").textContent="対戦が終わってから接続し直せます。";else el.querySelector("#netCheckMessage").textContent="同じ部屋へ接続し直しています。";};

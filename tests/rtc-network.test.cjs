@@ -29,7 +29,7 @@ test('no relay fetch when no endpoint or URL contains credentials; outage falls 
 });
 test('all online game shells load the shared network helper; diagnostic link and offline cache exist',()=>{
  const read=p=>fs.readFileSync(require('node:path').join(__dirname,'..',p),'utf8');
- for(const f of ['maxi','salary','bappai','jirai','board','holdem','party-dice','index','net-check'])assert.match(read(f+'.html'),/shared\/rtc-network\.js\?v=1/,f);
+ for(const f of ['maxi','salary','bappai','jirai','board','holdem','party-dice','index','net-check'])assert.match(read(f+'.html'),/shared\/rtc-network\.js\?v=2/,f);
  assert.match(read('shared/game-header.js'),/net-check\.html/);assert.match(read('sw.js'),/\.\/net-check\.html/);
 });
 test('observer binds even if PeerJS creates its RTCPeerConnection after the DataConnection',()=>{
@@ -50,4 +50,37 @@ test('diagnostic retries a stalled guest offer after the host becomes available,
  assert.equal(timers.size,1);const t=[...timers.values()][0];assert.equal(t.ms,3000);t.fn();await settle();assert.equal(peers.length,2);
  assert.equal(read().attempt,2);assert.equal(read().previousAttempt.diagnosis,'no-remote-candidates');assert.equal(read().previousAttempt.localCount,5);
  doc.getElementById('stop').onclick();assert.equal(read().attempt,0);
+});
+test('actual user report: network candidates exist, connection fails even if ICE is disconnected, 701 remains advisory',()=>{
+ const r={serverOpen:true,channelOpen:false,peerConnection:true,ice:'disconnected',connection:'failed',gathering:'complete',localCount:6,remoteCount:2,localCandidates:{host:4,srflx:2},remoteCandidates:{host:1,srflx:1},iceErrorCodes:[701],elapsedMs:49894};
+ assert.equal(RTC.classify(r),'direct-path-failed');assert.match(RTC.explain(r),/双方.*直接通信できません/);assert.match(RTC.explain(r),/一部.*701/);
+ assert.equal(RTC.classify({...r,elapsedMs:1000,gathering:'gathering'}),'direct-path-failed');
+ assert.equal(RTC.classify({...r,connection:'connected',ice:'connected',channelOpen:true,exchange:false,channelOpenMs:13000}),'no-exchange');
+ assert.equal(RTC.classify({...r,channelOpen:true,exchange:true}),'connected');
+});
+test('tracker retains anonymous previous failure during retry',()=>{
+ const tracker=RTC.track(),pc={localDescription:{sdp:'a=candidate:1 1 udp 1 192.0.2.1 8 typ host'},remoteDescription:{sdp:'a=candidate:2 1 udp 2 203.0.113.2 9 typ srflx'},iceConnectionState:'disconnected',connectionState:'failed',iceGatheringState:'complete'};
+ tracker.watch({peerConnection:pc});const r=tracker.failed({role:'guest',serverOpen:true,channelOpen:false});
+ assert.equal(r.diagnosis,'direct-path-failed');tracker.watch({});const retry=tracker.report({role:'guest',serverOpen:true});assert.equal(retry.previousAttempt.diagnosis,'direct-path-failed');
+ assert.doesNotMatch(JSON.stringify(retry),/192\.0\.2|203\.0\.113/);tracker.clear();assert.equal(tracker.report().previousAttempt,null);
+});
+test('single device STUN probe gathers candidates and closes without camera, relay or a peer',async()=>{
+ let instance;class PC extends EventEmitter{
+  constructor(config){super();instance=this;this.config=config;this.iceGatheringState='new';}
+  addEventListener(k,f){this.on(k,f);}
+  createDataChannel(){this.channel=true;}
+  async createOffer(){return {type:'offer'};}
+  async setLocalDescription(){this.localDescription={sdp:'a=candidate:1 1 udp 1 192.0.2.1 8 typ host\na=candidate:2 1 udp 2 203.0.113.2 9 typ srflx'};this.emit('icecandidateerror',{errorCode:701,url:'stun:private'});this.iceGatheringState='complete';this.emit('icegatheringstatechange');}
+  close(){this.closed=true;}
+ }
+ const root={RTCPeerConnection:PC},ctx={window:root,URL,AbortController,setTimeout,clearTimeout,Date};vm.runInNewContext(src,ctx);
+ const r=await root.YutoRTC.preflight();assert.equal(r.diagnosis,'external-candidates');assert.equal(r.localCount,2);assert.equal(r.iceErrorCodes[0],701);assert.ok(instance.closed&&instance.channel);assert.ok(instance.config.iceServers.every(x=>x.urls.startsWith('stun:')));assert.doesNotMatch(JSON.stringify(r),/192\.0\.2|203\.0\.113|private/);
+});
+test('a lost selected candidate pair is no longer displayed after stats remove it',async()=>{
+ const pc={getStats:async()=>new Map([['a',{type:'local-candidate',candidateType:'host'}],['b',{type:'remote-candidate',candidateType:'srflx'}],['p',{type:'candidate-pair',localCandidateId:'a',remoteCandidateId:'b',nominated:true,state:'succeeded'}]])},m=RTC.observe({peerConnection:pc});
+ assert.ok((await m.refresh()).selectedPair);pc.getStats=async()=>new Map();assert.equal((await m.refresh()).selectedPair,null);
+});
+test('all online room screens visibly link to the no-account diagnostic',()=>{
+ for(const f of ['maxi','salary','bappai','jirai','board','holdem','party-dice'])assert.match(fs.readFileSync(require('node:path').join(__dirname,'..',f+'.html'),'utf8'),/net-check\.html/,f);
+ assert.match(fs.readFileSync(require('node:path').join(__dirname,'..','net-check.html'),'utf8'),/端末単体の通信チェック/);
 });

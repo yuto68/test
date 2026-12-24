@@ -2,15 +2,15 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const isBoard=g=>['four','reversi','shogi'].includes(g);
 const R=require('../shared/board-rules'),D=require('../shared/party-dice'),T=require('../shared/holdem-table');
 const flush=async()=>{for(let i=0;i<10;i++)await new Promise(r=>setImmediate(r));};
-function network(){
- const peers=new Map(),links=[],jobs=new Map();let serial=0,now=0,timer=0;
+function network({stallFirstHost=false}={}){
+ const peers=new Map(),links=[],jobs=new Map();let serial=0,now=0,timer=0,stalled=false;
  class Link extends EventEmitter{
   constructor(){super();this.open=false;this.closed=false;}
   send(m){if(!this.open||this.fail)throw Error('send failed');const copy=JSON.parse(JSON.stringify(m));queueMicrotask(()=>{if(this.other.open)this.other.emit('data',copy);});}
   close(){if(this.closed)return;this.closed=true;const open=this.open;this.open=false;if(open)this.emit('close');this.other?.close();}
  }
  class Peer extends EventEmitter{
-  constructor(id){super();this.id=typeof id==='string'?id:'guest-'+(++serial);this.open=false;this.destroyed=false;this.disconnected=false;this.links=[];peers.set(this.id,this);queueMicrotask(()=>{if(!this.destroyed){this.open=true;this.emit('open');}});}
+  constructor(id){super();this.id=typeof id==='string'?id:'guest-'+(++serial);this.open=false;this.destroyed=false;this.disconnected=false;this.links=[];peers.set(this.id,this);if(stallFirstHost&&typeof id==="string"&&!stalled){stalled=true;return;}queueMicrotask(()=>{if(!this.destroyed){this.open=true;this.emit('open');}});}
   connect(id){const x=new Link(),y=new Link(),dest=peers.get(id);x.other=y;y.other=x;this.links.push(x);links.push({x,y});queueMicrotask(()=>{if(x.closed)return;if(!dest||!dest.open){this.emit('error',{type:'peer-unavailable'});return;}dest.links.push(y);dest.emit('connection',y);x.open=y.open=true;y.emit('open');x.emit('open');});return x;}
   destroy(){this.destroyed=true;this.open=false;if(peers.get(this.id)===this)peers.delete(this.id);for(const c of this.links)c.close();}
   reconnect(){if(this.destroyed)throw Error('destroyed');this.disconnected=false;this.open=true;this.emit('open');}
@@ -45,5 +45,16 @@ for(const game of ['four','reversi','shogi','holdem','chinchiro','sugoroku'])tes
   g.document.visibilityState='hidden';g.wake();await flush();assert.equal(g.last.ready,false);
   g.document.visibilityState='visible';g.visible();await flush();assert.equal(g.last.ready,true);assert.equal(g.last.match,match);assert.equal(JSON.stringify(g.last.state||g.last.view),snapshot);
   g.net.close();const attempts=n.links.length;g.wake();g.visible();await flush();assert.equal(n.links.length,attempts,'closed room never restarts');
+ }finally{g.net.close();h.net.close();}
+});
+
+for(const game of ['four','reversi','shogi','holdem','chinchiro','sugoroku'])test(game+' manually restarts a host that never opened without changing the room',async()=>{
+ const n=network({stallFirstHost:true}),h=setup(n,game,'ABC123'),g=setup(n,game,'DEF123');
+ try{
+  if(isBoard(game))await h.net.host('first');else if(game==='holdem')await h.net.host(2,'normal');else await h.net.host(2,{chinchiro:{cycles:1,spill:false},options:{size:40,seed:3,theme:'standard',custom:[],exact:true,catchup:true,missions:false,zone:false,teams:false}});
+  await flush();const stale=[...n.peers.values()][0],roomId=stale.id;
+  assert.equal(stale.open,false);await n.advance(12500);h.net.reconnect();await flush();
+  const fresh=n.peers.get(roomId);assert.notEqual(fresh,stale);assert.equal(stale.destroyed,true);assert.equal(fresh.open,true);
+  await g.net.join(h.room);await flush();assert.equal(g.last.ready,true);
  }finally{g.net.close();h.net.close();}
 });

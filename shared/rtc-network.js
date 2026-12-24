@@ -50,25 +50,74 @@ function observe(connection){
    const report=await bound.getStats();if(bound!==pc)return snapshot();const l=empty(),r=empty();let selected=null,succeeded=null;
    report.forEach(x=>{if(x.type==="local-candidate"&&TYPES.includes(x.candidateType))l[x.candidateType]++;if(x.type==="remote-candidate"&&TYPES.includes(x.candidateType))r[x.candidateType]++;if(x.type==="transport"&&x.selectedCandidatePairId)selected=report.get(x.selectedCandidatePairId);if(x.type==="candidate-pair"&&x.state==="succeeded"&&x.nominated)succeeded=x;});
    statsLocal=l;statsRemote=r;statsAvailable=true;const p=selected||succeeded;
-   if(p){const a=report.get(p.localCandidateId),b=report.get(p.remoteCandidateId);pair={local:TYPES.includes(a?.candidateType)?a.candidateType:"unknown",remote:TYPES.includes(b?.candidateType)?b.candidateType:"unknown",protocol:["udp","tcp"].includes(a?.protocol)?a.protocol:"unknown",rttMs:Number.isFinite(p.currentRoundTripTime)?Math.round(1000*p.currentRoundTripTime):null};}
+   pair=null;if(p){const a=report.get(p.localCandidateId),b=report.get(p.remoteCandidateId);pair={local:TYPES.includes(a?.candidateType)?a.candidateType:"unknown",remote:TYPES.includes(b?.candidateType)?b.candidateType:"unknown",protocol:["udp","tcp"].includes(a?.protocol)?a.protocol:"unknown",rttMs:Number.isFinite(p.currentRoundTripTime)?Math.round(1000*p.currentRoundTripTime):null};}
   }catch{}
   return snapshot();
  }
  return {snapshot,refresh};
 }
-function classify({serverOpen=false,channelOpen=false,peerConnection=false,gathering="none",ice="none",localCount=0,remoteCount=0,localCandidates={},remoteCandidates={},elapsedMs=0,role="guest",error=""}={}){
- if(channelOpen)return "connected";
+function classify({serverOpen=false,channelOpen=false,peerConnection=false,gathering="none",ice="none",connection="none",exchange,channelOpenMs=0,localCount=0,remoteCount=0,localCandidates={},remoteCandidates={},elapsedMs=0,role="guest",error=""}={}){
+ if(channelOpen)return exchange===false&&channelOpenMs>=12000?"no-exchange":"connected";
  if(error==="peer-unavailable")return "room-unavailable";
  if(!serverOpen)return elapsedMs>12000?"signaling-failed":"signaling";
  if(!peerConnection)return role==="host"?"waiting-for-guest":elapsedMs>12000?"no-offer":"negotiating";
- if(gathering==="complete"&&!localCount)return "no-local-candidates";
- if(ice==="failed"||elapsedMs>=25000&&gathering==="complete"){
+ if((gathering==="complete"||ice==="failed"||connection==="failed")&&!localCount)return "no-local-candidates";
+ if(ice==="failed"||connection==="failed"||elapsedMs>=25000&&gathering==="complete"){
   if(!remoteCount)return "no-remote-candidates";
   if(!localCandidates.relay&&!remoteCandidates.relay)return "direct-path-failed";
   return "relay-or-path-failed";
  }
  return "negotiating";
 }
-const api={config,prepare,observe,sdpCounts,classify,get relayStatus(){return status}};
+// Shared, actionable explanations. A 701 by itself does not prove the Wi-Fi is blocked.
+function explain(r={}){
+ const code=r.diagnosis||classify(r),base={
+  connected:"端末間の通信は開いています。", "no-exchange":"通信は開きましたが相手の応答を確認できません。両端末で画面を開いたまま再接続してください。",
+  "room-unavailable":"部屋が見つかりません。コードとホストの画面を確認して再接続してください。",
+  "signaling-failed":"通信サーバーに接続できません。インターネット接続とブラウザを確認してください。",
+  signaling:"通信サーバーに接続中…", "waiting-for-guest":"通信サーバー接続済み。相手の参加を待っています。",
+  "no-offer":"相手との接続準備が進んでいません。両端末の画面を開いたまま再接続してください。",
+  "no-local-candidates":"自端末の接続候補を取得できません。ブラウザや回線を変更して再接続してください。",
+  "no-remote-candidates":"相手の接続候補が届いていません。相手側も通信状況を確認してください。",
+  "direct-path-failed":"双方の接続候補はありますが直接通信できません。別回線（Wi-Fi／モバイル通信）か同じWi-Fiで再接続してください。",
+  "relay-or-path-failed":"通信経路が確立できません。回線を変えて再接続してください。",
+  negotiating:"端末間の接続経路を探しています…"
+ }[code]||"接続状況を確認中…";
+ const warning=(r.iceErrorCodes||[]).includes(701)?" 一部の経路確認サーバーに到達できませんでした（701）。他の候補を使用できる場合があります。":"";
+ const last=r.previousAttempt?.diagnosis,prior=code!=="connected"&&["direct-path-failed","no-local-candidates","no-remote-candidates"].includes(last)&&last!==code?" 前回："+({"direct-path-failed":"直接通信に失敗","no-local-candidates":"自端末の候補なし","no-remote-candidates":"相手の候補なし"}[last])+"。":"";
+ return base+warning+prior;
+}
+function failureHint(r={}){
+ const label=classify(r);
+ return ["no-local-candidates","no-remote-candidates","direct-path-failed","relay-or-path-failed","no-exchange"].includes(label)?explain({...r,diagnosis:label}):"";
+}
+// Track the latest ICE attempt, preserving the most recent failure through automatic retries.
+function track(){
+ let current=null,monitor=null,started=0,last=null;
+ function watch(c){current=c;monitor=observe(c);started=Date.now();}
+ function report(base={}){const stats=monitor?.snapshot()||{},r={...stats,...base,elapsedMs:started?Date.now()-started:0};if(!current)r.peerConnection=false;return {...r,diagnosis:classify(r),previousAttempt:last};}
+ function failed(base={}){const r=report(base);last={diagnosis:r.diagnosis,localCount:r.localCount??0,remoteCount:r.remoteCount??0,iceErrorCodes:r.iceErrorCodes||[],connection:r.connection||"none"};current=monitor=null;return r;}
+ function clear(){current=monitor=null;started=0;last=null;}
+ return {watch,report,failed,clear,get current(){return current;}};
+}
+// A one-device test only gathers local STUN candidates. It does not prove that a real opponent is reachable.
+async function preflight({timeoutMs=8500}={}){
+ if(typeof root.RTCPeerConnection!=="function")return {diagnosis:"unsupported",localCount:0,localCandidates:empty(),iceErrorCodes:[]};
+ let pc,timer,finish,monitor,closed=false;
+ try{
+  pc=new root.RTCPeerConnection({iceServers:fresh()});monitor=observe({peerConnection:pc});
+  const done=new Promise(resolve=>finish=resolve);
+  const check=()=>{if(!closed&&pc.iceGatheringState==="complete")finish("complete");};
+  pc.addEventListener("icegatheringstatechange",check);
+  timer=setTimeout(()=>finish("timeout"),Math.max(1000,Math.min(15000,timeoutMs)));
+  // Bound the entire offer/gathering/inspection procedure; no microphone or camera.
+  (async()=>{try{pc.createDataChannel("yuto-diagnostic");const offer=await pc.createOffer();if(closed)return;await pc.setLocalDescription(offer);check();}catch{if(!closed)finish("error");}})();
+  const result=await done;const r=monitor.snapshot();
+  const diagnosis=result==="error"?"probe-failed":result==="timeout"?"probe-timeout":!r.localCount?"no-local-candidates":r.localCandidates.srflx||r.localCandidates.prflx?"external-candidates":"host-only";
+  return {diagnosis,gathering:r.gathering,localCount:r.localCount,localCandidates:r.localCandidates,iceErrorCodes:r.iceErrorCodes};
+ }catch{return {diagnosis:"probe-failed",localCount:0,localCandidates:empty(),iceErrorCodes:[]};}
+ finally{closed=true;clearTimeout(timer);try{pc?.close();}catch{}}
+}
+const api={config,prepare,observe,sdpCounts,classify,explain,failureHint,track,preflight,get relayStatus(){return status}};
 if(typeof module==="object"&&module.exports)module.exports=api;else root.YutoRTC=api;
 })(typeof window!=="undefined"?window:globalThis);
